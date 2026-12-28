@@ -3,6 +3,7 @@
 This branch extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.
 
 - [x] Confirm original runtime and isolated avatar smoke, 63 baseline tests.
+- [x] Windows 0.12.2 development build passed 68 tests including in-memory German WAV rendering and isolated Electron control smoke. Three accessible desktop voices here. Speaker playback remains unverified.
 - [ ] Local speech and explicit voice selection, original voice support, stop and opt-in automatic reading.
 - [ ] Verify profile continuity, scoped microphone consent and safe resource savings.
 - [ ] Official choices and authorized inline images. Continue B through E in order with F for each release.

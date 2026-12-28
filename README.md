@@ -104,3 +104,7 @@ If you find Dotty useful, consider supporting development through [GitHub Sponso
 ## License
 
 Original project code and documentation are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), SPDX `LicenseRef-MITNC-1.0`. It grants MIT-style permissions except to the defined excluded parties (Anthropic and covered related entities). It is **not** an OSI-approved open-source license. See [the upstream frozen license text](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE) and [NOTICE](NOTICE) for third-party components, character references and separate font licensing.
+
+### Local speech on the stable roadmap branch
+
+Settings offers Windows desktop speech or the existing official Read Aloud action. A selects automatic reading of future replies. The square stops local speech. Automatic playback is off by default. Existing automatic readers retain the official provider. The local helper uses Windows PowerShell and System.Speech on demand. It receives plain text through stdin, never as a command, and exits after playback. Only voices exposed to that process are listed. Auto prefers the selected language, then English. Voice labels are hints, not quality measurements. No neural model is bundled.

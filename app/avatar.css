@@ -329,3 +329,5 @@ body[data-skin=pixel] .history-message p{font-size:15px;line-height:1.45}
 body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip){opacity:0;pointer-events:none;transition:opacity 130ms ease;}
 body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-resize-grip),body[data-hover-tools=on] .mascot-wrap:has(:focus-visible) :is(.toolbelt,.nameplate,.avatar-resize-grip){opacity:1;pointer-events:auto;}
 @media(prefers-reduced-motion:reduce){body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip){transition:none!important}}
+
+#reply-auto[aria-pressed=true],#peek-auto[aria-pressed=true]{background:var(--accent);color:var(--panel)}
