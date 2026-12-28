@@ -1,6 +1,6 @@
 # Stable roadmap
 
-This branch extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.
+The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.
 
 - [x] Confirm original runtime and isolated avatar smoke, 63 baseline tests.
 - [x] Windows 0.12.2 development build passed 68 tests including in-memory German WAV rendering and isolated Electron control smoke. Three accessible desktop voices here. Speaker playback remains unverified.
@@ -12,7 +12,16 @@ This branch extends Electron 0.12.2 (1736dec). Preserve the released shell, spri
 - [x] Reopened the existing Electron chat partition twice on the saved personal route. The original composer and a prior assistant reply were present both times without sign-in. No message sent.
 - [x] Language picker fixtures and isolated Electron panel checks passed. The official page had no current language card. Live selection, historical cards, general choices and an end-to-end reply remain open.
 - [ ] Official choices and authorized inline images. Continue B through E in order with F for each release.
+- [x] 0.13.0-rc.1 published as a Windows prerelease: 75 tests, two portable starts, real mini-chat send/reply and history after a restart. Keep 0.12.2 as rollback; live calling and real choice cards still need tests.
 - [ ] Verify on Windows with rollback before updating any installation.
+
+## Immediate user-reported regressions (28 December 2026)
+
+- [ ] Dictation: reproduce the mini-chat microphone/Windows voice-input failure in a real test. Fix focus and input delivery so speech fills the existing draft, with cancellation and no automatic send. Remove verbose technical messages (Windows voice input opened, waiting for dictation, review draft before sending). Keep only a discreet mic state and a minimal actionable error.
+- [ ] TTS: diagnose why Auto falls back to Windows on Olivier's PC. Validate the existing local German neural pack end-to-end, use it when the language is supported, and fall back only when necessary. Settings must allow selecting the provider and an actual available voice, with sample/play/stop and persisted selection. Public optional pack licensing and distribution remain pending; do not claim a bundled neural pack until verified.
+- [ ] Coding panel: reproduce the existing-draft guard (`Im ganzen Chat liegt bereits ein Entwurf.`). Preserve any unsent full-chat draft; make legitimate coding flow independent where supported, otherwise provide a minimal safe action. Test with a separate non-destructive, project-scoped task and real progress. Keep local deterministic patch/build/test and official Work/Codex handoff separate; no quota bypass.
+- [ ] Dotty local MCP diagnostics/test interface: documented stdio or authenticated localhost-only server with narrow, permission-scoped tools for version, connection status, redacted diagnostic/error logs, UI/panel state and test fixtures, non-sensitive settings review, and explicit allowlisted local build/test operations. Do not expose credentials, cookies, tokens, private chat history, arbitrary shell or broad filesystem access. Test authorization, redaction, path confinement, cancellation and deliberate sends. Do not claim a remote Dot can access custom localhost MCP without a verified supported integration.
+- [ ] Keep all mini-chat/panel copy minimal and the original v0.12.2 look intact. No technical filler or promotional descriptions.
 
 ## Original plan retained in full
 
