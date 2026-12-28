@@ -1,7 +1,7 @@
 namespace dottylite
 
 pub enum Msg {
-    Action(u32), Read, Mode, Choose(dotty_native_model.Avatar), Toggle, History, Back, Options, Close, Exit, Preview, ScaleUp, ScaleDown, Eco,
+    Dictate, Action(u32), Read, Mode, Choose(dotty_native_model.Avatar), Toggle, History, Back, Options, Close, Exit, Preview, ScaleUp, ScaleDown, Eco,
     Focus(bool), Edit(str), Send, Connect, Bind, Tick
 }
 
@@ -13,6 +13,7 @@ pub struct State {
     pub status: str = "Offline  /  Vorschau"
     pub active: bool = false
     pub web: bool = false
+    pub shortcuts: u32 = 0
     pub tick: bool = false
     pub mic: bool = false
     pub official: bool = false
@@ -31,14 +32,12 @@ priv fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
     let size = s.model.prefs.size_percent.to_f32() / 100.0
     let h = size * 106.0
     let bounds = if s.model.panel == .Hidden { ui.app.Size.new(212.0, h + 64.0) }
-        else { ui.app.Size.new(412.0, h + 480.0) }
+        else { ui.app.Size.new(412.0, h + 520.0) }
     sh.window_with(ui.app.MAIN, "Dotty Blood Preview", ui.app.WindowSpec {
         kind: .FloatingPanel { size: bounds, focus: .Activating, close: .Close }
     })
     sh.on_change({ info => Msg.Focus(info.focused) })
-    if s.web || dotty_native_model.auto_hide_seconds(s.model) > 0 {
-        sh.every("clock", std.time.millis(1000), .Tick)
-    }
+    sh.every("clock", std.time.millis(1000), .Tick)
 }
 
 fn avatar_name(a: dotty_native_model.Avatar) -> str {
@@ -100,6 +99,12 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                     v.button("mode", if s.official { "OpenAI" } else { "Windows" }, .Mode)
                 }
                 v.button("mic", if s.mic { "Mikrofon widerrufen" } else { "Mikrofon für ChatGPT erlauben" }, .Action(13))
+                v.button("keys", match s.shortcuts {
+                    0 => "Hotkeys aus"
+                    1 => "Strg+Alt+Shift D / V"
+                    2 => "Strg+Alt+Shift J / K"
+                    _ => "Hotkeys belegt"
+                }, .Action(15))
                 v.button("preview", "Lokale Vorschau", .Preview)
                 v.button("exit", "Dotty beenden", .Exit)
             } else if m.panel == .History {
@@ -117,6 +122,10 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                     v.text("body", if s.reply.is_empty() { "Öffne deinen Dot und verbinde ihn hier." } else { s.reply }, plain)
                 }
                 v.field("draft", "Nachricht", s.draft, ui.FieldSpec { h: .Fixed(40.0) }) { move value => Msg.Edit(move value) }
+                v.row("more", ui.Box { gap: 4.0 }) { mut v =>
+                    v.button("attach", "Datei im Dot", .Action(7))
+                    v.button("dictate", if m.dictating { "Diktat geschlossen" } else { "Diktieren" }, .Dictate)
+                }
                 v.row("actions", ui.Box { gap: 4.0 }) { mut v =>
                     v.button("send", if m.sending { "Sende..." } else { "Senden" }, .Send)
                     v.button("read", "Vorlesen", .Read)
@@ -173,7 +182,11 @@ priv fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             if limit > 0 && s.seconds >= limit { apply(mut s, .Timeout) }
         }
         .Action(op) => s.action = op
-        .Mode => s.official = !s.official
+        .Mode => { s.official = !s.official; s.action = 16 }
+        .Dictate => {
+            cmds.focus(ui.key("root").child("draft"))
+            if s.model.dictating { apply(mut s, .EndDictation) } else { s.action = 17 }
+        }
         .Read => if !s.reply.is_empty() { s.action = if s.official { 5 } else { 12 } }
         .Connect => s.action = 10
         .Bind => if s.web && !s.model.sending { s.action = 1 }
@@ -186,13 +199,20 @@ pub fn main() -> u8 {
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
         defer r.close()
         let s = State {}
+        s.shortcuts = Windows.shell(1)
+        let mode = Windows.preference(4, 0)
+        s.lang = if mode % 2 == 1 { "en" } else { "de" }
+        s.official = mode >= 2
         select_voice(mut s)
+        let saved = Windows.preference(5, 0)
+        if saved < s.count { s.voice = saved; s.label = voice_name(saved) }
         s.mic = Windows.consent(2) == 1
         while r.next(mut s, shell, draw, on) {
             let refresh = s.action != 0 || s.tick
             service(mut s)
             if refresh { r.invalidate_all() }
         }
+        let _ = Windows.shell(3)
         if r.open_error_count() > 0 { 2 } else { 0 }
     }
 }

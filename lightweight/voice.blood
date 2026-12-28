@@ -1,6 +1,8 @@
 namespace dottylite
 
 extern service Windows {
+    fn shell(op: u32) -> u32 = "dot_shell"
+    fn preference(mode: u32, index: u32) -> u32 = "dot_voicepref"
     fn open() -> u32 = "dot_open"
     fn request(op: u32, text: [u8]) -> u32 = "dot_request"
     fn poll() -> u32 = "dot_poll"
@@ -55,6 +57,13 @@ pub fn select_voice(mut s: State) needs { Windows } {
 }
 
 pub fn service(mut s: State) needs { Windows } {
+    if s.tick {
+        let ev = Windows.shell(0)
+        if ev == 1 && s.model.panel != .Compose && s.model.panel != .Reply {
+            s.model = dotty_native_model.reduce(s.model, .MascotClick)
+        } else if ev == 2 && s.action == 0 { s.action = 10 }
+        else if ev == 3 { s.model = dotty_native_model.reduce(s.model, .OpenSettings) }
+    }
     let op = s.action
     s.action = 0
     if op == 10 {
@@ -75,14 +84,27 @@ pub fn service(mut s: State) needs { Windows } {
     } else if op == 14 {
         s.lang = if s.lang == "de" { "en" } else { "de" }
         select_voice(mut s)
-    } else if op > 0 && op < 7 {
+    } else if op == 15 {
+        s.shortcuts = Windows.shell(2)
+    } else if op == 17 {
+        if Windows.shell(4) == 1 {
+            s.model = dotty_native_model.reduce(s.model, .BeginDictation)
+            s.status = "Mit Win+H schließen, dann bestätigen"
+        } else { s.status = "Bitte Textfeld wählen und Win+H drücken" }
+    } else if op > 0 && op <= 7 {
         let bytes = if op == 5 { std.bytes.of_str(s.last_id) } else { std.bytes.of_str(s.draft) }
         if Windows.request(op, bytes.view_of()) == 0 {
             s.status = "Dot prüfen oder kurz warten"
         } else if op == 4 {
             s.outgoing = s.draft.clone()
             s.model = dotty_native_model.reduce(s.model, .BeginSend)
-        } else if op == 6 { s.status = "Jetzt im Dot Anruf starten (15 s)" }
+        } else if op == 7 { s.status = "Datei im offiziellen Dot wählen und senden" }
+        else if op == 6 { s.status = "Jetzt im Dot Anruf starten (15 s)" }
+    }
+    if op == 11 || op == 14 || op == 16 {
+        let mode: u32 = if s.official { 2 } else { 0 }
+        if s.lang == "en" { mode += 1 }
+        if Windows.preference(mode, s.voice) != 1 { s.status = "Speichern fehlgeschlagen" }
     }
     if !s.tick { return }
     s.tick = false

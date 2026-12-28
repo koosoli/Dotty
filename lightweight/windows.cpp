@@ -197,6 +197,10 @@ API dot_request(unsigned op,const char* p,size_t n) noexcept{
  try{
  auto page=source();
  if(!web||job||eventCode||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
+ if(op==7){
+ ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);
+ return SUCCEEDED(web->ExecuteScript(L"(()=>{const r=document.querySelectorAll('main.thread-pane');if(r.length!==1)return;const a=[...r[0].querySelectorAll('button:enabled')].filter(e=>e.getClientRects().length&&/^(Datei anhängen|Dateien hinzufügen|Attach files|Attach file|Add files)$/i.test((e.getAttribute('aria-label')||e.title||'').trim()));if(a.length===1)a[0].focus()})()",nullptr));
+ }
  if(op==6){
  if(dot_consent(2)!=1)return 0;
  armed=GetTickCount64()+15000;ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);return 1;
@@ -239,3 +243,93 @@ API dot_poll() noexcept{
  return 0;
 }
 API dot_result(unsigned id,char* p,size_t n) noexcept{return copyout(id?answerId:resultText,p,n);}
+
+#include <shellapi.h>
+#pragma comment(lib,"shell32.lib")
+static HWND trayWindow;
+static NOTIFYICONDATAW icon{};
+static unsigned command;
+static unsigned preset;
+static const UINT restoreIcon=RegisterWindowMessageW(L"TaskbarCreated");
+static LRESULT CALLBACK trayProc(HWND w,UINT msg,WPARAM a,LPARAM b){
+ if(msg==restoreIcon){Shell_NotifyIconW(NIM_ADD,&icon);return 0;}
+ if(msg==WM_HOTKEY){command=unsigned(a);return 0;}
+ if(msg==WM_APP+20){
+    if(b==WM_LBUTTONUP)command=1;
+    if(b==WM_RBUTTONUP){
+        HMENU menu=CreatePopupMenu();
+        AppendMenuW(menu,MF_STRING,1,L"Chat");
+        AppendMenuW(menu,MF_STRING,2,L"Dot öffnen");
+        AppendMenuW(menu,MF_STRING,3,L"Optionen");
+        POINT pt{};GetCursorPos(&pt);SetForegroundWindow(w);
+        command=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,pt.x,pt.y,0,w,nullptr);
+        DestroyMenu(menu);
+    }
+    return 0;
+ }
+ return DefWindowProcW(w,msg,a,b);
+}
+static unsigned keys(unsigned n){
+ if(!trayWindow)return 3;
+ UnregisterHotKey(trayWindow,1);UnregisterHotKey(trayWindow,2);
+ preset=n;
+ if(n==0)return 0;
+ auto flags=MOD_CONTROL|MOD_ALT|MOD_SHIFT|MOD_NOREPEAT;
+ if(!RegisterHotKey(trayWindow,1,flags,n==1?'D':'J')||
+    !RegisterHotKey(trayWindow,2,flags,n==1?'V':'K')){
+    UnregisterHotKey(trayWindow,1);UnregisterHotKey(trayWindow,2);return 3;
+ }
+ return n;
+}
+API dot_shell(unsigned op) noexcept{
+ if(op==1){
+    WNDCLASSW wc{};wc.lpfnWndProc=trayProc;wc.hInstance=GetModuleHandleW(nullptr);
+    wc.lpszClassName=L"DottyBloodTray";RegisterClassW(&wc);
+    trayWindow=CreateWindowW(wc.lpszClassName,L"",WS_POPUP,0,0,0,0,nullptr,nullptr,wc.hInstance,nullptr);
+    if(!trayWindow)return 3;
+    icon.cbSize=sizeof icon;icon.hWnd=trayWindow;icon.uID=1;icon.uFlags=NIF_ICON|NIF_MESSAGE|NIF_TIP;
+    icon.uCallbackMessage=WM_APP+20;icon.hIcon=LoadIconW(nullptr,MAKEINTRESOURCEW(32512));
+    wcscpy_s(icon.szTip,L"Dotty Blood");
+    Shell_NotifyIconW(NIM_ADD,&icon);
+    DWORD n=0,len=sizeof n;
+    RegGetValueW(HKEY_CURRENT_USER,prefs,L"ShortcutPair",RRF_RT_REG_DWORD,nullptr,&n,&len);
+    return keys(n<=2?n:0);
+ }
+ if(op==2){
+    DWORD n=(preset+1)%3;
+    auto result=keys(n);
+    if(result!=3)RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"ShortcutPair",REG_DWORD,&n,sizeof n);
+    return result;
+ }
+ if(op==3){
+    keys(0);Shell_NotifyIconW(NIM_DELETE,&icon);DestroyWindow(trayWindow);return 0;
+ }
+ if(op==4){
+    HWND w=GetForegroundWindow();DWORD pid=0;GetWindowThreadProcessId(w,&pid);
+    if(!w||w==frame||pid!=GetCurrentProcessId()||w==trayWindow)return 0;
+    INPUT events[4]{};
+    for(int i=0;i<4;i++){events[i].type=INPUT_KEYBOARD;events[i].ki.wVk=i==0||i==3?VK_LWIN:'H';if(i>=2)events[i].ki.dwFlags=KEYEVENTF_KEYUP;}
+    return SendInput(4,events,sizeof(INPUT))==4;
+ }
+ unsigned ev=command;command=0;return ev;
+}
+API dot_voicepref(unsigned mode,unsigned index) noexcept{
+ try{
+    if(mode<4){
+        if(index<voices.size()){
+            auto id=voices[index].Id();
+            RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"VoiceId",REG_SZ,id.c_str(),DWORD((id.size()+1)*sizeof(wchar_t)));
+        }else RegDeleteKeyValueW(HKEY_CURRENT_USER,prefs,L"VoiceId");
+        return RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"SpeechMode",REG_DWORD,&mode,sizeof mode)==ERROR_SUCCESS;
+    }
+    if(mode==4){
+        DWORD value=0,n=sizeof value;
+        RegGetValueW(HKEY_CURRENT_USER,prefs,L"SpeechMode",RRF_RT_REG_DWORD,nullptr,&value,&n);
+        return value<4?value:0;
+    }
+    wchar_t id[2048]{};DWORD n=sizeof id;
+    if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"VoiceId",RRF_RT_REG_SZ,nullptr,id,&n)==ERROR_SUCCESS)
+        for(unsigned i=0;i<voices.size();i++)if(voices[i].Id()==id)return i;
+ }catch(...){}
+ return unsigned(voices.size());
+}

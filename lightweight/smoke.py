@@ -47,6 +47,15 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
                 return
         raise TimeoutError(op)
     try:
+        count=dll.dot_voices()
+        if count:
+            assert dll.dot_voicepref(1,0)==1 and dll.dot_voicepref(4,0)==1 and dll.dot_voicepref(5,0)==0
+        assert dll.dot_shell(1)==0
+        first=dll.dot_shell(2)
+        second=dll.dot_shell(2)
+        assert first in (1,3) and second in (2,3)
+        assert dll.dot_shell(2)==0 and dll.dot_shell(3)==0
+        print('voice choice and shortcut presets',count,first,second,flush=True)
         assert dll.dot_consent(2)==0 and dll.dot_consent(1)==1
         subprocess.run([sys.executable,'-c','import ctypes;assert ctypes.CDLL(r"'+str(tmp/'test.dll')+'").dot_consent(2)==1'],check=True)
         assert dll.dot_consent(0)==0 and dll.dot_consent(2)==0
