@@ -9,6 +9,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     (tmp/'dots').mkdir()
     (tmp/'dots/index.html').write_text("""<main class="thread-pane">
     <article class="message-row" data-message-id="a1"><div class="message-text">Offline reply</div></article>
+    <button type="button" aria-label="Attach file" onclick="document.querySelector('.message-text').textContent='picker';this.onclick=()=>document.querySelector('.message-text').textContent='duplicate';let other=this.cloneNode(true);other.onclick=this.onclick;this.after(other)">Attach</button>
     <textarea></textarea><button aria-label="Senden" onclick="let t=document.querySelector('textarea'),a=document.querySelector('article').cloneNode(true);a.classList.add('self');a.dataset.messageId='u1';a.firstChild.textContent=t.value;t.value='';this.after(a)">Send</button>
     </main>""")
     scripts=(root/'dist/scripts.h').read_text(encoding='utf8').replace('chatgpt.com','dotty.invalid')
@@ -67,16 +68,24 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         pump(5)
         assert dll.dot_poll()==0
         assert dll.dot_request(4,b'no',c.c_size_t(2))==0
+        assert dll.dot_request(7,b'',c.c_size_t(0))==0
         request(1,1)
         request(2,2)
         buf=c.create_string_buffer(1024)
-        dll.dot_result(0,buf,c.c_size_t(1024))
-        assert buf.value==b'Offline reply'
+        n=dll.dot_result(0,buf,c.c_size_t(1024))
+        assert buf.raw[:n]==b'Offline reply'
+        for attempt in range(2):
+            assert dll.dot_request(7,b'',c.c_size_t(0))==1
+            pump(.3)
+            request(2,2)
+            n=dll.dot_result(0,buf,c.c_size_t(1024))
+            assert buf.raw[:n]==b'picker'
+        print('attachment action and ambiguity guard passed',flush=True)
         request(5,6,b'a1')
         request(4,4,b'example "quoted"')
         request(3,3)
-        dll.dot_result(0,buf,c.c_size_t(1024))
-        assert b'example "quoted"' in buf.value
+        n=dll.dot_result(0,buf,c.c_size_t(1024))
+        assert b'example "quoted"' in buf.raw[:n]
         print('offline WebView2 passed',flush=True)
     finally:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER,key)

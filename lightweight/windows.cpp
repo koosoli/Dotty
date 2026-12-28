@@ -237,7 +237,8 @@ API dot_request(unsigned op,const char* p,size_t n) noexcept{
  if(!web||((job||eventCode)&&op!=8)||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
  if(op==7){
  ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);
- return SUCCEEDED(web->ExecuteScript(L"(()=>{const r=document.querySelectorAll('main.thread-pane');if(r.length!==1)return;const a=[...r[0].querySelectorAll('button:enabled')].filter(e=>e.getClientRects().length&&/^(Datei anhängen|Dateien hinzufügen|Attach files|Attach file|Add files)$/i.test((e.getAttribute('aria-label')||e.title||'').trim()));if(a.length===1)a[0].focus()})()",nullptr));
+ wstring attach=js_attach;replace_token(attach,L"\"DOTTY_ID\"",target);
+ return SUCCEEDED(web->ExecuteScript(attach.c_str(),nullptr));
  }
  if(op==6){
  if(dot_consent(2)!=1)return 0;
@@ -287,6 +288,7 @@ API dot_poll() noexcept{
 API dot_result(unsigned id,char* p,size_t n) noexcept{return copyout(id?answerId:resultText,p,n);}
 
 #include <shellapi.h>
+#include <UIAutomation.h>
 #pragma comment(lib,"shell32.lib")
 static HWND trayWindow;
 static NOTIFYICONDATAW icon{};
@@ -349,6 +351,16 @@ API dot_shell(unsigned op) noexcept{
  if(op==4){
     HWND w=GetForegroundWindow();DWORD pid=0;GetWindowThreadProcessId(w,&pid);
     if(!w||w==frame||pid!=GetCurrentProcessId()||w==trayWindow)return 0;
+    // Never inject a global voice-typing shortcut into an unrelated field.
+    Ptr<IUIAutomation> automation;
+    Ptr<IUIAutomationElement> focused;
+    CONTROLTYPEID type=0;int owner=0;BOOL keyboard=FALSE;
+    if(FAILED(CoCreateInstance(CLSID_CUIAutomation,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&automation)))||
+       FAILED(automation->GetFocusedElement(&focused))||!focused||
+       FAILED(focused->get_CurrentProcessId(&owner))||owner!=int(pid)||
+       FAILED(focused->get_CurrentControlType(&type))||type!=UIA_EditControlTypeId||
+       FAILED(focused->get_CurrentHasKeyboardFocus(&keyboard))||!keyboard||
+       GetForegroundWindow()!=w)return 0;
     INPUT events[4]{};
     for(int i=0;i<4;i++){events[i].type=INPUT_KEYBOARD;events[i].ki.wVk=i==0||i==3?VK_LWIN:'H';if(i>=2)events[i].ki.dwFlags=KEYEVENTF_KEYUP;}
     return SendInput(4,events,sizeof(INPUT))==4;
