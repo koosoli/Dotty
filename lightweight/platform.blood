@@ -1,0 +1,30 @@
+namespace dottylite
+
+// Platform boundary. See PORTING.md for ownership, event codes and security.
+extern service Platform {
+    fn reading(op: u32) -> u32 = "dot_reading"
+    fn memory(enabled: u32) -> u32 = "dot_memory"
+    fn shell(op: u32) -> u32 = "dot_shell"
+    fn preference(mode: u32, index: u32) -> u32 = "dot_voicepref"
+    fn open() -> u32 = "dot_open"
+    fn request(op: u32, text: [u8]) -> u32 = "dot_request"
+    fn poll() -> u32 = "dot_poll"
+    fn result(id: u32, mut buf: [u8]) -> u32 = "dot_result"
+    fn consent(action: u32) -> u32 = "dot_consent"
+    fn voices() -> u32 = "dot_voices"
+    fn name(i: u32, mut bytes: [u8]) -> u32 = "dot_name"
+    fn speak(i: u32, bytes: [u8]) -> u32 = "dot_speak"
+}
+
+pub fn speech_mode(official: bool, language: str) -> u32 {
+    let mode: u32 = if official { 2 } else { 0 }
+    if language == "en" { mode += 1 }
+    mode
+}
+
+test "system voice is default and official read aloud is opt in" {
+    assert speech_mode(false, "de") == 0
+    assert speech_mode(false, "en") == 1
+    assert speech_mode(true, "de") == 2
+    assert speech_mode(true, "en") == 3
+}

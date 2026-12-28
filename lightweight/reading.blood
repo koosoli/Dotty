@@ -1,0 +1,49 @@
+namespace dottylite
+
+pub struct Reading {
+    pub enabled: bool = false
+    pub baseline: bool = false
+    pub seen: str = ""
+    pub pending: str = ""
+}
+
+// Record IDs only. Never queue history, previews, or a partial streaming response.
+@derive(Copy)
+pub enum ReadingPhase { Suppressed, Streaming, Complete }
+
+pub fn observe(mut a: Reading, id: str, phase: ReadingPhase) -> bool {
+    let eligible = match phase { .Suppressed => false, _ => true }
+    let first = !a.baseline
+    a.baseline = true
+    if id.is_empty() || id.contains("[") || id.contains("]") || id.len() > 512 {
+        a.pending = ""
+        return false
+    }
+    let key = "[$id]"
+    if !a.seen.contains(key) {
+        if a.seen.len() > 262144 { return false }
+        a.seen = "${a.seen}$key"
+        if !first && a.enabled && eligible { a.pending = id.clone() }
+        else { a.pending = "" }
+    }
+    if !eligible || !a.enabled || a.pending != id { a.pending = ""; return false }
+    match phase { .Complete => {}, _ => { return false } }
+    a.pending = ""
+    true
+}
+
+test "auto read skips opening history, repeat IDs, partial replies and disabled periods" {
+    let a = Reading { enabled: true }
+    assert !observe(mut a, "old", .Complete)
+    assert !observe(mut a, "new", .Streaming)
+    assert observe(mut a, "new", .Complete)
+    assert !observe(mut a, "new", .Complete)
+    assert !observe(mut a, "old", .Complete)
+    assert !observe(mut a, "history", .Suppressed)
+    assert !observe(mut a, "history", .Complete)
+    a.enabled = false
+    assert !observe(mut a, "off", .Complete)
+    a.enabled = true
+    assert !observe(mut a, "off", .Complete)
+    assert observe(mut a, "next", .Complete)
+}

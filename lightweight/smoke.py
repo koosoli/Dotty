@@ -47,6 +47,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
                 return
         raise TimeoutError(op)
     try:
+        assert dll.dot_reading(2)==0 and dll.dot_reading(1)==1
+        subprocess.run([sys.executable,'-c','import ctypes;assert ctypes.CDLL(r"'+str(tmp/'test.dll')+'").dot_reading(2)==1'],check=True)
+        assert dll.dot_reading(0)==0 and dll.dot_reading(3)==1
         count=dll.dot_voices()
         if count:
             assert dll.dot_voicepref(1,0)==1 and dll.dot_voicepref(4,0)==1 and dll.dot_voicepref(5,0)==0

@@ -8,6 +8,9 @@ const ops={
  status:b.dotStatusScriptFor(url),
  history:h.historyScript(url),
  send:b.sendMessageScript('DOTTY_TEXT',url),
+ stop:`(()=>{if((${b.personalDotId})(location.href)!=="DOTTY_ID")return false;
+ const hits=[...document.querySelectorAll('main.thread-pane article.message-row:not(.self) button:enabled')].filter(e=>e.getClientRects().length&&/^(Vorlesen stoppen|Vorlesen beenden|Stop reading aloud|Stop read aloud)$/i.test((e.getAttribute('aria-label')||e.title||'').trim()));
+ if(hits.length===1)hits[0].click()})()`,
  read:`(()=>{if((${b.personalDotId})(location.href)!=="DOTTY_ID")return false;
  const visible=e=>e.getClientRects().length&&!e.closest('aside,nav,[hidden],[aria-hidden=true]');
  const roots=[...document.querySelectorAll('main.thread-pane')].filter(visible);

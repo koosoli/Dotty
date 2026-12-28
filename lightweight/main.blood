@@ -12,8 +12,11 @@ pub struct State {
     pub history: str = ""
     pub status: str = "Offline  /  Vorschau"
     pub active: bool = false
+    pub reading: Reading = Reading {}
     pub web: bool = false
     pub shortcuts: u32 = 0
+    pub pending: bool = false
+    pub repaint: bool = false
     pub tick: bool = false
     pub mic: bool = false
     pub official: bool = false
@@ -37,7 +40,9 @@ priv fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
         kind: .FloatingPanel { size: bounds, focus: .Activating, close: .Close }
     })
     sh.on_change({ info => Msg.Focus(info.focused) })
-    sh.every("clock", std.time.millis(1000), .Tick)
+    if s.pending || s.model.connected || dotty_native_model.auto_hide_seconds(s.model) > 0 {
+        sh.every("clock", std.time.millis(1000), .Tick)
+    }
 }
 
 fn avatar_name(a: dotty_native_model.Avatar) -> str {
@@ -96,7 +101,8 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                 v.button("voices", s.label, .Action(11))
                 v.row("speech", ui.Box { gap: 5.0 }) { mut v =>
                     v.button("lang", s.lang, .Action(14))
-                    v.button("mode", if s.official { "OpenAI" } else { "Windows" }, .Mode)
+                    v.button("automatic", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
+                    v.button("mode", if s.official { "OpenAI" } else { "System" }, .Mode)
                 }
                 v.button("mic", if s.mic { "Mikrofon widerrufen" } else { "Mikrofon für ChatGPT erlauben" }, .Action(13))
                 v.button("keys", match s.shortcuts {
@@ -122,13 +128,18 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                     v.text("body", if s.reply.is_empty() { "Öffne deinen Dot und verbinde ihn hier." } else { s.reply }, plain)
                 }
                 v.field("draft", "Nachricht", s.draft, ui.FieldSpec { h: .Fixed(40.0) }) { move value => Msg.Edit(move value) }
+                v.row("reading", ui.Box { gap: 4.0 }) { mut v =>
+                    v.button("read", "Vorlesen", .Read)
+                    v.button("auto", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
+                    v.button("stop", "Stopp", .Action(19))
+                }
                 v.row("more", ui.Box { gap: 4.0 }) { mut v =>
                     v.button("attach", "Datei im Dot", .Action(7))
                     v.button("dictate", if m.dictating { "Diktat geschlossen" } else { "Diktieren" }, .Dictate)
                 }
                 v.row("actions", ui.Box { gap: 4.0 }) { mut v =>
                     v.button("send", if m.sending { "Sende..." } else { "Senden" }, .Send)
-                    v.button("read", "Vorlesen", .Read)
+
                     if s.mic { v.button("call", "Anruf vorbereiten", .Action(6)) }
                 }
             }
@@ -195,24 +206,25 @@ priv fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
 }
 
 pub fn main() -> u8 {
-    provide { ui.WindowHost, Windows } {
+    provide { ui.WindowHost, Platform } {
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
         defer r.close()
         let s = State {}
-        s.shortcuts = Windows.shell(1)
-        let mode = Windows.preference(4, 0)
+        s.shortcuts = Platform.shell(1)
+        let mode = Platform.preference(4, 0)
         s.lang = if mode % 2 == 1 { "en" } else { "de" }
         s.official = mode >= 2
         select_voice(mut s)
-        let saved = Windows.preference(5, 0)
+        let saved = Platform.preference(5, 0)
         if saved < s.count { s.voice = saved; s.label = voice_name(saved) }
-        s.mic = Windows.consent(2) == 1
+        s.reading.enabled = Platform.reading(2) == 1
+        s.mic = Platform.consent(2) == 1
         while r.next(mut s, shell, draw, on) {
-            let refresh = s.action != 0 || s.tick
+            s.repaint = s.action != 0
             service(mut s)
-            if refresh { r.invalidate_all() }
+            if s.repaint { r.invalidate_all() }
         }
-        let _ = Windows.shell(3)
+        let _ = Platform.shell(3)
         if r.open_error_count() > 0 { 2 } else { 0 }
     }
 }

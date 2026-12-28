@@ -26,13 +26,15 @@ static unsigned copyout(string const& s,char* p,size_t n){
 }
 static mutex audioLock;
 static MediaPlayer player{nullptr};
-static void speak(VoiceInformation voice,hstring text){
+static unsigned playbackTicket=0;
+static void speak(VoiceInformation voice,hstring text,unsigned ticket){
  try{
  init_apartment();
  SpeechSynthesizer synth;
  synth.Voice(voice);
  auto stream=synth.SynthesizeTextToStreamAsync(text).get();
  lock_guard<mutex> g(audioLock);
+ if(ticket!=playbackTicket)return;
  if(player)player.Close();
  player=MediaPlayer();
  player.Source(Windows::Media::Core::MediaSource::CreateFromStream(stream,stream.ContentType()));
@@ -53,7 +55,8 @@ API dot_name(unsigned i,char* p,size_t n) noexcept{
 API dot_speak(unsigned i,const char* p,size_t n) noexcept{
  try{
  if(i>=voices.size()||!n||n>64000)return 0;
- thread(speak,voices[i],to_hstring(string_view(p,n))).detach();return 1;
+ lock_guard<mutex> g(audioLock);
+ thread(speak,voices[i],to_hstring(string_view(p,n)),++playbackTicket).detach();return 1;
  }catch(...){return 0;}
 }
 
@@ -88,18 +91,49 @@ static void finish(unsigned code){
 static void resize(){
  RECT r{};if(controller&&GetClientRect(frame,&r))controller->put_Bounds(r);
 }
+static bool economy=false;
+static bool guarded=true;
+static bool inCall=false;
+static bool hidden=false;
+static void visibility(bool hide){
+ hidden=hide;
+ if(!controller||!web)return;
+ controller->put_IsVisible(!hide);
+ Ptr<ICoreWebView2_19> v19;
+ if(SUCCEEDED(web.As(&v19)))v19->put_MemoryUsageTargetLevel(
+   hide&&economy&&!guarded&&!job&&armed<=GetTickCount64()
+   ?COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW:COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL);
+}
+API dot_memory(unsigned enabled) noexcept{
+ if(economy!=(enabled==1)){economy=enabled==1;visibility(hidden);}
+ return inCall ? 1 : 0;
+}
 static LRESULT CALLBACK windowProc(HWND w,UINT m,WPARAM a,LPARAM b){
- if(m==WM_SIZE)resize();
- if(m==WM_CLOSE){ShowWindow(w,SW_HIDE);armed=0;return 0;}
+ if(m==WM_SIZE){resize();visibility(a==SIZE_MINIMIZED);}
+ if(m==WM_SHOWWINDOW)visibility(!a);
+ if(m==WM_CLOSE){visibility(true);ShowWindow(w,SW_HIDE);armed=0;return 0;}
  return DefWindowProcW(w,m,a,b);
 }
 static const wchar_t* prefs=L"Software\\DottyBlood";
+API dot_reading(unsigned op) noexcept{
+ try{
+    if(op==3){
+        lock_guard<mutex> g(audioLock);++playbackTicket;
+        if(player){player.Close();player=nullptr;}
+        return 1;
+    }
+    if(op<2 && RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"ReadNewReplies",REG_DWORD,&op,sizeof op)!=ERROR_SUCCESS)return 2;
+    DWORD enabled=0,n=sizeof enabled;
+    return RegGetValueW(HKEY_CURRENT_USER,prefs,L"ReadNewReplies",RRF_RT_REG_DWORD,nullptr,&enabled,&n)==ERROR_SUCCESS&&enabled==1;
+ }catch(...){return 2;}
+}
 API dot_consent(unsigned action) noexcept{
  DWORD value=0,n=sizeof value;
  if(action<2){
  armed=0;
  if(RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"ChatGPTMicrophone",REG_DWORD,&action,n)!=ERROR_SUCCESS)return 2;
  if(!action&&controller){
+ inCall=false;
  controller->Close();controller.Reset();web.Reset();target.clear();bound.clear();
  ShowWindow(frame,SW_HIDE);finish(9);
  }
@@ -115,7 +149,7 @@ static void setup(){
  EventRegistrationToken t{};
  auto nav=Callback<ICoreWebView2NavigationStartingEventHandler>([](auto*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{
  LPWSTR p=nullptr;e->get_Uri(&p);bool ok=p&&allowed(p);CoTaskMemFree(p);
- armed=0;if(job)finish(9);return e->put_Cancel(!ok);
+ armed=0;guarded=true;if(job)finish(9);return e->put_Cancel(!ok);
  });
  auto pop=Callback<ICoreWebView2NewWindowRequestedEventHandler>([](auto*,ICoreWebView2NewWindowRequestedEventArgs* e)->HRESULT{return e->put_Handled(TRUE);});
  auto perm=Callback<ICoreWebView2PermissionRequestedEventHandler>([](auto*,ICoreWebView2PermissionRequestedEventArgs* e)->HRESULT{
@@ -151,7 +185,7 @@ API dot_open() noexcept{
  auto ready=Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>([](HRESULT hr,ICoreWebView2Controller* c)->HRESULT{
  initializing=false;
  if(FAILED(hr)||!c||FAILED(c->get_CoreWebView2(&web))){finish(9);return S_OK;}
- controller=c;setup();return S_OK;});
+ controller=c;setup();visibility(!IsWindowVisible(frame));return S_OK;});
  if(FAILED(env->CreateCoreWebView2Controller(frame,ready.Get()))){initializing=false;finish(9);}
  return S_OK;});
  initializing=SUCCEEDED(CreateCoreWebView2EnvironmentWithOptions(nullptr,(wstring(path)+L"\\DottyBlood\\WebView2").c_str(),nullptr,init.Get()));return initializing;
@@ -165,18 +199,22 @@ static void parse(const wchar_t* raw){
  if(job==1){
  auto id=wstring(v.GetString());
  if(id.size()<8||id.size()>512||id.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-")!=wstring::npos)throw 1;
- target=id;bound=source();answerId.clear();finish(1);return;
+ target=id;bound=source();inCall=false;answerId.clear();finish(1);return;
  }
  if(job==5){finish(v.GetBoolean()?5:6);return;}
  auto r=v.GetObject();
  if(job==2){
  if(!r.GetNamedBoolean(L"connected",false))throw 1;
+ inCall=r.HasKey(L"callActive")&&r.GetNamedValue(L"callActive").ValueType()==JsonValueType::Boolean&&r.GetNamedBoolean(L"callActive");
+ bool protect=r.GetNamedBoolean(L"busy",true)||r.GetNamedBoolean(L"draftPresent",true)||
+ r.GetNamedBoolean(L"attachmentsPresent",true)||!r.HasKey(L"callActive")||r.GetNamedValue(L"callActive").ValueType()!=JsonValueType::Boolean||r.GetNamedBoolean(L"callActive");
+ bool changed=guarded!=protect;guarded=protect;
  resultText.clear();answerId.clear();
  if(r.GetNamedValue(L"latestAssistant").ValueType()==JsonValueType::Object){
  auto a=r.GetNamedObject(L"latestAssistant");
  answerId=utf(a.GetNamedString(L"id"));resultText=utf(a.GetNamedString(L"text"));
  }
- finish(r.GetNamedBoolean(L"busy",false)?7:2);
+ finish(r.GetNamedBoolean(L"busy",false)?7:2);if(changed)visibility(hidden);
  }else if(job==3){
  resultText.clear();auto list=r.GetNamedArray(L"messages");
  for(auto const& item:list){
@@ -196,7 +234,7 @@ static void replace_token(wstring& code,const wchar_t* token,wstring const& valu
 API dot_request(unsigned op,const char* p,size_t n) noexcept{
  try{
  auto page=source();
- if(!web||job||eventCode||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
+ if(!web||((job||eventCode)&&op!=8)||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
  if(op==7){
  ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);
  return SUCCEEDED(web->ExecuteScript(L"(()=>{const r=document.querySelectorAll('main.thread-pane');if(r.length!==1)return;const a=[...r[0].querySelectorAll('button:enabled')].filter(e=>e.getClientRects().length&&/^(Datei anhängen|Dateien hinzufügen|Attach files|Attach file|Add files)$/i.test((e.getAttribute('aria-label')||e.title||'').trim()));if(a.length===1)a[0].focus()})()",nullptr));
@@ -204,6 +242,10 @@ API dot_request(unsigned op,const char* p,size_t n) noexcept{
  if(op==6){
  if(dot_consent(2)!=1)return 0;
  armed=GetTickCount64()+15000;ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);return 1;
+ }
+ if(op==8){
+    wstring stop=js_stop;replace_token(stop,L"\"DOTTY_ID\"",target);
+    return SUCCEEDED(web->ExecuteScript(stop.c_str(),nullptr));
  }
  if(op<1||op>5||n>120000)return 0;
  wstring code=op==1?js_bind:op==2?js_status:op==3?js_history:op==4?js_send:js_read;
