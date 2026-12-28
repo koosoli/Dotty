@@ -18,7 +18,7 @@ function messageFor(result,okDefault){if(result&&typeof result.message==='string
 function status(node,text){node.textContent=text||'';}
 let historyReturn='chat';function openHistory(){historyReturn=panel==='reply'?'reply':'chat';switchPanel('history');}function openFromMascot(){const target=window.DottyNavigation.targetForClick(panel,!!(s?.newReplyPending||s?.unread),!!s?.reply);switchPanel(target);}function switchPanel(name){if(!['none','chat','reply','peek','history','brain','settings','coding'].includes(name))return;api.panel(name);}
 function loadBrain(){brainLoaded=true;const target=lang;api.brainState().then(b=>{if(panel!=='brain'||lang!==target)return;presets=b?.presets||{};$('brain-preset').replaceChildren();const custom=document.createElement('option');custom.value='';custom.textContent=t('custom');$('brain-preset').append(custom);for(const[id,p]of Object.entries(presets)){const option=document.createElement('option');option.value=id;option.textContent=p.name;$('brain-preset').append(option);}$('brain-text').value=b?.text||'';status($('brain-feedback'),'');}).catch(()=>status($('brain-feedback'),t('failed')));}
-Object.assign(words.en,{shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoice:'Start/end call',shortcutNote:'Use Control/Alt/Shift + a letter or F-key. Clear a field to disable it.',shortcutConflict:'Unavailable shortcut: ',shortcutOK:'Shortcuts ready.'});Object.assign(words.de,{shortcutTitle:'Tastenkürzel',shortcutChat:'Chat öffnen',shortcutVoice:'Anruf starten/beenden',shortcutNote:'Strg/Alt/Umschalt + Buchstabe oder F-Taste. Leeres Feld deaktiviert das Kürzel.',shortcutConflict:'Kürzel nicht verfügbar: ',shortcutOK:'Tastenkürzel aktiv.'});
+Object.assign(words.en,{selectionHelp:'Explain selected reply text',shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoice:'Start/end call',shortcutNote:'Use Control/Alt/Shift + a letter or F-key. Clear a field to disable it.',shortcutConflict:'Unavailable shortcut: ',shortcutOK:'Shortcuts ready.'});Object.assign(words.de,{selectionHelp:'Markierten Antworttext erklären',shortcutTitle:'Tastenkürzel',shortcutChat:'Chat öffnen',shortcutVoice:'Anruf starten/beenden',shortcutNote:'Strg/Alt/Umschalt + Buchstabe oder F-Taste. Leeres Feld deaktiviert das Kürzel.',shortcutConflict:'Kürzel nicht verfügbar: ',shortcutOK:'Tastenkürzel aktiv.'});
 function showShortcutStatus(){const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));$('shortcut-status').textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');}
 function updateAvatarGallery(){const choice=$('settings-form').elements.avatarStyle.value;document.querySelectorAll('[data-avatar-choice]').forEach(card=>{card.setAttribute('aria-pressed',String(card.dataset.avatarChoice===choice));});}
 const voiceFields=$('settings-form').elements;
@@ -97,6 +97,7 @@ function updateUI(data){
  if(!data)return;
  replyAudio(data);
  const oldPanel=panel,oldLang=lang;
+ if(pngView.open&&(oldPanel!==data.panel||s?.replySequence!==data.replySequence))pngView.close();
  s=data;$('app-version').textContent=typeof data.appVersion==='string'&&data.appVersion?'v'+data.appVersion.replace(/^v/i,''):'';lang=currentLanguage();panel=['none','chat','reply','peek','history','brain','settings','coding'].includes(data.panel)?data.panel:'none';
  const p=s.preferences||{};document.body.dataset.bubbleTone=p.bubbleTone==='light'||p.bubbleTone==='dark'?p.bubbleTone:(data.systemDark===false?'light':'dark');document.body.style.setProperty('--mascot-scale',String(Math.max(.5,Math.min(1.5,(Number(p.size)||75)/100))));
  if(oldLang!==lang||!document.body.dataset.translated){translate();document.body.dataset.translated='true';}
@@ -159,10 +160,50 @@ function updateUI(data){
  $('coding-empty').hidden=log.length>0;queueBubbleFit();
 }
 function formatSize(bytes){const n=Number(bytes);if(!Number.isFinite(n))return '';return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';}
-function renderAttachments(force=false){const sig=JSON.stringify(attachments);if(!force&&sig===attachmentSignature)return;attachmentSignature=sig;for(const id of ['chat-attachments','reply-attachments']){const el=$(id);el.replaceChildren();el.hidden=attachments.length===0;for(const file of attachments){const chip=document.createElement('div');chip.className='file-chip';const name=document.createElement('strong');name.textContent=file.name;name.title=file.name;const size=document.createElement('small');size.textContent=formatSize(file.size);const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title=t('remove');remove.setAttribute('aria-label',t('remove')+': '+file.name);remove.onclick=async()=>{try{const next=await api.removeAttachment(file.id);if(Array.isArray(next))attachments=next;renderAttachments();refreshSend();}catch(e){status($(panel==='reply'?'reply-feedback':'chat-feedback'),e?.message||t('failed'));}};chip.append(name,size,remove);el.append(chip);}}}
+const pngView=$('png-view'),pngImage=$('png-image');
+$('png-close').onclick=()=>pngView.close();
+pngView.onclose=()=>{pngImage.removeAttribute('src');pngImage.classList.remove('zoom');};
+api.onReplyPreview(url=>{
+ if(pngView.open||!['reply','peek'].includes(panel))return;
+ pngImage.src=url;pngImage.alt=lang==='de'?'Antwortbild':'Reply image';pngView.showModal();
+});
+pngImage.onclick=()=>pngImage.classList.toggle('zoom');
+function addPreview(chip,file){
+ if(!/\.png$/i.test(file.name)||file.size>12000000)return;
+ const button=document.createElement('button');button.type='button';button.textContent='PNG';
+ button.title=lang==='de'?'Vorschau':'Preview';
+ button.onclick=async()=>{
+   button.disabled=true;
+   try{
+     const url=await api.pngPreview(file.id);
+     if(!chip.isConnected||!chip.offsetWidth)return;
+     if(!url){button.textContent='!';return;}
+     pngImage.src=url;pngImage.alt=file.name;pngView.showModal();
+   }finally{button.disabled=false;}
+ };
+ chip.append(button);
+}
+function renderAttachments(force=false){const sig=JSON.stringify(attachments);if(!force&&sig===attachmentSignature)return;attachmentSignature=sig;for(const id of ['chat-attachments','reply-attachments']){const el=$(id);el.replaceChildren();el.hidden=attachments.length===0;for(const file of attachments){const chip=document.createElement('div');chip.className='file-chip';const name=document.createElement('strong');name.textContent=file.name;name.title=file.name;const size=document.createElement('small');size.textContent=formatSize(file.size);const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title=t('remove');remove.setAttribute('aria-label',t('remove')+': '+file.name);remove.onclick=async()=>{try{const next=await api.removeAttachment(file.id);if(Array.isArray(next))attachments=next;renderAttachments();refreshSend();}catch(e){status($(panel==='reply'?'reply-feedback':'chat-feedback'),e?.message||t('failed'));}};chip.append(name,size);addPreview(chip,file);chip.append(remove);el.append(chip);}}}
 function refreshSend(){for(const mode of ['chat','reply'])$('send-'+mode).disabled=pending||(!$(mode+'-input').value.trim()&&!attachments.length);$('send-code').disabled=pending||!folderPath||!$('code-input').value.trim();}
 async function attach(){try{const list=await api.chooseAttachments();if(Array.isArray(list))attachments=list;renderAttachments();refreshSend();}catch(e){status($(panel==='reply'?'reply-feedback':'chat-feedback'),e?.message||t('failed'));}}
 async function send(mode){const id=mode==='coding'?'code':mode;const input=$(id+'-input'),feedback=$(mode==='coding'?'coding-feedback':id+'-feedback');const value=input.value.trim();if((!value&&(mode==='coding'||!attachments.length))||pending)return;if(mode==='coding'&&!folderPath){status(feedback,t('chooseProject'));return;}pending=true;status(feedback,t('pending'));refreshSend();try{const result=await api.sendText(value,mode==='coding'?'coding':'chat');if(result?.ok){if(input.value.trim()===value)input.value='';if(mode!=='coding'){attachments=[];renderAttachments();}status(feedback,messageFor(result,'sent'));}else if(result?.submitted){if(input.value.trim()===value)input.value='';status(feedback,messageFor(result,'failed'));}else status(feedback,messageFor(result,'failed'));}catch(e){status(feedback,e?.message||t('failed'));}finally{pending=false;refreshSend();}}
+function explainSelection(key){
+ if(!key||key!==s?.preferences?.selectionHelp||!['reply','peek'].includes(panel)||pending||s?.calling||attachments.length)return false;
+ const selection=window.getSelection(),source=$(panel==='reply'?'reply':'peek-text');
+ if(!selection||selection.rangeCount!==1||!source.contains(selection.anchorNode)||!source.contains(selection.focusNode))return false;
+ const text=selection.toString().trim();
+ const field=$('reply-input');
+ if(!text||text.length>1600||field.value||$('chat-input').value)return false;
+ field.value=(lang==='de'?'Bitte erkläre diesen Ausschnitt:\n':'Please explain this excerpt:\n')+text;
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+ if(panel==='peek')switchPanel('reply');
+ else field.focus({preventScroll:true});
+ return true;
+}
+document.addEventListener('keydown',event=>{
+ if(event.isTrusted&&!event.repeat&&!event.isComposing&&event.ctrlKey&&event.shiftKey&&!event.altKey&&!event.metaKey&&
+    explainSelection(event.key.toUpperCase()))event.preventDefault();
+});
 function connectForm(form,mode){form.onsubmit=e=>{e.preventDefault();send(mode);};const input=$(mode==='coding'?'code-input':mode+'-input');input.oninput=refreshSend;input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(mode);}};}
 connectForm($('chat-form'),'chat');connectForm($('reply-form'),'reply');connectForm($('code-form'),'coding');
 $('chat-history').onclick=openHistory;$('reply-history').onclick=openHistory;$('history-back').onclick=()=>switchPanel(historyReturn);$('history-full').onclick=()=>api.openFullChat();$('sleep-now').onclick=()=>api.sleepNow?.();$('latest-reply').onclick=()=>{focusReply=true;switchPanel('reply');};$('peek-expand').onclick=()=>{focusReply=true;switchPanel('reply');};$('peek-dismiss').onclick=()=>switchPanel('none');$('peek-listen').onclick=()=>api.readAloud();for(const mode of ['chat','reply']){
@@ -219,6 +260,6 @@ function resizeHandler(node,action='resizePanel'){let last=null;
 }
 resizeHandler($('resize-grip'));resizeHandler($('avatar-resize-grip'),'resizeAvatar');
 $('mascot').oncontextmenu=e=>{e.preventDefault();api.menu();};dragHandler($('mascot'),openFromMascot);dragHandler($('drag-handle'),null);$('mascot').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFromMascot();}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel!=='none'){e.preventDefault();switchPanel('none');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pngView.open&&panel!=='none'){e.preventDefault();switchPanel('none');}});
 let lastPanelActivity=0;for(const event of ['pointerdown','keydown','input','wheel','pointerenter'])$('panel').addEventListener(event,()=>{const now=Date.now();if(now-lastPanelActivity>200||document.body.dataset.fading==='true'){lastPanelActivity=now;api.panelActivity?.();}},{passive:true});
 window.addEventListener('resize',queueBubbleFit);document.fonts?.ready?.then(queueBubbleFit).catch(()=>{});$('greeting').onclick=()=>{if(s?.newReplyPending||s?.unread)switchPanel('reply');};$('greeting').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&(s?.newReplyPending||s?.unread)){e.preventDefault();switchPanel('reply');}};$('reply').addEventListener('pointerdown',()=>api.markRead?.());$('peek-text').addEventListener('pointerdown',()=>api.markRead?.());api.onState(updateUI);api.state().then(updateUI).catch(()=>{});

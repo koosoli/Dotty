@@ -187,3 +187,20 @@ Right-click Dotty and open **Local files**. The default working directory is Dot
 - Files receive unique names. Dotty publishes a completed file via a hard link, then removes its temporary name. Use a local filesystem supporting hard links. Linked workspace paths and network shares are unsupported. Existing files are not overwritten.
 
 Development checks use an isolated profile with --smoke --check-panels --check-outputs --check-local-runner. These checks create synthetic cards, render an in-memory PDF and PNG, and run only fixed parser fixtures. No live Dot request is required.
+
+### Local motion and media (dev.5)
+
+Request a single fenced block from Dot using the following format. The app never modifies Dot instructions on its own.
+
+```dotty-film
+{"v":1,"title":"Paths","duration":4,"tracks":[{"shape":"circle","label":"A","keys":[[0,0,90],[2,50,10],[4,100,90]]},{"shape":"square","label":"B","keys":[[0,100,75],[4,0,75]]}]}
+```
+
+Play or pause and scrub inside the reply. Nothing plays automatically. Each key is [seconds, horizontal percent, vertical percent], measured from the top left. The fixed renderer interpolates straight lines. Duration is 1–20 seconds. Supply 1–4 circles, squares or triangles, each with 2–24 increasing keys starting at zero and ending at the duration. The title limit is 64 characters and track labels use at most 20. The 560 × 300 canvas draws at most 25 frames per second of playback. Local files → Film frame as PNG asks before saving the sampled frame. There is no audio, video encoding, generated code or background renderer. Bloodshot is not invoked. Its project renderer accepts media sources and file paths. A trusted adapter with tested confinement, limits and cancellation is still needed.
+
+- Click **PNG** beside a chosen local attachment to preview it, then click the image to toggle zoom. The preview checks the attachment ID, identity, size and modification time and reads no other files. Use the existing local PNG copy tool for saving. Attachment submission remains an explicit send action.
+- Local files → Preview reply image operates only on a single already loaded image in the latest visible assistant message on the selected Dot route. It reads rendered pixels on request with no extra download. Canvas security restrictions, ambiguous content or unsupported markup require the original chat. Verified against fixtures only.
+- Local files → Pin reply asks before saving. Private pins displays one text entry at a time, with next and confirmed delete. Up to 12 unique replies are encrypted with Electron safeStorage in the current user profile. The last deletion removes the board file. This is device-local profile storage. Other processes with the same OS privileges may still access it. Do not store secrets.
+- In Settings → Keyboard shortcuts, enable Ctrl+Shift+E or Ctrl+Shift+Q to prepare a question about a selection in a reply. The default is off. Select up to 1600 characters **inside the Dotty reply**, use the shortcut, and review the new draft before sending. Existing drafts or attachments block this operation. There is no global selection monitoring or clipboard access.
+
+Include --check-extras alongside the previous isolated smoke flags to test a temporary encrypted pin, a generated PNG attachment, selection handling and motion playback. Never point smoke tests at an active personal profile.

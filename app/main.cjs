@@ -137,6 +137,28 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  async function chooseFolder(){const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose project folder','Projektordner auswählen'),properties:['openDirectory']});if(r.canceled||r.filePaths.length!==1)return null;if(folder!==r.filePaths[0])undo.clear();folder=r.filePaths[0];publish();return folder;}
  function attachmentList(){return attachments.map(({id,name,size})=>({id,name,size}));}
  async function chooseAttachments(){if(sending)return attachmentList();const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose files to attach','Dateien anhängen'),properties:['openFile','multiSelections']});if(r.canceled)return attachmentList();const next=[...attachments],existing=new Set(next.map(f=>f.name.toLowerCase()));for(const file of r.filePaths){const stat=fs.statSync(file);if(!stat.isFile())throw Error(tr('Only normal files can be attached.','Nur normale Dateien können angehängt werden.'));const name=path.basename(file);if(next.some(f=>f.path===file))continue;if(existing.has(name.toLowerCase()))throw Error(tr('Duplicate filenames are not supported in mini upload.','Doppelte Dateinamen werden im Mini-Upload nicht unterstützt.'));const image=/\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(name),max=(image?20:512)*1024*1024;if(stat.size>max)throw Error(tr('File too large for this attachment type: ','Datei zu groß für diesen Anhangstyp: ')+name);if(next.length>=20)throw Error(tr('Maximum 20 files.','Maximal 20 Dateien.'));next.push({id:crypto.randomBytes(12).toString('hex'),path:file,name,size:stat.size,mtime:stat.mtimeMs});existing.add(name.toLowerCase());}attachments=next;publish();return attachmentList();}
+ let previewBusy=false;
+ ipcMain.handle('dotty:png-preview',async(e,id)=>{
+   if(!own(e,avatar)||!['chat','reply'].includes(panel)||previewBusy||sending)return null;
+   const file=attachments.find(item=>item.id===id);
+   if(!file||file.size>12000000||!/\.png$/i.test(file.name)||/^[/\\]{2}/.test(file.path))return null;
+   previewBusy=true;
+   try{
+     const stat=await fs.promises.lstat(file.path);
+     if(!stat.isFile()||stat.size!==file.size||stat.mtimeMs!==file.mtime||
+        await fs.promises.realpath(file.path)!==file.path)return null;
+     const handle=await fs.promises.open(file.path,'r');
+     try{
+       const actual=await handle.stat();
+       if(actual.ino!==stat.ino||actual.dev!==stat.dev||actual.size!==stat.size)return null;
+       const bytes=Buffer.alloc(stat.size);
+       if((await handle.read(bytes,0,bytes.length,0)).bytesRead!==bytes.length||
+          !attachments.includes(file)||sending)return null;
+       const png=outputs.pngCopy(nativeImage,bytes);
+       return png.length<=6000000?'data:image/png;base64,'+png.toString('base64'):null;
+     }finally{await handle.close();}
+   }catch{return null;}finally{previewBusy=false;}
+ });
  function removeAttachment(id){if(!sending&&typeof id==='string')attachments=attachments.filter(f=>f.id!==id);publish();return attachmentList();}
  async function uploadSelected(list){const {prepareAttachmentScript,attachmentStatusScript,clearAttachmentMarkerScript}=require('./attachment-bridge.cjs');const meta=list.map(({name,size})=>({name,size})),marker=crypto.randomBytes(12).toString('hex');let touched=false,debugAttached=false,verified=false;const wc=chat.webContents;try{for(const f of list){const stat=fs.statSync(f.path);if(!stat.isFile()||stat.size!==f.size||stat.mtimeMs!==f.mtime)throw Error(tr('A selected file changed; choose it again.','Eine Datei wurde verändert; bitte erneut auswählen.'));}if(!sameTarget()||wc.isLoading())throw Error(tr('Personal Dot not ready.','Persönlicher Dot nicht bereit.'));const prep=await wc.executeJavaScript(prepareAttachmentScript(prefs.url,meta,marker),true);if(!prep?.ok||typeof prep.selector!=='string')return{ok:false,touched:false,reason:prep?.reason||'attachment-input-unavailable'};if(wc.debugger.isAttached())return{ok:false,touched:false,reason:'debugger-in-use'};wc.debugger.attach('1.3');debugAttached=true;const doc=await wc.debugger.sendCommand('DOM.getDocument',{depth:1});const result=await wc.debugger.sendCommand('DOM.querySelectorAll',{nodeId:doc.root.nodeId,selector:prep.selector});if(result.nodeIds?.length!==1||!sameTarget())return{ok:false,touched:false,reason:'attachment-input-ambiguous'};touched=true;await wc.debugger.sendCommand('DOM.setFileInputFiles',{nodeId:result.nodeIds[0],files:list.map(f=>f.path)});wc.debugger.detach();debugAttached=false;const until=Date.now()+45000;for(;;){if(!sameTarget())return{ok:false,touched:true,reason:'target-changed'};const status=await wc.executeJavaScript(attachmentStatusScript(prefs.url,meta,marker),false);if(status?.ready){verified=true;return{ok:true,touched:true,meta,marker};}if(['not-attachment-target','attachment-target-changed','unexpected-attachments','attachment-upload-error','response-in-progress'].includes(status?.reason)||Date.now()>until)return{ok:false,touched:true,reason:status?.reason||'attachment-unconfirmed'};await new Promise(r=>setTimeout(r,700));}}catch(e){return{ok:false,touched,reason:e?.message||'attachment-failed'};}finally{if(debugAttached&&wc.debugger.isAttached())wc.debugger.detach();if(!verified&&!wc.isDestroyed()&&sameTarget()){try{await wc.executeJavaScript(clearAttachmentMarkerScript(prefs.url,marker),false);}catch{}}}}
  async function sendText(raw,mode='chat'){const text=typeof raw==='string'?raw.trim().slice(0,8000):'',selected=mode==='chat'?[...attachments]:[];if(attachmentReview)return{ok:false,message:tr('Review or discard the unfinished attachments in the full chat first.','Bitte prüfe oder verwerfe die offenen Anhänge im ganzen Chat.')};if((!text&&!selected.length)||sending)return{ok:false,message:tr('Enter a message or attach a file first.','Schreibe zuerst eine Nachricht oder hänge eine Datei an.')};if(mode==='coding'&&!folder)return{ok:false,message:tr('Choose a project folder first.','Wähle zuerst einen Projektordner.')};if(!isPersonalDotUrl(prefs.url))return{ok:false,message:tr('Connect your personal Dot via Open full chat first.','Verbinde zuerst deinen Dot über „Ganzer Chat“.')};if(!alive(chat)){createChat();return{ok:false,message:tr('Connecting. Try again when ready.','Verbindung wird aufgebaut. Versuche es gleich erneut.')};}if(!sameTarget()||chat.webContents.isLoading())return{ok:false,message:tr('Your personal Dot is not ready. Open full chat to verify the connection.','Der persönliche Dot ist noch nicht bereit. Öffne den ganzen Chat zur Prüfung.')};
@@ -271,6 +293,20 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
   }catch{if(connected){connected=false;ready=false;publish();}}finally{polling=false;}}
  const outputs=require('./outputs.cjs');
  let exporting=false;
+ async function viewReplyImage(){
+   if(!sameTarget()||busy||!prefs.showText||replyDemo||replyHint||!['reply','peek'].includes(panel)||!lastSeen||activeBubbleId!==lastSeen)return;
+   const id=lastSeen,target=prefs.url,wc=chat.webContents;
+   try{
+     const code=require('./reply-image.cjs').script(target,id);
+     const url=await wc.executeJavaScriptInIsolatedWorld(1033,[{code}]);
+     if(!sameTarget()||target!==prefs.url||lastSeen!==id||activeBubbleId!==id||!prefs.showText||
+         !['reply','peek'].includes(panel)||!alive(avatar))return;
+     if(typeof url!=='string'||!url.startsWith('data:image/png;base64,')||url.length>8000000)throw Error('image');
+     avatar.webContents.send('dotty:reply-preview',url);
+   }catch{
+     if(alive(avatar))await protectedDialog(dialog.showMessageBox,avatar,{message:tr('View this image in the original chat.','Bild im Original-Chat öffnen.')});
+   }
+ }
  async function exportAction(kind){
    if(exporting||!alive(avatar))return;
    exporting=true;
@@ -292,6 +328,14 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        return;
      }
      const raw=replyText;
+     let frame=null;
+     if(kind==='frame'){
+       if(!['peek','reply'].includes(panel)||!raw||!prefs.showText||replyDemo||replyHint)return;
+       const png=await avatar.webContents.executeJavaScript(
+         "document.querySelector('.panel-body:not([hidden]) .local-film canvas')?.toDataURL('image/png')");
+       if(typeof png!=='string'||!png.startsWith('data:image/png;base64,')||png.length>1500000)return;
+       frame=Buffer.from(png.slice(22),'base64');
+     }
      let file='';
      if(kind==='png'){
        const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
@@ -301,15 +345,16 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        file=pick.filePaths[0];
      }else if(!raw||!prefs.showText||replyDemo||replyHint)return;
      const target=outputs.destination(downloads,root);
-     const source=file||outputs.documentText(raw).slice(0,180).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu,' ');
+     const source=frame?tr('Current frame','Aktuelles Bild'):file||outputs.documentText(raw).slice(0,180).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu,' ');
      const answer=await protectedDialog(dialog.showMessageBox,avatar,{
        type:'question',title:'Dotty',message:tr('Save a local copy?','Lokale Kopie speichern?'),
-       detail:source+'\n\n'+kind.toUpperCase()+' → '+target,
+       detail:source+'\n\n'+(frame?'PNG':kind.toUpperCase())+' → '+target,
        buttons:[tr('Save','Speichern'),tr('Cancel','Abbrechen')],defaultId:1,cancelId:1});
      if(answer.response!==0)return;
      if(!file&&(raw!==replyText||!prefs.showText||replyHint||replyDemo))throw Error('changed');
      let bytes;
-     if(file){
+     if(frame)bytes=outputs.pngCopy(nativeImage,frame);
+     else if(file){
        if(!/\.png$/i.test(file)||/^[/\\]{2}/.test(file)||file.slice(2).includes(':'))throw Error('path');
        const stat=await fs.promises.lstat(file);
        if(!stat.isFile()||stat.size>12000000||await fs.promises.realpath(file)!==file)throw Error('size');
@@ -322,20 +367,67 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
      else if(kind==='csv')bytes=outputs.csv(raw);
      else bytes=Buffer.from(outputs.documentText(raw));
-     const saved=await outputs.store(downloads,root,kind,bytes);
+     const saved=await outputs.store(downloads,root,frame?'png':kind,bytes);
      shell.showItemInFolder(saved);
    }catch{
      await protectedDialog(dialog.showMessageBox,avatar,{type:'warning',title:'Dotty',
        message:tr('Check the file and output folder.','Datei und Ausgabeordner prüfen.')});
    }finally{exporting=false;}
  }
+ let pinsBusy=false;
+ async function pinAction(add){
+   if(pinsBusy||!alive(avatar))return;
+   pinsBusy=true;
+   const board=require('./pins.cjs').createBoard(app.getPath('userData'),require('electron').safeStorage);
+   const ask=(message,detail,options)=>protectedDialog(dialog.showMessageBox,avatar,{
+     title:tr('Private pins','Private Pinnwand'),message,detail,
+     type:'question',buttons:options,noLink:true,cancelId:0,defaultId:0});
+   const close=tr('Close','Schließen');
+   try{
+     if(add){
+       const text=replyText;
+       if(!prefs.showText||!text||replyDemo||replyHint)return;
+       const decision=await ask(tr('Save this reply encrypted on this PC?','Antwort verschlüsselt auf diesem PC speichern?'),
+         text.slice(0,240),[close,tr('Pin','Anheften')]);
+       if(decision.response!==1||text!==replyText||!prefs.showText)return;
+       await board.add(text);
+     }
+     let index=0;
+     while(alive(avatar)){
+       const items=await board.list();
+       if(!items.length){
+         if(!add)await ask(tr('No pins','Keine Einträge'),'',[close]);
+         break;
+       }
+       index%=items.length;
+       const text=items[index];
+       const controls=[close,tr('Delete…','Löschen…')];
+       if(items.length>1)controls.push(tr('Next','Weiter'));
+       const r=await ask((index+1)+' / '+items.length,text,controls);
+       if(r.response===0)break;
+       if(r.response===1){
+         const confirm=await ask(tr('Remove this pin?','Eintrag entfernen?'),text.slice(0,120),[close,tr('Delete','Löschen')]);
+         if(confirm.response===1)await board.remove(index,text);
+       }else index++;
+     }
+   }catch(e){
+     await ask(e.message==='full'?tr('12 pins. Delete one first.','12 Einträge. Erst einen löschen.'):
+       tr('Encrypted pins unavailable.','Verschlüsselte Pinnwand nicht verfügbar.'),'',[close]);
+   }finally{pinsBusy=false;}
+ }
  function outputMenu(){
    const available=!!replyText&&prefs.showText&&!replyDemo&&!replyHint;
    const entry=(kind,en,de,enabled=true)=>({label:tr(en,de),enabled,click:()=>exportAction(kind)});
    return {label:tr('Local files','Lokale Dateien'),submenu:[
+     {label:tr('Pin reply…','Antwort anheften…'),enabled:available,click:()=>pinAction(true)},
+     {label:tr('Private pins…','Private Pinnwand…'),click:()=>pinAction(false)},
+     {type:'separator'},
      entry('pdf','Reply as PDF','Antwort als PDF',available),
      entry('txt','Reply as text','Antwort als Text',available),
      entry('csv','Table as CSV','Tabelle als CSV',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
+     {label:tr('Preview reply image','Antwortbild anzeigen'),enabled:available&&!!lastSeen&&activeBubbleId===lastSeen&&['reply','peek'].includes(panel),click:viewReplyImage},
+     entry('frame','Film frame as PNG','Filmbild als PNG',available&&['peek','reply'].includes(panel)&&
+       require('./film.js').valid(require('./protocol.js').parse(replyText,'film')?.item)),
      entry('png','PNG copy · max 1280 px wide','PNG-Kopie · max. 1280 px breit'),
      {type:'separator'},entry('choose','Choose workspace…','Arbeitsordner wählen…'),
      entry('reset','Use Downloads/Dotty','Downloads/Dotty verwenden',!!prefs.outputRoot)
@@ -445,6 +537,51 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      const reduced=nativeImage.createFromBuffer(outputs.pngCopy(nativeImage,img.toPNG())).getSize();
      if(reduced.width!==1280||reduced.height!==16)throw Error('PNG failed');
      console.log('DOTTY_SMOKE five cards, PDF bytes',pdf.length,'PNG',reduced.width,reduced.height);
+   }
+   if(process.argv.includes('--check-extras')){
+     const temp=fs.mkdtempSync(path.join(app.getPath('temp'),'dotty-qa-'));
+     const board=require('./pins.cjs').createBoard(temp,require('electron').safeStorage);
+     const sentinel='synthetic pin '+crypto.randomUUID();
+     await board.add(sentinel);
+     if(fs.readFileSync(path.join(temp,'dotty-pins-v1.bin')).includes(sentinel)||
+       (await board.list())[0]!==sentinel)throw Error('Pin protection failed');
+     await board.remove(0,sentinel);
+     const png=path.join(temp,'sample.png');
+     fs.writeFileSync(png,nativeImage.createFromBitmap(Buffer.alloc(128*128*4,255),{width:128,height:128}).toPNG(),{flag:'wx'});
+     const stat=fs.statSync(png);
+     attachments=[{id:'fixture',path:png,name:'sample.png',size:stat.size,mtime:stat.mtimeMs}];
+     await check('reply',`((async()=>{
+       if(await api.pngPreview('wrong')!==null)return false;
+       const button=document.querySelector('#reply-attachments button');
+       if(!button||button.textContent!=='PNG')return false;
+       await button.onclick();await pngImage.decode();
+       const ok=pngView.open&&pngImage.naturalWidth===128;
+       pngView.close();return ok;
+     })())`);
+     attachments=[];publish();fs.unlinkSync(png);fs.rmdirSync(temp);
+     const film=['```dotty-film',JSON.stringify({v:1,title:'Demo',duration:2,
+       tracks:[{label:'Test',shape:'circle',keys:[[0,0,0],[2,100,100]]}]}),'```'].join('\n');
+     await check('reply',`((async()=>{
+       const target=document.getElementById('reply');
+       const input=document.getElementById('reply-input');
+       target.textContent='selected sample';
+       const selection=window.getSelection();selection.selectAllChildren(target);
+       s.preferences.selectionHelp='E';input.value='existing';
+       if(explainSelection('E')||input.value!=='existing')return false;
+       input.value='';selection.selectAllChildren(target);
+       if(!explainSelection('E')||!input.value.includes('selected sample'))return false;
+       input.value='';selection.removeAllRanges();
+       dottyProtocol.render(target,${JSON.stringify(film)});
+       const btn=target.querySelector('button'),slider=target.querySelector('input');
+       if(!btn||!slider)return false;
+       slider.value='1';slider.dispatchEvent(new Event('input'));btn.click();
+       await new Promise(r=>setTimeout(r,180));btn.click();
+       return slider.valueAsNumber>1&&btn.textContent==='Play';
+     })())`);
+     const frameURL=await avatar.webContents.executeJavaScript("document.querySelector('.panel-body:not([hidden]) .local-film canvas')?.toDataURL('image/png')");
+     const frameCopy=outputs.pngCopy(nativeImage,Buffer.from(frameURL.slice(22),'base64'));
+     if(nativeImage.createFromBuffer(frameCopy).getSize().width!==560)throw Error('Frame export failed');
+     console.log('DOTTY_SMOKE encrypted pins, attachment preview, selection guard and film OK');
    }
    if(process.argv.includes('--check-local-runner')){
      const testDir=fs.mkdtempSync(path.join(app.getPath('temp'),'dotty-isolated-'));

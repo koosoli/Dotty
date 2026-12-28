@@ -15,6 +15,14 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] 0.13.0-rc.1 published as a Windows prerelease: 75 tests, two portable starts, real mini-chat send/reply and history after a restart. Keep 0.12.2 as rollback; live calling and real choice cards still need tests.
 - [ ] Verify on Windows with rollback before updating any installation.
 
+## 0.13.0-dev.5 scope
+
+- [x] Bounded local 2D motion tracks with play, pause, scrub and PNG frame extraction. Explicit playback only.
+- [x] Exercise encrypted pins, deletion, selected local PNG preview and selection-to-draft conflict handling with synthetic data.
+- [x] Reject wrong route, stale, hidden, ambiguous or cross-origin-restricted assistant image fixtures.
+- [ ] Verify actual assistant images and user confirmation dialogs. Test physical Windows voice input. Verify keyboard layout choices.
+- [ ] Bloodshot 0.1 project render supports external sources. No invocation until a fixed adapter, restricted output, cancellation and sandbox are verified. 3D, video export, cross-app selection and a persistent desktop pin layout remain open.
+
 ## 0.13.0-dev.4 scope
 
 - [x] Exercise all five v1 interactive card types using a synthetic Electron reply. No implicit network or persistence.

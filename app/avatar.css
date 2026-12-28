@@ -351,3 +351,13 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 .dotty-card output{display:block;color:var(--accent)}
 .dotty-card table{border-collapse:collapse;width:100%;font:inherit}
 .dotty-card td,.dotty-card th{border:1px solid var(--edge);padding:3px;text-align:left}
+
+.local-film canvas{width:100%;height:auto;display:block}
+.local-film input[type=range]{flex:1;min-width:40px}
+.local-film button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--edge)}
+
+#png-view{max-width:90vw;max-height:84vh;padding:6px;background:var(--panel);color:var(--text);border:1px solid var(--edge)}
+#png-view::backdrop{background:#100c1b99}
+#png-view>div{overflow:auto;max-width:80vw;max-height:68vh}
+#png-image{display:block;max-width:100%;cursor:zoom-in}
+#png-image.zoom{max-width:none;cursor:zoom-out}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0-dev.5 (local testing)
+
+- Preview bounded 2D motion tracks with pause, scrubbing and explicit PNG frame export.
+- Add an encrypted private text board with opt-in pinning and deletion.
+- Preview selected local PNGs and request a rendered image from a compatible latest reply.
+- Prepare an explanation draft from explicitly selected text inside Dotty. No automatic sending.
+- Continue using the existing Electron UI. No external Bloodshot launch or video export.
+
 ## 0.13.0-dev.4 (local testing)
 
 - Add five kinds of local interactive cards and keep inputs between peek and reply.

@@ -2,7 +2,7 @@
 // Shared by local renderer and main. A block is data only.
 const dottyProtocol=(()=>{
   function parse(raw,kind){
-    if(typeof raw!=='string'||raw.length>12000||!['patch','visual'].includes(kind))return null;
+    if(typeof raw!=='string'||raw.length>12000||!['patch','visual','film'].includes(kind))return null;
     const lines=raw.split(/\r?\n/);
     const fences=[];
     for(let i=0;i<lines.length;i++)if(/^\s*```/.test(lines[i]))fences.push(i);
@@ -15,7 +15,7 @@ const dottyProtocol=(()=>{
       if(quoted&&c==='\\'){i++;continue;}
       if(c==='"')quoted=!quoted;
       if(quoted)continue;
-      if(c==='['||c==='{'){if(++depth>3)return null;}
+      if(c==='['||c==='{'){if(++depth>(kind==='film'?5:3))return null;}
       if(c===']'||c==='}')depth--;
     }
     try{
@@ -113,7 +113,11 @@ const dottyProtocol=(()=>{
   }
   function render(el,raw,de=false){
     const block=visual(raw);
-    if(!block){el.textContent=raw;return;}
+    if(!block){
+      const movie=parse(raw,'film');
+      if(movie&&typeof dottyFilm!=='undefined'&&dottyFilm.valid(movie.item)&&dottyFilm.render(el,movie,de))return;
+      el.textContent=raw;return;
+    }
     const {item,before,after}=block;
     const figure=document.createElement('figure');
     figure.className='local-chart';
