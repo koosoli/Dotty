@@ -61,16 +61,32 @@ pub fn service(mut s: State) needs { Platform } {
     }
     if op == 10 {
         s.web = Platform.open() == 1
+        if s.web && !s.model.connected && Platform.target(0) == 1 { s.restore = 30 }
         s.status = if s.web { "Persönlichen Dot öffnen, dann verbinden" } else { "WebView2 fehlt" }
+    } else if op == 21 {
+        if !dotty_native_model.protected(s.model) && Platform.target(1) == 1 {
+            s.model = dotty_native_model.reduce(s.model, .Disconnect)
+            s.restore = 0
+            s.pending = false
+            s.reply = ""
+            s.last_id = ""
+            s.history = ""
+            s.reading = Reading { enabled: s.reading.enabled }
+            let _ = Platform.reading(3)
+            s.status = "Getrennt. Abmelden im ChatGPT-Menü."
+        } else { s.status = "Erst Anruf, Entwurf oder Aktion abschließen" }
     } else if op == 11 {
         if s.count > 0 {
             s.voice = if s.voice >= s.count { 0 } else { (s.voice + 1) % s.count }
             s.label = voice_name(s.voice)
+            s.automatic = false
             s.official = false
         }
-    } else if op == 12 {
-        let bytes = std.bytes.of_str(s.reply)
-        if Platform.speak(s.voice, bytes.view_of()) == 0 { s.status = "Keine Stimme oder Antwort" }
+    } else if op == 12 || op == 20 {
+        let bytes = if op == 12 { std.bytes.of_str(s.reply) }
+            else if s.lang == "de" { std.bytes.of_str("Guten Morgen! Wie geht es dir?") }
+            else { std.bytes.of_str("Good morning! How are you?") }
+        if Platform.speak(s.voice, if use_nano(s) { 1 } else { 0 }, bytes.view_of()) == 0 { s.status = "Keine Stimme oder Antwort" }
     } else if op == 13 {
         let saved = Platform.consent(if s.mic { 0 } else { 1 })
         if saved == 2 { s.status = "Speichern fehlgeschlagen" } else { s.mic = saved == 1 }
@@ -103,7 +119,7 @@ pub fn service(mut s: State) needs { Platform } {
             else { std.bytes.of_str("") }
         if Platform.request(op, bytes.view_of()) == 0 {
             s.status = "Dot prüfen oder kurz warten"
-        } else if op == 1 { s.pending = true }
+        } else if op == 1 { s.restore = 0; s.pending = true }
         else if op == 4 {
             s.outgoing = s.draft.clone()
             s.model = dotty_native_model.reduce(s.model, .BeginSend)
@@ -111,14 +127,26 @@ pub fn service(mut s: State) needs { Platform } {
         else if op == 6 { s.status = "Jetzt im Dot Anruf starten (15 s)" }
     }
     if op == 11 || op == 14 || op == 16 {
-        let mode = speech_mode(s.official, s.lang)
+        if s.automatic && op == 16 { select_voice(mut s) }
+        let mode = if s.automatic { if s.lang == "de" { 6 } else { 7 } } else { speech_mode(s.official, s.lang) }
         if Platform.preference(mode, s.voice) != 1 { s.status = "Speichern fehlgeschlagen" }
     }
+    if Platform.neural(1) != 0 { s.status = "Sprachausgabe fehlgeschlagen"; s.repaint = true }
     if !s.tick { return }
     s.tick = false
     let event = Platform.poll()
     if event != 0 { s.pending = false; s.repaint = true }
+    if s.restore > 0 && event != 1 {
+        s.restore -= 1
+        if s.restore > 0 && !s.pending {
+            let none = std.bytes.of_str("")
+            s.pending = Platform.request(9, none.view_of()) == 1
+        }
+        if s.restore == 0 { s.status = "Persönlichen Dot öffnen und verbinden" }
+        return
+    }
     if event == 1 {
+        s.restore = 0
         s.model = dotty_native_model.reduce(s.model, .Connect)
         s.reply = ""
         s.history = ""
@@ -145,7 +173,7 @@ pub fn service(mut s: State) needs { Platform } {
                 let _ = Platform.request(5, bytes.view_of())
             } else {
                 let bytes = std.bytes.of_str(s.reply)
-                if Platform.speak(s.voice, bytes.view_of()) == 0 { s.status = "Keine passende Stimme" }
+                if Platform.speak(s.voice, if use_nano(s) { 1 } else { 0 }, bytes.view_of()) == 0 { s.status = "Keine passende Stimme" }
             }
         }
     } else if event == 3 {
@@ -164,7 +192,8 @@ pub fn service(mut s: State) needs { Platform } {
             s.model = dotty_native_model.reduce(s.model, .Disconnect)
         }
         s.outgoing = ""
-    } else if event == 6 { s.status = "Vorlesen nicht verfügbar" }
+    } else if event == 12 { s.status = "Auswahl nicht gespeichert" }
+    else if event == 6 { s.status = "Vorlesen nicht verfügbar" }
     if s.model.connected {
         if s.poll == 0 {
             let empty = std.bytes.of_str("")

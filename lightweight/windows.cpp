@@ -27,19 +27,70 @@ static unsigned copyout(string const& s,char* p,size_t n){
 static mutex audioLock;
 static MediaPlayer player{nullptr};
 static unsigned playbackTicket=0;
-static void speak(VoiceInformation voice,hstring text,unsigned ticket){
+#include <filesystem>
+#include <atomic>
+namespace fs=std::filesystem;
+using namespace Windows::Storage::Streams;
+static mutex rendererLock;
+static atomic<unsigned> speechError{0};
+static fs::path packDir(){
+ wchar_t path[32768];
+ DWORD n=GetModuleFileNameW(nullptr,path,32768);
+ if(!n||n>=32768)throw 1;
+ return fs::path(path).parent_path()/L"nano-de";
+}
+API dot_neural(unsigned op) noexcept{
+ if(op==1)return speechError.exchange(0);
+ try{
+    for(auto f:{L"DottyNano.dll",L"onnxruntime.dll",L"anna.f32",L"ap-apptor-g2p-de.onnx",L"kitten_tts_2_nano_de_int4.onnx"})
+        if(!fs::is_regular_file(packDir()/f))return 0;
+    return 1;
+ }catch(...){return 0;}
+}
+static IRandomAccessStream renderGerman(hstring const& text){
+ auto folder=packDir();
+ HMODULE h=LoadLibraryExW((folder/L"DottyNano.dll").c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
+ if(!h)return nullptr;
+ struct Release{ HMODULE h; ~Release(){FreeLibrary(h);} } release{h};
+ using Render=unsigned(*)(const wchar_t*,const wchar_t*,int16_t*,unsigned);
+ auto render=reinterpret_cast<Render>(GetProcAddress(h,"nano_de"));
+ if(!render)return nullptr;
+ vector<int16_t> samples(24000*60);
+ unsigned count=render(folder.c_str(),text.c_str(),samples.data(),unsigned(samples.size()));
+ if(!count||count>samples.size())return nullptr;
+ InMemoryRandomAccessStream stream;
+ DataWriter out(stream);
+ out.ByteOrder(ByteOrder::LittleEndian);
+ out.WriteString(L"RIFF");out.WriteUInt32(36+count*2);out.WriteString(L"WAVEfmt ");
+ out.WriteUInt32(16);out.WriteUInt16(1);out.WriteUInt16(1);out.WriteUInt32(24000);
+ out.WriteUInt32(48000);out.WriteUInt16(2);out.WriteUInt16(16);out.WriteString(L"data");out.WriteUInt32(count*2);
+ auto bytes=reinterpret_cast<uint8_t*>(samples.data());
+ out.WriteBytes(array_view<const uint8_t>(bytes,bytes+count*2));
+ out.StoreAsync().get();out.DetachStream();stream.Seek(0);
+ return stream;
+}
+static void speak(VoiceInformation voice,hstring text,unsigned ticket,bool neural){
  try{
  init_apartment();
- SpeechSynthesizer synth;
- synth.Voice(voice);
- auto stream=synth.SynthesizeTextToStreamAsync(text).get();
+ lock_guard<mutex> serialize(rendererLock);
+ {lock_guard<mutex> g(audioLock);if(ticket!=playbackTicket)return;}
+ IRandomAccessStream stream{nullptr};
+ hstring format=L"audio/wav";
+ if(neural&&text.size()<=350)try{stream=renderGerman(text);}catch(...){}
+ if(!stream){
+    if(!voice)throw 1;
+    SpeechSynthesizer synth;
+    synth.Voice(voice);
+    auto system=synth.SynthesizeTextToStreamAsync(text).get();
+    format=system.ContentType();stream=system;
+ }
  lock_guard<mutex> g(audioLock);
  if(ticket!=playbackTicket)return;
  if(player)player.Close();
  player=MediaPlayer();
- player.Source(Windows::Media::Core::MediaSource::CreateFromStream(stream,stream.ContentType()));
+ player.Source(Windows::Media::Core::MediaSource::CreateFromStream(stream,format));
  player.Play();
- }catch(...){}
+ }catch(...){lock_guard<mutex> g(audioLock);if(ticket==playbackTicket)speechError=1;}
 }
 API dot_voices() noexcept {
  try{
@@ -52,11 +103,11 @@ API dot_voices() noexcept {
 API dot_name(unsigned i,char* p,size_t n) noexcept{
  return i<names.size()?copyout(names[i],p,n):0;
 }
-API dot_speak(unsigned i,const char* p,size_t n) noexcept{
+API dot_speak(unsigned i,unsigned neural,const char* p,size_t n) noexcept{
  try{
- if(i>=voices.size()||!n||n>64000)return 0;
+ if((i>=voices.size()&&!neural)||!n||n>64000||memchr(p,0,n))return 0;
  lock_guard<mutex> g(audioLock);
- thread(speak,voices[i],to_hstring(string_view(p,n)),++playbackTicket).detach();return 1;
+ thread(speak,i<voices.size()?voices[i]:VoiceInformation{nullptr},to_hstring(string_view(p,n)),++playbackTicket,neural==1).detach();return 1;
  }catch(...){return 0;}
 }
 
@@ -92,6 +143,8 @@ static void resize(){
  RECT r{};if(controller&&GetClientRect(frame,&r))controller->put_Bounds(r);
 }
 static bool economy=false;
+static bool verified=false;
+static bool hideAfterBind=false;
 static bool guarded=true;
 static bool inCall=false;
 static bool hidden=false;
@@ -127,6 +180,43 @@ API dot_reading(unsigned op) noexcept{
     return RegGetValueW(HKEY_CURRENT_USER,prefs,L"ReadNewReplies",RRF_RT_REG_DWORD,nullptr,&enabled,&n)==ERROR_SUCCESS&&enabled==1;
  }catch(...){return 2;}
 }
+
+static bool validId(const wstring& id){
+ return id.size()>=8&&id.size()<=512&&
+ id.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-")==wstring::npos;
+}
+// Store only the validated ID and route form. No other query parameters or web data.
+static wstring savedSelection(){
+ wchar_t value[516]{};DWORD n=sizeof value;
+ if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"PersonalDot",RRF_RT_REG_SZ,nullptr,value,&n)!=ERROR_SUCCESS)return {};
+ wstring s(value);
+ if(s.empty()||(s[0]!=L'?'&&s[0]!=L'/')||!validId(s.substr(1)))return {};
+ return s;
+}
+static wstring landing(){
+ auto s=savedSelection();
+ wstring url=L"https://chatgpt.com/dots";
+ if(!s.empty())url+=(s[0]==L'?'?L"?id=":L"/")+s.substr(1);
+ return url;
+}
+static bool saveSelection(){
+ if(!validId(target)||!official(bound)||bound!=source())return false;
+ wstring value=(bound.starts_with(L"https://chatgpt.com/dots?")||
+   bound.starts_with(L"https://chatgpt.com/dots/?")?L"?":L"/")+target;
+ if(savedSelection()==value)return true;
+ return RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"PersonalDot",REG_SZ,value.c_str(),DWORD((value.size()+1)*2))==ERROR_SUCCESS;
+}
+API dot_target(unsigned action) noexcept{
+ try{
+    if(action==0)return !savedSelection().empty();
+    if(action!=1||job||inCall||armed>GetTickCount64())return 0;
+    auto rc=RegDeleteKeyValueW(HKEY_CURRENT_USER,prefs,L"PersonalDot");
+    if(rc!=ERROR_SUCCESS&&rc!=ERROR_FILE_NOT_FOUND)return 0;
+    verified=false;target.clear();bound.clear();resultText.clear();answerId.clear();eventCode=0;
+    return 1;
+ }catch(...){return 0;}
+}
+
 API dot_consent(unsigned action) noexcept{
  DWORD value=0,n=sizeof value;
  if(action<2){
@@ -149,7 +239,7 @@ static void setup(){
  EventRegistrationToken t{};
  auto nav=Callback<ICoreWebView2NavigationStartingEventHandler>([](auto*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{
  LPWSTR p=nullptr;e->get_Uri(&p);bool ok=p&&allowed(p);CoTaskMemFree(p);
- armed=0;guarded=true;if(job)finish(9);return e->put_Cancel(!ok);
+ armed=0;verified=false;guarded=true;if(job)finish(9);return e->put_Cancel(!ok);
  });
  auto pop=Callback<ICoreWebView2NewWindowRequestedEventHandler>([](auto*,ICoreWebView2NewWindowRequestedEventArgs* e)->HRESULT{return e->put_Handled(TRUE);});
  auto perm=Callback<ICoreWebView2PermissionRequestedEventHandler>([](auto*,ICoreWebView2PermissionRequestedEventArgs* e)->HRESULT{
@@ -158,7 +248,7 @@ static void setup(){
  if(FAILED(e->QueryInterface(IID_PPV_ARGS(&extra)))||FAILED(extra->put_SavesInProfile(FALSE)))return S_OK;
  COREWEBVIEW2_PERMISSION_KIND k{};BOOL gesture=FALSE;LPWSTR p=nullptr;
  e->get_Uri(&p);e->get_PermissionKind(&k);e->get_IsUserInitiated(&gesture);
- bool ok=p&&official(p)&&gesture&&k==COREWEBVIEW2_PERMISSION_KIND_MICROPHONE&&
+ bool ok=p&&official(p)&&verified&&gesture&&k==COREWEBVIEW2_PERMISSION_KIND_MICROPHONE&&
  GetTickCount64()<armed&&!target.empty()&&source()==bound&&IsWindowVisible(frame)&&dot_consent(2)==1;
  CoTaskMemFree(p);
  if(ok){armed=0;e->put_State(COREWEBVIEW2_PERMISSION_STATE_ALLOW);}
@@ -166,7 +256,7 @@ static void setup(){
  });
  if(FAILED(web->add_NavigationStarting(nav.Get(),&t))||FAILED(web->add_NewWindowRequested(pop.Get(),&t))||
  FAILED(web->add_PermissionRequested(perm.Get(),&t))){finish(9);return;}
- resize();web->Navigate(L"https://chatgpt.com/dots");
+ resize();web->Navigate(landing().c_str());
 }
 API dot_open() noexcept{
  try{
@@ -198,13 +288,19 @@ static void parse(const wchar_t* raw){
  auto v=JsonValue::Parse(raw);
  if(job==1){
  auto id=wstring(v.GetString());
- if(id.size()<8||id.size()>512||id.find_first_not_of(L"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-")!=wstring::npos)throw 1;
- target=id;bound=source();inCall=false;answerId.clear();finish(1);return;
+ if(!validId(id))throw 1;
+ verified=false;target=id;bound=source();inCall=false;answerId.clear();hideAfterBind=true;finish(1);return;
  }
  if(job==5){finish(v.GetBoolean()?5:6);return;}
  auto r=v.GetObject();
+ if(job==9){
+    if(!r.GetNamedBoolean(L"connected",false)){finish(11);return;}
+    auto selection=savedSelection();
+    if(selection.empty()||selection.substr(1)!=target)throw 1;
+    answerId.clear();hideAfterBind=true;finish(1);return;
+ }
  if(job==2){
- if(!r.GetNamedBoolean(L"connected",false))throw 1;
+ if(!r.GetNamedBoolean(L"connected",false)){verified=false;armed=0;throw 1;}
  inCall=r.HasKey(L"callActive")&&r.GetNamedValue(L"callActive").ValueType()==JsonValueType::Boolean&&r.GetNamedBoolean(L"callActive");
  bool protect=r.GetNamedBoolean(L"busy",true)||r.GetNamedBoolean(L"draftPresent",true)||
  r.GetNamedBoolean(L"attachmentsPresent",true)||!r.HasKey(L"callActive")||r.GetNamedValue(L"callActive").ValueType()!=JsonValueType::Boolean||r.GetNamedBoolean(L"callActive");
@@ -213,6 +309,14 @@ static void parse(const wchar_t* raw){
  if(r.GetNamedValue(L"latestAssistant").ValueType()==JsonValueType::Object){
  auto a=r.GetNamedObject(L"latestAssistant");
  answerId=utf(a.GetNamedString(L"id"));resultText=utf(a.GetNamedString(L"text"));
+ }
+ verified=true;
+ if(!saveSelection()){finish(12);return;}
+ if(hideAfterBind){
+    hideAfterBind=false;
+    if(!inCall && !r.GetNamedBoolean(L"draftPresent",true) &&
+       !r.GetNamedBoolean(L"attachmentsPresent",true) && !r.GetNamedBoolean(L"busy",true)
+       && armed<=GetTickCount64())ShowWindow(frame,SW_HIDE);
  }
  finish(r.GetNamedBoolean(L"busy",false)?7:2);if(changed)visibility(hidden);
  }else if(job==3){
@@ -234,7 +338,13 @@ static void replace_token(wstring& code,const wchar_t* token,wstring const& valu
 API dot_request(unsigned op,const char* p,size_t n) noexcept{
  try{
  auto page=source();
+ if(op==9){
+    auto selection=savedSelection();
+    if(job||eventCode||selection.empty()||!official(page))return 0;
+    verified=false;target=selection.substr(1);bound=page;
+ }
  if(!web||((job||eventCode)&&op!=8)||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
+ if(!verified&&op!=1&&op!=2&&op!=9)return 0;
  if(op==7){
  ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);
  wstring attach=js_attach;replace_token(attach,L"\"DOTTY_ID\"",target);
@@ -248,8 +358,8 @@ API dot_request(unsigned op,const char* p,size_t n) noexcept{
     wstring stop=js_stop;replace_token(stop,L"\"DOTTY_ID\"",target);
     return SUCCEEDED(web->ExecuteScript(stop.c_str(),nullptr));
  }
- if(op<1||op>5||n>120000)return 0;
- wstring code=op==1?js_bind:op==2?js_status:op==3?js_history:op==4?js_send:js_read;
+ if(op<1||(op>5&&op!=9)||n>120000)return 0;
+ wstring code=op==1?js_bind:(op==2||op==9)?js_status:op==3?js_history:op==4?js_send:js_read;
  if(op!=1)replace_token(code,L"\"DOTTY_ID\"",target);
  if(op==4)replace_token(code,L"\"DOTTY_TEXT\"",wstring(to_hstring(string_view(p,n))));
  if(op==5 && (answerId.empty()||!n||string_view(p,n)!=answerId))return 0;
@@ -369,7 +479,7 @@ API dot_shell(unsigned op) noexcept{
 }
 API dot_voicepref(unsigned mode,unsigned index) noexcept{
  try{
-    if(mode<4){
+    if(mode<4||mode==6||mode==7){
         if(index<voices.size()){
             auto id=voices[index].Id();
             RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"VoiceId",REG_SZ,id.c_str(),DWORD((id.size()+1)*sizeof(wchar_t)));
@@ -378,8 +488,8 @@ API dot_voicepref(unsigned mode,unsigned index) noexcept{
     }
     if(mode==4){
         DWORD value=0,n=sizeof value;
-        RegGetValueW(HKEY_CURRENT_USER,prefs,L"SpeechMode",RRF_RT_REG_DWORD,nullptr,&value,&n);
-        return value<4?value:0;
+        if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"SpeechMode",RRF_RT_REG_DWORD,nullptr,&value,&n)!=ERROR_SUCCESS)return 6;
+        return (value<4||value==6||value==7)?value:6;
     }
     wchar_t id[2048]{};DWORD n=sizeof id;
     if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"VoiceId",RRF_RT_REG_SZ,nullptr,id,&n)==ERROR_SUCCESS)

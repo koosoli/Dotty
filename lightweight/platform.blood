@@ -6,6 +6,7 @@ extern service Platform {
     fn memory(enabled: u32) -> u32 = "dot_memory"
     fn shell(op: u32) -> u32 = "dot_shell"
     fn preference(mode: u32, index: u32) -> u32 = "dot_voicepref"
+    fn target(action: u32) -> u32 = "dot_target"
     fn open() -> u32 = "dot_open"
     fn request(op: u32, text: [u8]) -> u32 = "dot_request"
     fn poll() -> u32 = "dot_poll"
@@ -13,7 +14,8 @@ extern service Platform {
     fn consent(action: u32) -> u32 = "dot_consent"
     fn voices() -> u32 = "dot_voices"
     fn name(i: u32, mut bytes: [u8]) -> u32 = "dot_name"
-    fn speak(i: u32, bytes: [u8]) -> u32 = "dot_speak"
+    fn neural(op: u32) -> u32 = "dot_neural"
+    fn speak(i: u32, neural: u32, bytes: [u8]) -> u32 = "dot_speak"
 }
 
 pub fn speech_mode(official: bool, language: str) -> u32 {
@@ -22,9 +24,28 @@ pub fn speech_mode(official: bool, language: str) -> u32 {
     mode
 }
 
-test "system voice is default and official read aloud is opt in" {
+test "explicit system mode is preserved and official read aloud is opt in" {
     assert speech_mode(false, "de") == 0
     assert speech_mode(false, "en") == 1
     assert speech_mode(true, "de") == 2
     assert speech_mode(true, "en") == 3
+}
+
+pub fn use_nano(s: State) -> bool {
+    s.automatic && !s.official && s.lang == "de" && s.german_pack
+}
+
+test "automatic Nano requires German pack and never overrides user choices" {
+    let s = State {}
+    assert !use_nano(s)
+    s.german_pack = true
+    assert use_nano(s)
+    s.official = true
+    assert !use_nano(s)
+    s.official = false
+    s.automatic = false
+    assert !use_nano(s)
+    s.automatic = true
+    s.lang = "en"
+    assert !use_nano(s)
 }

@@ -15,10 +15,13 @@ pub struct State {
     pub reading: Reading = Reading {}
     pub web: bool = false
     pub shortcuts: u32 = 0
+    pub restore: u32 = 0
     pub pending: bool = false
     pub repaint: bool = false
     pub tick: bool = false
     pub mic: bool = false
+    pub automatic: bool = true
+    pub german_pack: bool = false
     pub official: bool = false
     pub count: u32 = 0
     pub voice: u32 = 0
@@ -40,7 +43,7 @@ priv fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
         kind: .FloatingPanel { size: bounds, focus: .Activating, close: .Close }
     })
     sh.on_change({ info => Msg.Focus(info.focused) })
-    if s.pending || s.model.connected || dotty_native_model.auto_hide_seconds(s.model) > 0 {
+    if s.restore > 0 || s.pending || s.model.connected || dotty_native_model.auto_hide_seconds(s.model) > 0 {
         sh.every("clock", std.time.millis(1000), .Tick)
     }
 }
@@ -67,6 +70,7 @@ fn pose(state: dotty_native_model.State) -> dottylite.art.Pose {
 
 priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
     let t = ui.Theme.dark()
+    let bubble = v.style(ui.Style { bg: .Some(ui.Color.srgb(52, 42, 75, 1.0)), pad: ui.Insets.all(12.0) })
     let plain = ui.StyleId.none()
     let accent = v.style(ui.Style { color: .Some(ui.Color.srgb(201, 184, 255, 1.0)) })
     let card = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(10.0) })
@@ -102,7 +106,7 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                 v.row("speech", ui.Box { gap: 5.0 }) { mut v =>
                     v.button("lang", s.lang, .Action(14))
                     v.button("automatic", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
-                    v.button("mode", if s.official { "OpenAI" } else { "System" }, .Mode)
+                    v.button("mode", if s.official { "OpenAI" } else if use_nano(s) { "Nano DE" } else if s.automatic { "Auto: System" } else { "System" }, .Mode)
                 }
                 v.button("mic", if s.mic { "Mikrofon widerrufen" } else { "Mikrofon für ChatGPT erlauben" }, .Action(13))
                 v.button("keys", match s.shortcuts {
@@ -111,20 +115,30 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                     2 => "Strg+Alt+Shift J / K"
                     _ => "Hotkeys belegt"
                 }, .Action(15))
-                v.button("preview", "Lokale Vorschau", .Preview)
-                v.button("exit", "Dotty beenden", .Exit)
+                v.row("try", ui.Box { gap: 6.0 }) { mut v =>
+                    v.button("preview", "Lokale Vorschau", .Preview)
+                    if !s.official { v.button("sample", "Stimmprobe", .Action(20)) }
+                }
+                v.row("session", ui.Box { gap: 5.0 }) { mut v =>
+                    v.button("unlink", "Dot trennen", .Action(21))
+                    v.button("exit", "Dotty beenden", .Exit)
+                }
             } else if m.panel == .History {
                 v.scroll("log", ui.Box { h: .Fixed(200.0) }) { mut v =>
                     v.text("rows", s.history, plain)
                 }
                 v.button("back", "Zurück", .Back)
             } else {
+                if !m.connected {
+                    v.text("setup", "Connect your Dot", accent)
+                    v.text("guide", "Dot öffnen, HAL wählen und hier verbinden.", plain)
+                }
                 v.row("web", ui.Box { gap: 6.0 }) { mut v =>
                     v.button("open", "Dot öffnen", .Connect)
-                    v.button("pin", "Dot verbinden", .Bind)
+                    if !m.connected { v.button("pin", "Dot verbinden", .Bind) }
                     v.button("history", "Verlauf", .History)
                 }
-                v.scroll("answer", ui.Box { h: .Fixed(132.0) }) { mut v =>
+                v.scroll("answer", ui.Box { h: .Fixed(132.0), style: bubble }) { mut v =>
                     v.text("body", if s.reply.is_empty() { "Öffne deinen Dot und verbinde ihn hier." } else { s.reply }, plain)
                 }
                 v.field("draft", "Nachricht", s.draft, ui.FieldSpec { h: .Fixed(40.0) }) { move value => Msg.Edit(move value) }
@@ -193,7 +207,12 @@ priv fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
             if limit > 0 && s.seconds >= limit { apply(mut s, .Timeout) }
         }
         .Action(op) => s.action = op
-        .Mode => { s.official = !s.official; s.action = 16 }
+        .Mode => {
+            if s.automatic { s.automatic = false; s.official = false }
+            else if !s.official { s.official = true }
+            else { s.official = false; s.automatic = true }
+            s.action = 16
+        }
         .Dictate => {
             cmds.focus(ui.key("root").child("draft"))
             if s.model.dictating { apply(mut s, .EndDictation) } else { s.action = 17 }
@@ -210,13 +229,19 @@ pub fn main() -> u8 {
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
         defer r.close()
         let s = State {}
+        if Platform.target(0) == 1 {
+            s.web = Platform.open() == 1
+            if s.web { s.restore = 30 }
+        } else { s.model.panel = .Compose }
         s.shortcuts = Platform.shell(1)
         let mode = Platform.preference(4, 0)
         s.lang = if mode % 2 == 1 { "en" } else { "de" }
-        s.official = mode >= 2
+        s.official = mode == 2 || mode == 3
+        s.automatic = mode >= 6
+        s.german_pack = Platform.neural(0) == 1
         select_voice(mut s)
         let saved = Platform.preference(5, 0)
-        if saved < s.count { s.voice = saved; s.label = voice_name(saved) }
+        if !s.automatic && saved < s.count { s.voice = saved; s.label = voice_name(saved) }
         s.reading.enabled = Platform.reading(2) == 1
         s.mic = Platform.consent(2) == 1
         while r.next(mut s, shell, draw, on) {

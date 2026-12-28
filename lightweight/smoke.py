@@ -17,12 +17,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     src=(root/'lightweight/windows.cpp').read_text(encoding='utf8').replace('chatgpt.com','dotty.invalid')
     src=src.replace('Software\\\\DottyBlood',key.replace('\\','\\\\')).replace('LOCALAPPDATA','DOTTY_TEST_DIR')
     src=src.replace('ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);','')
-    src=src.replace('resize();web->Navigate(L"https://dotty.invalid/dots");',r'''
+    src=src.replace('resize();web->Navigate(landing().c_str());',r'''
     Ptr<ICoreWebView2_3> mapping;
     if(FAILED(web.As(&mapping))) {finish(9);return;}
     wchar_t path[MAX_PATH];GetEnvironmentVariableW(L"DOTTY_TEST_DIR",path,MAX_PATH);
     mapping->SetVirtualHostNameToFolderMapping(L"dotty.invalid",path,COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY);
-    resize();web->Navigate(L"https://dotty.invalid/dots/index.html");''')
+    resize();web->Navigate(savedSelection().empty()?L"https://dotty.invalid/dots/index.html":landing().c_str());''')
     assert 'chatgpt.com' not in src+scripts and 'SetVirtualHostNameToFolderMapping' in src
     (tmp/'test.cpp').write_text(src,encoding='utf8')
     subprocess.run(['clang-cl','/nologo','/std:c++20','/utf-8','/EHsc','/MD','/LD','/I'+str(sdk/'include'),'test.cpp','/link','windowsapp.lib','user32.lib','ole32.lib','advapi32.lib',str(sdk/'x64/WebView2LoaderStatic.lib')],cwd=tmp,check=True)
@@ -86,6 +86,17 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         request(3,3)
         n=dll.dot_result(0,buf,c.c_size_t(1024))
         assert b'example "quoted"' in buf.raw[:n]
+        assert dll.dot_target(0)==1
+        subprocess.run([sys.executable,'-c','import ctypes;assert ctypes.CDLL(r"'+str(tmp/'test.dll')+'").dot_target(0)==1'],check=True)
+        assert dll.dot_consent(0)==0 and dll.dot_poll()==9
+        pump(1)
+        assert dll.dot_open()
+        pump(5)
+        request(9,1)
+        request(2,2)
+        assert dll.dot_target(1)==1 and dll.dot_target(0)==0
+        assert dll.dot_request(4,b'no',c.c_size_t(2))==0
+        print('selection restored, revalidated and disconnected',flush=True)
         print('offline WebView2 passed',flush=True)
     finally:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER,key)

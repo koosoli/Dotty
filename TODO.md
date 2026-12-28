@@ -4,7 +4,9 @@ Checked items have scoped test evidence. Implemented means pending verification.
 
 ## A — Native Windows parity
 - [x] Tested Blood Windows build, pixel gallery, scale controls, tray activation, shortcut presets and offline WebView2 bind, send and history fixture.
-- [ ] Implemented private per-user WebView2 profile. Verify signed-in HAL via Connect your Dot, hide setup only after validation, restore selection on upgrades, restart and Eco wake. Provide disconnect and official logout. Never copy credentials or use private APIs.
+- [x] Tested signed-in HAL on Windows through the native Chat entry point with the verified saved Dot identifier. The preview remained connected after hiding WebView2. No credentials copied.
+- [x] Offline test restored selection across processes and controller recreation, then revalidated and refused sends after disconnect.
+- [ ] Implemented Connect your Dot, verified-route setup hiding and automatic restore. Verify restart and upgrade on real HAL, Eco wake and explicit logout via official UI. No private APIs.
 - [ ] Match 0.12.2 floating comic bubbles, draggable mascot, fixed scale, hover-only toggle, pet/work/phone animation, themes, Clippy and HAL, quiet adjustable sounds, configurable hotkeys, menu quit and optional autostart.
 - [ ] Verify real replies, history, attachments, dictation, calls, one-shot screen sharing and Brain presets. Guard outside dismissal during drafts, attachments, sends, calls, dialogs and dictation.
 - [ ] Render official multiple-choice cards as keyboard-accessible native buttons. Preserve state, history and free text. Dispatch the exact original choice once. Never proxy sensitive approvals.
