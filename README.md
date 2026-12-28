@@ -1,3 +1,5 @@
+> **Development branch** | [Stable roadmap](TODO.md) builds on the original Electron 0.12.2 desktop UI. The experimental [Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is preserved separately. Use the published release for daily use.
+
 <p align="center">
   <img src="app/icon.png" width="100" alt="Dotty icon">
 </p>
