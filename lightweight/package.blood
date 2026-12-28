@@ -1,0 +1,11 @@
+Package {
+    name: "dottylite"
+    version: "0.1.0"
+    entry: "dottylite.main"
+    ffi: .Some { value: Ffi { symbols: ["dot_*"], windows: Link { libs: ["DottyWindows"], lib_dirs: ["lib"] } } }
+    deps: [
+        Dep { name: "dotty_native_model" },
+        Dep { name: "ui", allow_ffi: true },
+        Dep { name: "ui.app", allow_ffi: true },
+    ]
+}

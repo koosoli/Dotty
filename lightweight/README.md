@@ -1,0 +1,32 @@
+# Dotty Blood for Windows — experimental branch
+
+The stable application remains separate. The native window, mascot rendering, settings and chat interaction are written in Blood 0.0.25 using ui.app. The typed reducer in ../native/model owns panel, draft, unread, timeout and polling policy. Windows.cpp exposes the WinRT voice catalog and player, a per-user microphone preference and an Evergreen WebView2 controller over a C ABI. Node only generates the official-page scripts at build time. The native client does not run Electron or Node.
+
+## Build and test
+
+Use PowerShell 7 on x64 Windows with Git, Node, LLVM clang-cl, MSVC C++ tools, a Windows SDK including C++/WinRT, and the official Blood 0.0.25 compiler. Install the Microsoft Visual C++ runtime and Evergreen WebView2 runtime. From the repository root run
+
+```powershell
+./lightweight/build.ps1 -Blood (Get-Command blood.exe).Source
+python lightweight/smoke.py
+$env:BLOOD_DB = "$PWD/toolchain/dotty-db"
+Push-Location toolchain/blood-src
+blood test dotty_native_model
+blood test dottylite
+Pop-Location
+./dist/DottyBlood.exe
+```
+
+The build uses an isolated pinned Blood source workspace for the experimental Windows toolkit. Reserve toolchain/blood-src/apps/dottylite and apps/dotty_native_model for build copies. Keep DottyWindows.dll beside DottyBlood.exe. When distributing a future build, include applicable upstream notices and WebView2 SDK license and notice files. No profile belongs in a package.
+
+## Testing the preview
+
+* Choose Chat and Dot öffnen. Sign in manually in the separate WebView2 profile under %LOCALAPPDATA%\DottyBlood\WebView2. Navigate to the personal Dot and choose Dot verbinden in the mascot window. Binding is per run. A route change requires rebinding. No authentication data is imported.
+* The bridge reuses the stable public DOM validators, checks the personal route, refuses ambiguous editors and waits for the matching user message before clearing an unchanged draft. An uncertain send needs manual inspection. There is no automatic retry. No host object or web message channel is enabled.
+* Optionen shows a voice name. Click to cycle installed Windows voices. The speech language switch selects German or English. Automatic selection prefers the chosen language, then English, with HD, Natural and Neural label hints within each group. No hidden or cloud voices are installed. Windows synthesis is explicit. OpenAI mode requires an exact visible Read aloud or Vorlesen control on the current assistant row. No call is substituted.
+* Microphone approval is initially off. The toggle records permission only for the official ChatGPT microphone under HKCU\Software\DottyBlood. Anruf vorbereiten arms a 15-second window for one user-initiated microphone request on the bound page. Start the actual call in the official UI. Other origins and permission kinds are denied. WebView2 permission persistence is disabled per request. Windows privacy settings still apply. Revoking closes the WebView2 controller and requires reopening the chat. Finish calls and save any web draft first.
+* The offline smoke test creates a temporary adapter using a reserved .invalid host with local HTML and a disposable registry key. It never opens the live chat, captures audio or speaks.
+
+## Release gates
+
+A working local fixture does not establish live chat compatibility. Verify sign-in, exact personal routing, real send confirmation, replies, permission prompts and denial, TTS playback, and call lifecycle with user consent before shipping. The native preview still lacks complete settings migration and persistence, tray, global shortcuts, attachments, screenshot, dictation, full localization, Brain/Coding panels and overlay parity. The speech selector is session-only. Long history is bounded. Performance before opening WebView2 excludes browser processes. Do not replace a stable installation with this development build.

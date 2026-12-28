@@ -1,0 +1,296 @@
+namespace dotty_native_model
+
+// Native application state: there is no UI toolkit, browser, filesystem,
+// credential, or network dependency in this policy layer.
+@derive(Copy, Eq)
+pub enum Panel { Hidden, Compose, Reply, Peek, History, Brain, Coding, Settings }
+
+@derive(Copy, Eq)
+pub enum Avatar { Bunny, Blob, Robot, Cat, Ghost, Paperclip, RedEye }
+
+@derive(Copy, Eq)
+pub enum Event {
+    Connect, Disconnect, BeginWork, EndWork, BeginSend, EndSend,
+    BeginCall, EndCall, StartDraft, ClearDraft, AddAttachment,
+    ClearAttachments, BeginDictation, EndDictation, OpenDialog, CloseDialog,
+    NewReply, RequestedReply, MascotClick, ReadReply, OpenHistory,
+    OpenSettings, OpenBrain, OpenCoding, CloseHistory, Outside, Timeout,
+    Hide, Wake, Sleep, ShowControls, HideControls
+}
+
+@derive(Copy, Eq)
+pub struct Preferences {
+    pub avatar: Avatar = .Bunny
+    pub size_percent: u32 = 75
+    pub hover_only: bool = true
+    pub reply_bubbles: bool = true
+    pub unsolicited_popup: bool = true
+    pub sound: bool = true
+    pub volume: u32 = 30
+    pub reply_timeout_s: u32 = 30
+    pub preview_timeout_s: u32 = 18
+    pub compose_timeout_s: u32 = 0
+    pub poll_interval_s: u32 = 20
+    pub eco: bool = false
+}
+
+@derive(Copy, Eq)
+pub struct State {
+    pub prefs: Preferences = Preferences {}
+    pub panel: Panel = .Hidden
+    pub history_return: Panel = .Compose
+    pub connected: bool = false
+    pub busy: bool = false
+    pub sending: bool = false
+    pub calling: bool = false
+    pub draft: bool = false
+    pub attachments: bool = false
+    pub dictating: bool = false
+    pub dialog: bool = false
+    pub sleeping: bool = false
+    pub manually_opened: bool = false
+    pub has_reply: bool = false
+    pub pending_reply: bool = false
+    pub unread: u32 = 0
+    pub controls_hovered: bool = false
+}
+
+pub fn protected(state: State) -> bool {
+    state.draft || state.attachments || state.sending ||
+        state.dictating || state.dialog || state.calling
+}
+
+pub fn may_sleep(state: State) -> bool {
+    state.prefs.eco && state.panel == .Hidden && !state.busy &&
+        !protected(state) && !state.pending_reply
+}
+
+pub fn may_dismiss(state: State) -> bool {
+    !protected(state) && (state.panel == .Reply || state.panel == .Peek || state.panel == .Compose)
+}
+
+pub fn resize_size(value: u32) -> u32 {
+    std.num.clamp(value, 50, 150)
+}
+
+pub fn controls_visible(state: State, keyboard_focus: bool) -> bool {
+    !state.prefs.hover_only || state.controls_hovered || keyboard_focus
+}
+
+pub fn auto_hide_seconds(state: State) -> u32 {
+    match state.panel {
+        .Compose => state.prefs.compose_timeout_s
+        .Reply => state.prefs.reply_timeout_s
+        .Peek => state.prefs.preview_timeout_s
+        _ => 0
+    }
+}
+
+pub fn poll_interval_ms(state: State, observer: bool) -> u32 {
+    if state.sleeping { return 0 }
+    if state.busy || state.sending || state.calling { return 2000 }
+    if observer { return std.num.clamp(state.prefs.poll_interval_s, 18, 60) * 1000 }
+    std.num.clamp(state.prefs.poll_interval_s, 5, 8) * 1000
+}
+
+pub fn mark_seen(mut state: State) {
+    state.pending_reply = false
+    state.unread = 0
+}
+
+pub fn dismiss(mut state: State) {
+    state.panel = .Hidden
+    state.manually_opened = false
+}
+
+pub fn open(mut state: State, panel: Panel) {
+    state.panel = panel
+    state.sleeping = false
+    state.manually_opened = true
+    if panel == .Reply || panel == .History { mark_seen(mut state) }
+}
+
+pub fn arrival(mut state: State, requested: bool) {
+    state.has_reply = true
+    state.pending_reply = true
+    if state.unread < 99 { state.unread += 1 } else { state.unread = 99 }
+    if state.prefs.reply_bubbles && state.panel == .Hidden &&
+        (requested || state.prefs.unsolicited_popup) {
+        state.panel = if requested { .Reply } else { .Peek }
+        state.manually_opened = false
+    }
+}
+
+pub fn reduce(state: State, event: Event) -> State {
+    let next = state
+    match event {
+        .Connect => next.connected = true
+        .Disconnect => {
+            next.connected = false
+            next.calling = false
+            next.busy = false
+        }
+        .BeginWork => next.busy = true
+        .EndWork => next.busy = false
+        .BeginSend => next.sending = true
+        .EndSend => next.sending = false
+        .BeginCall => next.calling = true
+        .EndCall => next.calling = false
+        .StartDraft => next.draft = true
+        .ClearDraft => next.draft = false
+        .AddAttachment => next.attachments = true
+        .ClearAttachments => next.attachments = false
+        .BeginDictation => next.dictating = true
+        .EndDictation => next.dictating = false
+        .OpenDialog => next.dialog = true
+        .CloseDialog => next.dialog = false
+        .NewReply => arrival(mut next, false)
+        .RequestedReply => arrival(mut next, true)
+        .MascotClick => {
+            if next.panel == .Peek {
+                open(mut next, .Reply)
+            } else if next.panel == .Compose || next.panel == .Reply {
+                if may_dismiss(next) { dismiss(mut next) }
+            } else if next.pending_reply && next.has_reply {
+                open(mut next, .Reply)
+            } else {
+                open(mut next, .Compose)
+            }
+        }
+        .ReadReply => { if next.has_reply { open(mut next, .Reply) } }
+        .OpenHistory => {
+            next.history_return = if next.panel == .Reply { .Reply } else { .Compose }
+            open(mut next, .History)
+        }
+        .CloseHistory => { if next.panel == .History { open(mut next, next.history_return) } }
+        .OpenSettings => open(mut next, .Settings)
+        .OpenBrain => open(mut next, .Brain)
+        .OpenCoding => open(mut next, .Coding)
+        .Outside => {
+            if next.manually_opened && may_dismiss(next) {
+                dismiss(mut next)
+            }
+        }
+        .Timeout => {
+            if auto_hide_seconds(next) != 0 && may_dismiss(next) {
+                dismiss(mut next)
+            }
+        }
+        .Hide => {
+            if !protected(next) { dismiss(mut next) }
+        }
+        .Wake => next.sleeping = false
+        .Sleep => { if may_sleep(next) { next.sleeping = true } }
+        .ShowControls => next.controls_hovered = true
+        .HideControls => next.controls_hovered = false
+    }
+    next
+}
+
+@derive(Copy, Eq)
+pub struct Dimensions {
+    pub width: u32
+    pub height: u32
+}
+
+pub fn avatar_dimensions(size: u32) -> Dimensions {
+    let n = resize_size(size)
+    Dimensions { width: (144 * n + 50) / 100, height: (193 * n + 50) / 100 }
+}
+
+// Total window size retains the identical physical avatar footprint, even
+// when a panel is open. The panel dimensions are independent of avatar scale.
+pub fn window_dimensions(panel: Panel, size: u32, preferred: Dimensions, work: Dimensions) -> Dimensions {
+    let avatar = avatar_dimensions(size)
+    if panel == .Hidden {
+        return Dimensions { width: std.num.min(work.width, avatar.width), height: std.num.min(work.height, avatar.height) }
+    }
+    Dimensions {
+        width: std.num.min(work.width, std.num.max(avatar.width, preferred.width)),
+        height: std.num.min(work.height, std.num.max(avatar.height, preferred.height - std.num.min(preferred.height, 106) + avatar.height))
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let state = reduce(State {}, .RequestedReply)
+    assert state.panel == .Reply
+    assert !controls_visible(state, false)
+    assert poll_interval_ms(state, true) == 20000
+    let bounds = window_dimensions(state.panel, state.prefs.size_percent, Dimensions { width: 410, height: 545 }, Dimensions { width: 1920, height: 1080 })
+    assert bounds.width == 410
+    std.sys.Stdio.write_out("Dotty native Blood application model ready\n")?
+}
+
+test "requested reply survives timeout and opens actual answer" {
+    let seen = reduce(State {}, .RequestedReply)
+    assert seen.panel == .Reply
+    assert seen.pending_reply
+    assert seen.unread == 1
+    let hidden = reduce(seen, .Timeout)
+    assert hidden.panel == .Hidden
+    assert hidden.pending_reply
+    let opened = reduce(hidden, .MascotClick)
+    assert opened.panel == .Reply
+    assert !opened.pending_reply
+    assert opened.manually_opened
+    assert reduce(opened, .Outside).panel == .Hidden
+}
+
+test "every outside dismissal blocker preserves the reply" {
+    let opened = reduce(reduce(State {}, .NewReply), .MascotClick)
+    for event in [Event.StartDraft, Event.AddAttachment, Event.BeginSend,
+        Event.BeginDictation, Event.OpenDialog, Event.BeginCall] {
+        let blocked = reduce(opened, event)
+        assert !may_dismiss(blocked)
+        assert reduce(blocked, .Outside).panel == .Reply
+        assert reduce(blocked, .Timeout).panel == .Reply
+    }
+}
+
+test "unsolicited non-focused reply ignores outside event" {
+    let state = reduce(State {}, .NewReply)
+    assert state.panel == .Peek
+    assert !state.manually_opened
+    assert reduce(state, .Outside).panel == .Peek
+}
+
+test "hover default and keyboard focus preserve accessibility" {
+    let initial = State {}
+    assert !controls_visible(initial, false)
+    assert controls_visible(initial, true)
+    assert controls_visible(reduce(initial, .ShowControls), false)
+}
+
+test "calls and drafts prevent eco sleep, live calls poll more promptly" {
+    let state = State { prefs: Preferences { eco: true } }
+    assert reduce(state, .Sleep).sleeping
+    assert poll_interval_ms(reduce(state, .Sleep), true) == 0
+    assert !reduce(reduce(state, .StartDraft), .Sleep).sleeping
+    let call = reduce(state, .BeginCall)
+    assert !reduce(call, .Sleep).sleeping
+    assert poll_interval_ms(call, true) == 2000
+    assert poll_interval_ms(state, true) == 20000
+    assert poll_interval_ms(state, false) == 8000
+}
+
+test "avatar geometry stays fixed when panels open" {
+    let work = Dimensions { width: 1920, height: 1080 }
+    let preferred = Dimensions { width: 410, height: 545 }
+    for scale in [50u32, 75, 100, 150] {
+        let avatar = avatar_dimensions(scale)
+        assert window_dimensions(.Hidden, scale, preferred, work) == avatar
+        let reply = window_dimensions(.Reply, scale, preferred, work)
+        assert reply.height == preferred.height - 106 + avatar.height
+    }
+}
+
+test "history back origin and route disconnect state" {
+    let reply = reduce(reduce(State {}, .NewReply), .MascotClick)
+    let history = reduce(reply, .OpenHistory)
+    assert history.panel == .History
+    assert history.history_return == .Reply
+    assert reduce(history, .CloseHistory).panel == .Reply
+    let calling = reduce(reduce(reply, .Connect), .BeginCall)
+    assert !reduce(calling, .Disconnect).calling
+    assert !reduce(calling, .Disconnect).connected
+}

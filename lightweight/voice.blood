@@ -1,0 +1,131 @@
+namespace dottylite
+
+extern service Windows {
+    fn open() -> u32 = "dot_open"
+    fn request(op: u32, text: [u8]) -> u32 = "dot_request"
+    fn poll() -> u32 = "dot_poll"
+    fn result(id: u32, mut buf: [u8]) -> u32 = "dot_result"
+    fn consent(action: u32) -> u32 = "dot_consent"
+    fn voices() -> u32 = "dot_voices"
+    fn name(i: u32, mut bytes: [u8]) -> u32 = "dot_name"
+    fn speak(i: u32, bytes: [u8]) -> u32 = "dot_speak"
+}
+
+pub fn voice_name(i: u32) -> str needs { Windows } {
+    let buf: [u8; 512] = [0; 512]
+    let n = Windows.name(i, mut buf[..])
+    std.text.from_utf8_slice(buf[0..n.to_u64()]) ?? ""
+}
+
+pub fn rank(name: str, lang: str) -> u32 {
+    let base: u32 = if name.contains("($lang-") { 20 } else if name.contains("(en-") { 10 } else { 0 }
+    if base == 0 { return 0 }
+    if name.contains("HD") { return base + 3 }
+    if name.contains("Natural") { return base + 2 }
+    if name.contains("Neural") { return base + 1 }
+    base
+}
+
+test "language wins before quality with English fallback" {
+    assert rank("Basic (de-DE)", "de") > rank("HD (en-US)", "de")
+    assert rank("Natural (de-AT)", "de") > rank("Basic (de-DE)", "de")
+    assert rank("HD (en-US)", "fr") > rank("Basic (en-GB)", "fr")
+    assert rank("HD (de-DE)", "fr") == 0
+    assert rank("", "en") == 0
+}
+
+pub fn response(id: u32) -> str needs { Windows } {
+    let buf: [u8; 64000] = [0; 64000]
+    let n = Windows.result(id, mut buf[..])
+    std.text.from_utf8_slice(buf[0..n.to_u64()]) ?? ""
+}
+
+pub fn select_voice(mut s: State) needs { Windows } {
+    s.count = Windows.voices()
+    s.voice = s.count
+    let best: u32 = 0
+    for i in 0u32..s.count {
+        let score = rank(voice_name(i), s.lang)
+        if score > best {
+            best = score
+            s.voice = i
+        }
+    }
+    s.label = if best == 0 { "Keine passende Stimme" } else { voice_name(s.voice) }
+}
+
+pub fn service(mut s: State) needs { Windows } {
+    let op = s.action
+    s.action = 0
+    if op == 10 {
+        s.web = Windows.open() == 1
+        s.status = if s.web { "Persönlichen Dot öffnen, dann verbinden" } else { "WebView2 fehlt" }
+    } else if op == 11 {
+        if s.count > 0 {
+            s.voice = if s.voice >= s.count { 0 } else { (s.voice + 1) % s.count }
+            s.label = voice_name(s.voice)
+            s.official = false
+        }
+    } else if op == 12 {
+        let bytes = std.bytes.of_str(s.reply)
+        if Windows.speak(s.voice, bytes.view_of()) == 0 { s.status = "Keine Stimme oder Antwort" }
+    } else if op == 13 {
+        let saved = Windows.consent(if s.mic { 0 } else { 1 })
+        if saved == 2 { s.status = "Speichern fehlgeschlagen" } else { s.mic = saved == 1 }
+    } else if op == 14 {
+        s.lang = if s.lang == "de" { "en" } else { "de" }
+        select_voice(mut s)
+    } else if op > 0 && op < 7 {
+        let bytes = if op == 5 { std.bytes.of_str(s.last_id) } else { std.bytes.of_str(s.draft) }
+        if Windows.request(op, bytes.view_of()) == 0 {
+            s.status = "Dot prüfen oder kurz warten"
+        } else if op == 4 {
+            s.outgoing = s.draft.clone()
+            s.model = dotty_native_model.reduce(s.model, .BeginSend)
+        } else if op == 6 { s.status = "Jetzt im Dot Anruf starten (15 s)" }
+    }
+    if !s.tick { return }
+    s.tick = false
+    let event = Windows.poll()
+    if event == 1 {
+        s.model = dotty_native_model.reduce(s.model, .Connect)
+        s.reply = ""
+        s.history = ""
+        s.last_id = ""
+        s.poll = 0
+    } else if event == 2 || event == 7 {
+        s.status = if event == 7 { "Dot arbeitet..." } else { "Verbunden" }
+        s.model = dotty_native_model.reduce(s.model, if event == 7 { .BeginWork } else { .EndWork })
+        let id = response(1)
+        if !s.last_id.is_empty() && !id.is_empty() && id != s.last_id {
+            s.model = dotty_native_model.reduce(s.model, .NewReply)
+            s.seconds = 0
+        }
+        s.last_id = id
+        s.reply = response(0)
+    } else if event == 3 {
+        s.history = response(0)
+    } else if event == 4 || event == 8 || event == 9 {
+        s.model = dotty_native_model.reduce(s.model, .EndSend)
+        if event == 4 {
+            if s.draft == s.outgoing {
+                s.draft = ""
+                s.model = dotty_native_model.reduce(s.model, .ClearDraft)
+            }
+            s.status = "Gesendet"
+            s.poll = 0
+        } else {
+            s.status = "Bitte im Dot prüfen"
+            s.model = dotty_native_model.reduce(s.model, .Disconnect)
+        }
+        s.outgoing = ""
+    } else if event == 6 { s.status = "Vorlesen nicht verfügbar" }
+    if s.model.connected {
+        if s.poll == 0 {
+            let empty = std.bytes.of_str("")
+            if Windows.request(2, empty.view_of()) == 1 {
+                s.poll = dotty_native_model.poll_interval_ms(s.model, false) / 1000
+            }
+        } else { s.poll -= 1 }
+    }
+}
