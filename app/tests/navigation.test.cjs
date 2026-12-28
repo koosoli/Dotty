@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{targetForClick}=require('../navigation.js');
+test('unread reply clicks show latest answer rather than empty chat',()=>{assert.equal(targetForClick('none',true,true),'reply');assert.equal(targetForClick('peek',true,true),'reply');assert.equal(targetForClick('none',false,true),'chat');assert.equal(targetForClick('reply',true,true),'none');});
+test('hover-only controls are default and can be disabled',()=>{const {clean}=require('../preferences.cjs');assert.equal(clean({}).hideToolsOnIdle,true);assert.equal(clean({hideToolsOnIdle:false}).hideToolsOnIdle,false);});

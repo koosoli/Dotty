@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.12.1 — 2026-12-28
+
+- Click a new reply to see that reply instead of opening an empty mini chat.
+- Open recent conversation history directly from the reply bubble, with Back returning to the appropriate composer.
+- Keep unread responses discoverable after their bubbles fade.
+- Controls, resize grip and nameplate now reveal on hover or keyboard focus by default; disable in Settings to keep them visible.
+- History messages follow the selected dark palette.
+- 61 automated tests pass.
+
+## 0.12.0 — 2026-12-28
+
+Initial public release of Dotty.
+
+- Personal ChatGPT Dot mini chat, adaptive manga speech bubbles, recently loaded conversation history and native Windows draft dictation.
+- Seven animated characters, theme choices, original pixel font, petting and working animations, call handset, optional speech and configurable notification sounds.
+- Resizable, movable and pinnable mascot; independently resizable panels; keyboard shortcuts, startup and optional Eco mode.
+- Guarded file attachment, still-image preview, editable instructions and coding-task handoff.
+- German and English interface, sponsor links and MITNC-1.0 license.
+- 59 automated tests pass. Voice calls and mini sends were tested on Windows; official Read Aloud was not available on the tested Dot web interface.
+

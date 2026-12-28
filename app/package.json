@@ -1,7 +1,7 @@
 {
   "name": "dotty-desktop",
   "productName": "Dotty",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "A small desktop companion for your own ChatGPT Dot",
   "main": "main.cjs",
   "private": true,

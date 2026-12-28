@@ -9,11 +9,11 @@ with ZipFile(update,'w',ZIP_DEFLATED) as z:
  for p in (root/'app').rglob('*'):
   if p.is_file() and 'tests' not in p.parts and 'node_modules' not in p.parts:z.write(p,'resources/app/'+str(p.relative_to(root/'app')))
  z.write(root/'README.md','README.txt')
- for f in ('LICENSE','NOTICE'): z.write(root/f,f)
+ for f in ('LICENSE','NOTICE','CHANGELOG.md'): z.write(root/f,f)
  for f in (root/'licenses').glob('*'): z.write(f,'licenses/'+f.name)
 source=out/f'Dotty-{ver}-source.zip'
 with ZipFile(source,'w',ZIP_DEFLATED) as z:
- for p in [root/'README.md',root/'LICENSE',root/'NOTICE',root/'.gitignore',root/'build-update.py',root/'build-windows.py',*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*')),*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*'))]:
+ for p in [root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-update.py',root/'build-windows.py',*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*')),*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*'))]:
   if p.is_file() and 'node_modules' not in p.parts:z.write(p,'dotty/'+str(p.relative_to(root)))
 for p in [update,source]:
  with ZipFile(p) as z:assert z.testzip() is None

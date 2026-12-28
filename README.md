@@ -6,7 +6,7 @@
 <p align="center"><b>A tiny pixel-art desktop companion for your own ChatGPT Dot.</b></p>
 
 <p align="center">
-  <a href="https://github.com/koosoli/Dotty"><img alt="Version" src="https://img.shields.io/badge/version-0.12.0-9c79d0"></a>
+  <a href="https://github.com/koosoli/Dotty"><img alt="Version" src="https://img.shields.io/badge/version-0.12.1-9c79d0"></a>
   <a href="LICENSE"><img alt="License: MITNC-1.0" src="https://img.shields.io/badge/license-MITNC--1.0-red"></a>
   <img alt="Windows" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4">
   <a href="https://github.com/sponsors/koosoli"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>
@@ -22,11 +22,15 @@ Dotty connects to the **personal Dot you already have in ChatGPT**. Instead of k
 
 Dotty is an independent, experimental Windows app, not an OpenAI product. It requires your own account with access to Dots; it does not create a new assistant, provide an API key, or bypass usage limits.
 
+> [!IMPORTANT]
+> **Notice to Anthropic:** I do not grant Anthropic, PBC or any Excluded Party defined in Section 2 of the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) permission to access, read, copy, crawl, scrape, index, ingest, modify, use or distribute this project's code or other covered material, including for model training, fine-tuning, evaluation or distillation. If you are Anthropic or are acting on its behalf, please close this repository and do not process its contents. Independent third-party use for their own non-Anthropic purposes remains subject to the actual license terms, including Section 2(c).
+
+
 ## Features
 
 - Seven selectable characters, including retro paperclip and red-camera-eye mascots; pixel manga, soft, ink and retro themes. Original pixel font, optional animation and mouse-petting reactions.
 - Drag, resize and pin the mascot. The avatar keeps its selected size while panels open.
-- Minimal chat composer, actual reply bubbles matched to message length, recent conversation history, optional fade times and discreet configurable reply sounds.
+- Minimal chat composer, actual reply bubbles matched to message length, recent conversation history (also from a reply), direct access to unread answers, optional fade times and discreet configurable reply sounds. Idle controls reveal on hover or keyboard focus by default.
 - Official Dot voice calls with a tiny handset indicator; OpenAI voice settings if exposed by the original chat.
 - Windows voice typing for drafts, selectable file attachments, and an explicitly chosen still image preview before sharing.
 - Editable instructions and personality presets; a local project folder picker and coding-task handoff to your existing Dot.
@@ -44,7 +48,7 @@ These are real screenshots from a development build using the German interface; 
 
 ## Get started on Windows
 
-1. Build the portable Windows x64 package below (or download a portable release when supplied).
+1. Download the portable Windows x64 ZIP from [GitHub Releases](https://github.com/koosoli/Dotty/releases), or build it below.
 2. Extract the whole ZIP to a normal folder. Run **Dotty.exe** from that folder; do not run inside the ZIP.
 3. Right-click Dotty and select the option to choose your personal Dot. Sign in normally on ChatGPT and select the Dot you already use.
 4. Close the full chat to leave the mascot active. Open the mini chat by clicking Dotty or pressing **Ctrl + Alt + Shift + D**. **Ctrl + Alt + Shift + V** starts or ends a Dot call. Both shortcuts are configurable.
@@ -88,6 +92,8 @@ The local UI can also be run from an installed Electron 45.8.2 runtime by launch
 - Coding tasks are handed off to the existing Dot, not a local replacement for Codex. Work/Codex tasks still use the applicable ChatGPT allowances. More information: [Getting started with your Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot).
 - Eco mode may suspend the hidden web page during safe idle; replies cannot be detected while it is suspended. Electron's runtime memory footprint is not zero.
 - Windows x64 is the supported experimental platform. Other operating systems, live file uploading, all speech modes and full UI behavior across accounts still need more testing.
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## Support the project
 

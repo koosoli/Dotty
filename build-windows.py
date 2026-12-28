@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
     (package/'resources'/'default_app.asar').unlink(missing_ok=True)
     shutil.copytree(root/'app', package/'resources'/'app', ignore=shutil.ignore_patterns('tests','node_modules', '*.log'))
     shutil.copy2(root/'README.md', package/'README.txt')
-    for notice in ('LICENSE','NOTICE'):
+    for notice in ('LICENSE','NOTICE','CHANGELOG.md'):
         shutil.copy2(root/notice,package/notice)
     shutil.copytree(root/'licenses',package/'licenses',dirs_exist_ok=True)
     output=out/f'Dotty-{appver}-win-x64.zip'
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
     print(output.name,output.stat().st_size,digest)
 source=out/f'Dotty-{appver}-source.zip'
 with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
-    for p in [root/'README.md',root/'LICENSE',root/'NOTICE',root/'.gitignore',root/'build-windows.py',root/'build-update.py',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
+    for p in [root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-windows.py',root/'build-update.py',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
         if p.is_file() and 'node_modules' not in p.parts: z.write(p, 'dotty/'+str(p.relative_to(root)))
 with zipfile.ZipFile(source) as z: assert z.testzip() is None
 print(source.name,source.stat().st_size)
@@ -56,7 +56,11 @@ with zipfile.ZipFile(patch,'w',zipfile.ZIP_DEFLATED) as z:
     for p in (root/'app').rglob('*'):
         if p.is_file() and 'tests' not in p.parts: z.write(p,'resources/app/'+str(p.relative_to(root/'app')))
     z.write(root/'README.md','README.txt')
-    for f in ('LICENSE','NOTICE'): z.write(root/f,f)
+    for f in ('LICENSE','NOTICE','CHANGELOG.md'): z.write(root/f,f)
     for f in (root/'licenses').glob('*'): z.write(f,'licenses/'+f.name)
 with zipfile.ZipFile(patch) as z: assert z.testzip() is None
 print(patch.name,patch.stat().st_size)
+
+# SHA-256 for all release archives, not just the portable runtime.
+sums=out/f'Dotty-{appver}-SHA256SUMS.txt'
+sums.write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in (output,patch,source)))
