@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.8 (local testing)
+
+- Export a validated table as a local XLSX file through the existing confirmation dialog. No new runtime dependencies.
+
 ## 0.13.0-dev.7 (local testing)
 
 - Replace simulated Windows hotkeys with explicit, cancellable offline recognition for a single utterance. Insert the result in the focused draft only.

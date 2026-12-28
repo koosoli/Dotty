@@ -385,6 +385,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
          bytes=outputs.pngCopy(nativeImage,data);
        }finally{await handle.close();}
      }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
+     else if(kind==='xlsx')bytes=outputs.xlsx(raw);
      else if(kind==='csv')bytes=outputs.csv(raw);
      else bytes=Buffer.from(outputs.documentText(raw));
      const saved=await outputs.store(downloads,root,frame?'png':kind,bytes);
@@ -444,6 +445,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      {type:'separator'},
      entry('pdf','Reply as PDF','Antwort als PDF',available),
      entry('txt','Reply as text','Antwort als Text',available),
+     entry('xlsx','Table as XLSX','Tabelle als XLSX',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
      entry('csv','Table as CSV','Tabelle als CSV',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
      {label:tr('Preview reply image','Antwortbild anzeigen'),enabled:available&&!!lastSeen&&activeBubbleId===lastSeen&&['reply','peek'].includes(panel),click:viewReplyImage},
      entry('frame','Film frame as PNG','Filmbild als PNG',available&&['peek','reply'].includes(panel)&&
@@ -558,6 +560,29 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    })()`);
    console.log('DOTTY_SMOKE local chart OK');
    if(process.argv.includes('--check-outputs')){
+     if(process.argv.includes('--check-xlsx')){
+       const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottySheet-'));
+       const original={replyText,root:prefs.outputRoot,show:dialog.showMessageBox,reveal:shell.showItemInFolder};
+       let saved='',response=1;
+       try{
+         prefs.outputRoot=root;
+         replyText=['```dotty-visual',JSON.stringify({v:1,title:'Demo',type:'table',
+           columns:['Text','Value'],rows:[['=SUM(A1)',-8],['A & B',2]]}),'```'].join('\n');
+         const entry=outputMenu().submenu.find(x=>x.label?.includes('XLSX'));
+         if(!entry?.enabled)throw Error('XLSX menu');
+         dialog.showMessageBox=async()=>({response});
+         shell.showItemInFolder=file=>{saved=file;};
+         await entry.click();
+         if(saved||fs.readdirSync(root).length)throw Error('XLSX cancel');
+         response=0;
+         await entry.click();
+         if(!saved.endsWith('.xlsx')||!fs.existsSync(saved))throw Error('XLSX save');
+         console.log('DOTTY_SMOKE XLSX '+saved);
+       }finally{
+         replyText=original.replyText;prefs.outputRoot=original.root;
+         dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
+       }
+     }
      const exercise=await avatar.webContents.executeJavaScript(`(()=>{
        const root=document.getElementById('reply');
        const show=spec=>dottyProtocol.render(root,['\`\`\`dotty-visual',JSON.stringify({v:1,title:'Demo',...spec}),'\`\`\`'].join('\\n'));

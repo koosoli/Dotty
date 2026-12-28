@@ -16,7 +16,7 @@ async function directory(dir,create=false){
   if(!(await fs.lstat(dir)).isDirectory()||await fs.realpath(dir)!==dir)throw Error('redirect');
 }
 async function store(downloads,custom,ext,bytes){
-  if(!['pdf','txt','csv','png'].includes(ext)||!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024*1024)throw Error('output');
+  if(!['pdf','txt','csv','xlsx','png'].includes(ext)||!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024*1024)throw Error('output');
   const dir=destination(downloads,custom);
   if(!custom)await directory(downloads);
   await directory(path.dirname(dir),!custom);
@@ -73,4 +73,4 @@ function pngCopy(nativeImage,bytes){
   if(image.isEmpty()||image.getSize().width!==width||image.getSize().height!==height)throw Error('decode');
   return (width>1280?image.resize({width:1280,quality:'best'}):image).toPNG();
 }
-module.exports={destination,directory,store,csv,documentText,pdf,pngCopy};
+module.exports={xlsx:require('./xlsx.cjs').xlsx,destination,directory,store,csv,documentText,pdf,pngCopy};

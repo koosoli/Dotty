@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {destination,store,documentText,csv,pngCopy}=require('../outputs.cjs');
+const {xlsx,destination,store,documentText,csv,pngCopy}=require('../outputs.cjs');
 const table='```dotty-visual\n'+JSON.stringify({v:1,type:'table',title:'Report',columns:['Text','Value'],rows:[['  =SUM(A1)',-8],['a"b','@test']]})+'\n```';
 test('CSV quotes, escapes spreadsheet formulas and preserves numeric values',()=>{
  const data=csv(table).toString();
@@ -26,9 +26,13 @@ test('default localized and custom output paths, atomic non-overwriting copies',
  assert.equal(new Set(saved).size,3);
  assert.throws(()=>destination(downloads,'../temp'));
  await assert.rejects(store(downloads,custom,'../exe',Buffer.from('demo')));
+ const bytes=xlsx(table);
+ for(let i=0;i<2;i++)saved.push(await store(downloads,custom,'xlsx',bytes));
+ assert.notEqual(saved.at(-1),saved.at(-2));
+ assert.deepEqual(await fs.readFile(saved.at(-2)),bytes);
  const junction=path.join(downloads,'redirect');
  await fs.symlink(custom,junction,'junction');
- try{await assert.rejects(store(downloads,junction,'txt',Buffer.from('blocked')));}
+ try{await assert.rejects(store(downloads,junction,'xlsx',bytes));}
  finally{await fs.unlink(junction);}
 });
 test('reject invalid and oversized PNG before decoding',()=>{
@@ -36,4 +40,18 @@ test('reject invalid and oversized PNG before decoding',()=>{
  const data=Buffer.alloc(33);Buffer.from('89504e470d0a1a0a0000000d49484452','hex').copy(data);
  data.writeUInt32BE(7000,16);data.writeUInt32BE(7000,20);
  assert.throws(()=>pngCopy(null,data),/dimensions/);
+});
+
+test('bounded XLSX contains only fixed relationships and literal strings',()=>{
+ const bytes=xlsx(table);
+ assert.ok(bytes.length<=65536);
+ assert.ok(bytes.includes('xml:space="preserve">  =SUM(A1)</t>'));
+ assert.ok(bytes.includes('<v>-8</v>'));
+ for(const token of ['<f>','External','vbaProject','hyperlink'])assert.ok(!bytes.includes(token));
+ assert.ok(xlsx(table.replace('@test','& _x0041_')).includes('&amp; _x005F_x0041_'));
+ const data=JSON.parse(table.split('\n')[1]);
+ for(const rows of [Array(21).fill(['x',1]),[['x']],[[1,'x'.repeat(101)]]]){
+   assert.throws(()=>xlsx(table.replace(JSON.stringify(data),JSON.stringify({...data,rows}))));
+ }
+ assert.throws(()=>xlsx(table.repeat(200)));
 });

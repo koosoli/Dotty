@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.8
+- [x] Local single-sheet XLSX export from bounded table cards with confirmation and atomic publication. Multi-sheet editing remains outside this increment.
+
 ## dev.7
 - [x] User confirmed HAL send in dev.6 after resolving a full-chat draft.
 - [x] Offline German waveform through the local speech recognizer and both composer buttons, preserving existing text in an isolated profile.
@@ -41,7 +44,7 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] Discover the Downloads workspace, support a user-selected directory and test atomic export in a temporary folder. Reject redirected destinations.
 - [x] Test plain-text formatting, CSV escaping, A4 PDF generation and resizing a selected PNG copy. Actual user-selected destinations and native confirmation dialogs still need manual QA.
 - [x] Add parser-only TypeScript, module and JSON checks, plus a five-change undo stack and conflict checks.
-- [ ] Spreadsheet and presentation formats, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
+- [ ] Advanced spreadsheets and presentation formats, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
 
 ## 0.13.0-dev.3 scope
 
