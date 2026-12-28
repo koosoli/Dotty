@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.2 - 2026-12-28
+
+- Click outside an explicitly opened reply to collapse it without taking focus back.
+- Preserve drafts, attachments, sends, calls, dictation and open dialogs. Automatic bubbles keep their timers.
+
 ## 0.12.1 — 2026-12-28
 
 - Click a new reply to see that reply instead of opening an empty mini chat.
