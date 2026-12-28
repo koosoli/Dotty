@@ -108,3 +108,7 @@ Original project code and documentation are source-available under the [MIT + NO
 ### Local speech on the stable roadmap branch
 
 Settings offers Windows desktop speech or the existing official Read Aloud action. A selects automatic reading of future replies. The square stops local speech. Automatic playback is off by default. Existing automatic readers retain the official provider. The local helper uses Windows PowerShell and System.Speech on demand. It receives plain text through stdin, never as a command, and exits after playback. Only voices exposed to that process are listed. Auto prefers the selected language, then English. Voice labels are hints, not quality measurements. No neural model is bundled.
+
+### Remember microphone consent
+
+Starting a Dotty call opens a 30-second permission request window for audio on the selected personal Dot at https://chatgpt.com. The first request requires approval. Remembering is optional. Clear the checkbox in Settings and save to revoke future access. End an ongoing call using the call control. Changing Dot clears approval. Camera and screen capture are excluded. OS permission remains necessary. Live calling has not been verified on this branch.

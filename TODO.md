@@ -5,6 +5,7 @@ This branch extends Electron 0.12.2 (1736dec). Preserve the released shell, spri
 - [x] Confirm original runtime and isolated avatar smoke, 63 baseline tests.
 - [x] Windows 0.12.2 development build passed 68 tests including in-memory German WAV rendering and isolated Electron control smoke. Three accessible desktop voices here. Speaker playback remains unverified.
 - [ ] Local speech and explicit voice selection, original voice support, stop and opt-in automatic reading.
+- [x] Unit-tested permission scope, rejection of OS denial, saved consent and revoke. 70 tests passed. Live microphone, call and OS dialogs untested.
 - [ ] Verify profile continuity, scoped microphone consent and safe resource savings.
 - [ ] Official choices and authorized inline images. Continue B through E in order with F for each release.
 - [ ] Verify on Windows with rollback before updating any installation.
