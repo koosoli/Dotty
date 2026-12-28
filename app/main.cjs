@@ -3,7 +3,7 @@ const {app,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,shell,session,dial
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {loadCore}=require('./core.cjs'), policy=require('./policy.cjs'), {clean,defaults}=require('./preferences.cjs'), {callScript,actionScript,readAloudScript,readAloudMenuScript}=require('./dom.cjs'),{presets,englishPresets,instruction}=require('./presets.cjs');
 const {languageScript,personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScriptFor,replyObserverScript,removeReplyObserverScript}=require('./dot-bridge.cjs');
-const core=loadCore(),shortcuts=require('./shortcuts.cjs'),geometry=require('./geometry.cjs'),timeouts=require('./panel-timeout.cjs'),{bubbleSize,fittedHeight}=require('./bubble-size.cjs'),{historyScript}=require('./history-bridge.cjs'),{nativeHandle,launchDictation}=require('./dictation.cjs');
+const core=loadCore(),shortcuts=require('./shortcuts.cjs'),geometry=require('./geometry.cjs'),timeouts=require('./panel-timeout.cjs'),{bubbleSize,fittedHeight}=require('./bubble-size.cjs'),{historyScript}=require('./history-bridge.cjs'),{recognize}=require('./dictation.cjs');
 const APP_VERSION=require('./package.json').version;
 const PANEL_SIZES={none:[144,193],chat:[385,350],reply:[410,545],peek:[310,325],brain:[420,550],coding:[430,510],history:[420,610],settings:[440,625]};
 app.setName('Dotty');
@@ -454,21 +454,33 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    ]};
  }
  function menu(){return Menu.buildFromTemplate([{label:'Dotty '+APP_VERSION,enabled:false},{type:'separator'},{label:tr('Mini chat','Mini-Chat'),click:()=>setPanel('chat')},{label:tr('Last reply','Letzte Antwort'),enabled:!!replyText,click:()=>setPanel('reply')},{label:tr('Talk','Reden'),click:openVoice},{label:tr('Coding studio','Coding-Studio'),click:()=>setPanel('coding')},{label:tr('Brain','Gehirn'),click:()=>setPanel('brain')},{label:tr('Share a still image…','Einzelbild teilen…'),enabled:prefs.enableVision,click:openVision},{label:tr('Full official chat','Ganzer Original-Chat'),click:showChat},{label:tr('Choose personal Dot','Persönlichen Dot auswählen'),click:()=>{if(showChat())chat.loadURL(policy.DOT_HOME).catch(()=>{});}},outputMenu(),{label:tr('Preferences…','Einstellungen…'),click:()=>setPanel('settings')},{label:tr('Preview speech bubble','Sprechblase testen'),click:preview},{label:tr('Sleep now (save memory)','Jetzt schlafen (RAM sparen)'),click:()=>sleepNow().then(r=>{if(!r.ok)showBubble(r.message,{hint:true,force:true});})},{type:'separator'},{label:tr('Hide','Ausblenden'),click:()=>avatar.hide()},{label:tr('Quit Dotty','Dotty beenden'),click:()=>{isQuitting=true;app.quit();}}]);}
- async function dictate(){++modalDepth;++dismissEpoch;try{return await startDictation();}finally{--modalDepth;}}
- async function startDictation(){
-   const failed={ok:false};
+ let recording=null;
+ const fixtureSpeech=process.argv.includes('--smoke')&&process.argv.includes('--check-dictation');
+ function stopRecording(){recording?.abort();}
+ app.on('before-quit',stopRecording);
+ async function dictate(){
    const target=panel;
-   if(process.platform!=='win32'||!alive(avatar)||!avatar.isFocused()||!['chat','reply'].includes(target)||voiceActive||voicePending||sending)return failed;
-   const check=async()=>alive(avatar)&&avatar.isFocused()&&panel===target&&
-      avatar.webContents.executeJavaScript("document.hasFocus() && document.activeElement===document.getElementById('"+target+"-input')",false);
+   const valid=()=>alive(avatar)&&(fixtureSpeech||avatar.isFocused())&&panel===target&&!voiceActive&&!voicePending&&!sending;
+   if(recording||!['chat','reply'].includes(target)||!valid())return {ok:false,reason:'cancel'};
+   if(process.argv.includes('--smoke')&&!fixtureSpeech)return {ok:false,reason:'cancel'};
+   const focused=async()=>valid()&&await avatar.webContents.executeJavaScript(
+     "document.activeElement===document.getElementById('"+target+"-input')",false)&&valid();
+   const controller=recording=new AbortController();
+   ++modalDepth;++dismissEpoch;
+   dictationUntil=Date.now()+19000;
+   if(!fixtureSpeech)avatar.once('blur',stopRecording);
+   const guard=setInterval(()=>{if(!valid())controller.abort();},150);
    try{
-     if(!await check())return failed;
-     const result=await launchDictation(nativeHandle(avatar.getNativeWindowHandle()),process.platform,undefined,check);
-     if(!result.ok)return failed;
-     dictationUntil=Date.now()+120000;
+     if(!await focused())return {ok:false,reason:'cancel'};
+     stopSpeech();
+     return await recognize({language:fixtureSpeech?'de':prefs.language,fixture:fixtureSpeech,
+       focused,signal:controller.signal,onListening:()=>avatar.webContents.send('dotty:listening')});
+   }finally{
+     clearInterval(guard);
+     avatar?.removeListener('blur',stopRecording);
+     recording=null;dictationUntil=0;--modalDepth;
      armReplyTimeout();
-     return {ok:true};
-   }catch{return failed;}
+   }
  }
 
  function fitBubble(v){if(!v||!prefs.adaptiveBubbles||manualBubble||fading||!alive(avatar)||!['reply','peek'].includes(panel)||v.panel!==panel||v.replySequence!==replySequence||!Number.isFinite(v.viewport)||!Number.isFinite(v.content))return;const area=screen.getDisplayMatching(avatar.getBounds()).workArea;const [w,h]=effectivePanelDimensions();const screenLimit=geometry.maxPanelHeight(prefs.size,Math.floor(area.height*.88));const next=fittedHeight(panel,h,v.viewport,Math.min(12000,v.content),screenLimit);if(Math.abs(next-h)<8)return;measuredBubbleHeight=next;layout();}
@@ -523,7 +535,8 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
   });
   ipcMain.on('dotty:open-full',e=>{if(own(e,avatar))showChat();});
   ipcMain.on('dotty:vision',e=>{if(own(e,avatar))openVision();});ipcMain.handle('dotty:sources',e=>{if(!own(e,captureWindow))throw Error('Not allowed');return listSources();});ipcMain.handle('dotty:select-source',(e,id)=>own(e,captureWindow)&&chooseSource(id));ipcMain.handle('dotty:capture-ready',(e,ready)=>{if(!own(e,captureWindow))throw Error('Not allowed');return readyCapture(ready);});ipcMain.handle('dotty:share-capture',(e,val)=>{if(!own(e,captureWindow))throw Error('Not allowed');return shareCapture(val);});ipcMain.on('dotty:cancel-capture',e=>{if(own(e,captureWindow)){captureWindow.close();stopVision();}});
-  ipcMain.on('dotty:menu',e=>{if(own(e,avatar)){++modalDepth;++dismissEpoch;menu().popup({window:avatar,callback:()=>--modalDepth});}});ipcMain.on('dotty:external',e=>{if(own(e,avatar))external();});ipcMain.on('dotty:dismiss',e=>{if(own(e,avatar))dismissBubble();});ipcMain.on('dotty:copy-reply',e=>{if(own(e,avatar)&&replyText)clipboard.writeText(replyText);});ipcMain.on('dotty:preview',e=>{if(own(e,avatar))preview();});ipcMain.handle('dotty:save',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return applyPrefs(v);});ipcMain.handle('dotty:dictate',e=>{if(!own(e,avatar))throw Error('Not allowed');return dictate();});ipcMain.handle('dotty:state',e=>own(e,avatar,captureWindow)?snapshot(own(e,avatar)):null);
+  ipcMain.on('dotty:menu',e=>{if(own(e,avatar)){++modalDepth;++dismissEpoch;menu().popup({window:avatar,callback:()=>--modalDepth});}});ipcMain.on('dotty:external',e=>{if(own(e,avatar))external();});ipcMain.on('dotty:dismiss',e=>{if(own(e,avatar))dismissBubble();});ipcMain.on('dotty:copy-reply',e=>{if(own(e,avatar)&&replyText)clipboard.writeText(replyText);});ipcMain.on('dotty:preview',e=>{if(own(e,avatar))preview();});ipcMain.handle('dotty:save',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return applyPrefs(v);});ipcMain.on('dotty:stop-recording',e=>{if(own(e,avatar))stopRecording();});
+  ipcMain.handle('dotty:dictate',e=>{if(!own(e,avatar))throw Error('Not allowed');return dictate();});ipcMain.handle('dotty:state',e=>own(e,avatar,captureWindow)?snapshot(own(e,avatar)):null);
   // Idle animation is CSS; JS publishes only when the pose changes, not at frame rate.
   schedulePoll();screen.on('display-removed',()=>{if(alive(avatar))layout();});
   if(process.argv.includes('--smoke')){avatar.webContents.once('did-finish-load',async()=>{try{const ok=await avatar.webContents.executeJavaScript("!!document.getElementById('voice-btn') && !!document.getElementById('chat-input') && typeof window.dotty.sendText==='function'");if(!ok)throw Error('Avatar unavailable');
@@ -670,9 +683,30 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        input.value='';return ok;
      })()`))throw Error('Composition failed: '+mode);
    }
+   if(fixtureSpeech){
+     for(const mode of ['chat','reply']){
+       await check(mode,`(()=>{
+         const input=document.getElementById('${mode}-input');
+         input.value='draft suffix';input.focus();input.setSelectionRange(6,6);
+         document.getElementById('${mode}-dictate').click();
+         return true;
+       })()`);
+       const inserted=await avatar.webContents.executeJavaScript(`(async()=>{
+         const input=document.getElementById('${mode}-input');
+         for(let n=0;n<100;n++){
+           await new Promise(r=>setTimeout(r,60));
+           if(!document.getElementById('${mode}-dictate').hasAttribute('aria-busy'))break;
+         }
+         const result=input.value==='draft Guten Morgen wie geht es dir suffix';
+         input.value='';return result;
+       })()`);
+       if(!inserted)throw Error('Offline German dictation failed in '+mode);
+       console.log('DOTTY_SMOKE German speech inserted into '+mode);
+     }
+   }
    console.log('DOTTY_SMOKE coding, text insertion, settings and language buttons OK');
  }
- console.log('DOTTY_SMOKE avatar & isolated preload OK',core.dotty_pose(0,5200,0));isQuitting=true;app.quit();}catch(e){console.error(e);app.exit(1);}});setTimeout(()=>{console.error('DOTTY_SMOKE timeout');app.exit(1);},12000).unref();}
+ console.log('DOTTY_SMOKE avatar & isolated preload OK',core.dotty_pose(0,5200,0));isQuitting=true;app.quit();}catch(e){console.error(e);app.exit(1);}});setTimeout(()=>{console.error('DOTTY_SMOKE timeout');app.exit(1);},fixtureSpeech?30000:12000).unref();}
   else if(isPersonalDotUrl(prefs.url))createChat();
  });app.on('second-instance',()=>{if(alive(avatar)){avatar.showInactive();setPanel('chat');}});app.on('will-quit',()=>globalShortcut.unregisterAll());app.on('before-quit',()=>{projectJob?.abort();stopSpeech();isQuitting=true;clearInterval(updateTimer);clearTimeout(pollTimer);clearTimeout(observerSignalTimer);clearTimeout(hideTimer);clearTimeout(fadeTimer);clearTimeout(captureTimer);clearTimeout(saveTimer);trySave();});
 }

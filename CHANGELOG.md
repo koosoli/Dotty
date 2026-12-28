@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0-dev.7 (local testing)
+
+- Replace simulated Windows hotkeys with explicit, cancellable offline recognition for a single utterance. Insert the result in the focused draft only.
+- Label the full-chat draft review link more clearly. No automatic draft removal or sending.
+- German synthetic speech passed the isolated Windows composer checks. Physical microphone validation is pending.
+
+
 ## 0.13.0-dev.6 (local testing)
 - Open the official sign-in and Dot picker from the mini-chat status line. Add opt-in local diagnostics without chat content.
 

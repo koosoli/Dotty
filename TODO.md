@@ -1,9 +1,15 @@
 # Stable roadmap
 
+## dev.7
+- [x] User confirmed HAL send in dev.6 after resolving a full-chat draft.
+- [x] Offline German waveform through the local speech recognizer and both composer buttons, preserving existing text in an isolated profile.
+- [ ] Verify the physical default microphone and real speech on dev.7. Test English on a PC with the matching desktop recognizer.
+
+
 ## dev.6 profile recovery
 - [x] Inline ChatGPT connection action and opt-in redacted status via local MCP. Live user retry pending.
 - [x] Separate profile indicator, normal startup using the saved personal route, stale status rejection and draft/attachment guard tests.
-- [ ] Confirm physical Windows dictation insertion and manual mini-chat resend after the user resolves any full-chat draft.
+- [ ] Confirm physical Windows dictation insertion with the new local engine.
 
 
 The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.

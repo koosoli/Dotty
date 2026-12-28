@@ -42,7 +42,7 @@ Dotty is an independent, experimental Windows app, not an OpenAI product. It req
 - Optional local Windows read-aloud with voice selection, language-aware fallback, one-shot playback, voice samples, stop and a persistent auto-read toggle. An optional German neural voice pack is experimental and not distributed with the release.
 - Optional remembered microphone consent, restricted to the selected personal Dot and revocable in Settings.
 - Recognised language-choice buttons displayed directly in mini-chat and reply bubbles, with guarded activation of the original Dot controls (live choice-card compatibility still being tested).
-- Windows voice typing for drafts, selectable file attachments, and an explicitly chosen still image preview before sharing.
+- Windows offline dictation for drafts (dev.7), selectable file attachments, and an explicitly chosen still image preview before sharing.
 - Editable instructions and personality presets; a local project folder picker and coding-task handoff to your existing Dot.
 - Customizable keyboard shortcuts, Windows startup option, and optional Eco mode.
 - English and German localization.
@@ -97,7 +97,7 @@ The local UI can also be run from an installed Electron 45.8.2 runtime by launch
 
 - Dotty uses the official rendered ChatGPT web interface rather than a private Dot API. It does not collect or extract login credentials, cookies, or API tokens; the official page owns its normal browser-profile storage.
 - Reply detection, recent loaded history and guarded sending are scoped to the confirmed personal Dot. History is kept in memory while its panel is open; no additional history archive is created. Attachment sending requires explicit file selection and Send, and is experimental.
-- Dotty never starts screen capture automatically. Only a selected still image can be previewed and explicitly shared. Dictation invokes Windows voice typing, which may process speech online through Microsoft.
+- Dotty never starts screen capture automatically. Only a selected still image can be previewed and explicitly shared. In dev.7 only a microphone click starts a short local System.Speech session. Dotty uses no online fallback, saves no recording and never submits the transcript automatically. Windows microphone access for desktop applications and an installed desktop speech recognizer matching the UI language are required. Call permission is separate.
 - In 0.13.0-rc.1, a real mini-chat message reached the selected personal Dot, the correct reply appeared, and conversation history survived a restart. Live calling and real choice-card compatibility still require verification on this candidate. The UI bridge depends on the website's actual layout; changes to ChatGPT may break it. The optional official **Read Aloud** action requires a visible official control; local Windows speech is available independently.
 - Coding tasks are handed off to the existing Dot, not a local replacement for Codex. Work/Codex tasks still use the applicable ChatGPT allowances. More information: [Getting started with your Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot).
 - Eco mode may suspend the hidden web page during safe idle; replies cannot be detected while it is suspended. Electron's runtime memory footprint is not zero.
@@ -139,7 +139,13 @@ In Coding select the project, then use Local check to choose a single .js, .cjs,
 
 Send to Dot is a separate online action requiring confirmation of the message. Sharing the folder path is optional and off by default. A full-chat draft blocks sending. Local operations continue without a model request.
 
-On Windows, compare physical Win+H in a fresh Notepad file and in an empty Dotty mini chat, then try the microphone button. Use a short harmless phrase. Check insertion and stop Windows dictation before sending anything. The button checks the selected field again after the Windows helper starts. There is no automatic send. A key sequence alone does not prove that speech was transcribed. The optional --check-nano smoke flag plays a German test phrase when combined with --smoke and --check-panels on a fresh isolated profile.
+### Local dictation in dev.7
+
+Click the microphone, wait for **Speak now**, say one short sentence and pause. Click again to cancel. Switching away cancels recognition. Text is inserted after the selection without replacing it. Review the draft before sending. If recognition fails, check the Windows default recording device, desktop microphone privacy settings and installed speech recognition language. A Windows text-to-speech voice alone is insufficient.
+
+For offline regression testing on Windows with the German desktop recognizer and voice, set DOTTY_TEST_DE=1 for the Node tests. Run the extracted executable with --smoke --check-panels --check-dictation and a fresh --user-data-dir. This uses in-memory synthesized speech instead of the microphone and checks both draft fields. Physical microphone input still requires user verification.
+
+The optional --check-nano smoke flag plays a German test phrase when combined with --smoke and --check-panels on a fresh isolated profile.
 
 ### Development-only stdio diagnostics
 

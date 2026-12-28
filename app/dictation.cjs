@@ -1,52 +1,88 @@
 'use strict';
-// Open the native Windows voice-typing overlay only on an explicit request
-// from Dotty's own focused composer. No recording/transcription in Dotty.
+const {spawn}=require('node:child_process');
 const path=require('node:path');
-const {execFile}=require('node:child_process');
+const {createInterface}=require('node:readline');
+
+// Fixed script. No transcript, user text or file path is passed on the command line.
 const script=String.raw`
-param([string]$ExpectedHwnd)
 $ErrorActionPreference='Stop'
-Add-Type -TypeDefinition @"
-using System;
-using System.Runtime.InteropServices;
-public static class DottyVoiceTyping {
- [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
- [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
- [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
- public static bool Launch(long hwnd){
-  if(GetForegroundWindow().ToInt64()!=hwnd) return false;
-  foreach(int k in new int[]{0x10,0x11,0x12,0x5B,0x5C,0x48})if((GetAsyncKeyState(k)&0x8000)!=0)return false;
-  keybd_event(0x5B,0,1,UIntPtr.Zero);
-  try { keybd_event(0x48,0,0,UIntPtr.Zero); keybd_event(0x48,0,2,UIntPtr.Zero); }
-  finally { keybd_event(0x5B,0,3,UIntPtr.Zero); }
-  return true;
- }
+$stage='engine'
+try {
+  Add-Type -AssemblyName System.Speech
+  $info=[System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers() |
+    Where-Object { $_.Culture.TwoLetterISOLanguageName -eq $language } | Select-Object -First 1
+  if (!$info) { throw 'engine' }
+  $engine=[System.Speech.Recognition.SpeechRecognitionEngine]::new($info)
+  $engine.LoadGrammar([System.Speech.Recognition.DictationGrammar]::new())
+  $engine.InitialSilenceTimeout=[TimeSpan]::FromSeconds(6)
+  [Console]::WriteLine('armed')
+  if ([Console]::ReadLine() -ne 'start') { return }
+  $stage='device'
+  if ($fixture) {
+    $voice=[System.Speech.Synthesis.SpeechSynthesizer]::new()
+    $voice.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::NotSet,[System.Speech.Synthesis.VoiceAge]::NotSet,0,$info.Culture)
+    $audio=[IO.MemoryStream]::new()
+    $voice.SetOutputToWaveStream($audio)
+    $voice.Speak('Guten Morgen wie geht es dir')
+    $voice.SetOutputToNull()
+    $audio.Position=0
+    $engine.SetInputToWaveStream($audio)
+  } else {
+    $engine.SetInputToDefaultAudioDevice()
+  }
+  [Console]::WriteLine('listening')
+  $r=$engine.Recognize([TimeSpan]::FromSeconds(6))
+  if (!$r -or !$r.Text.Trim()) { [Console]::WriteLine('silence'); return }
+  [Console]::WriteLine('text '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($r.Text)))
+} catch {
+  [Console]::WriteLine($stage)
+} finally {
+  if ($engine) { $engine.Dispose() }
+  if ($voice) { $voice.Dispose() }
+  if ($audio) { $audio.Dispose() }
 }
-"@
-[Console]::Out.WriteLine('ready')
-if([Console]::In.ReadLine() -ne 'launch'){exit 4}
-if([DottyVoiceTyping]::Launch([long]$ExpectedHwnd)){exit 0}else{exit 3}
 `;
-function nativeHandle(buffer){
- if(!Buffer.isBuffer(buffer)||![4,8].includes(buffer.length))throw Error('Invalid window handle');
- return (buffer.length===8?buffer.readBigUInt64LE():BigInt(buffer.readUInt32LE())).toString();
+function recognize({language,signal,focused,onListening,fixture=false},run=spawn){
+  if(signal.aborted||process.platform!=='win32')return Promise.resolve({ok:false,reason:'cancel'});
+  const lang=language==='de'?'de':'en';
+  const code="$language='"+lang+"';$fixture=$"+Boolean(fixture)+";"+script;
+  const exe=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
+  return new Promise(resolve=>{
+    const child=run(exe,['-NoLogo','-NoProfile','-NonInteractive','-Command',code],
+      {windowsHide:true,stdio:['pipe','pipe','ignore']});
+    let done=false,started=false,listening=false;
+    const timer=setTimeout(()=>finish('timeout'),18000);
+    const cancel=()=>finish('cancel');
+    function finish(reason,text){
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      signal.removeEventListener('abort',cancel);
+      if(!text&&child.exitCode===null)child.kill();
+      resolve(text?{ok:true,text}:{ok:false,reason});
+    }
+    signal.addEventListener('abort',cancel,{once:true});
+    child.once('error',()=>finish('engine'));
+    child.once('close',()=>finish('engine'));
+    child.stdin.on('error',cancel);
+    createInterface({input:child.stdout}).on('line',async line=>{
+      if(done)return;
+      try{
+        if(line==='armed'&&!started){
+          if(!await focused()||done)return cancel();
+          started=true;
+          child.stdin.end('start\n');
+        }else if(line==='listening'&&started){
+          listening=true;
+          onListening();
+        }else if(line.startsWith('text ')&&listening){
+          const text=Buffer.from(line.slice(5),'base64').toString('utf8').trim();
+          if(!text||text.length>8000)return finish('silence');
+          if(!await focused())return cancel();
+          finish(null,text);
+        }else if(['engine','device','silence'].includes(line))finish(line);
+      }catch{cancel();}
+    });
+  });
 }
-async function launchDictation(hwnd,platform=process.platform,run=execFile,stillFocused=()=>true){
- if(platform!=='win32')return Promise.resolve({ok:false,reason:'unsupported'});
- if(!/^[1-9][0-9]{0,19}$/.test(hwnd))return Promise.resolve({ok:false,reason:'invalid-handle'});
- if(!await stillFocused())return {ok:false,reason:'focus-changed'};
- const code=script.replace('param([string]$ExpectedHwnd)',"$ExpectedHwnd='"+hwnd+"'");
- const encoded=Buffer.from(code,'utf16le').toString('base64');
- return new Promise(resolve=>{
-   const exe=run===execFile?path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'):'powershell.exe';
-   const child=run(exe,['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',encoded],{windowsHide:true,timeout:12000},err=>resolve(err?{ok:false,reason:'not-focused-or-unavailable'}:{ok:true}));
-   if(!child)return;
-   child.stdin.on('error',()=>{});
-   child.stdout.once('data',async chunk=>{
-     let launch=false;
-     try{launch=String(chunk).trim()==='ready'&&await stillFocused();}catch{}
-     if(!child.stdin.destroyed)child.stdin.end(launch?'launch\n':'cancel\n');
-   });
- });
-}
-module.exports={nativeHandle,launchDictation};
+module.exports={recognize};
