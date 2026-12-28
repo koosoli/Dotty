@@ -260,13 +260,14 @@ static void setup(){
 }
 API dot_open() noexcept{
  try{
+ const bool restoring=!frame && !savedSelection().empty();
  if(!frame){
  WNDCLASSW wc{};wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=windowProc;wc.lpszClassName=L"DottyBloodWeb";
  wc.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassW(&wc);
  frame=CreateWindowW(wc.lpszClassName,L"Dotty / ChatGPT",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,960,720,nullptr,nullptr,wc.hInstance,nullptr);
  if(!frame)return 0;
  }
- ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);
+ if(!restoring){ShowWindow(frame,SW_RESTORE);SetForegroundWindow(frame);}
  if(controller||initializing)return 1;
  wchar_t path[MAX_PATH];auto n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,MAX_PATH);
  if(!n||n>=MAX_PATH)return 0;
@@ -275,7 +276,7 @@ API dot_open() noexcept{
  auto ready=Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>([](HRESULT hr,ICoreWebView2Controller* c)->HRESULT{
  initializing=false;
  if(FAILED(hr)||!c||FAILED(c->get_CoreWebView2(&web))){finish(9);return S_OK;}
- controller=c;setup();visibility(!IsWindowVisible(frame));return S_OK;});
+ controller=c;setup();visibility(false);return S_OK;});
  if(FAILED(env->CreateCoreWebView2Controller(frame,ready.Get()))){initializing=false;finish(9);}
  return S_OK;});
  initializing=SUCCEEDED(CreateCoreWebView2EnvironmentWithOptions(nullptr,(wstring(path)+L"\\DottyBlood\\WebView2").c_str(),nullptr,init.Get()));return initializing;
@@ -316,7 +317,7 @@ static void parse(const wchar_t* raw){
     hideAfterBind=false;
     if(!inCall && !r.GetNamedBoolean(L"draftPresent",true) &&
        !r.GetNamedBoolean(L"attachmentsPresent",true) && !r.GetNamedBoolean(L"busy",true)
-       && armed<=GetTickCount64())ShowWindow(frame,SW_HIDE);
+       && armed<=GetTickCount64()){visibility(true);ShowWindow(frame,SW_HIDE);}
  }
  finish(r.GetNamedBoolean(L"busy",false)?7:2);if(changed)visibility(hidden);
  }else if(job==3){
@@ -342,6 +343,15 @@ API dot_request(unsigned op,const char* p,size_t n) noexcept{
     auto selection=savedSelection();
     if(job||eventCode||selection.empty()||!official(page))return 0;
     verified=false;target=selection.substr(1);bound=page;
+ }
+ // A verified explicit action may supersede a read-only poll. Never retry a send.
+ if(web && verified && page==bound && official(page) && op>=3 && op<=7 &&
+    (job==2 || eventCode==2 || eventCode==7)){
+    if(job==2){
+        auto cleanup=L"delete "+slot;
+        web->ExecuteScript(cleanup.c_str(),nullptr);
+    }
+    finish(0); // invalidate the old callback ticket
  }
  if(!web||((job||eventCode)&&op!=8)||!official(page)||(op!=1&&(page!=bound||target.empty())))return 0;
  if(!verified&&op!=1&&op!=2&&op!=9)return 0;
@@ -413,7 +423,7 @@ static LRESULT CALLBACK trayProc(HWND w,UINT msg,WPARAM a,LPARAM b){
     if(b==WM_RBUTTONUP){
         HMENU menu=CreatePopupMenu();
         AppendMenuW(menu,MF_STRING,1,L"Chat");
-        AppendMenuW(menu,MF_STRING,2,L"Dot öffnen");
+        AppendMenuW(menu,MF_STRING,2,L"Dot ÃƒÂ¶ffnen");
         AppendMenuW(menu,MF_STRING,3,L"Optionen");
         POINT pt{};GetCursorPos(&pt);SetForegroundWindow(w);
         command=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,pt.x,pt.y,0,w,nullptr);
@@ -496,4 +506,109 @@ API dot_voicepref(unsigned mode,unsigned index) noexcept{
         for(unsigned i=0;i<voices.size();i++)if(voices[i].Id()==id)return i;
  }catch(...){}
  return unsigned(voices.size());
+}
+
+#pragma comment(lib,"gdi32.lib")
+API dot_scale(unsigned value) noexcept{
+ DWORD n=sizeof value;
+ if(value>=50 && value<=150)RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"Scale",REG_DWORD,&value,n);
+ if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"Scale",RRF_RT_REG_DWORD,nullptr,&value,&n)!=ERROR_SUCCESS)return 100;
+ return value>=50&&value<=150?value:100;
+}
+#include <commctrl.h>
+#pragma comment(lib,"comctl32.lib")
+// The Blood view owns the pixels. The host clips the native window to those pixels.
+namespace {
+HWND petWindow{};
+std::string petGrid;
+bool overPet=false, movingPet=false;
+POINT downPet{}, originPet{};
+unsigned petSize=0;
+RECT lastPet{};
+void clipPet(){
+ RECT r{};
+ if(!petWindow||!GetClientRect(petWindow,&r)||petGrid.size()!=676)return;
+ int w=r.right,h=r.bottom;
+ double dpi=GetDpiForWindow(petWindow)/96.;
+ double scale=petSize/100.*dpi;
+ int art=int(130.*134./136.*scale+.5);
+ bool folded=w<300*dpi;
+ int left=w-int(136.0441*scale+.5),top=folded?int(25.96*scale+.5):h-int(38.95*scale+.5)-art;
+ HRGN region=CreateRectRgn(0,0,0,0);
+ auto add=[&](int x,int y,int a,int b){
+   HRGN row=CreateRectRgn(x,y,a,b);CombineRgn(region,region,row,RGN_OR);DeleteObject(row);
+ };
+ if(!folded){
+    if(h>art+450*dpi){DeleteObject(region);SetWindowRgn(petWindow,nullptr,TRUE);return;}
+    int edge=top-int(25.96*scale);
+    add(6,0,w-6,edge);add(0,6,w,edge-6);
+    for(int j=0;j<4;j++)add(w-int(72*scale)-22,edge+4*j,w-int(72*scale)+16-8*j,edge+4*j+4);
+ }
+ for(int y=0;y<26;y++){
+   for(int x=0;x<26;){
+     if(petGrid[y*26+x]=='0'){x++;continue;}
+     int a=x;while(x<26&&petGrid[y*26+x]!='0')x++;
+     add(left+(a*art+13)/26,top+(y*art+13)/26,left+(x*art+13)/26,top+((y+1)*art+13)/26);
+   }
+ }
+ if(overPet)add(w-int(138*scale),h-int(39*scale),w-3,h);
+ if(!SetWindowRgn(petWindow,region,TRUE))DeleteObject(region);
+}
+LRESULT CALLBACK petProc(HWND w,UINT msg,WPARAM a,LPARAM b,UINT_PTR,DWORD_PTR){
+ if(msg==WM_WINDOWPOSCHANGING){
+    auto pos=reinterpret_cast<WINDOWPOS*>(b);
+    if(!(pos->flags&SWP_NOSIZE)){
+        RECT r{},work{};GetWindowRect(w,&r);SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);
+        if(r.right>r.left && r.bottom>r.top){
+            pos->flags&=~SWP_NOMOVE;
+            pos->x=std::max(work.left,std::min(work.right-LONG(pos->cx),r.right-pos->cx));
+            pos->y=std::max(work.top,std::min(work.bottom-LONG(pos->cy),r.bottom-pos->cy));
+        }
+    }
+ }
+ if(msg==WM_SIZE)clipPet();
+ if(msg==WM_MOUSEMOVE){
+   if(!overPet){overPet=true;clipPet();}
+   TRACKMOUSEEVENT t{sizeof t,TME_LEAVE,w,0};TrackMouseEvent(&t);
+   if(movingPet&&(a&MK_LBUTTON)){
+      POINT pt;GetCursorPos(&pt);
+      int dx=pt.x-downPet.x,dy=pt.y-downPet.y;
+      if(abs(dx)+abs(dy)>5)SetWindowPos(w,nullptr,originPet.x+dx,originPet.y+dy,0,0,SWP_NOSIZE|SWP_NOZORDER|SWP_NOACTIVATE);
+   }
+ }
+ if(msg==WM_LBUTTONDOWN){
+   RECT r;GetWindowRect(w,&r);
+   if(r.right-r.left<=int(230*GetDpiForWindow(w)/96.)&&HIWORD(b)<r.bottom-r.top-44){
+     GetCursorPos(&downPet);originPet={r.left,r.top};movingPet=true;
+   }
+ }
+ if(msg==WM_LBUTTONUP||msg==WM_CAPTURECHANGED)movingPet=false;
+ if(msg==WM_MOUSELEAVE)SetTimer(w,7129,450,nullptr);
+ if(msg==WM_TIMER&&a==7129){
+   POINT pt;GetCursorPos(&pt);RECT r;GetWindowRect(w,&r);
+   if(!PtInRect(&r,pt)){overPet=false;clipPet();KillTimer(w,7129);}
+   return 0;
+ }
+ if(msg==WM_NCDESTROY){RemoveWindowSubclass(w,petProc,1);petWindow=nullptr;}
+ return DefSubclassProc(w,msg,a,b);
+}
+}
+API dot_shape(unsigned size,const char* bytes,size_t n) noexcept{
+ if(n!=676||size<50||size>150)return 0;
+ if(!petWindow){
+    EnumThreadWindows(GetCurrentThreadId(),[](HWND w,LPARAM)->BOOL{
+       wchar_t title[64]{};GetWindowTextW(w,title,64);
+       if(wcscmp(title,L"Dotty Blood Preview"))return TRUE;
+       petWindow=w;return FALSE;
+    },0);
+    if(!petWindow)return 0;
+    SetWindowSubclass(petWindow,petProc,1,0);
+    RECT r,work;GetWindowRect(petWindow,&r);SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);
+    SetWindowPos(petWindow,HWND_TOPMOST,work.right-(r.right-r.left)-38,work.bottom-(r.bottom-r.top)-38,0,0,SWP_NOSIZE|SWP_NOACTIVATE);
+ }
+ RECT r{};GetClientRect(petWindow,&r);
+ if(size!=petSize||petGrid!=std::string_view(bytes,n)||!EqualRect(&r,&lastPet)){
+    petSize=size;petGrid.assign(bytes,n);lastPet=r;clipPet();
+ }
+ return 1;
 }

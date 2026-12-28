@@ -82,6 +82,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             assert buf.raw[:n]==b'picker'
         print('attachment action and ambiguity guard passed',flush=True)
         request(5,6,b'a1')
+        # User action during an outstanding background refresh.
+        assert dll.dot_request(2,b'',c.c_size_t(0))==1
         request(4,4,b'example "quoted"')
         request(3,3)
         n=dll.dot_result(0,buf,c.c_size_t(1024))

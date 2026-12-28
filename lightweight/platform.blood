@@ -3,6 +3,8 @@ namespace dottylite
 // Platform boundary. See PORTING.md for ownership, event codes and security.
 extern service Platform {
     fn reading(op: u32) -> u32 = "dot_reading"
+    fn scale(value: u32) -> u32 = "dot_scale"
+    fn shape(size: u32, grid: [u8]) -> u32 = "dot_shape"
     fn memory(enabled: u32) -> u32 = "dot_memory"
     fn shell(op: u32) -> u32 = "dot_shell"
     fn preference(mode: u32, index: u32) -> u32 = "dot_voicepref"

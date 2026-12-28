@@ -36,9 +36,9 @@ pub struct State {
 
 priv fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
     let size = s.model.prefs.size_percent.to_f32() / 100.0
-    let h = size * 106.0
-    let bounds = if s.model.panel == .Hidden { ui.app.Size.new(212.0, h + 64.0) }
-        else { ui.app.Size.new(412.0, h + 520.0) }
+    let h = size * 193.0
+    let bounds = if s.model.panel == .Hidden { ui.app.Size.new(144.0 * size, h) }
+        else if s.model.connected && (s.model.panel == .Compose || s.model.panel == .Reply || s.model.panel == .Peek) { ui.app.Size.new(348.0, h + 238.0) } else { ui.app.Size.new(412.0, h + 450.0) }
     sh.window_with(ui.app.MAIN, "Dotty Blood Preview", ui.app.WindowSpec {
         kind: .FloatingPanel { size: bounds, focus: .Activating, close: .Close }
     })
@@ -69,26 +69,27 @@ fn pose(state: dotty_native_model.State) -> dottylite.art.Pose {
 }
 
 priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
-    let t = ui.Theme.dark()
     let bubble = v.style(ui.Style { bg: .Some(ui.Color.srgb(52, 42, 75, 1.0)), pad: ui.Insets.all(12.0) })
     let plain = ui.StyleId.none()
     let accent = v.style(ui.Style { color: .Some(ui.Color.srgb(201, 184, 255, 1.0)) })
-    let card = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(10.0) })
+    let card = v.style(ui.Style { bg: .Some(ui.Color.srgb(34, 28, 46, 1.0)), pad: ui.Insets.all(0.0) })
     let m = s.model
     let scale = m.prefs.size_percent.to_f32() / 100.0
     v.col("root", ui.Box { h: .Fill, gap: 7.0, style: card, align: .Center }) { mut v =>
         if m.panel != .Hidden {
+            if !m.connected || m.panel == .Settings || m.panel == .History {
             v.row("head", ui.Box { gap: 6.0, align: .Center }) { mut v =>
                 v.text("brand", "DOTTY   /   BLOOD", accent)
                 v.space()
                 v.button("close", "Einklappen", .Close)
             }
             v.text("status", s.status, plain)
+            }
             if m.panel == .Settings {
                 v.text("name", "${avatar_name(m.prefs.avatar)}   /   ${m.prefs.size_percent}%", accent)
                 v.row("size", ui.Box { gap: 6.0 }) { mut v =>
                     v.button("smaller", "Kleiner", .ScaleDown)
-                    v.button("larger", "Größer", .ScaleUp)
+                    v.button("larger", "GrÃƒÂ¶ÃƒÅ¸er", .ScaleUp)
                     v.button("eco", if m.prefs.eco { "Eco: an" } else { "Eco: aus" }, .Eco)
                 }
                 v.row("gallery0", ui.Box { gap: 4.0 }) { mut v =>
@@ -108,7 +109,7 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                     v.button("automatic", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
                     v.button("mode", if s.official { "OpenAI" } else if use_nano(s) { "Nano DE" } else if s.automatic { "Auto: System" } else { "System" }, .Mode)
                 }
-                v.button("mic", if s.mic { "Mikrofon widerrufen" } else { "Mikrofon für ChatGPT erlauben" }, .Action(13))
+                v.button("mic", if s.mic { "Mikrofon widerrufen" } else { "Mikrofon fÃƒÂ¼r ChatGPT erlauben" }, .Action(13))
                 v.button("keys", match s.shortcuts {
                     0 => "Hotkeys aus"
                     1 => "Strg+Alt+Shift D / V"
@@ -127,43 +128,57 @@ priv fn draw(_id: ui.app.Main, s: State, mut v: ui.View<Msg>) {
                 v.scroll("log", ui.Box { h: .Fixed(200.0) }) { mut v =>
                     v.text("rows", s.history, plain)
                 }
-                v.button("back", "Zurück", .Back)
+                v.button("back", "ZurÃƒÂ¼ck", .Back)
             } else {
                 if !m.connected {
                     v.text("setup", "Connect your Dot", accent)
-                    v.text("guide", "Dot öffnen, HAL wählen und hier verbinden.", plain)
+                    v.text("guide", "Dot ÃƒÂ¶ffnen, HAL wÃƒÂ¤hlen und hier verbinden.", plain)
                 }
+                if m.connected {
+                    v.row("mini", ui.Box { gap: 3.0 }) { mut v =>
+                        v.button("history", "Verlauf", .History)
+                        v.button("read", "Vorlesen", .Read)
+                        v.button("auto", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
+                        v.button("stop", "Ã¢â€“Â ", .Action(19))
+                        v.button("close", "Ãƒâ€”", .Close)
+                    }
+                } else {
                 v.row("web", ui.Box { gap: 6.0 }) { mut v =>
-                    v.button("open", "Dot öffnen", .Connect)
+                    v.button("open", "Dot ÃƒÂ¶ffnen", .Connect)
                     if !m.connected { v.button("pin", "Dot verbinden", .Bind) }
                     v.button("history", "Verlauf", .History)
                 }
-                v.scroll("answer", ui.Box { h: .Fixed(132.0), style: bubble }) { mut v =>
-                    v.text("body", if s.reply.is_empty() { "Öffne deinen Dot und verbinde ihn hier." } else { s.reply }, plain)
+                }
+                v.scroll("answer", ui.Box { h: .Fixed(80.0), style: bubble }) { mut v =>
+                    v.text("body", if s.reply.is_empty() { "Ãƒâ€“ffne deinen Dot und verbinde ihn hier." } else { s.reply }, plain)
                 }
                 v.field("draft", "Nachricht", s.draft, ui.FieldSpec { h: .Fixed(40.0) }) { move value => Msg.Edit(move value) }
-                v.row("reading", ui.Box { gap: 4.0 }) { mut v =>
-                    v.button("read", "Vorlesen", .Read)
-                    v.button("auto", if s.reading.enabled { "Auto an" } else { "Auto aus" }, .Action(18))
-                    v.button("stop", "Stopp", .Action(19))
-                }
                 v.row("more", ui.Box { gap: 4.0 }) { mut v =>
-                    v.button("attach", "Datei im Dot", .Action(7))
-                    v.button("dictate", if m.dictating { "Diktat geschlossen" } else { "Diktieren" }, .Dictate)
-                }
-                v.row("actions", ui.Box { gap: 4.0 }) { mut v =>
+                    v.button("attach", "Ã¯Â¼â€¹", .Action(7))
+                    v.button("dictate", if m.dictating { "Diktat geschlossen" } else { "Mikro" }, .Dictate)
+                    v.space()
                     v.button("send", if m.sending { "Sende..." } else { "Senden" }, .Send)
 
-                    if s.mic { v.button("call", "Anruf vorbereiten", .Action(6)) }
+                    if s.mic { v.button("call", "Anruf", .Action(6)) }
                 }
             }
             v.space()
         }
-        dottylite.art.pixels(mut v, m.prefs.avatar, pose(m), 4.0 * scale)
+        // Release SVG: 26 cells at five units each, viewBox 136×131 fitted to 134×131.
+        let cell = 5.0 * 134.0 / 136.0 * scale
+        if m.panel == .Hidden {
+            v.rect("inset", ui.Box { h: .Fixed(25.96 * scale - 7.0) })
+        }
+        v.row("sprite", ui.Box { gap: 0.0 }) { mut v =>
+            v.space()
+            dottylite.art.pixels(mut v, m.prefs.avatar, pose(m), cell)
+            v.rect("offset", ui.Box { w: .Fixed(7.9559 * scale) })
+        }
         v.on_click(.Toggle)
-        v.row("tools", ui.Box { gap: 6.0, justify: .Center }) { mut v =>
+        v.row("tools", ui.Box { h: .Fixed(38.95 * scale - 7.0), gap: 2.0, justify: .End, align: .Center }) { mut v =>
             v.button("chat", if m.pending_reply { "Neu!" } else { "Chat" }, .Toggle)
             v.button("settings", "Optionen", .Options)
+            v.rect("right", ui.Box { w: .Fixed(7.0 * scale) })
         }
     }
 }
@@ -229,9 +244,11 @@ pub fn main() -> u8 {
         let r = ui.app.Runner.open<ui.app.Main, Msg>()
         defer r.close()
         let s = State {}
+        s.model.prefs.size_percent = Platform.scale(0)
+        let saved_scale = s.model.prefs.size_percent
         if Platform.target(0) == 1 {
-            s.web = Platform.open() == 1
-            if s.web { s.restore = 30 }
+            s.restore = 30
+            s.action = 10
         } else { s.model.panel = .Compose }
         s.shortcuts = Platform.shell(1)
         let mode = Platform.preference(4, 0)
@@ -245,6 +262,9 @@ pub fn main() -> u8 {
         s.reading.enabled = Platform.reading(2) == 1
         s.mic = Platform.consent(2) == 1
         while r.next(mut s, shell, draw, on) {
+            if saved_scale != s.model.prefs.size_percent { saved_scale = Platform.scale(s.model.prefs.size_percent) }
+            let pixels = std.bytes.of_str(dottylite.art.sprite(s.model.prefs.avatar, pose(s.model)))
+            let _ = Platform.shape(s.model.prefs.size_percent, pixels.view_of())
             s.repaint = s.action != 0
             service(mut s)
             if s.repaint { r.invalidate_all() }

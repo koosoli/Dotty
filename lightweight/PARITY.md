@@ -1,0 +1,4752 @@
+# Native parity source review
+
+Pinned to 1736dec8cfdff00d40518abcd47a6355c68c74f0. Each unchecked item needs manual review and same-DPI behavior or rendering evidence. Candidate destinations are search hints. Repeated selectors and nodes on compressed lines are indexed individually. JS excerpts are shortened, follow the link for the full line.
+
+## Reviewed differences
+
+- [x] Verified the original lilac bunny has a 26-cell grid with translate(3 1) scale(5) in a 136 × 131 viewport fitted to 134 × 131.
+- [ ] Compare 144 × 193 footprint, 138 × 191 wrapper, 23 px top inset, six 20 × 23 buttons with 2 px gaps and nameplate.
+- [ ] Verify Dotty Pixels font, shape, drag, resize, hover and timings at 50/75/100/142/150 percent, all themes and monitor edges.
+- [ ] Verify reply, compose, history, settings, Brain, Coding, capture and call states against the actual release.
+
+## app/attachment-bridge.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L1) `'use strict';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L2) `// Attach only through the official browser file input. No file contents, credentials,` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L3) `// network endpoints, input event fabrication or upload retries are handled by this module.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L4) `const {personalDotId}=require('./dot-bridge.cjs');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L5) `const MIB=1024*1024;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L6) `function validateAttachmentMetadata(files) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L6) `function validateAttachmentMetadata` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L7) `if(!Array.isArray(files)||files.length<1||files.length>20) return null;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L8) `const seen=new Set(), out=[];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L9) `for(const f of files) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L10) `if(!f || typeof f.name!=='string'||!f.name.trim()||f.name.length>255||` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L11) `/[\\/\u0000-\u001f\u007f]/u.test(f.name)||f.name==='.'||f.name==='..'||` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L12) `!Number.isSafeInteger(f.size)||f.size<0) return null;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L13) `const name=f.name.normalize('NFC');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L14) `if(seen.has(name.toLocaleLowerCase()))return null;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L15) `seen.add(name.toLocaleLowerCase());` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L16) `const image=/^image\//i.test(String(f.type??''))||/\.(?:png|jpe?g|gif|webp|bmp|tiff?|heic|heif|` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L17) `if(f.size>(image?20:512)*MIB)return null;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L18) `out.push({name,size:f.size});` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L19) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L20) `return out;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L21) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L22) `function validMarker(marker){return typeof marker==='string'&&/^[a-zA-Z0-9_-]{16,96}$/.test(mar` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L22) `function validMarker` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L24) `// Serialised as a function. All helpers below depend only on DOM and request.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L25) `// Inspectors never read document history except the caller-provided posted row.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L26) `function attachmentUi(idFromUrl,request,postedRow=null) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L26) `function attachmentUi` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L27) `const personalId=idFromUrl(location.href);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L28) `const fail=(reason,extra={})=>({ok:false,ready:false,reason,...extra});` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L29) `if(!personalId||personalId!==request.expectedId)return fail('not-attachment-target');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L30) `if(!request.files?.length)return fail('invalid-attachments');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L31) `const normal=s=>String(s??'').trim().normalize('NFC');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L32) `const names=request.files.map(f=>normal(f.name));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L33) `const blocked='aside,nav,[role=dialog],[role=alert],[hidden],[aria-hidden=true]';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L34) `const visible=el=>{` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L35) `if(!el||el.closest(blocked)||!el.getClientRects().length)return false;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L36) `const css=getComputedStyle(el);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L37) `return css.display!=='none'&&css.visibility!=='hidden'&&css.visibility!=='collapse';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L38) `};` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L39) `const enabled=el=>!!el&&!el.disabled&&!el.readOnly&&el.getAttribute('aria-disabled')!=='true';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L40) `const label=el=>normal(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L41) `const chipSelector='[data-file-name],[data-filename],[data-testid*="attachment"],[data-testid*=` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L42) `function chips(scope) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L42) `function chips` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L43) `const all=[...scope.querySelectorAll(chipSelector)].filter(visible);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L44) `// Name can be inside text or a file-name label. Match a whole field, not a substring.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L45) `return all.filter(el=>!['BUTTON','INPUT','LABEL'].includes(el.tagName)&&` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L46) `!el.closest('button,[role=button]')&&` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L47) `(el.hasAttribute('data-file-name')||el.hasAttribute('data-filename')||` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L48) `/(?:chip|preview|card|item)/i.test(String(el.getAttribute('data-testid')||'')+' '+String(el.cla` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L49) `!!el.querySelector('button,[role=button]')));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L50) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L51) `function evidence(scope) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L51) `function evidence` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L52) `const found=new Set();` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L53) `function hasName(el,n) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L53) `function hasName` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L54) `const fields=[el.getAttribute('data-file-name'),el.getAttribute('data-filename'),el.getAttribut` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L55) `if(fields.some(v=>normal(v)===n))return true;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L56) `return [...el.querySelectorAll('[title],[aria-label],[data-file-name],[data-filename],span,p,di` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L57) `visible(child)&&[child.getAttribute('title'),child.getAttribute('aria-label'),child.getAttribut` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L58) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L59) `const candidates=chips(scope);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L60) `for(const n of names) if(candidates.some(el=>hasName(el,n)))found.add(n);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L61) `// Unknown chips = unrelated draft or UI we can't safely confirm.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L62) `// Allow only named candidates or wrappers containing at least one named child.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L63) `const extra=candidates.some(el=>!names.some(n=>hasName(el,n)));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L64) `return {found:[...found],extra,count:candidates.length};` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L65) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L66) `if(request.kind==='posted') {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L67) `if(!postedRow || !postedRow.classList.contains('self'))return fail('posted-row-unavailable');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L68) `const e=evidence(postedRow);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L69) `return e.found.length===names.length&&!e.extra?{ok:true,ready:true,reason:'posted-attachments-o` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L70) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L71) `const roots=[...document.querySelectorAll('main.thread-pane')].filter(visible);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L72) `if(roots.length!==1)return fail('thread-not-unique');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L73) `const root=roots[0];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L74) `const editors=scope=>[...scope.querySelectorAll('textarea,[contenteditable=true]')].filter(el=>` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L75) `let ed=editors(root);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L76) `if(!ed.length)ed=editors(document);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L77) `if(ed.length!==1)return fail('composer-not-unique');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L78) `const editor=ed[0];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L79) `const draft=String(editor.tagName==='TEXTAREA'||editor.tagName==='INPUT'?editor.value:(editor.i` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L80) `if(request.kind==='prepare'&&draft)return fail('existing-draft');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L81) `const inputs=scope=>[...scope.querySelectorAll('input[type=file]')].filter(el=>enabled(el)&&` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L82) `!el.closest('aside,nav,[role=dialog],[role=alert],article.message-row'));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L83) `const scopes=[];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L84) `const form=editor.closest('form'); if(form)scopes.push(form);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L85) `let container=editor.parentElement;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L86) `for(let i=0;container&&i<6&&container!==document.body;i++,container=container.parentElement)if(` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L87) `// A thread-wide search could accidentally affect a different upload widget or previous message` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L88) `const allowed=scopes.filter(el=>!el.querySelector('article.message-row'));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L89) `const scope=allowed.find(el=>inputs(el).length>0);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L90) `if(!scope)return fail('file-input-not-found');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L91) `const fileInputs=inputs(scope);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L92) `if(fileInputs.length!==1)return fail('file-input-not-unique');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L93) `const input=fileInputs[0];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L94) `const sendLabels=new Set(['send','send message','send prompt','senden','nachricht senden','nach` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L95) `const sends=allowed.slice(allowed.indexOf(scope)).map(s=>[...s.querySelectorAll('button,[role=b` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L96) `(sendLabels.has(label(el))||(!label(el)&&['send-button','composer-send-button','send-message','` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L97) `const stopLabels=new Set(['stop generating','stop response','stop responding','stop generation'` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L98) `if([...root.querySelectorAll('button,[role=button]')].some(el=>visible(el)&&enabled(el)&&stopLa` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L99) `const selected=[...(input.files||[])].map(f=>normal(f.name));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L100) `// Look for previews in the largest scoped composer, provided it still contains no history.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L101) `const previewScope=allowed[allowed.length-1]||scope;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L102) `const e=evidence(previewScope);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L103) `if(request.kind==='prepare'){` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L104) `if(selected.length||e.count)return fail('existing-attachments');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L105) `if(names.length>1&&!input.multiple)return fail('file-input-not-multiple');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L106) `// Marker is private to this operation and contains only a random alphanumeric nonce.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L107) `const old=[...document.querySelectorAll('[data-dotty-attachment-target],[data-dotty-attachment-` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L108) `if(old.length)return fail('existing-attachment-operation');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L109) `input.setAttribute('data-dotty-attachment-target',request.marker);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L110) `scope.setAttribute('data-dotty-attachment-scope',request.marker);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L111) `return {ok:true,ready:false,reason:'file-input-prepared',selector:'input[type="file"][data-dott` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L112) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L113) `if(selected.some(n=>!names.includes(n))||e.extra)return fail('unexpected-attachments');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L114) `const scopeMarkers=[...document.querySelectorAll('[data-dotty-attachment-scope]')];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L115) `if(scopeMarkers.length!==1||scopeMarkers[0]!==scope||scope.getAttribute('data-dotty-attachment-` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L116) `const markerMatches=[...document.querySelectorAll('[data-dotty-attachment-target]')];` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L117) `if(markerMatches.some(el=>el!==input||el.getAttribute('data-dotty-attachment-target')!==request` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L118) `const progress=[...previewScope.querySelectorAll('[role=progressbar],[aria-busy=true],[data-tes` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L119) `const errors=[...previewScope.querySelectorAll('[role=alert],[data-upload-state="error"],[data-` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L120) `el.getClientRects().length&&/upload|datei|attachment|fichier|error|fehler/i.test(label(el)));` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L121) `if(errors)return fail('attachment-upload-error');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L122) `if(progress)return fail('attachment-upload-in-progress',{found:e.found});` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L123) `if(e.found.length!==names.length)return fail('attachment-previews-unconfirmed',{found:e.found})` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L124) `if(sends.length!==1||!enabled(sends[0]))return fail('attachment-send-not-ready',{found:e.found}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L125) `return {ok:true,ready:true,reason:'attachments-observed-and-send-enabled',found:e.found};` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L126) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L127) `function requestFor(kind,url,files,marker) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L127) `function requestFor` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L128) `return {kind,expectedId:personalDotId(url)||'!invalid-target',files:validateAttachmentMetadata(` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L129](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L129) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L130) `function scriptFor(kind,url,files,marker){` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L130) `function scriptFor` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L131) `const req=requestFor(kind,url,files,marker);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L132) `if(!req.files||!req.marker)return '({ok:false,ready:false,reason:"invalid-attachments"})';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L133) `return '('+attachmentUi.toString()+')('+personalDotId.toString()+','+JSON.stringify(req).replac` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L134) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L135) `function prepareAttachmentScript(url,files,marker){return scriptFor('prepare',url,files,marker)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L135) `function prepareAttachmentScript` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L136) `function attachmentStatusScript(url,files,marker){return scriptFor('status',url,files,marker);}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L136) `function attachmentStatusScript` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L137) `function clearAttachmentMarkerScript(url,marker){` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L137) `function clearAttachmentMarkerScript` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L138) `if(!validMarker(marker))return 'false';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L139) `const expected=personalDotId(url);if(!expected)return 'false';` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L140) `return '('+function(idFromUrl,id,nonce){` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L141) `if(idFromUrl(location.href)!==id)return false;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L142) `for(const el of document.querySelectorAll('[data-dotty-attachment-target]')) if(el.getAttribute` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L143](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L143) `for(const el of document.querySelectorAll('[data-dotty-attachment-scope]')) if(el.getAttribute(` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L144](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L144) `return true;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L145) `}.toString()+')('+personalDotId.toString()+','+JSON.stringify(expected)+','+JSON.stringify(mark` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L146) `}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/attachment-bridge.cjs#L147) `module.exports={validateAttachmentMetadata,validMarker,prepareAttachmentScript,attachmentStatus` → bridge.cjs attach / windows.cpp dot_request
+
+## app/avatar.css
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / color-scheme=dark` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --fur-light=#fff0ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --fur-middle=#c6a9f6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --fur-deep=#946bd8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --fur-shadow=#5e469d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --outline=#ad8cd9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --under=#40286d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --accent=#d1b3ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --panel=#292239` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --card=#342b47` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --edge=#59466e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --text=#fff4ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --muted=#c0b4d2` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --focus=#d6c6ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L1) `:root / --green=#99e6bd` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --fur-light=#ebf9ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --fur-middle=#a3d9fa` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --fur-deep=#579cda` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --fur-shadow=#2d5a91` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --outline=#7eb9e9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --under=#305981` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --accent=#9cd8ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --panel=#1b2c3f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --card=#243a53` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --edge=#426583` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L2) `body[data-theme=ocean] / --muted=#bad2e6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --fur-light=#ecfff5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --fur-middle=#a9e7c9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --fur-deep=#67bca4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --fur-shadow=#337d70` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --outline=#8bcbad` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --under=#36645f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --accent=#aaf0cf` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --panel=#1b332f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --card=#284740` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --edge=#46776a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L3) `body[data-theme=mint] / --muted=#abcfc7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --fur-light=#fff1f4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --fur-middle=#f6aec8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --fur-deep=#db739b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --fur-shadow=#9a4c73` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --outline=#e59bb8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --under=#792e55` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --accent=#ffbad4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --panel=#3a2332` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --card=#4b2d42` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --edge=#80536d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L4) `body[data-theme=rose] / --muted=#dec1d0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --fur-light=#fff9db` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --fur-middle=#f5d188` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --fur-deep=#daa550` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --fur-shadow=#8f663c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --outline=#e0bb70` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --under=#704c2b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --accent=#ffdf9a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --panel=#372c20` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --card=#4a3c2a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --edge=#7a6244` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L5) `body[data-theme=amber] / --muted=#e2d0b1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --fur-light=#f3f6ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --fur-middle=#c6cddd` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --fur-deep=#929fb9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --fur-shadow=#596780` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --outline=#aab8cf` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --under=#48556f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --accent=#d2e0f3` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --panel=#242b36` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --card=#313c4b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --edge=#526074` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L6) `body[data-theme=slate] / --muted=#b4c0d0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `*` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `* / box-sizing=border-box` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / height=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / font=13px "Segoe UI",system-ui,sans-serif` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `html,body / user-select=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button,input,textarea,select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button,input,textarea,select / font=inherit` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button / cursor=pointer` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible / outline=2px solid var(--focus)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible / outline-offset=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:disabled` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:disabled / opacity=.5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button:disabled / cursor=default` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button[hidden],div[hidden],section[hidden],span[hidden],ol[hidden]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `button[hidden],div[hidden],section[hidden],span[hidden],ol[hidden] / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / height=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / align-items=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / justify-content=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / position=relative` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L7) `.shell / padding=0 3px 1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / width=138px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / height=191px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / position=relative` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / isolation=isolate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot-wrap / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / top=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / left=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / width=134px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / height=131px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / padding=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / cursor=grab` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / outline=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot / touch-action=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:active` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:active / cursor=grabbing` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot>svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot>svg / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot>svg / height=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot>svg / overflow=visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-light` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-light / stop-color=var(--fur-light)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-middle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-middle / stop-color=var(--fur-middle)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-deep` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-deep / stop-color=var(--fur-deep)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-shadow` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.fur-shadow / stop-color=var(--fur-shadow)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.character / transform-origin=68px 112px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.character / animation=breathe 3.8s ease-in-out infinite` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.eyes / transform-origin=68px 65px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.eyes / transition=transform 150ms` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.left-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.left-ear / transform-origin=37px 32px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.right-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.right-ear / transform-origin=99px 32px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.arm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.arm / transform-origin=25px 77px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.right-arm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.right-arm / transform-origin=112px 77px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.star` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.star / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.star / transform-origin=118px 33px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .left-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .left-ear / animation=earWiggle .6s ease` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .right-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .right-ear / animation=earWiggle .6s ease reverse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .star` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .star / animation=twinkle .6s ease both` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.mascot:hover .character / filter=drop-shadow(0 0 5px #ddcaff66)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.head-cap / transform-box=view-box` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.head-cap / transform-origin=110px 48px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.head-cap / transition=transform 450ms cubic-bezier(.15,1.3,.35,1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.brain-glow` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.brain-glow / opacity=0` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.brain-glow / transform-origin=68px 43px` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.brain-glow / transform=translateY(7px) scale(.8)` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `.brain-glow / transition=opacity 260ms,transform 430ms cubic-bezier(.16,1.2,.3,1)` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .head-cap` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .head-cap / transform=translateY(-13px) rotate(34deg)` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .brain-glow` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .brain-glow / opacity=1` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .brain-glow / transform=translateY(-8px) scale(1.05)` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .brain-glow / filter=drop-shadow(0 0 5px #ffcfe888)` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .character` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L8) `body[data-panel=brain] .character / animation=none` → TODO A — missing parity
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="1"] .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="1"] .eyes / transform=scaleY(.08)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="2"] .right-arm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="2"] .right-arm / animation=wave .55s ease-in-out infinite alternate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="3"] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="3"] .character / animation=think .9s ease-in-out infinite alternate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="4"] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="4"] .character / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="5"] .mouth` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-pose="5"] .mouth / d=path("M59 89Q68 81 77 89")` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-busy=true] .star` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L9) `body[data-busy=true] .star / animation=twinkle .7s ease infinite alternate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `keyframes breathe` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0%,100% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `50% / transform=translateY(-2px) scaleY(1.02)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `keyframes earWiggle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0%,100% / transform=rotate(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `50% / transform=rotate(-12deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `keyframes wave` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `to / transform=rotate(-25deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `keyframes think` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `to / transform=rotate(3deg) translateY(-2px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `keyframes twinkle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0% / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `0% / transform=scale(.3)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `100% / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L10) `100% / transform=scale(1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / top=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / left=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / right=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / height=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / padding=4px 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / z-index=5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / text-align=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / border=1px solid #ffffff25` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / border-radius=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / background=#282135ee` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / color=#fff4ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / font-weight=650` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / transform=translateY(4px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.greeting / transition=opacity .2s,transform .2s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.mascot-wrap:hover .greeting, body[data-busy=true] .greeting,body[data-unread=true] .greeting,body[data-seeing=true] .greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.mascot-wrap:hover .greeting, body[data-busy=true] .greeting,body[data-unread=true] .greeting,body[data-seeing=true] .greeting / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `.mascot-wrap:hover .greeting, body[data-busy=true] .greeting,body[data-unread=true] .greeting,body[data-seeing=true] .greeting / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `body[data-greeting=off][data-busy=false][data-unread=false][data-seeing=false] .greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L11) `body[data-greeting=off][data-busy=false][data-unread=false][data-seeing=false] .greeting / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / right=1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / top=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / width=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / height=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / border-radius=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / border=1px solid #ffffff20` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / background=#2e263bea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / color=#fff1ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / z-index=8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / padding=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / line-height=18px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / text-align=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app / opacity=.73` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app:hover` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app:hover / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L12) `.close-app:hover / background=#8f425c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / bottom=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / left=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / right=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / justify-content=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / gap=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt / height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / width=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / height=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / border=1px solid #ffffff30` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / border-radius=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / background=#282033ee` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / padding=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / box-shadow=0 2px 6px #0002` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button / transition=background .15s,transform .15s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button:hover,.toolbelt button.active` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button:hover,.toolbelt button.active / background=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button:hover,.toolbelt button.active / color=#241b2f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button:hover,.toolbelt button.active / transform=translateY(-2px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / width=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / height=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / fill=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / stroke=currentColor` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / stroke-width=1.75` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / stroke-linecap=round` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.toolbelt button svg / stroke-linejoin=round` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / bottom=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / left=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / right=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / justify-content=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / height=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / border-radius=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / border=1px solid #ffffff16` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / background=#211a30da` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / cursor=grab` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / color=#e8d9ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / font-size=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / letter-spacing=1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate / touch-action=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / font-weight=680` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / max-width=75px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / text-transform=uppercase` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate strong / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate span / color=#aa99c7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate span / font-size=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.nameplate span / letter-spacing=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / top=-3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / right=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / border-radius=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / background=#ff668a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / color=white` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / font-weight=750` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / border=2px solid #fff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / min-width=21px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / padding=2px 5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.badge / line-height=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / position=absolute` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / right=2px` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / bottom=13px` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / font-size=16px` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / color=#8ce4b5` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / background=#223a31` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / border-radius=50%` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / width=21px` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / height=21px` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L13) `.vision-status / text-align=center` → TODO A — missing parity
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / position=relative` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / margin=5px 0 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / background=var(--panel)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / border-radius=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / box-shadow=0 6px 16px #0f091a40` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / transform-origin=calc(100% - 65px) bottom` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / animation=bubbleIn .23s cubic-bezier(.2,1.1,.4,1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / z-index=10` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel / overflow=visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `body[data-panel=none] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `body[data-panel=none] .panel / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / z-index=-1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / right=57px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / bottom=-9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / width=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / height=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / border-right=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / border-bottom=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / background=var(--panel)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / transform=rotate(45deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.bubble-tail / border-radius=0 0 5px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / padding=10px 12px 9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / gap=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / border-bottom=1px solid #ffffff14` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-head / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / width=30px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / height=30px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / border-radius=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-icon / font-size=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1 / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1 / line-height=1.2` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1 / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1 / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text h1 / letter-spacing=-.3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / margin=2px 0 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / line-height=1.2` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.head-text p / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / width=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / height=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / border-radius=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / font-size=19px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / line-height=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon:hover` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon:hover / background=#ffffff12` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.icon:hover / color=white` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / overflow-y=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / overflow-x=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / padding=10px 12px 12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / scrollbar-width=thin` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / scrollbar-color=#786590 transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L14) `.panel-body / gap=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.statusline / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot / width=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot / height=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot / border-radius=50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot / background=#a197b4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.online` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.online / background=var(--green)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.online / box-shadow=0 0 8px #95e9b766` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.busy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.busy / background=#ffd287` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.status-dot.busy / animation=twinkle .7s infinite alternate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / border-radius=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / padding=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-wrap / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-top` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-top / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-top / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-top / justify-content=space-between` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-label / font-size=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-label / letter-spacing=1.2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-label / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-label / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / white-space=pre-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / line-height=1.45` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / max-height=160px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / overflow=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / user-select=text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.reply-text / min-height=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / gap=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.chat-empty / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.spark` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.spark / font-size=21px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L15) `.spark / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / resize=vertical` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / min-height=46px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / max-height=150px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / line-height=1.4` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / padding=9px 10px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / width=100%` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / border=1px solid var(--edge)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / border-radius=11px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / color=var(--text)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / background=#130e207d` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea,.brain-editor textarea / user-select=text` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea::placeholder,.brain-editor textarea::placeholder` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea::placeholder,.brain-editor textarea::placeholder / color=var(--muted)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose textarea::placeholder,.brain-editor textarea::placeholder / opacity=.7` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose-foot,.row` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose-foot,.row / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose-foot,.row / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose-foot,.row / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.compose-foot,.row / justify-content=space-between` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.end / justify-content=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / padding=7px 12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / min-height=29px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / border-radius=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary,.outline / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary / color=#2c2339` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary / background=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary / border=1px solid var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary:hover:not(:disabled)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.primary:hover:not(:disabled) / filter=brightness(1.13)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline:hover:not(:disabled)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.outline:hover:not(:disabled) / background=var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / padding=2px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn / font-weight=600` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn:hover` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn:hover / color=white` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.text-btn:hover / text-decoration=underline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / line-height=1.35` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / white-space=pre-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback:empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.feedback:empty / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.small / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.small / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.small / line-height=1.4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.small / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / display=flex` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / align-items=center` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / gap=9px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / padding=9px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / border-radius=12px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / background=var(--card)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner,.code-banner / border=1px solid var(--edge)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner h2,.code-banner h2` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner h2,.code-banner h2 / margin=0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner h2,.code-banner h2 / font-size=13px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner h2,.code-banner h2 / font-weight=700` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner p,.code-banner p` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner p,.code-banner p / margin=3px 0 0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner p,.code-banner p / color=var(--muted)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-banner p,.code-banner p / font-size=10px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem / width=36px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem / height=32px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem / position=relative` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem / flex-shrink=0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem / animation=brainBob 2s ease-in-out infinite` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / content=""` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / position=absolute` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / top=2px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / width=18px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / height=25px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / background=#eaa8df` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / border=1px solid #ad6198` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before,.brain-emblem::after / border-radius=7px 12px 8px 11px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::before / left=1px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::after` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::after / right=1px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem::after / transform=scaleX(-1)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / position=absolute` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / z-index=2` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / display=block` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / width=8px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / height=8px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / border=1.5px solid #b875aa` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / border-top=0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / border-right=0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span,.brain-emblem i,.brain-emblem b / border-radius=0 0 0 7px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span / left=5px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem span / top=7px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem i` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem i / right=4px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem i / top=9px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem i / transform=scaleX(-1)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem b` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem b / left=6px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem b / top=17px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-emblem b / transform=rotate(100deg)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `keyframes brainBob` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `0%,100% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `50% / transform=translateY(-3px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / align-items=stretch` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / padding=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-editor textarea` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-editor textarea / min-height=80px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-editor textarea / max-height=160px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.brain-editor textarea / font-size=12px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack select / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / width=39px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / height=31px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / font=bold 15px monospace` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / border-radius=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / color=var(--green)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-glyph / background=#141c2670` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / border-radius=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / padding=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder / text-align=left` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder-icon / color=#f9d991` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder-icon / font-size=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2) / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2) / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2) / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2) / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:nth-child(2) / direction=ltr` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:last-child` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.folder span:last-child / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-note` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-note / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-note / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-note / line-height=1.3` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / overflow=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / padding=8px 9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / border-radius=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / font-size=10px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / color=var(--green)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / max-width=175px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / text-align=right` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / overflow=hidden` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-status / text-overflow=ellipsis` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log / margin=6px 0 0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log / padding=0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log / list-style=none` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / border-top=1px solid #ffffff13` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / padding=6px 0` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / font-size=11px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / line-height=1.4` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / white-space=pre-wrap` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / overflow-wrap=anywhere` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log li / user-select=text` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log time` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log time / display=block` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log time / color=var(--muted)` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log time / font-size=9px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `#coding-log time / margin-bottom=3px` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history .small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.code-history .small / padding-top=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset / margin=0 0 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset / padding=6px 9px 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset / border-radius=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.panel-body fieldset / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `legend / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `legend / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `legend / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `legend / padding=0 4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / justify-content=space-between` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / gap=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / padding=6px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / min-height=26px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label / border-bottom=1px solid #ffffff0f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label:last-of-type` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label:last-of-type / border-bottom=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label>span:first-child` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `fieldset label>span:first-child / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / background=#161123aa` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / border-radius=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / padding=4px 6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / max-width=120px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input:not([type=checkbox]),select / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.stack select / max-width=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=number]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=number] / width=52px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=range]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=range] / accent-color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=range] / padding=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=range] / width=72px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / appearance=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / position=relative` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / width=29px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / height=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / border-radius=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / background=#615671` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / cursor=pointer` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox] / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / content=""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / width=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / height=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / top=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / left=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / border-radius=50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / background=#ded3ec` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:before / transition=transform .15s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked / background=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked / border-color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked:before` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked:before / transform=translateX(12px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `input[type=checkbox]:checked:before / background=#33243f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.slider` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.slider / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.slider / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.slider / gap=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `output` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `output / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `output / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.full` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.full / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.full / margin=4px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.sticky-save` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.sticky-save / position=sticky` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.sticky-save / bottom=-3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.sticky-save / background=var(--panel)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.sticky-save / padding=6px 0 2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.settings-feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L16) `.settings-feedback / margin-top=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `keyframes bubbleIn` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `from` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `from / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `from / transform=translateY(12px) scale(.94)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `to / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `to / transform=translateY(0) scale(1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `body[data-animation=off] *,body[data-animation=off] *::before,body[data-animation=off] *::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `body[data-animation=off] *,body[data-animation=off] *::before,body[data-animation=off] *::after / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `body[data-animation=off] *,body[data-animation=off] *::before,body[data-animation=off] *::after / transition=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `*` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `* / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L17) `* / transition=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .character / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .character / transform=translateY(1px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .eyes / transform=scaleY(.08)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L18) `body[data-sleeping=true] .greeting / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `body[data-pose="0"][data-animation="on"] .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `body[data-pose="0"][data-animation="on"] .eyes / animation=gentleBlink 5.4s infinite` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `body[data-animation="off"] .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `body[data-animation="off"] .eyes / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `keyframes gentleBlink` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `0%,94%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `0%,94%,100% / transform=scaleY(1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `96.5%,97.5%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L20) `96.5%,97.5% / transform=scaleY(.08)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L24) `.mascot-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L24) `.mascot-wrap / zoom=var(--mascot-scale, .75)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L24) `.mascot-wrap / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L25) `body:not([data-panel=none]) .mascot-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L25) `body:not([data-panel=none]) .mascot-wrap / height=191px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L25) `body:not([data-panel=none]) .mascot-wrap / transform=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L25) `body:not([data-panel=none]) .mascot-wrap / margin-top=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L26) `body:not([data-panel=none]) .mascot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L26) `body:not([data-panel=none]) .mascot / top=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L27) `body:not([data-panel=none]) .close-app` → art.blood sprite / windows.cpp clipPet
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L27) `body:not([data-panel=none]) .close-app / top=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L28) `body:not([data-panel=none]) .greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L28) `body:not([data-panel=none]) .greeting / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L29) `body:not([data-panel=none]) .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L29) `body:not([data-panel=none]) .bubble-tail / right=calc(65px * var(--mascot-scale, .75))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L30) `.panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L30) `.panel / box-shadow=0 12px 30px #120d1b50` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L30) `.panel / background=linear-gradient(145deg,var(--card),var(--panel) 55%)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L30) `.panel / border-radius=18px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L31) `.panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L31) `.panel-head / padding=10px 13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L31) `.panel-body` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L31) `.panel-body / gap=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L32) `#chat,#reply-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L32) `#chat,#reply-panel / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L32) `#chat,#reply-panel / padding=10px 13px 12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L33) `#chat>*:not(.chat-welcome),#reply-panel>*:not(.reply-wrap)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L33) `#chat>*:not(.chat-welcome),#reply-panel>*:not(.reply-wrap) / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / gap=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L34) `.chat-welcome / padding=2px 6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / width=37px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / height=37px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / background=#ffffff0b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / border-radius=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / font-size=21px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L35) `.chat-welcome .spark / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2 / font-size=14px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2 / letter-spacing=-.3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2 / margin=0 0 3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2 / font-weight=650` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L36) `.chat-welcome h2 / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L37) `.chat-welcome p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L37) `.chat-welcome p / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L37) `.chat-welcome p / line-height=1.35` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L37) `.chat-welcome p / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L37) `.chat-welcome p / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / background=#130e207d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / border-radius=14px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / padding=5px 8px 7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L38) `.compact-compose / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / resize=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / min-height=43px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / max-height=58px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / padding=6px 3px 4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / line-height=1.45` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / outline-offset=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L39) `.compact-compose textarea / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L40) `.compose-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L40) `.compose-foot / gap=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L40) `.compose-foot / min-height=29px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L40) `.compose-foot / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L41) `.compose-foot .text-btn` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L41) `.compose-foot .text-btn / margin-right=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L41) `.compose-foot .text-btn / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L41) `.compose-foot .text-btn / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L41) `.compose-foot .text-btn / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / width=28px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / height=28px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / border=none` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / border-radius=9px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / background=#ffffff0b` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / color=var(--accent)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / display=grid` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / place-items=center` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / padding=5px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L42) `.attach-btn / flex-shrink=0` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn:hover` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn:hover / background=#ffffff22` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / width=16px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / height=16px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / fill=none` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / stroke=currentColor` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / stroke-width=1.8` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / stroke-linecap=round` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L43) `.attach-btn svg / stroke-linejoin=round` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / background=#14101f33` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / border-radius=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / padding=8px 9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / min-height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / flex=1 1 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L44) `#reply-panel .reply-wrap / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L45) `#reply-panel .reply-top` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L45) `#reply-panel .reply-top / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / font-size=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / line-height=1.6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / overflow-y=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / max-height=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / padding=2px 5px 0 2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / scrollbar-width=thin` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L46) `#reply-panel .reply-text / scrollbar-color=#786590 transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L47) `#reply-panel .reply-text:focus-visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L47) `#reply-panel .reply-text:focus-visible / outline-offset=-1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L48) `#reply-panel .feedback,#chat .feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L48) `#reply-panel .feedback,#chat .feedback / max-height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L48) `#reply-panel .feedback,#chat .feedback / overflow=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments / display=flex` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments / flex-direction=column` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments / gap=4px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments / max-height=52px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L49) `.attachments / overflow-y=auto` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / border-radius=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / padding=3px 5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L50) `.file-chip / min-height=21px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / font-weight=550` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip strong / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip small / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip small / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / padding=0 3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / font-size=14px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L51) `.file-chip button / line-height=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L52) `.avatar-bunny,.avatar-blob,.avatar-robot,.avatar-cat,.avatar-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L52) `.avatar-bunny,.avatar-blob,.avatar-robot,.avatar-cat,.avatar-ghost / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L53) `body[data-avatar=bunny] .avatar-bunny,body:not([data-avatar]) .avatar-bunny,body[data-avatar=blob] .avatar-blob,body[data-avatar=robot] .avatar-robot,body[data-avatar=cat] .avatar-cat,body[data-avatar=ghost] .avatar-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L53) `body[data-avatar=bunny] .avatar-bunny,body:not([data-avatar]) .avatar-bunny,body[data-avatar=blob] .avatar-blob,body[data-avatar=robot] .avatar-robot,body[data-avatar=cat] .avatar-cat,body[data-avatar=ghost] .avatar-ghost / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L54) `.pixel-avatar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L54) `.pixel-avatar / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L55) `body[data-ui=pixel] .avatar-bunny,body[data-ui=pixel] .avatar-blob,body[data-ui=pixel] .avatar-robot,body[data-ui=pixel] .avatar-cat,body[data-ui=pixel] .avatar-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L55) `body[data-ui=pixel] .avatar-bunny,body[data-ui=pixel] .avatar-blob,body[data-ui=pixel] .avatar-robot,body[data-ui=pixel] .avatar-cat,body[data-ui=pixel] .avatar-ghost / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L56) `body[data-ui=pixel][data-avatar=bunny] .pixel-bunny,body[data-ui=pixel][data-avatar=blob] .pixel-blob,body[data-ui=pixel][data-avatar=robot] .pixel-robot,body[data-ui=pixel][data-avatar=cat] .pixel-cat,body[data-ui=pixel][data-avatar=ghost] .pixel-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L56) `body[data-ui=pixel][data-avatar=bunny] .pixel-bunny,body[data-ui=pixel][data-avatar=blob] .pixel-blob,body[data-ui=pixel][data-avatar=robot] .pixel-robot,body[data-ui=pixel][data-avatar=cat] .pixel-cat,body[data-ui=pixel][data-avatar=ghost] .pixel-ghost / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L57) `.pixel-brain` → TODO A — missing parity
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L57) `.pixel-brain / opacity=0` → TODO A — missing parity
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L57) `.pixel-brain / transform=translateY(3px)` → TODO A — missing parity
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L57) `.pixel-brain / transition=opacity .15s,transform .15s` → TODO A — missing parity
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L58) `body[data-panel=brain] .pixel-brain` → TODO A — missing parity
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L58) `body[data-panel=brain] .pixel-brain / opacity=1` → TODO A — missing parity
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L58) `body[data-panel=brain] .pixel-brain / transform=translateY(-2px)` → TODO A — missing parity
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / --panel=#211b2c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / --card=#30263e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / --edge=#79658a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / --text=#fff5ee` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / --muted=#c9bdd0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L59) `body[data-ui=pixel] / font-family="Segoe UI",sans-serif` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L60) `body[data-ui=pixel] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L60) `body[data-ui=pixel] .panel / border=2px solid #d5c7e4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L60) `body[data-ui=pixel] .panel / border-radius=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L60) `body[data-ui=pixel] .panel / box-shadow=4px 4px 0 #16111f,8px 8px 0 #16111f40` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L60) `body[data-ui=pixel] .panel / background=var(--panel)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L61) `body[data-ui=pixel] .head-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L61) `body[data-ui=pixel] .head-icon / border-radius=1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L61) `body[data-ui=pixel] .head-icon / border=2px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L61) `body[data-ui=pixel] .head-icon / background=#2b2239` → art.blood sprite / windows.cpp clipPet
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L62) `body[data-ui=pixel] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L62) `body[data-ui=pixel] .panel-head / border-bottom=2px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L63) `body[data-ui=pixel] .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L63) `body[data-ui=pixel] .bubble-tail / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L63) `body[data-ui=pixel] .bubble-tail / border-color=#d5c7e4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L63) `body[data-ui=pixel] .bubble-tail / border-width=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L64) `body[data-ui=pixel] .compact-compose,body[data-ui=pixel] .primary,body[data-ui=pixel] .outline,body[data-ui=pixel] .attach-btn,body[data-ui=pixel] .file-chip,body[data-ui=pixel] .chat-welcome .spark` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L64) `body[data-ui=pixel] .compact-compose,body[data-ui=pixel] .primary,body[data-ui=pixel] .outline,body[data-ui=pixel] .attach-btn,body[data-ui=pixel] .file-chip,body[data-ui=pixel] .chat-welcome .spark / border-radius=2px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L65) `body[data-ui=pixel] .primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L65) `body[data-ui=pixel] .primary / box-shadow=2px 2px 0 #17111e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L66) `body[data-ui=pixel] .toolbelt button,body[data-ui=pixel] .close-app,body[data-ui=pixel] .nameplate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L66) `body[data-ui=pixel] .toolbelt button,body[data-ui=pixel] .close-app,body[data-ui=pixel] .nameplate / border-radius=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L66) `body[data-ui=pixel] .toolbelt button,body[data-ui=pixel] .close-app,body[data-ui=pixel] .nameplate / border=1px solid #c8b7dd` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L66) `body[data-ui=pixel] .toolbelt button,body[data-ui=pixel] .close-app,body[data-ui=pixel] .nameplate / box-shadow=2px 2px 0 #21182e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L67) `body[data-ui=pixel] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L67) `body[data-ui=pixel] .character / animation=pixelBreathe 2.8s steps(2) infinite` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L68) `keyframes pixelBreathe` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L68) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L68) `0%,100% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L68) `50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L68) `50% / transform=translateY(-2px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L69) `body[data-ui=pixel][data-sleeping=true] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L69) `body[data-ui=pixel][data-sleeping=true] .character / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L70) `.chat-welcome` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L70) `.chat-welcome / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L71) `body[data-panel=chat] .chat-welcome:has(#latest-reply:not([hidden]))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L71) `body[data-panel=chat] .chat-welcome:has(#latest-reply:not([hidden])) / min-height=42px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L72) `body[data-panel=chat] .chat-welcome p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L72) `body[data-panel=chat] .chat-welcome p / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L72) `body[data-panel=chat] .chat-welcome p / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L72) `body[data-panel=chat] .chat-welcome p / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L73) `#latest-reply` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L73) `#latest-reply / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L73) `#latest-reply / display=block` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L73) `#latest-reply / margin-top=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --fur-light=#fff9e7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --fur-middle=#f0e2ba` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --fur-deep=#c0a76d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --fur-shadow=#5c503a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --outline=#2d2723` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --under=#201b18` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --accent=#f4c66b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --panel=#fff8e6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --card=#f0ead4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --edge=#4f4339` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --text=#28231e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --muted=#6d6255` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --focus=#b05b37` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / --green=#417445` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] / color-scheme=light` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel,body[data-skin=ink] .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel,body[data-skin=ink] .bubble-tail / border-color=#28231e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel,body[data-skin=ink] .bubble-tail / box-shadow=3px 4px 0 #28231e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel-body textarea,body[data-skin=ink] input:not([type=checkbox]),body[data-skin=ink] select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel-body textarea,body[data-skin=ink] input:not([type=checkbox]),body[data-skin=ink] select / background=#fffcf1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel-body textarea,body[data-skin=ink] input:not([type=checkbox]),body[data-skin=ink] select / color=#28231e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .panel-body textarea,body[data-skin=ink] input:not([type=checkbox]),body[data-skin=ink] select / border-color=#4f4339` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .text-btn` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .text-btn / color=#724b23` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .reply-wrap / background=#fffaf0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=ink] .reply-wrap / color=#28231e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --fur-light=#e4f6b3` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --fur-middle=#9dc068` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --fur-deep=#66833f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --fur-shadow=#345534` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --outline=#30452b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --under=#243819` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --accent=#bbd77c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --panel=#273927` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --card=#384b2c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --edge=#6d8450` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --text=#e5efb9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --muted=#bcc995` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --focus=#c9e78e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] / --green=#d2ed97` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] .character / filter=saturate(.6)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] .panel,body[data-skin=mono] .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L75) `body[data-skin=mono] .panel,body[data-skin=mono] .bubble-tail / border-color=#a6c66a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L78) `#peek-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L78) `#peek-panel / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L78) `#peek-panel / padding=8px 13px 10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L78) `#peek-panel / gap=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L79) `body[data-panel=peek] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L79) `body[data-panel=peek] .panel-head / padding=7px 12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L80) `body[data-panel=peek] .head-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L80) `body[data-panel=peek] .head-icon / width=26px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L80) `body[data-panel=peek] .head-icon / height=26px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L80) `body[data-panel=peek] .head-icon / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L81) `body[data-panel=peek] .head-text h1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L81) `body[data-panel=peek] .head-text h1 / font-size=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / flex=1 1 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / overflow=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / white-space=pre-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / line-height=1.55` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / font-size=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / user-select=text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / padding=4px 5px 2px 2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / scrollbar-width=thin` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L82) `.peek-text / scrollbar-color=#786590 transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot / justify-content=space-between` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot / gap=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L83) `.peek-foot / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L84) `.peek-foot .primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L84) `.peek-foot .primary / padding=5px 11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L84) `.peek-foot .primary / min-height=26px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts / inset=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts / overflow=visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L87) `.pet-hearts / z-index=6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / display=block` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / width=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / height=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / background=#f79dc7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / clip-path=polygon(0 25%,20% 5%,40% 5%,50% 20%,60% 5%,80% 5%,100% 25%,100% 50%,50% 100%,0 50%)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L88) `.pet-hearts i / transform=translateY(4px) scale(.5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L89) `.pet-hearts i:nth-child(1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L89) `.pet-hearts i:nth-child(1) / left=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L89) `.pet-hearts i:nth-child(1) / top=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L89) `.pet-hearts i:nth-child(1) / background=#ffb5d7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2) / left=97px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2) / top=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2) / width=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2) / height=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L90) `.pet-hearts i:nth-child(2) / background=#ff9eba` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3) / left=65px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3) / top=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3) / width=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3) / height=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L91) `.pet-hearts i:nth-child(3) / background=#e6bcff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L92) `body[data-ui=pixel] .pet-hearts i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L92) `body[data-ui=pixel] .pet-hearts i / clip-path=polygon(0 12%,12% 12%,12% 0,38% 0,38% 12%,62% 12%,62% 0,88% 0,88% 12%,100% 12%,100% 50%,88% 50%,88% 62%,75% 62%,75% 75%,62% 75%,62% 88%,50% 100%,38% 88%,38% 75%,25% 75%,25% 62%,12% 62%,12% 50%,0 50%)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L93) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .character` → TODO A — missing parity
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L93) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .character / animation=petSway .72s ease-in-out infinite alternate` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes / animation=none` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes / transform-box=fill-box` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes / transform-origin=center` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes / transform=scaleY(.10)` → TODO A — missing parity
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L94) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .eyes / transition=transform .17s ease` → TODO A — missing parity
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L95) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i` → TODO A — missing parity
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L95) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i / animation=petHeart 1.15s ease-out both` → TODO A — missing parity
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L96) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i:nth-child(2)` → TODO A — missing parity
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L96) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i:nth-child(2) / animation-delay=.17s` → TODO A — missing parity
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L97) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i:nth-child(3)` → TODO A — missing parity
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L97) `body[data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .pet-hearts i:nth-child(3) / animation-delay=.34s` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L98) `body[data-ui=pixel][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .character` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L98) `body[data-ui=pixel][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .character / animation=petPixel .75s steps(3) infinite alternate` → TODO A — missing parity
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L99) `keyframes petSway` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L99) `0%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L99) `0% / transform=translateY(0) rotate(-4deg) scaleY(.99)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L99) `100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L99) `100% / transform=translateY(-4px) rotate(4deg) scaleY(1.02)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L100) `keyframes petPixel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L100) `0%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L100) `0% / transform=translateY(0) rotate(-2deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L100) `100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L100) `100% / transform=translateY(-4px) rotate(2deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `keyframes petHeart` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `0%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `0% / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `0% / transform=translateY(4px) scale(.5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `20%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `20% / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `20% / transform=translateY(-3px) scale(1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `65%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `65% / opacity=.9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `100% / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L101) `100% / transform=translateY(-27px) scale(.85)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L102) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L102) `.pet-hearts` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L102) `.pet-hearts / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L102) `.mascot:hover .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L102) `.mascot:hover .eyes / transform=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L105) `body[data-pose="0"][data-busy=false] .mascot:not(:hover) .character, body[data-pose="0"][data-busy=false] .mascot:not(:hover) .eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L106) `body[data-pose="0"][data-busy=false] .mascot:not(:hover) .character, body[data-pose="0"][data-busy=false] .mascot:not(:hover) .eyes / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L107) `body[data-pose="0"][data-busy=false] .mascot:not(:hover) .star` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L107) `body[data-pose="0"][data-busy=false] .mascot:not(:hover) .star / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L108) `body[data-sleeping=true] .mascot:not(:hover) .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L108) `body[data-sleeping=true] .mascot:not(:hover) .character / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / z-index=12` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / top=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / left=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / width=19px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / height=19px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / cursor=nwse-resize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / touch-action=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / padding=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / border-radius=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L111) `.resize-grip / opacity=.65` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L112) `.resize-grip svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L112) `.resize-grip svg / width=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L112) `.resize-grip svg / height=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L112) `.resize-grip svg / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L113) `.resize-grip:hover,.resize-grip:focus-visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L113) `.resize-grip:hover,.resize-grip:focus-visible / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L113) `.resize-grip:hover,.resize-grip:focus-visible / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L113) `.resize-grip:hover,.resize-grip:focus-visible / background=#ffffff18` → art.blood sprite / windows.cpp clipPet
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L114) `.panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L114) `.panel-head / padding-left=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L115) `body[data-panel=peek] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L115) `body[data-panel=peek] .panel-head / padding-left=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L116) `body[data-panel=none] .resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L116) `body[data-panel=none] .resize-grip / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L117) `body[data-resizing=true] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L117) `body[data-resizing=true] .panel / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L118) `body[data-resizing=true],body[data-resizing=true] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L118) `body[data-resizing=true],body[data-resizing=true] .panel / cursor=nwse-resize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L118) `body[data-resizing=true],body[data-resizing=true] .panel / user-select=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L119) `.panel-body` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L119) `.panel-body / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L120) `#chat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L120) `#chat / overflow-y=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L121) `#reply-panel,#peek-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L121) `#reply-panel,#peek-panel / overflow-y=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L122) `#reply-panel .reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L122) `#reply-panel .reply-wrap / min-height=45px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L123) `.peek-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L123) `.peek-text / min-height=35px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L124) `.compose-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L124) `.compose-foot / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L124) `.compose-foot / flex-wrap=wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L125) `fieldset label>span:first-child` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L125) `fieldset label>span:first-child / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L125) `fieldset label>span:first-child / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L127) `#settings-form input[name="shortcutChat"],#settings-form input[name="shortcutVoice"]` → voice.blood service / windows.cpp
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L127) `#settings-form input[name="shortcutChat"],#settings-form input[name="shortcutVoice"] / width=min(190px,55%)` → voice.blood service / windows.cpp
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L127) `#settings-form input[name="shortcutChat"],#settings-form input[name="shortcutVoice"] / min-width=100px` → voice.blood service / windows.cpp
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L127) `#settings-form input[name="shortcutChat"],#settings-form input[name="shortcutVoice"] / font-size=11px` → voice.blood service / windows.cpp
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L130) `.avatar-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L130) `.avatar-clippy / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L131) `body[data-avatar=clippy][data-ui=soft] .avatar-clippy, body[data-avatar=clippy][data-ui=pixel] .pixel-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L132) `body[data-avatar=clippy][data-ui=soft] .avatar-clippy, body[data-avatar=clippy][data-ui=pixel] .pixel-clippy / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L133) `.avatar-preview-tip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L133) `.avatar-preview-tip / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L133) `.avatar-preview-tip / padding=0 0 5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L134) `body[data-avatar=clippy][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .clip-brows` → TODO A — missing parity
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L134) `body[data-avatar=clippy][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .clip-brows / transform-box=fill-box` → TODO A — missing parity
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L134) `body[data-avatar=clippy][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .clip-brows / transform-origin=center` → TODO A — missing parity
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L134) `body[data-avatar=clippy][data-animation=on]:not([data-panel=brain]):not([data-busy=true]) .mascot:hover .clip-brows / animation=happyBrows .72s ease-in-out infinite alternate` → TODO A — missing parity
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L135) `keyframes happyBrows` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L135) `from` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L135) `from / transform=translateY(-1px) rotate(-1deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L135) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L135) `to / transform=translateY(1px) rotate(1deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / z-index=8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / bottom=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / left=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / width=19px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / height=17px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / cursor=nesw-resize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / touch-action=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / padding=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / background=#292134ed` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / border=1px solid #ffffff25` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / border-radius=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L136) `.avatar-resize-grip / opacity=.72` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L137) `.avatar-resize-grip svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L137) `.avatar-resize-grip svg / width=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L137) `.avatar-resize-grip svg / height=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L137) `.avatar-resize-grip svg / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L138) `.avatar-resize-grip:hover,.avatar-resize-grip:focus-visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L138) `.avatar-resize-grip:hover,.avatar-resize-grip:focus-visible / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L138) `.avatar-resize-grip:hover,.avatar-resize-grip:focus-visible / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L138) `.avatar-resize-grip:hover,.avatar-resize-grip:focus-visible / background=#382947` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L139) `body:not([data-panel=none]) .avatar-resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L139) `body:not([data-panel=none]) .avatar-resize-grip / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L140) `body[data-ui=pixel] .avatar-resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L140) `body[data-ui=pixel] .avatar-resize-grip / border=1px solid #c8b7dd` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L140) `body[data-ui=pixel] .avatar-resize-grip / border-radius=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L140) `body[data-ui=pixel] .avatar-resize-grip / box-shadow=1px 1px 0 #21182e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L145) `body[data-skin=pixel] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L145) `body[data-skin=pixel] .panel / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L145) `body[data-skin=pixel] .panel / border=2px solid #d5c7e4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L145) `body[data-skin=pixel] .panel / box-shadow=3px 3px 0 #16111f,5px 5px 0 #776594,7px 7px 0 #16111f80` → art.blood sprite / windows.cpp clipPet
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L146) `body[data-skin=pixel] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L146) `body[data-skin=pixel] .panel-head / background=#342842` → art.blood sprite / windows.cpp clipPet
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L146) `body[data-skin=pixel] .panel-head / box-shadow=0 2px 0 #14101c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1 / font-family=Consolas,"Lucida Console",monospace` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1 / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1 / font-weight=700` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1 / letter-spacing=-.7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L147) `body[data-skin=pixel] .head-text h1 / color=#ffe9ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L148](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L148) `body[data-skin=pixel] .head-text p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L148](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L148) `body[data-skin=pixel] .head-text p / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L148](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L148) `body[data-skin=pixel] .head-text p / color=#d9cade` → art.blood sprite / windows.cpp clipPet
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L149) `body[data-skin=pixel] .head-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L149) `body[data-skin=pixel] .head-icon / border=2px solid #a48bc0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L149) `body[data-skin=pixel] .head-icon / box-shadow=2px 2px 0 #17101e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L149) `body[data-skin=pixel] .head-icon / background=#261d33` → art.blood sprite / windows.cpp clipPet
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L150) `body[data-skin=pixel] .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L150) `body[data-skin=pixel] .bubble-tail / width=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L150) `body[data-skin=pixel] .bubble-tail / height=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L150) `body[data-skin=pixel] .bubble-tail / box-shadow=2px 2px 0 #16111f,4px 4px 0 #776594` → art.blood sprite / windows.cpp clipPet
+- [ ] [L151](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L151) `body[data-skin=pixel] .compact-compose,body[data-skin=pixel] .reply-wrap,body[data-skin=pixel] .code-history,body[data-skin=pixel] .brain-banner,body[data-skin=pixel] .code-banner,body[data-skin=pixel] .folder,body[data-skin=pixel] .code-glyph,body[data-skin=pixel] fieldset,body[data-skin=pixel] input:not([type=checkbox]),body[data-skin=pixel] select,body[data-skin=pixel] textarea,body[data-skin=pixel] .icon` → TODO A — missing parity
+- [ ] [L151](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L151) `body[data-skin=pixel] .compact-compose,body[data-skin=pixel] .reply-wrap,body[data-skin=pixel] .code-history,body[data-skin=pixel] .brain-banner,body[data-skin=pixel] .code-banner,body[data-skin=pixel] .folder,body[data-skin=pixel] .code-glyph,body[data-skin=pixel] fieldset,body[data-skin=pixel] input:not([type=checkbox]),body[data-skin=pixel] select,body[data-skin=pixel] textarea,body[data-skin=pixel] .icon / border-radius=0` → TODO A — missing parity
+- [ ] [L152](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L152) `body[data-skin=pixel] .compact-compose,body[data-skin=pixel] .code-history,body[data-skin=pixel] fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L152](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L152) `body[data-skin=pixel] .compact-compose,body[data-skin=pixel] .code-history,body[data-skin=pixel] fieldset / border=1px solid #89739f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L152](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L152) `body[data-skin=pixel] .compact-compose,body[data-skin=pixel] .code-history,body[data-skin=pixel] fieldset / box-shadow=2px 2px 0 #170f22` → art.blood sprite / windows.cpp clipPet
+- [ ] [L153](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L153) `body[data-skin=pixel] .brain-banner,body[data-skin=pixel] .code-banner,body[data-skin=pixel] .folder` → TODO A — missing parity
+- [ ] [L153](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L153) `body[data-skin=pixel] .brain-banner,body[data-skin=pixel] .code-banner,body[data-skin=pixel] .folder / border-color=#a28bb6` → TODO A — missing parity
+- [ ] [L153](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L153) `body[data-skin=pixel] .brain-banner,body[data-skin=pixel] .code-banner,body[data-skin=pixel] .folder / background=#392c4b` → TODO A — missing parity
+- [ ] [L154](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L154) `body[data-skin=pixel] #reply-panel .reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L154](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L154) `body[data-skin=pixel] #reply-panel .reply-wrap / border=1px solid #89739f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L154](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L154) `body[data-skin=pixel] #reply-panel .reply-wrap / background=#20182b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L155) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L155) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend / font-family=Consolas,"Lucida Console",monospace` → art.blood sprite / windows.cpp clipPet
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L155) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend / letter-spacing=.8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L155) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L156) `body[data-skin=pixel] .chat-welcome .spark` → art.blood sprite / windows.cpp clipPet
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L156) `body[data-skin=pixel] .chat-welcome .spark / border=2px solid #a48bc0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L156) `body[data-skin=pixel] .chat-welcome .spark / box-shadow=2px 2px 0 #17101e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L156) `body[data-skin=pixel] .chat-welcome .spark / background=#362848` → art.blood sprite / windows.cpp clipPet
+- [ ] [L157](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L157) `body[data-skin=pixel] .primary,body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L157](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L157) `body[data-skin=pixel] .primary,body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn / border-radius=0` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L157](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L157) `body[data-skin=pixel] .primary,body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn / box-shadow=2px 2px 0 #100c17` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L158) `body[data-skin=pixel] .primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L158) `body[data-skin=pixel] .primary / border=2px solid #f4d8ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L158) `body[data-skin=pixel] .primary / background=#d1b3ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L158) `body[data-skin=pixel] .primary / color=#22172f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L159](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L159) `body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L159](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L159) `body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn / border=1px solid #a48bc0` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L159](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L159) `body[data-skin=pixel] .outline,body[data-skin=pixel] .attach-btn / background=#342842` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L160](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L160) `body[data-skin=pixel] .primary:active,body[data-skin=pixel] .outline:active,body[data-skin=pixel] .attach-btn:active` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L160](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L160) `body[data-skin=pixel] .primary:active,body[data-skin=pixel] .outline:active,body[data-skin=pixel] .attach-btn:active / transform=translate(1px,1px)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L160](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L160) `body[data-skin=pixel] .primary:active,body[data-skin=pixel] .outline:active,body[data-skin=pixel] .attach-btn:active / box-shadow=1px 1px 0 #100c17` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L161) `body[data-skin=pixel] input[type=checkbox]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L161) `body[data-skin=pixel] input[type=checkbox] / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L161) `body[data-skin=pixel] input[type=checkbox] / border=1px solid #a48bc0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L161) `body[data-skin=pixel] input[type=checkbox] / background=#514264` → art.blood sprite / windows.cpp clipPet
+- [ ] [L162](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L162) `body[data-skin=pixel] input[type=checkbox]::before` → art.blood sprite / windows.cpp clipPet
+- [ ] [L162](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L162) `body[data-skin=pixel] input[type=checkbox]::before / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L162](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L162) `body[data-skin=pixel] input[type=checkbox]::before / background=#e4dae9` → art.blood sprite / windows.cpp clipPet
+- [ ] [L163](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L163) `body[data-skin=pixel] input[type=checkbox]:checked` → art.blood sprite / windows.cpp clipPet
+- [ ] [L163](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L163) `body[data-skin=pixel] input[type=checkbox]:checked / background=#cbb6f5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L164](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L164) `body[data-skin=pixel] input[type=checkbox]:checked::before` → art.blood sprite / windows.cpp clipPet
+- [ ] [L164](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L164) `body[data-skin=pixel] input[type=checkbox]:checked::before / background=#37264a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L165](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L165) `body[data-skin=pixel] .file-chip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L165](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L165) `body[data-skin=pixel] .file-chip / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L165](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L165) `body[data-skin=pixel] .file-chip / box-shadow=1px 1px 0 #17101e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L166](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L166) `body[data-skin=pixel] .brain-emblem::before,body[data-skin=pixel] .brain-emblem::after` → TODO A — missing parity
+- [ ] [L166](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L166) `body[data-skin=pixel] .brain-emblem::before,body[data-skin=pixel] .brain-emblem::after / border-radius=3px` → TODO A — missing parity
+- [ ] [L167](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L167) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] .small,body[data-skin=pixel] .code-note,body[data-skin=pixel] .statusline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L167](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L167) `body[data-skin=pixel] .reply-label,body[data-skin=pixel] .small,body[data-skin=pixel] .code-note,body[data-skin=pixel] .statusline / color=#d8c8ed` → art.blood sprite / windows.cpp clipPet
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L171) `.avatar-gallery` → art.blood sprite / windows.cpp clipPet
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L171) `.avatar-gallery / display=grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L171) `.avatar-gallery / grid-template-columns=repeat(auto-fit,minmax(65px,1fr))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L171) `.avatar-gallery / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L171) `.avatar-gallery / margin=6px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / gap=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / padding=4px 3px 5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / border-radius=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / background=#ffffff06` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / font-weight=600` → art.blood sprite / windows.cpp clipPet
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L172) `.avatar-card / transition=background .15s,border .15s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L173) `.avatar-card svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L173) `.avatar-card svg / height=48px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L173) `.avatar-card svg / width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L173) `.avatar-card svg / max-width=62px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L173) `.avatar-card svg / overflow=visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span / line-height=1.15` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L174) `.avatar-card span / max-width=100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L175](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L175) `.avatar-card:hover` → art.blood sprite / windows.cpp clipPet
+- [ ] [L175](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L175) `.avatar-card:hover / background=#ffffff14` → art.blood sprite / windows.cpp clipPet
+- [ ] [L175](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L175) `.avatar-card:hover / border-color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L176) `.avatar-card[aria-pressed=true]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L176) `.avatar-card[aria-pressed=true] / border=2px solid var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L176) `.avatar-card[aria-pressed=true] / padding=3px 2px 4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L176) `.avatar-card[aria-pressed=true] / background=#ffffff12` → art.blood sprite / windows.cpp clipPet
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L176) `.avatar-card[aria-pressed=true] / box-shadow=0 0 0 1px #ffffff15` → art.blood sprite / windows.cpp clipPet
+- [ ] [L177](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L177) `.avatar-card .thumb-soft` → art.blood sprite / windows.cpp clipPet
+- [ ] [L177](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L177) `.avatar-card .thumb-soft / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L178](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L178) `body[data-ui=soft] .avatar-card .thumb-soft` → art.blood sprite / windows.cpp clipPet
+- [ ] [L178](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L178) `body[data-ui=soft] .avatar-card .thumb-soft / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L179](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L179) `body[data-ui=soft] .avatar-card .thumb-pixel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L179](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L179) `body[data-ui=soft] .avatar-card .thumb-pixel / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L180](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L180) `body[data-skin=pixel] .avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L180](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L180) `body[data-skin=pixel] .avatar-card / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L180](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L180) `body[data-skin=pixel] .avatar-card / box-shadow=2px 2px 0 #170f22` → art.blood sprite / windows.cpp clipPet
+- [ ] [L181](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L181) `body[data-skin=pixel] .avatar-card[aria-pressed=true]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L181](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L181) `body[data-skin=pixel] .avatar-card[aria-pressed=true] / background=#423050` → art.blood sprite / windows.cpp clipPet
+- [ ] [L181](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L181) `body[data-skin=pixel] .avatar-card[aria-pressed=true] / box-shadow=2px 2px 0 #170f22` → art.blood sprite / windows.cpp clipPet
+- [ ] [L182](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L182) `.avatar-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L182](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L182) `.avatar-hal / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L183](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L183) `body[data-avatar=hal][data-ui=soft] .avatar-hal,body[data-avatar=hal][data-ui=pixel] .pixel-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L183](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L183) `body[data-avatar=hal][data-ui=soft] .avatar-hal,body[data-avatar=hal][data-ui=pixel] .pixel-hal / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L184](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L184) `body[data-avatar=hal][data-animation=on]:not([data-panel=brain]) .mascot:hover .hal-eye` → TODO A — missing parity
+- [ ] [L184](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L184) `body[data-avatar=hal][data-animation=on]:not([data-panel=brain]) .mascot:hover .hal-eye / animation=halPulse .8s ease-in-out infinite alternate` → TODO A — missing parity
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L185) `keyframes halPulse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L185) `from` → art.blood sprite / windows.cpp clipPet
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L185) `from / opacity=.55` → art.blood sprite / windows.cpp clipPet
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L185) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L185) `to / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / line-height=1.35` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / max-height=30px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L186) `.audio-status / overflow-y=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L187](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L187) `.audio-status:empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L187](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L187) `.audio-status:empty / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / z-index=5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / right=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / bottom=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / justify-content=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / gap=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / width=28px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / height=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / border=1px solid #e6d9fc` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / background=#2c2237` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / color=#e5cfff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / box-shadow=1px 2px 0 #18101e70` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / border-radius=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L191) `.working-indicator / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / content=""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / left=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / bottom=-4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / width=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / height=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / background=#d1b3ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / border-radius=50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L192) `.working-indicator::after / box-shadow=-4px 4px 0 -1px #d1b3ff` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i / width=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i / height=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i / border-radius=50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i / background=currentColor` → art.blood sprite / windows.cpp clipPet
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L193) `.working-indicator i / opacity=.85` → art.blood sprite / windows.cpp clipPet
+- [ ] [L194](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L194) `body[data-busy=true] .working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L194](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L194) `body[data-busy=true] .working-indicator / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L195](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L195) `body[data-ui=pixel] .working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L195](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L195) `body[data-ui=pixel] .working-indicator / border-radius=1px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L195](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L195) `body[data-ui=pixel] .working-indicator / border-width=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L195](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L195) `body[data-ui=pixel] .working-indicator / box-shadow=2px 2px 0 #17111e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L196](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L196) `body[data-ui=pixel] .working-indicator::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L196](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L196) `body[data-ui=pixel] .working-indicator::after / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L197](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L197) `body[data-ui=pixel] .working-indicator i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L197](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L197) `body[data-ui=pixel] .working-indicator i / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L198](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L198) `body[data-busy=true][data-animation=on] .working-indicator i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L198](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L198) `body[data-busy=true][data-animation=on] .working-indicator i / animation=workDot 1.65s ease-in-out infinite` → art.blood sprite / windows.cpp clipPet
+- [ ] [L199](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L199) `body[data-busy=true][data-animation=on] .working-indicator i:nth-child(2)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L199](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L199) `body[data-busy=true][data-animation=on] .working-indicator i:nth-child(2) / animation-delay=.19s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L200](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L200) `body[data-busy=true][data-animation=on] .working-indicator i:nth-child(3)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L200](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L200) `body[data-busy=true][data-animation=on] .working-indicator i:nth-child(3) / animation-delay=.38s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `keyframes workDot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `0%,70%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `0%,70%,100% / opacity=.42` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `0%,70%,100% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `24%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `24% / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L201) `24% / transform=translateY(-2px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L202](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L202) `body[data-busy=true] .mascot .character` → art.blood sprite / windows.cpp clipPet
+- [ ] [L202](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L202) `body[data-busy=true] .mascot .character / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L203](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L203) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-bunny,.pixel-bunny,.avatar-blob,.pixel-blob,.avatar-cat,.pixel-cat,.avatar-ghost,.pixel-ghost) .eyes` → TODO A — missing parity
+- [ ] [L203](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L203) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-bunny,.pixel-bunny,.avatar-blob,.pixel-blob,.avatar-cat,.pixel-cat,.avatar-ghost,.pixel-ghost) .eyes / transform-box=fill-box` → TODO A — missing parity
+- [ ] [L203](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L203) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-bunny,.pixel-bunny,.avatar-blob,.pixel-blob,.avatar-cat,.pixel-cat,.avatar-ghost,.pixel-ghost) .eyes / transform-origin=center` → TODO A — missing parity
+- [ ] [L203](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L203) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-bunny,.pixel-bunny,.avatar-blob,.pixel-blob,.avatar-cat,.pixel-cat,.avatar-ghost,.pixel-ghost) .eyes / animation=thinkingEyes 3.2s ease-in-out infinite` → TODO A — missing parity
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `keyframes thinkingEyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `0%,100% / transform=translate(0,0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `30%,60%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `30%,60% / transform=translate(1px,-1px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `64%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `64% / transform=translate(1px,-1px) scaleY(.1)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `70%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L204) `70% / transform=translate(1px,-1px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L205](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L205) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-robot,.pixel-robot) .eyes` → TODO A — missing parity
+- [ ] [L205](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L205) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-robot,.pixel-robot) .eyes / animation=robotWorking 1.8s ease-in-out infinite alternate` → TODO A — missing parity
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L206) `keyframes robotWorking` → art.blood sprite / windows.cpp clipPet
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L206) `from` → art.blood sprite / windows.cpp clipPet
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L206) `from / filter=brightness(.7)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L206) `to` → art.blood sprite / windows.cpp clipPet
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L206) `to / filter=brightness(1.25) drop-shadow(0 0 2px #94ffe2)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L207](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L207) `body[data-busy=true][data-avatar=robot] .working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L207](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L207) `body[data-busy=true][data-avatar=robot] .working-indicator / color=#8df4d4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L207](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L207) `body[data-busy=true][data-avatar=robot] .working-indicator / border-color=#97ebd8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L208](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L208) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy)` → TODO A — missing parity
+- [ ] [L208](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L208) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) / transform-origin=68px 112px` → TODO A — missing parity
+- [ ] [L208](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L208) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) / animation=clippyThinking 2.4s ease-in-out infinite` → TODO A — missing parity
+- [ ] [L209](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L209) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) .clip-brows` → TODO A — missing parity
+- [ ] [L209](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L209) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) .clip-brows / transform-box=fill-box` → TODO A — missing parity
+- [ ] [L209](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L209) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) .clip-brows / transform-origin=center` → TODO A — missing parity
+- [ ] [L209](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L209) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-clippy,.pixel-clippy) .clip-brows / animation=clippyBrows 2.4s ease-in-out infinite` → TODO A — missing parity
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `keyframes clippyThinking` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `0%,100% / transform=rotate(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `35%,60%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `35%,60% / transform=rotate(-3deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `72%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L210) `72% / transform=rotate(2deg)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `keyframes clippyBrows` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `0%,100% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `33%,60%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `33%,60% / transform=translateY(-2px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `75%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L211) `75% / transform=translateY(0)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L212](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L212) `body[data-busy=true][data-avatar=hal] .working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L212](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L212) `body[data-busy=true][data-avatar=hal] .working-indicator / color=#ff735d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L212](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L212) `body[data-busy=true][data-avatar=hal] .working-indicator / border-color=#ff8c77` → art.blood sprite / windows.cpp clipPet
+- [ ] [L212](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L212) `body[data-busy=true][data-avatar=hal] .working-indicator / background=#231a20` → art.blood sprite / windows.cpp clipPet
+- [ ] [L213](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L213) `body[data-busy=true][data-avatar=hal] .working-indicator::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L213](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L213) `body[data-busy=true][data-avatar=hal] .working-indicator::after / background=#ff765e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L213](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L213) `body[data-busy=true][data-avatar=hal] .working-indicator::after / box-shadow=-4px 4px 0 -1px #ff765e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L214](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L214) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-hal,.pixel-hal) .hal-eye` → TODO A — missing parity
+- [ ] [L214](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L214) `body[data-busy=true][data-animation=on]:not([data-panel=brain]) .mascot :is(.avatar-hal,.pixel-hal) .hal-eye / animation=halWorking 1.7s ease-in-out infinite alternate` → TODO A — missing parity
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `keyframes halWorking` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `0%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `0% / opacity=.65` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `0% / filter=brightness(.9)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `100% / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L215) `100% / filter=brightness(1.28) drop-shadow(0 0 3px #f73a24)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L216](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L216) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L216](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L216) `.working-indicator i,.mascot .hal-eye,.mascot .eyes,.mascot .clip-brows` → art.blood sprite / windows.cpp clipPet
+- [ ] [L216](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L216) `.working-indicator i,.mascot .hal-eye,.mascot .eyes,.mascot .clip-brows / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L216](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L216) `.working-indicator i,.mascot .hal-eye,.mascot .eyes,.mascot .clip-brows / transform=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L217](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L217) `.dictate-btn svg rect` → voice.blood service / windows.cpp
+- [ ] [L217](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L217) `.dictate-btn svg rect / fill=none` → voice.blood service / windows.cpp
+- [ ] [L217](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L217) `.dictate-btn svg rect / stroke=currentColor` → voice.blood service / windows.cpp
+- [ ] [L217](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L217) `.dictate-btn svg rect / stroke-width=1.75` → voice.blood service / windows.cpp
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face` → art.blood sprite / windows.cpp clipPet
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face / font-family="Dotty Pixels"` → art.blood sprite / windows.cpp clipPet
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face / src=url("fonts/DottyPixels.ttf") format("truetype")` → art.blood sprite / windows.cpp clipPet
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face / font-style=normal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face / font-weight=400` → art.blood sprite / windows.cpp clipPet
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L221) `font-face / font-display=swap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L222](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L222) `body[data-skin=pixel],body[data-skin=pixel] button,body[data-skin=pixel] textarea,body[data-skin=pixel] input,body[data-skin=pixel] select,body[data-skin=pixel] .head-text h1,body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend,body[data-skin=pixel] .code-glyph` → art.blood sprite / windows.cpp clipPet
+- [ ] [L222](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L222) `body[data-skin=pixel],body[data-skin=pixel] button,body[data-skin=pixel] textarea,body[data-skin=pixel] input,body[data-skin=pixel] select,body[data-skin=pixel] .head-text h1,body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend,body[data-skin=pixel] .code-glyph / font-family="Dotty Pixels","Segoe UI",sans-serif` → art.blood sprite / windows.cpp clipPet
+- [ ] [L222](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L222) `body[data-skin=pixel],body[data-skin=pixel] button,body[data-skin=pixel] textarea,body[data-skin=pixel] input,body[data-skin=pixel] select,body[data-skin=pixel] .head-text h1,body[data-skin=pixel] .reply-label,body[data-skin=pixel] legend,body[data-skin=pixel] .code-glyph / font-weight=400` → art.blood sprite / windows.cpp clipPet
+- [ ] [L223](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L223) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L223](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L223) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea / font-size=14px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L223](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L223) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea / line-height=1.55` → art.blood sprite / windows.cpp clipPet
+- [ ] [L224](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L224) `body[data-skin=pixel] .head-text h1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L224](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L224) `body[data-skin=pixel] .head-text h1 / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L224](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L224) `body[data-skin=pixel] .head-text h1 / letter-spacing=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L225](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L225) `body[data-skin=pixel] .head-text p,body[data-skin=pixel] .small,body[data-skin=pixel] .text-btn,body[data-skin=pixel] .feedback,body[data-skin=pixel] .avatar-card,body[data-skin=pixel] .statusline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L225](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L225) `body[data-skin=pixel] .head-text p,body[data-skin=pixel] .small,body[data-skin=pixel] .text-btn,body[data-skin=pixel] .feedback,body[data-skin=pixel] .avatar-card,body[data-skin=pixel] .statusline / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L226](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L226) `body[data-skin=pixel] .nameplate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L226](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L226) `body[data-skin=pixel] .nameplate / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L227](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L227) `body[data-skin=pixel] .primary,body[data-skin=pixel] .outline,body[data-skin=pixel] fieldset label,body[data-skin=pixel] .small,body[data-skin=pixel] select` → art.blood sprite / windows.cpp clipPet
+- [ ] [L227](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L227) `body[data-skin=pixel] .primary,body[data-skin=pixel] .outline,body[data-skin=pixel] fieldset label,body[data-skin=pixel] .small,body[data-skin=pixel] select / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L228](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L228) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L228](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L228) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L228](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L228) `body[data-skin=pixel] .reply-text,body[data-skin=pixel] .peek-text,body[data-skin=pixel] .compact-compose textarea / line-height=1.45` → art.blood sprite / windows.cpp clipPet
+- [ ] [L229](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L229) `body[data-skin=pixel] .compact-compose textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L229](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L229) `body[data-skin=pixel] .compact-compose textarea / min-height=48px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L229](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L229) `body[data-skin=pixel] .compact-compose textarea / max-height=68px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L231) `body[data-fading=true] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L231) `body[data-fading=true] .panel / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L231) `body[data-fading=true] .panel / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L231) `body[data-fading=true] .panel / transform=translateY(3px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L231) `body[data-fading=true] .panel / transition=opacity 220ms ease,transform 220ms ease` → art.blood sprite / windows.cpp clipPet
+- [ ] [L232](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L232) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L232](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L232) `body[data-fading=true] .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L232](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L232) `body[data-fading=true] .panel / transition=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L232](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L232) `body[data-fading=true] .panel / transform=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat / gap=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status / min-height=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status .mini-last` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status .mini-last / margin-left=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status .mini-last / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status .mini-last / line-height=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-status .mini-last / padding=2px 6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form / min-height=90px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form textarea / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form textarea / min-height=55px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form textarea / max-height=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form textarea / resize=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form .compose-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form .compose-foot / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-feedback:empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-feedback:empty / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#full-chat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#full-chat / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#full-chat / line-height=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#full-chat / padding=4px 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form .compose-foot .primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L235) `#chat-form .compose-foot .primary / margin-left=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / width=29px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / height=28px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / display=inline-grid` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / place-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / padding=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon / border-radius=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / width=18px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / height=18px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / fill=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / stroke=currentColor` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / stroke-width=1.75` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / stroke-linecap=round` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon svg / stroke-linejoin=round` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon.primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon.primary / color=#241b2f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.mini-icon.primary / background=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `body[data-ui=pixel] .mini-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `body[data-ui=pixel] .mini-icon / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.peek-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.peek-foot / justify-content=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.peek-foot / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top / justify-content=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top:not(:has(button:not([hidden]))):has(.reply-label[hidden])` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top:not(:has(button:not([hidden]))):has(.reply-label[hidden]) / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon / height=23px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon / width=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon / padding=2px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon svg / width=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.reply-top .mini-icon svg / height=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.compose-foot .send-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `.compose-foot .send-icon / margin-left=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `#reply-full-chat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `#reply-full-chat / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L238) `#reply-full-chat / line-height=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L243](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L243) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply])` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-paper=var(--panel)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-ink=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-muted=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-outline=var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-card=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-compose=#211a2d` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-hover=var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-control=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L244) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-focus=var(--focus)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L245](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L245) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) / --manga-corner=polygon(0 10px,4px 10px,4px 4px,10px 4px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 4px) calc(100% - 10px),calc(100% - 4px) calc(100% - 4px),calc(100% - 10px) calc(100% - 4px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 10px),0 calc(100% - 10px))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L247](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L247) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / isolation=isolate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / box-shadow=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L248) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / color=var(--manga-ink)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L249](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L249) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / filter=drop-shadow(2px 3px 0 #17111e70)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L249](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L249) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel / margin-bottom=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L251](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L251) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L253) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / content=""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L253) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L253) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / clip-path=var(--manga-corner)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L253) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L253) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / z-index=-1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L255](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L255) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before` → art.blood sprite / windows.cpp clipPet
+- [ ] [L255](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L255) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before / inset=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L255](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L255) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::before / background=var(--manga-outline)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L256](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L256) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L256](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L256) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / inset=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L256](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L256) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .panel::after / background=var(--manga-paper)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L257](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L257) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L258](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L258) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / width=29px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L258](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L258) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / height=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L258](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L258) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / bottom=-16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L258](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L258) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / right=calc(65px * var(--mascot-scale,.75) - 7px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L259](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L259) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / transform=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L259](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L259) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L259](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L259) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / box-shadow=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L259](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L259) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / background=var(--manga-outline)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L260](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L260) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail / clip-path=polygon(0 0,100% 0,100% 5px,77% 5px,77% 10px,52% 10px,52% 15px,28% 15px,28% 20px,0 20px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L262](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L262) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after` → art.blood sprite / windows.cpp clipPet
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L263) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after / content=""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L263) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L263) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after / inset=0 3px 3px 3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L263) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after / background=var(--manga-paper)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L264](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L264) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .bubble-tail::after / clip-path=polygon(0 0,100% 0,100% 2px,71% 2px,71% 7px,42% 7px,42% 12px,10% 12px,10% 15px,0 15px)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L266](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L266) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .head-icon, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .head-text, body[data-skin=pixel][data-panel=peek] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L268](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L268) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .head-icon, body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .head-text, body[data-skin=pixel][data-panel=peek] .panel-head / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / position=absolute` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / right=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / top=9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / z-index=5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / display=block` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / box-shadow=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L269) `body[data-skin=pixel][data-panel=reply] .panel-head / padding=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L270](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L270) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / width=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / color=var(--manga-ink)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / font-family="Segoe UI",sans-serif` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / font-size=20px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / background=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L271) `body[data-skin=pixel][data-panel=reply] .panel-head #collapse / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L273](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L273) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .resize-grip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L273](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L273) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .resize-grip / left=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L273](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L273) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .resize-grip / top=5px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L273](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L273) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .resize-grip / color=var(--manga-muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L274](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L274) `body[data-skin=pixel][data-panel=peek] #peek-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L274](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L274) `body[data-skin=pixel][data-panel=peek] #peek-panel / padding=15px 15px 11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L274](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L274) `body[data-skin=pixel][data-panel=peek] #peek-panel / gap=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L275](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L275) `body[data-skin=pixel][data-panel=reply] #reply-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L275](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L275) `body[data-skin=pixel][data-panel=reply] #reply-panel / padding=10px 13px 10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L275](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L275) `body[data-skin=pixel][data-panel=reply] #reply-panel / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L276](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L276) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L277](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L277) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L277](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L277) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / border=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L277](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L277) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / box-shadow=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L277](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L277) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / padding=0 3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L278](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L278) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / min-height=40px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L278](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L278) `body[data-skin=pixel][data-panel=reply] #reply-panel .reply-wrap / gap=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L280](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L280) `body[data-skin=pixel][data-panel=reply] .reply-top` → art.blood sprite / windows.cpp clipPet
+- [ ] [L280](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L280) `body[data-skin=pixel][data-panel=reply] .reply-top / padding-right=28px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L280](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L280) `body[data-skin=pixel][data-panel=reply] .reply-top / min-height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L281](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L281) `body[data-skin=pixel][data-panel=reply] .reply-top:has(button[hidden])` → art.blood sprite / windows.cpp clipPet
+- [ ] [L281](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L281) `body[data-skin=pixel][data-panel=reply] .reply-top:has(button[hidden]) / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L282](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L282) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L283](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L283) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / color=var(--manga-ink)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L283](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L283) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / font-family="Dotty Pixels","Segoe UI",sans-serif` → art.blood sprite / windows.cpp clipPet
+- [ ] [L283](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L283) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / font-size=16px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L283](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L283) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / line-height=1.45` → art.blood sprite / windows.cpp clipPet
+- [ ] [L284](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L284) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / scrollbar-color=var(--manga-outline) transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L284](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L284) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.reply-text,.peek-text) / padding=2px 4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L286](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L286) `body[data-skin=pixel][data-panel=peek] .peek-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L286](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L286) `body[data-skin=pixel][data-panel=peek] .peek-text / padding=3px 3px 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L286](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L286) `body[data-skin=pixel][data-panel=peek] .peek-text / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L287](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L287) `body[data-skin=pixel][data-panel=peek] .peek-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L287](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L287) `body[data-skin=pixel][data-panel=peek] .peek-foot / gap=4px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L287](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L287) `body[data-skin=pixel][data-panel=peek] .peek-foot / justify-content=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L288](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L288) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / width=27px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / height=25px` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / background=var(--manga-card)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / color=var(--manga-ink)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / border=1px solid var(--manga-outline)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / box-shadow=1px 1px 0 #16111f` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L289) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn) / border-radius=0` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L291](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L291) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn):hover` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L291](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L291) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.mini-icon,.attach-btn):hover / background=var(--manga-hover)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L292](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L292) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .mini-icon.primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L292](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L292) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .mini-icon.primary / background=var(--manga-control)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L292](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L292) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .mini-icon.primary / color=var(--manga-paper)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L292](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L292) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) .mini-icon.primary / border-color=var(--manga-outline)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L293) `body[data-skin=pixel][data-panel=reply] .compact-compose` → art.blood sprite / windows.cpp clipPet
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L293) `body[data-skin=pixel][data-panel=reply] .compact-compose / background=var(--manga-compose)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L293) `body[data-skin=pixel][data-panel=reply] .compact-compose / border=1px solid var(--manga-outline)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L293) `body[data-skin=pixel][data-panel=reply] .compact-compose / box-shadow=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L293) `body[data-skin=pixel][data-panel=reply] .compact-compose / padding=4px 6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea / color=var(--manga-ink)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea / background=transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea / min-height=40px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea / max-height=58px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L294) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L295](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L295) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea::placeholder` → art.blood sprite / windows.cpp clipPet
+- [ ] [L295](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L295) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea::placeholder / color=var(--manga-muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L295](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L295) `body[data-skin=pixel][data-panel=reply] .compact-compose textarea::placeholder / opacity=.85` → art.blood sprite / windows.cpp clipPet
+- [ ] [L296](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L296) `body[data-skin=pixel][data-panel=reply] .file-chip` → art.blood sprite / windows.cpp clipPet
+- [ ] [L296](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L296) `body[data-skin=pixel][data-panel=reply] .file-chip / background=var(--manga-card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L296](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L296) `body[data-skin=pixel][data-panel=reply] .file-chip / color=var(--manga-ink)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L296](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L296) `body[data-skin=pixel][data-panel=reply] .file-chip / border-color=var(--manga-outline)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L297](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L297) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.text-btn,.file-chip small,.file-chip button,.audio-status,.feedback)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L297](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L297) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(.text-btn,.file-chip small,.file-chip button,.audio-status,.feedback) / color=var(--manga-muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L298](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L298) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(button,textarea,div):focus-visible` → art.blood sprite / windows.cpp clipPet
+- [ ] [L298](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L298) `body[data-skin=pixel]:is([data-panel=peek],[data-panel=reply]) :is(button,textarea,div):focus-visible / outline-color=var(--manga-focus)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L299](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L299) `.app-version` → art.blood sprite / windows.cpp clipPet
+- [ ] [L299](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L299) `.app-version / margin-right=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L299](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L299) `.app-version / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L299](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L299) `.app-version / opacity=.8` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply])` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-paper=#d9d2dc` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-ink=#282133` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-muted=#57505e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-outline=#7b6d84` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-card=#c9c0d0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-compose=#d0c8d6` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-hover=#b8a9c2` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-control=#6a577b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L301) `body[data-skin=pixel][data-bubble-tone=light]:is([data-panel=peek],[data-panel=reply]) / --manga-focus=#755087` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `.call-prop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `.call-prop / display=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `.call-prop / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true] .call-prop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true] .call-prop / display=inline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true] .greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true] .greeting / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true][data-animation=on] .phone-wave` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `body[data-calling=true][data-animation=on] .phone-wave / animation=phonePulse 1.8s steps(2) infinite` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `keyframes phonePulse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `0%,100%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `0%,100% / opacity=.4` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `50%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `50% / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `.phone-wave` → art.blood sprite / windows.cpp clipPet
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L303) `.phone-wave / animation=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L307) `#chat-status .history-trigger` → art.blood sprite / windows.cpp clipPet
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L307) `#chat-status .history-trigger / margin-left=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L307) `#chat-status .history-trigger / width=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L307) `#chat-status .history-trigger / height=24px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L307) `#chat-status .history-trigger / padding=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L308](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L308) `#chat-status .history-trigger svg` → art.blood sprite / windows.cpp clipPet
+- [ ] [L308](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L308) `#chat-status .history-trigger svg / width=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L308](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L308) `#chat-status .history-trigger svg / height=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L309](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L309) `#chat-status .mini-last` → art.blood sprite / windows.cpp clipPet
+- [ ] [L309](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L309) `#chat-status .mini-last / margin-left=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L310) `#chat-status #connection-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L310) `#chat-status #connection-text / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L310) `#chat-status #connection-text / white-space=nowrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L310) `#chat-status #connection-text / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L310) `#chat-status #connection-text / text-overflow=ellipsis` → art.blood sprite / windows.cpp clipPet
+- [ ] [L311](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L311) `#history-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L311](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L311) `#history-panel / padding=9px 11px 11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L311](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L311) `#history-panel / gap=6px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L311](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L311) `#history-panel / overflow=hidden` → art.blood sprite / windows.cpp clipPet
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L312) `.history-nav` → art.blood sprite / windows.cpp clipPet
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L312) `.history-nav / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L312) `.history-nav / align-items=center` → art.blood sprite / windows.cpp clipPet
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L312) `.history-nav / gap=7px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L312) `.history-nav / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L313](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L313) `.history-nav .mini-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L313](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L313) `.history-nav .mini-icon / height=25px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L313](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L313) `.history-nav .mini-icon / width=27px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L314) `.history-status / line-height=1.3` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / flex=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / min-height=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / overflow=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / display=flex` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / flex-direction=column` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / gap=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / padding=3px 4px 8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / scrollbar-width=thin` → art.blood sprite / windows.cpp clipPet
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L315) `.history-messages / scrollbar-color=#786590 transparent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / max-width=87%` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / min-width=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / padding=7px 9px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / border=1px solid var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / border-radius=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / align-self=flex-start` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / user-select=text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L316) `.history-message / box-sizing=border-box` → art.blood sprite / windows.cpp clipPet
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L317) `.history-message.from-user` → art.blood sprite / windows.cpp clipPet
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L317) `.history-message.from-user / align-self=flex-end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L317) `.history-message.from-user / background=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L317) `.history-message.from-user / border-color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L317) `.history-message.from-user / color=#281d36` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author / display=block` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author / font-size=10px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author / opacity=.72` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author / margin-bottom=3px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L318) `.history-author / font-weight=650` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p / white-space=pre-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p / overflow-wrap=anywhere` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p / line-height=1.5` → art.blood sprite / windows.cpp clipPet
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L319) `.history-message p / font-size=13px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty / font-size=12px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty / color=var(--muted)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty / margin=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty / padding=8px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L320) `.history-empty / flex-shrink=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / border-radius=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / box-shadow=2px 2px 0 #16111f` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / background=var(--card)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / border-color=var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L321) `body[data-skin=pixel] .history-message / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L322](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L322) `body[data-skin=pixel] .history-message.from-user` → art.blood sprite / windows.cpp clipPet
+- [ ] [L322](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L322) `body[data-skin=pixel] .history-message.from-user / background=#40334e` → art.blood sprite / windows.cpp clipPet
+- [ ] [L322](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L322) `body[data-skin=pixel] .history-message.from-user / border-color=var(--edge)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L322](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L322) `body[data-skin=pixel] .history-message.from-user / color=var(--text)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L323](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L323) `body[data-skin=pixel] .history-author` → art.blood sprite / windows.cpp clipPet
+- [ ] [L323](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L323) `body[data-skin=pixel] .history-author / font-size=11px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L323](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L323) `body[data-skin=pixel] .history-author / font-weight=400` → art.blood sprite / windows.cpp clipPet
+- [ ] [L324](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L324) `body[data-skin=pixel] .history-message p` → art.blood sprite / windows.cpp clipPet
+- [ ] [L324](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L324) `body[data-skin=pixel] .history-message p / font-size=15px` → art.blood sprite / windows.cpp clipPet
+- [ ] [L324](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L324) `body[data-skin=pixel] .history-message p / line-height=1.45` → art.blood sprite / windows.cpp clipPet
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L326) `.greeting[data-clickable=true]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L326) `.greeting[data-clickable=true] / pointer-events=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L326) `.greeting[data-clickable=true] / cursor=pointer` → art.blood sprite / windows.cpp clipPet
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L326) `.greeting[data-clickable=true]:hover` → art.blood sprite / windows.cpp clipPet
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L326) `.greeting[data-clickable=true]:hover / border-color=var(--accent)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L329](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L329) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L329](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L329) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip) / opacity=0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L329](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L329) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip) / pointer-events=none` → art.blood sprite / windows.cpp clipPet
+- [ ] [L329](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L329) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip) / transition=opacity 130ms ease` → art.blood sprite / windows.cpp clipPet
+- [ ] [L330](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L330) `body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-resize-grip),body[data-hover-tools=on] .mascot-wrap:has(:focus-visible) :is(.toolbelt,.nameplate,.avatar-resize-grip)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L330](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L330) `body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-resize-grip),body[data-hover-tools=on] .mascot-wrap:has(:focus-visible) :is(.toolbelt,.nameplate,.avatar-resize-grip) / opacity=1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L330](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L330) `body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-resize-grip),body[data-hover-tools=on] .mascot-wrap:has(:focus-visible) :is(.toolbelt,.nameplate,.avatar-resize-grip) / pointer-events=auto` → art.blood sprite / windows.cpp clipPet
+- [ ] [L331](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L331) `media (prefers-reduced-motion:reduce)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L331](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L331) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L331](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.css#L331) `body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip) / transition=none` → art.blood sprite / windows.cpp clipPet
+
+## app/avatar.html
+
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `html` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `meta` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `meta name=viewport` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `meta` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `title` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L2) `link href=avatar.css` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L3) `body` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L4) `main class=shell` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L5) `section class=panel id=panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L6) `button type=button class=resize-grip id=resize-grip data-title=resizePanel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L6) `svg viewbox=0 0 16 16` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L6) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `header class=panel-head` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `div class=head-icon id=head-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `div class=head-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `h1 id=panel-title` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `p id=panel-subtitle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L7) `button class=icon subtle id=collapse data-title=collapse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L8) `div class=panel-body id=chat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `div id=chat-status class=statusline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `span id=connected-light class=status-dot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `span id=connection-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `button class=mini-icon history-trigger type=button id=chat-history data-title=historyTitle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L9) `button class=text-btn mini-last type=button id=latest-reply data-title=latestReply` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `form class=compose compact-compose id=chat-form` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `textarea id=chat-input` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `div id=chat-attachments class=attachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `div class=compose-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `button type=button class=attach-btn id=chat-attach data-title=attach` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `button type=button class=attach-btn dictate-btn id=chat-dictate data-title=dictate` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `button type=button class=text-btn id=full-chat data-title=openChat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `button type=submit class=primary mini-icon send-icon id=send-chat data-title=send` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L10) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L11) `p class=feedback id=chat-feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L13) `div class=panel-body id=history-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `div class=history-nav` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `button type=button class=mini-icon id=history-back data-title=backChat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `span id=history-status class=history-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `button type=button class=mini-icon id=history-full data-title=openChat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L14) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L15) `div class=history-messages id=history-messages` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L16) `p class=history-empty id=history-empty` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L18) `div class=panel-body id=peek-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L19) `div id=peek-text class=peek-text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `p class=audio-status id=peek-audio-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `div class=peek-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `button type=button class=mini-icon id=peek-dismiss data-title=dismissReply` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `button type=button class=mini-icon id=peek-listen data-title=listen` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `button type=button class=mini-icon primary id=peek-expand data-title=replyAction` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L20) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L22) `div class=panel-body id=reply-panel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `article id=reply-wrap class=reply-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `div class=reply-top` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `span class=reply-label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `button class=mini-icon type=button id=reply-history data-title=historyTitle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `button class=mini-icon id=read-aloud data-title=listen` → voice.blood service / windows.cpp
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `p class=audio-status id=reply-audio-status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L23) `div class=reply-text id=reply` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `form class=compose compact-compose id=reply-form` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `textarea id=reply-input` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `div id=reply-attachments class=attachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `div class=compose-foot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `button type=button class=attach-btn id=reply-attach data-title=attach` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `button type=button class=attach-btn dictate-btn id=reply-dictate data-title=dictate` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `button type=button class=text-btn id=reply-full-chat data-title=openChat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `button type=submit class=primary mini-icon send-icon id=send-reply data-title=send` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L24) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L25) `p class=feedback id=reply-feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L27) `div class=panel-body id=brain` → TODO A — missing parity
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L29) `label class=stack` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L29) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L29) `select id=brain-preset` → TODO A — missing parity
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L29) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L30) `label class=stack brain-editor` → TODO A — missing parity
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L30) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L30) `textarea id=brain-text` → TODO A — missing parity
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L31) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L32) `div class=row end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L32) `button id=brain-save class=outline` → TODO A — missing parity
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L32) `button id=brain-share class=primary` → TODO A — missing parity
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L32) `p class=feedback id=brain-feedback` → TODO A — missing parity
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L34) `div class=panel-body id=coding` → TODO A — missing parity
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `label class=stack` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `button id=choose-folder class=folder type=button` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `span class=folder-icon` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `span id=folder-label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L36) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L37) `form id=code-form class=compose` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L37) `textarea id=code-input` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L37) `div class=row end` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L37) `button class=primary type=submit id=send-code` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L38) `div class=code-note` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `div class=code-history` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `div class=row` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `span class=reply-label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `span id=coding-status` → TODO A — missing parity
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `ol id=coding-log` → TODO A — missing parity
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L39) `div class=small id=coding-empty` → TODO A — missing parity
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L40) `p id=coding-feedback class=feedback` → TODO A — missing parity
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L42) `div class=panel-body id=settings` → art.blood sprite / windows.cpp clipPet
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L43) `div id=settings-form-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L43) `form id=settings-form` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L44) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L44) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L45) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L45) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L45) `input name=name type=text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L46) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L46) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L46) `select name=language` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L46) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L46) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `select name=uiStyle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `select name=avatarStyle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `div class=avatar-gallery id=avatar-gallery data-title=avatarGallery` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `button type=button class=avatar-card` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-pixel href=#art-pixel-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `use class=thumb-soft href=#art-soft-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `select name=theme` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L47) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L48) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L48) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L48) `span class=slider` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L48) `input name=size type=range` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L48) `output id=size-value` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `input name=animations type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L49) `input name=hideToolsOnIdle type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L50) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L50) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L50) `input name=greeting type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L51) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L51) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L51) `input name=avatarTop type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L53) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L53) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L54) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L54) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L54) `input name=showWrite type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L55) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L55) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L55) `input name=showVoice type=checkbox` → voice.blood service / windows.cpp
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `input name=showBrain type=checkbox` → TODO A — missing parity
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L56) `input name=showCoding type=checkbox` → TODO A — missing parity
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `input name=readAloudButton type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `input name=autoReadAloud type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L57) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L58) `button type=button class=outline full id=change-voice` → voice.blood service / windows.cpp
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `select name=chatSize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L59) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L60) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L60) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L60) `input name=chatTop type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L61) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L61) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L61) `input name=alwaysExternal type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L63) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L63) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `input name=replyBubbles type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `input name=adaptiveBubbles type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `select name=bubbleTone` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L64) `input name=autoPopup type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L65) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L65) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L65) `input name=showWhileOpen type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L66) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L66) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L66) `input name=showText type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L67) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L67) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L67) `input name=badge type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `input name=sound type=checkbox` → TODO A — missing parity
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `input name=clippySound type=checkbox` → TODO A — missing parity
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `select name=soundStyle` → TODO A — missing parity
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `button type=button class=outline id=sound-preview data-title=previewSound` → TODO A — missing parity
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `span class=slider` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `input name=replyVolume type=range` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L68) `output id=volume-value` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `input name=timeout type=number` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `input name=peekTimeout type=number` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `input name=chatTimeout type=number` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L69) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L70) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L70) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L70) `input name=pollSeconds type=number` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L72) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L72) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L73) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L73) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L73) `input name=enableVision type=checkbox` → TODO A — missing parity
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `select name=captureMax` → TODO A — missing parity
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L74) `option` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L75) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L75) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L75) `input name=attachScreenshot type=checkbox` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L76) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `input name=shortcutChat type=text` → windows.cpp keys / trayProc
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `input name=shortcutVoice type=text` → voice.blood service / windows.cpp
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L77) `p class=small id=shortcut-status` → windows.cpp keys / trayProc
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `fieldset` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `legend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `input name=ecoMode type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `p class=small` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `button type=button class=outline full id=sleep-now` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `label` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L78) `input name=startup type=checkbox` → TODO A — missing parity
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L79) `button id=close-app class=outline full quit-option type=button` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L79) `div class=row end sticky-save` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L79) `span class=small app-version id=app-version` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L79) `button type=submit class=primary` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L79) `p id=settings-feedback class=feedback` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L82) `span class=bubble-tail` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L84) `div class=mascot-wrap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L85) `button type=button class=avatar-resize-grip id=avatar-resize-grip data-title=resizeAvatar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L85) `svg viewbox=0 0 16 16` → art.blood sprite / windows.cpp clipPet
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L85) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L86) `div class=greeting id=greeting` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L87) `button id=mascot class=mascot data-title=mascotTitle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L88) `svg viewbox=0 0 136 131` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `defs` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `lineargradient id=halMetal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `radialgradient id=halLens` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `lineargradient id=clipSilver` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L89) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L90) `radialgradient id=fur` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L90) `stop class=fur-light` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L90) `stop class=fur-middle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L90) `stop class=fur-deep` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L90) `stop class=fur-shadow` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L91) `lineargradient id=innerEar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L91) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L91) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L92) `radialgradient id=shine` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L92) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L92) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L93) `radialgradient id=blush` → art.blood sprite / windows.cpp clipPet
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L93) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L93) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L94) `lineargradient id=eyeFill` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L94) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L94) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L95) `lineargradient id=brainPink` → TODO A — missing parity
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L95) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L95) `stop` → art.blood sprite / windows.cpp clipPet
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L97) `ellipse class=shadow` → art.blood sprite / windows.cpp clipPet
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L98) `g class=character avatar-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L98) `g id=art-soft-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L99) `g class=ear left-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L99) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L99) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L100) `g class=ear right-ear` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L100) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L100) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L101) `path class=arm left-arm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L102) `path class=arm right-arm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L103) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L103) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L104) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L105) `ellipse transform=rotate(-20 46 37)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L106) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L107) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L107) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L107) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L107) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L107) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L108) `g class=head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L108) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L108) `ellipse transform=rotate(-20 45 35)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L109) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L109) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L110) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L111) `path class=mouth` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L112) `path class=tongue` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L113) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L114) `path class=star` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `g class=character avatar-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `g id=art-soft-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `ellipse transform=rotate(-32 43 42)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L116) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `g class=head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `g class=character avatar-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `g id=art-soft-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L117) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `g class=head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `g class=character avatar-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `g id=art-soft-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L118) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `g class=head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `g class=character avatar-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `g id=art-soft-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `ellipse transform=rotate(-24 49 43)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L119) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=head-cap` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character pixel-avatar pixel-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-pixel-bunny` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character pixel-avatar pixel-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-pixel-blob` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character pixel-avatar pixel-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-pixel-robot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character pixel-avatar pixel-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-pixel-cat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character pixel-avatar pixel-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-pixel-ghost` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g class=character avatar-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L120) `g id=art-soft-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L121) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L122) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L123) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L124) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L124) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L124) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L124) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `ellipse transform=rotate(-10 51 39)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `ellipse transform=rotate(10 83 41)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `ellipse` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L125) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L126) `g class=clip-brows` → art.blood sprite / windows.cpp clipPet
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L126) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L126) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L127) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L128) `g class=character pixel-avatar pixel-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L128) `g id=art-pixel-clippy` → art.blood sprite / windows.cpp clipPet
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L128) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L129](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L129) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L130) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L131) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L132) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L133) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L134) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L134) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L134) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `g class=eyes` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L135) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L136) `g class=clip-brows` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L136) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L136) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=character avatar-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g id=art-soft-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `text` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=hal-eye` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `ellipse transform=rotate(-35 57 48)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=brain-glow` → TODO A — missing parity
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=character pixel-avatar pixel-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g id=art-pixel-hal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g transform=translate(3 1) scale(5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=hal-eye` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=pixel-brain` → TODO A — missing parity
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=call-prop transform=translate(104 43)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path class=handset-outline` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `g class=phone-wave` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `span class=working-indicator` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `span class=pet-hearts` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `span id=badge class=badge` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L137) `span class=vision-status id=vision-status` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `nav class=toolbelt` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=write-btn data-title=write` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=voice-btn data-title=voice` → voice.blood service / windows.cpp
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `rect` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=vision-btn data-title=vision` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=brain-btn data-title=brain` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=code-btn data-title=coding` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `button id=settings-btn data-title=settings` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `svg viewbox=0 0 24 24` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `circle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L139) `path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L140) `div class=nameplate id=drag-handle` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L140) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L140) `strong id=mascot-name` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L140) `span` → art.blood sprite / windows.cpp clipPet
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L142) `script` → art.blood sprite / windows.cpp clipPet
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L142) `script` → art.blood sprite / windows.cpp clipPet
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.html#L142) `script` → art.blood sprite / windows.cpp clipPet
+
+## app/avatar.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L1) `'use strict';` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L2) `const $=id=>document.getElementById(id);` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L3) `const api=window.dotty;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L4) `const words={` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L5) `en:{` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L6) `collapse:'Collapse',mascotTitle:'Click to chat · drag to move',closeApp:'Close Dotty',write:'Wr` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L7) `},` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L8) `de:{` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L9) `collapse:'Einklappen',mascotTitle:'Klicken zum Chatten · Ziehen zum Verschieben',closeApp:'Dott` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L10) `}};` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L11) `let s=null,lang='en',panel='none',focusReply=false,attachments=[],attachmentSignature='',preset` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L12) `Object.assign(words.en,{historyTitle:'Conversation history',historySub:'',backChat:'Back to min` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L13) `const t=k=>words[lang]?.[k]||words.en[k]||k;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L14) `function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]'` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L14) `function translate` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L15) `function header(){const spec={chat:['chatTitle','chatSub','✦'],reply:['replyTitle','replySub','` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L15) `function header` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L16) `function currentLanguage(){return s?.preferences?.language==='de'?'de':'en';}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L16) `function currentLanguage` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L17) `function messageFor(result,okDefault){if(result&&typeof result.message==='string'&&result.messa` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L17) `function messageFor` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L18) `function status(node,text){node.textContent=text||'';}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L18) `function status` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L19) `let historyReturn='chat';function openHistory(){historyReturn=panel==='reply'?'reply':'chat';sw` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L19) `function openHistory` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L19) `function openFromMascot` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L19) `function switchPanel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L20) `function loadBrain(){brainLoaded=true;const target=lang;api.brainState().then(b=>{if(panel!=='b` → TODO A — missing parity
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L20) `function loadBrain` → TODO A — missing parity
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L21) `Object.assign(words.en,{shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoi` → windows.cpp keys / trayProc
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L22) `function showShortcutStatus(){const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v` → windows.cpp keys / trayProc
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L22) `function showShortcutStatus` → windows.cpp keys / trayProc
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L23) `function updateAvatarGallery(){const choice=$('settings-form').elements.avatarStyle.value;docum` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L23) `function updateAvatarGallery` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L24) `function populateSettings(){let pref=s?.preferences||{};for(const e of $('settings-form').eleme` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L24) `function populateSettings` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L25) `let activeSound=null,suspendSound=null;` → TODO A — missing parity
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L26) `async function playReplySound(volume,style='pop'){if(!volume)return;try{const AC=window.AudioCo` → TODO A — missing parity
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L26) `function playReplySound` → TODO A — missing parity
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L27) `function replyAudio(data){const seq=Number(data.replySequence);if(!Number.isFinite(seq))return;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L27) `function replyAudio` → art.blood sprite / windows.cpp clipPet
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L28) `Object.assign(words.en,{askPlaceholder:'Message…',timeout:"Reply bubble (seconds)",peekTimeout:` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L29) `Object.assign(words.en,{connected:'Connected',connecting:'Connecting…',notConnected:'Not connec` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L30) `Object.assign(words.en,{bubbleTone:"Bubble colour",bubbleSystem:"Windows theme",bubbleDark:"Dar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L31) `Object.assign(words.en,{soundStyle:'Notification sound',soundPop:'Soft pop',soundBubble:'Bubble` → TODO A — missing parity
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L32) `Object.assign(words.en,{calling:"I’m on the phone",hangUp:"Hang up"});Object.assign(words.de,{c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L33) `let fitTimer=null;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L34) `function queueBubbleFit(){if(!api.fitBubble||!['reply','peek'].includes(panel)||s?.preferences?` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L34) `function queueBubbleFit` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L35) `let historySignature=null;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L36) `function updateHistory(data,oldPanel,oldLang){` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L36) `function updateHistory` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L37) `const list=$('history-messages');` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L38) `if(panel!=='history'){if(oldPanel==='history'){list.replaceChildren();historySignature=null;$('` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L39) `const items=Array.isArray(data.history)?data.history.filter(m=>m&&(m.role==='user'||m.role==='a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L40) `const signature=JSON.stringify(items);` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L41) `if(signature!==historySignature||oldPanel!=='history'||oldLang!==lang){` → art.blood sprite / windows.cpp clipPet
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L42) `const atBottom=oldPanel!=='history'||list.scrollTop+list.clientHeight>=list.scrollHeight-20;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L43) `const scroll=list.scrollTop;list.replaceChildren();` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L44) `for(const item of items){const message=document.createElement('article');message.className='his` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L45) `historySignature=signature;if(atBottom)list.scrollTop=list.scrollHeight;else list.scrollTop=scr` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L46) `}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L47) `const statusText=typeof data.historyStatus==='string'?data.historyStatus:'';` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L48) `$('history-status').textContent=statusText;$('history-empty').hidden=items.length>0||!!statusTe` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L49) `}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L50) `Object.assign(words.en,{hideToolsOnIdle:"Show controls on hover only"});Object.assign(words.de,` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L51) `function updateUI(data){` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L51) `function updateUI` → art.blood sprite / windows.cpp clipPet
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L52) `if(!data)return;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L53) `replyAudio(data);` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L54) `const oldPanel=panel,oldLang=lang;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L55) `s=data;$('app-version').textContent=typeof data.appVersion==='string'&&data.appVersion?'v'+data` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L56) `const p=s.preferences||{};document.body.dataset.bubbleTone=p.bubbleTone==='light'||p.bubbleTone` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L57) `if(oldLang!==lang||!document.body.dataset.translated){translate();document.body.dataset.transla` → art.blood sprite / windows.cpp clipPet
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L58) `document.body.dataset.hoverTools=p.hideToolsOnIdle===false?'off':'on';document.body.dataset.cal` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L59) `if(panel==='settings'&&oldPanel==='settings'&&oldLang===lang){const draft=$('settings-form').el` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L60) `$('mascot-name').textContent=p.name||'Dotty';$('badge').hidden=!data.unread||p.badge===false;$(` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L61) `$('greeting').dataset.clickable=String(!!(data.newReplyPending||data.unread)&&!data.calling);$(` → art.blood sprite / windows.cpp clipPet
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L62) `$('write-btn').hidden=p.showWrite===false;$('voice-btn').hidden=p.showVoice===false;$('voice-bt` → voice.blood service / windows.cpp
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L63) `for(const n of ['chat','reply','peek','history','brain','settings','coding']){$(['reply','peek'` → TODO A — missing parity
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L64) `header();updateHistory(data,oldPanel,oldLang);` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L65) `if(panel!==oldPanel||lang!==oldLang){` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L66) `if(panel==='settings')populateSettings();` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L67) `if(panel==='brain')loadBrain();` → TODO A — missing parity
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L68) `if(panel==='reply'&&focusReply){focusReply=false;setTimeout(()=>{if(panel==='reply')$('reply-in` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L69) `if(panel==='chat')setTimeout(()=>{if(panel==='chat')$('chat-input').focus({preventScroll:true})` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L70) `}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L71) `if(panel!=='brain')brainLoaded=false;` → TODO A — missing parity
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L72) `$('connected-light').className='status-dot'+(data.busy?' busy':data.connected?' online':'');` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L73) `$('connection-text').textContent=data.busy?t('busy'):data.connected?t('connected'):data.state==` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L74) `const reply=(typeof data.reply==='string'?data.reply:'').trim();` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L75) `if($('peek-text').textContent!==reply){$('peek-text').textContent=reply;$('peek-text').scrollTo` → art.blood sprite / windows.cpp clipPet
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L76) `$('reply-wrap').hidden=false;$('latest-reply').hidden=!reply;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L77) `if($('reply').textContent!==reply){const atBottom=$('reply').scrollTop+$('reply').clientHeight` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L78) `const replyLabel=$('reply-wrap').querySelector('.reply-label');replyLabel.hidden=!(data.replyDe` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L79) `$('read-aloud').hidden=p.readAloudButton===false||data.replyDemo||data.replyHint;$('peek-listen` → voice.blood service / windows.cpp
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L80) `if(Array.isArray(data.attachments))attachments=data.attachments;renderAttachments(oldLang!==lan` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L81) `folderPath=typeof data.folder==='string'&&data.folder?data.folder:folderPath;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L82) `$('folder-label').textContent=folderPath||t('chooseFolder');$('folder-label').title=folderPath|` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L83) `$('send-code').disabled=pending||!folderPath||!$('code-input').value.trim();` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L84) `$('coding-status').textContent=data.codingStatus||t('codingIdle');` → TODO A — missing parity
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L85) `const log=Array.isArray(data.codingLog)?data.codingLog:[];const sig=JSON.stringify(log);` → TODO A — missing parity
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L86) `if(sig!==logSignature){logSignature=sig;$('coding-log').replaceChildren();for(const line of log` → TODO A — missing parity
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L87) `$('coding-empty').hidden=log.length>0;queueBubbleFit();` → TODO A — missing parity
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L88) `}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L89) `function formatSize(bytes){const n=Number(bytes);if(!Number.isFinite(n))return '';return n<1024` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L89) `function formatSize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L90) `function renderAttachments(force=false){const sig=JSON.stringify(attachments);if(!force&&sig===` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L90) `function renderAttachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L91) `function refreshSend(){for(const mode of ['chat','reply'])$('send-'+mode).disabled=pending||(!$` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L91) `function refreshSend` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L92) `async function attach(){try{const list=await api.chooseAttachments();if(Array.isArray(list))att` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L92) `function attach` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L93) `async function send(mode){const id=mode==='coding'?'code':mode;const input=$(id+'-input'),feedb` → TODO A — missing parity
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L93) `function send` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L94) `function connectForm(form,mode){form.onsubmit=e=>{e.preventDefault();send(mode);};const input=$` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L94) `function connectForm` → art.blood sprite / windows.cpp clipPet
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L95) `connectForm($('chat-form'),'chat');connectForm($('reply-form'),'reply');connectForm($('code-for` → art.blood sprite / windows.cpp clipPet
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L96) `$('chat-history').onclick=openHistory;$('reply-history').onclick=openHistory;$('history-back').` → art.blood sprite / windows.cpp clipPet
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L97) `$('write-btn').onclick=openFromMascot;$('voice-btn').onclick=()=>api.voice();$('vision-btn').on` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L98) `$('brain-preset').onchange=()=>{const p=presets[$('brain-preset').value];if(p)$('brain-text').v` → TODO A — missing parity
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L99) `$('brain-save').onclick=async()=>{try{await api.saveBrain($('brain-text').value);status($('brai` → TODO A — missing parity
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L100) `$('brain-share').onclick=async()=>{try{const r=await api.shareBrain($('brain-text').value);stat` → TODO A — missing parity
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L101) `$('choose-folder').onclick=async()=>{try{const r=await api.chooseFolder();if(typeof r==='string` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L102) `const settings=$('settings-form');$('sound-preview').onclick=()=>playReplySound(Number(settings` → TODO A — missing parity
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L103) `settings.onsubmit=async e=>{e.preventDefault();const p={};for(const el of settings.elements){if` → art.blood sprite / windows.cpp clipPet
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L104) `function dragHandler(node,click){let last=null,moved=false,origin=null;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L104) `function dragHandler` → art.blood sprite / windows.cpp clipPet
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L105) `node.addEventListener('pointerdown',e=>{if(e.button!==0)return;last={x:e.screenX,y:e.screenY};o` → art.blood sprite / windows.cpp clipPet
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L105) `addEventListener('pointerdown` → art.blood sprite / windows.cpp clipPet
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L106) `node.addEventListener('pointermove',e=>{if(!last)return;const x=e.screenX,y=e.screenY;if(!moved` → art.blood sprite / windows.cpp clipPet
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L106) `addEventListener('pointermove` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L107) `const end=e=>{if(!last)return;const clicked=!moved;last=null;if(node.hasPointerCapture(e.pointe` → TODO A — missing parity
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L107) `addEventListener('pointerup` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L107) `addEventListener('pointercancel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L108) `function resizeHandler(node,action='resizePanel'){let last=null;` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L108) `function resizeHandler` → art.blood sprite / windows.cpp clipPet
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L109) `node.addEventListener('pointerdown',e=>{if(e.button!==0||!api[action])return;last={x:e.screenX,` → art.blood sprite / windows.cpp clipPet
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L109) `addEventListener('pointerdown` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L110) `node.addEventListener('pointermove',e=>{if(!last)return;const x=e.screenX,y=e.screenY;const dx=` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L110) `addEventListener('pointermove` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L111) `const end=e=>{if(!last)return;last=null;document.body.dataset.resizing='false';if(node.hasPoint` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L111) `addEventListener('pointerup` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L111) `addEventListener('pointercancel` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L111) `addEventListener('lostpointercapture` → TODO A — missing parity
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L112) `node.onkeydown=e=>{const step=e.shiftKey?30:10;const d={ArrowLeft:{x:-step,y:0},ArrowRight:{x:s` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L113) `}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L114) `resizeHandler($('resize-grip'));resizeHandler($('avatar-resize-grip'),'resizeAvatar');` → art.blood sprite / windows.cpp clipPet
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L115) `$('mascot').oncontextmenu=e=>{e.preventDefault();api.menu();};dragHandler($('mascot'),openFromM` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L116) `document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel!=='none'){e.preventDefault()` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L116) `addEventListener('keydown` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L117) `let lastPanelActivity=0;for(const event of ['pointerdown','keydown','input','wheel','pointerent` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L118) `window.addEventListener('resize',queueBubbleFit);document.fonts?.ready?.then(queueBubbleFit).ca` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L118) `addEventListener('resize` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L118) `addEventListener('pointerdown` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/avatar.js#L118) `addEventListener('pointerdown` → art.blood sprite / windows.cpp clipPet
+
+## app/brain.html
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `html` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `head` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `meta` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `meta name=viewport` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `meta` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `title` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `link href=panels.css` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `body class=settings-body` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `main` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `header class=settings-header` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `span class=mini-dot` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `div` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `h1` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `p` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `fieldset` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `legend` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `label` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `select id=preset` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `option` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `p class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `fieldset` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `legend` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `textarea id=instruction` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `p class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `div class=actions` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `button id=save class=subtle` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `button id=send` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `p id=status class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `fieldset` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `legend` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `button id=rules class=subtle` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `p class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.html#L1) `script` → TODO A — missing parity
+
+## app/brain.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/brain.js#L1) `'use strict';const $=id=>document.getElementById(id);let presets={};window.dotty.brainState().t` → TODO A — missing parity
+
+## app/bubble-size.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L1) `'use strict';` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L2) `// Estimate readable line count from the text only. The renderer still wraps,` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L3) `// handles long words, and scrolls long messages. Buckets avoid resizing on` → main.blood draw / native/model reduce
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L4) `// every streaming character. All dimensions include the legacy footer.` → main.blood draw / native/model reduce
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L5) `function bubbleSize(panel,text){` → main.blood draw / native/model reduce
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L5) `function bubbleSize` → main.blood draw / native/model reduce
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L6) `const value=typeof text==='string'?text.trim().slice(0,12000):'';` → main.blood draw / native/model reduce
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L7) `const len=Array.from(value).length,peek=panel==='peek';` → main.blood draw / native/model reduce
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L8) `const width=peek?(len<75?290:len<200?338:len<500?370:410):(len<75?350:len<200?380:len<500?410:4` → main.blood draw / native/model reduce
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L9) `const columns=Math.max(16,Math.floor((width-48)/7.6));` → main.blood draw / native/model reduce
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L10) `const lines=value.split(/\r?\n/).reduce((n,line)=>n+Math.max(1,Math.ceil(Array.from(line).lengt` → main.blood draw / native/model reduce
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L11) `const estimate=(peek?188:260)+lines*22;` → main.blood draw / native/model reduce
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L12) `const height=Math.min(peek?480:745,Math.max(peek?215:330,Math.ceil(estimate/22)*22));` → main.blood draw / native/model reduce
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L13) `return[width,height];` → main.blood draw / native/model reduce
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L14) `}` → main.blood draw / native/model reduce
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L15) `module.exports={bubbleSize};` → main.blood draw / native/model reduce
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L16) `function fittedHeight(panel,current,viewport,content,screenLimit){` → main.blood draw / native/model reduce
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L16) `function fittedHeight` → main.blood draw / native/model reduce
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L17) `if(![current,viewport,content,screenLimit].every(Number.isFinite)||viewport<12||content<0)retur` → main.blood draw / native/model reduce
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L18) `const min=panel==='peek'?215:320,max=Math.max(min,Math.min(panel==='peek'?620:800,Math.floor(sc` → main.blood draw / native/model reduce
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L19) `const delta=content+8-viewport;` → main.blood draw / native/model reduce
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L20) `if(Math.abs(delta)<12)return current;` → main.blood draw / native/model reduce
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L21) `return Math.max(min,Math.min(max,Math.ceil((current+delta)/8)*8));` → main.blood draw / native/model reduce
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L22) `}` → main.blood draw / native/model reduce
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble-size.cjs#L23) `module.exports.fittedHeight=fittedHeight;` → main.blood draw / native/model reduce
+
+## app/bubble.html
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `html` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `head` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `meta` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `meta name=viewport` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `meta` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `title` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `link href=panels.css` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `body class=bubble-body` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `main class=bubble-card` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `header` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `span class=mini-dot` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `div` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `strong id=name` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `small id=tag` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `button id=dismiss class=subtle` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `article id=reply` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `footer` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `button id=write` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `button id=voice` → voice.blood service / windows.cpp
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `button id=read class=subtle` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `button id=copy class=subtle` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.html#L1) `script` → main.blood draw / native/model reduce
+
+## app/bubble.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.js#L1) `'use strict';` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.js#L2) `const $=id=>document.getElementById(id);function render(s){if(!s)return;document.body.dataset.t` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.js#L2) `function render` → main.blood draw / native/model reduce
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/bubble.js#L4) `$('read').onclick=()=>window.dotty.readAloud();` → main.blood draw / native/model reduce
+
+## app/capture.html
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `html` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `head` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `meta` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `meta name=viewport` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `meta` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `title` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `link href=panels.css` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `body class=settings-body` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `main class=capture-panel` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `header class=settings-header` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `span class=mini-dot` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `div` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `h1` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `p` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `fieldset` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `legend` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `label class=wide` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `select id=source` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `p class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `button id=capture` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `button id=cancel class=subtle` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `p id=status class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `fieldset id=preview` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `legend` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `img id=image` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `p class=hint` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `button id=share` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `button id=discard class=subtle` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `video id=stream` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `canvas id=canvas` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.html#L1) `script` → TODO A — missing parity
+
+## app/capture.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L1) `'use strict';` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L2) `const $=id=>document.getElementById(id);let frame='',maxEdge=1440,stream=null;window.dotty.stat` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L3) `function stop(){if(stream){for(const track of stream.getTracks())track.stop();stream=null;}$('s` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L3) `function stop` → TODO A — missing parity
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L4) `async function enable(){const v=$('source').value;if(!v)return;const ok=await window.dotty.sele` → TODO A — missing parity
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L4) `function enable` → TODO A — missing parity
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L5) `async function init(){try{const rows=await window.dotty.sources();$('source').replaceChildren()` → TODO A — missing parity
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L5) `function init` → TODO A — missing parity
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L6) `$('source').onchange=enable;$('cancel').onclick=()=>{stop();window.dotty.cancelCapture();};$('d` → TODO A — missing parity
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L7) `$('capture').onclick=async()=>{const v=$('stream');$('capture').disabled=true;$('status').textC` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L8) `$('share').onclick=async()=>{if(!frame)return;$('share').disabled=true;try{const result=await w` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/capture.js#L8) `addEventListener('beforeunload` → TODO A — missing parity
+
+## app/core.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L2) `const fs = require('node:fs');` → manual mapping required
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L3) `const path = require('node:path');` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L4) `function loadCore() {` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L4) `function loadCore` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L5) `const instance = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(__di` → manual mapping required
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L6) `instance.exports.__wasm_call_ctors?.();` → manual mapping required
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L7) `return instance.exports;` → manual mapping required
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L8) `}` → manual mapping required
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/core.cjs#L9) `module.exports = { loadCore };` → manual mapping required
+
+## app/dictation.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L1) `'use strict';` → voice.blood service / windows.cpp
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L2) `// Open the native Windows voice-typing overlay only on an explicit request` → voice.blood service / windows.cpp
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L3) `// from Dotty's own focused composer. No recording/transcription in Dotty.` → voice.blood service / windows.cpp
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L4) `const {execFile}=require('node:child_process');` → voice.blood service / windows.cpp
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L5) `const script=String.raw'` → voice.blood service / windows.cpp
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L6) `param([string]$ExpectedHwnd)` → voice.blood service / windows.cpp
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L7) `$ErrorActionPreference='Stop'` → voice.blood service / windows.cpp
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L8) `Add-Type -TypeDefinition @"` → voice.blood service / windows.cpp
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L9) `using System;` → voice.blood service / windows.cpp
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L10) `using System.Runtime.InteropServices;` → voice.blood service / windows.cpp
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L11) `public static class DottyVoiceTyping {` → voice.blood service / windows.cpp
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L12) `[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();` → voice.blood service / windows.cpp
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L13) `[DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);` → voice.blood service / windows.cpp
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L14) `[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags` → voice.blood service / windows.cpp
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L15) `public static bool Launch(long hwnd){` → voice.blood service / windows.cpp
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L16) `if(GetForegroundWindow().ToInt64()!=hwnd) return false;` → voice.blood service / windows.cpp
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L17) `foreach(int k in new int[]{0x10,0x11,0x12,0x5B,0x5C,0x48})if((GetAsyncKeyState(k)&0x8000)!=0)re` → voice.blood service / windows.cpp
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L18) `keybd_event(0x5B,0,1,UIntPtr.Zero);` → voice.blood service / windows.cpp
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L19) `try { keybd_event(0x48,0,0,UIntPtr.Zero); keybd_event(0x48,0,2,UIntPtr.Zero); }` → voice.blood service / windows.cpp
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L20) `finally { keybd_event(0x5B,0,3,UIntPtr.Zero); }` → voice.blood service / windows.cpp
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L21) `return true;` → voice.blood service / windows.cpp
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L22) `}` → voice.blood service / windows.cpp
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L23) `}` → voice.blood service / windows.cpp
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L24) `"@` → voice.blood service / windows.cpp
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L25) `if([DottyVoiceTyping]::Launch([long]$ExpectedHwnd)){exit 0}else{exit 3}` → voice.blood service / windows.cpp
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L26) `';` → voice.blood service / windows.cpp
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L27) `function nativeHandle(buffer){` → voice.blood service / windows.cpp
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L27) `function nativeHandle` → voice.blood service / windows.cpp
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L28) `if(!Buffer.isBuffer(buffer)||![4,8].includes(buffer.length))throw Error('Invalid window handle'` → voice.blood service / windows.cpp
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L29) `return (buffer.length===8?buffer.readBigUInt64LE():BigInt(buffer.readUInt32LE())).toString();` → voice.blood service / windows.cpp
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L30) `}` → voice.blood service / windows.cpp
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L31) `function launchDictation(hwnd,platform=process.platform,run=execFile){` → voice.blood service / windows.cpp
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L31) `function launchDictation` → voice.blood service / windows.cpp
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L32) `if(platform!=='win32')return Promise.resolve({ok:false,reason:'unsupported'});` → voice.blood service / windows.cpp
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L33) `if(!/^[1-9][0-9]{0,19}$/.test(hwnd))return Promise.resolve({ok:false,reason:'invalid-handle'});` → voice.blood service / windows.cpp
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L34) `const code=script.replace('param([string]$ExpectedHwnd)',"$ExpectedHwnd='"+hwnd+"'");` → voice.blood service / windows.cpp
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L35) `const encoded=Buffer.from(code,'utf16le').toString('base64');` → voice.blood service / windows.cpp
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L36) `return new Promise(resolve=>run('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-En` → voice.blood service / windows.cpp
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L37) `}` → voice.blood service / windows.cpp
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dictation.cjs#L38) `module.exports={nativeHandle,launchDictation};` → voice.blood service / windows.cpp
+
+## app/dom.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L2) `// Executed only in the user-selected official Dot page. Never reads storage, credentials, or n` → manual mapping required
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L3) `const lastReplyScript='(() => {` → main.blood draw / native/model reduce
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L4) `const roots = [...document.querySelectorAll('main.thread-pane')].filter(n=>!n.closest('aside,na` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L5) `if(roots.length!==1)return null;` → manual mapping required
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L6) `const rows=[...roots[0].querySelectorAll('article.message-row[data-message-id]')].filter(n=>!n.` → manual mapping required
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L7) `for(let i=rows.length-1;i>=0;i--){const row=rows[i];const t=row.querySelector('.message-text');` → manual mapping required
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L8) `return null;` → manual mapping required
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L9) `})()';` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L10) `const callScript='(() => {` → manual mapping required
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L11) `const labels=new Set(['start call','start voice call','start voice','sprachchat starten','anruf` → voice.blood service / windows.cpp
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L12) `const buttons=[...document.querySelectorAll('button,[role=button]')].filter(el=>{if(el.disabled` → manual mapping required
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L13) `if(buttons.length===1){buttons[0].click();return true;} return false;` → manual mapping required
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L14) `})()';` → manual mapping required
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L15) `function actionScript(labels,rowId=null){return '(() => {const names=new Set(${JSON.stringify(l` → manual mapping required
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L15) `function actionScript` → manual mapping required
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L16) `module.exports={lastReplyScript,callScript,actionScript};` → main.blood draw / native/model reduce
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L18) `const {personalDotId}=require('./dot-bridge.cjs');` → shared DOM helpers
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L19) `// Scope to the confirmed personal Dot and exact assistant row, and require a` → manual mapping required
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L20) `// unique visible official control. Never synthesize a replacement voice.` → voice.blood service / windows.cpp
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L21) `function readAloudScript(expectedUrl,rowId){` → manual mapping required
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L21) `function readAloudScript` → manual mapping required
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L22) `const expected=personalDotId(expectedUrl);` → manual mapping required
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L23) `return '(() => {const idFromUrl=${personalDotId.toString()};const expected=${JSON.stringify(exp` → manual mapping required
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L24) `const visible=el=>!!el&&el.getClientRects().length&&!el.closest('aside,nav,[hidden],[aria-hidde` → manual mapping required
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L25) `const roots=[...document.querySelectorAll('main.thread-pane')].filter(visible);if(roots.length!` → manual mapping required
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L26) `const rows=[...roots[0].querySelectorAll('article.message-row[data-message-id]')].filter(x=>x.g` → manual mapping required
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L27) `const labels=new Set(['read aloud','vorlesen','lire à voix haute']);` → voice.blood service / windows.cpp
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L28) `const matches=[...rows[0].querySelectorAll('button,[role=button],[role=menuitem]')].filter(el=>` → manual mapping required
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L29) `if(matches.length!==1)return false;matches[0].click();return true;})()';` → manual mapping required
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L30) `}` → manual mapping required
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L31) `module.exports.readAloudScript=readAloudScript;` → manual mapping required
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L33) `// Some official message surfaces place actions in an accessible contextual` → manual mapping required
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L34) `// menu. Only open a unique row-scoped menu with an explicit aria-controls ID,` → manual mapping required
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L35) `// then operate inside that exact menu. No unrelated controls or private API.` → manual mapping required
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L36) `function readAloudMenuScript(expectedUrl,rowId,phase,menuId=null){` → manual mapping required
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L36) `function readAloudMenuScript` → manual mapping required
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L37) `const expected=personalDotId(expectedUrl);` → manual mapping required
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L38) `return '(() => {const idFromUrl=${personalDotId.toString()};const expected=${JSON.stringify(exp` → manual mapping required
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L39) `if(!expected||idFromUrl(location.href)!==expected||typeof id!=='string')return false;` → manual mapping required
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L40) `const visible=el=>!!el&&el.getClientRects().length&&!el.closest('aside,nav,[hidden],[aria-hidde` → manual mapping required
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L41) `const roots=[...document.querySelectorAll('main.thread-pane')].filter(visible);if(roots.length!` → manual mapping required
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L42) `const rows=[...roots[0].querySelectorAll('article.message-row[data-message-id]')].filter(x=>x.g` → manual mapping required
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L43) `const name=e=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.textContent||'').trim()` → manual mapping required
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L44) `const labels=new Set(['more actions','more options','message actions','message options','weiter` → manual mapping required
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L45) `const buttons=[...rows[0].querySelectorAll('button,[role=button]')].filter(e=>visible(e)&&!e.di` → manual mapping required
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L46) `if(buttons.length!==1)return false;const b=buttons[0],target=b.getAttribute('aria-controls');if` → manual mapping required
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L47) `if(typeof menuId!=='string'||menuId!==target||b.getAttribute('aria-expanded')!=='true')return f` → manual mapping required
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L48) `if(phase==='close'){b.click();return true;}if(phase!=='read')return false;` → manual mapping required
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L49) `const menu=document.getElementById(target);if(!menu||menu.getAttribute('role')!=='menu'||!visib` → manual mapping required
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L50) `const readLabels=new Set(['read aloud','vorlesen','lire à voix haute']);` → voice.blood service / windows.cpp
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L51) `const matches=[...menu.querySelectorAll('button,[role=button],[role=menuitem]')].filter(e=>visi` → manual mapping required
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L52) `}` → manual mapping required
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dom.cjs#L53) `module.exports.readAloudMenuScript=readAloudMenuScript;` → manual mapping required
+
+## app/dot-bridge.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L1) `'use strict';` → shared DOM helpers
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L3) `// We use the ordinary personal Dot page's on-screen controls only.` → shared DOM helpers
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L4) `// No credentials, account APIs, hidden transport, message reconstruction, or network calls.` → shared DOM helpers
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L5) `function personalDotId(value) {` → shared DOM helpers
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L5) `function personalDotId` → shared DOM helpers
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L6) `try {` → shared DOM helpers
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L7) `const u = new URL(value);` → shared DOM helpers
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L8) `if (u.protocol !== 'https:' || u.hostname !== 'chatgpt.com' || u.username ||` → main.blood on / voice.blood service
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L9) `u.password || (u.port && u.port !== '443')) return null;` → shared DOM helpers
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L10) `const relative = u.pathname.replace(/\/$/, '');` → shared DOM helpers
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L11) `let candidate = null;` → shared DOM helpers
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L12) `if (relative === '/dots') candidate = u.searchParams.get('id');` → shared DOM helpers
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L13) `else if (/^\/dots\/[^/]+$/.test(relative)) candidate = decodeURIComponent(relative.slice(6));` → shared DOM helpers
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L14) `if (typeof candidate !== 'string' || !/^[A-Za-z0-9._~-]{8,512}$/.test(candidate)) return null;` → shared DOM helpers
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L15) `if (/^(overview|settings|discover|new|create|manage|welcome|onboarding|customize|activity|notif` → main.blood Settings / platform.blood
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L16) `return candidate;` → shared DOM helpers
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L17) `} catch { return null; }` → shared DOM helpers
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L18) `}` → shared DOM helpers
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L19) `function isPersonalDotUrl(url) { return personalDotId(url) !== null; }` → shared DOM helpers
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L19) `function isPersonalDotUrl` → shared DOM helpers
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L21) `// This function is serialised into the browser's main world; all helpers are local.` → shared DOM helpers
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L21) `function is` → shared DOM helpers
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L22) `async function uiBridge(idFromUrl, request, attachmentUi=null) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L22) `function uiBridge` → shared DOM helpers
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L23) `const personalId = idFromUrl(location.href);` → shared DOM helpers
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L24) `const roots = [...document.querySelectorAll('main.thread-pane')].filter(el => isVisible(el));` → shared DOM helpers
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L25) `function isVisible(el) {` → shared DOM helpers
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L25) `function isVisible` → shared DOM helpers
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L26) `if (!el || el.closest('aside,nav,[hidden],[aria-hidden=true]')) return false;` → shared DOM helpers
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L27) `if (!el.getClientRects().length) return false;` → shared DOM helpers
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L28) `if (typeof getComputedStyle === 'function') {` → main.blood Settings / platform.blood
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L29) `const s = getComputedStyle(el);` → main.blood Settings / platform.blood
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L30) `if (s.display === 'none' || s.visibility === 'hidden' || s.visibility === 'collapse') return fa` → shared DOM helpers
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L31) `}` → shared DOM helpers
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L32) `return true;` → shared DOM helpers
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L33) `}` → shared DOM helpers
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L34) `const statusOnly = request.kind === 'status';` → shared DOM helpers
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L35) `const base = { connected:false, ready:false, busy:false, reason:'not-personal-dot',` → shared DOM helpers
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L36) `latestAssistant:null, latestUser:null, draftPresent:false, attachmentsPresent:false, callActive` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L37) `const failed = (reason, extra={}) => ({ok:false, submitted:false, confirmed:false, reason, ...e` → shared DOM helpers
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L38) `if (!personalId || (request.expectedId && request.expectedId !== personalId)) {` → shared DOM helpers
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L39) `return statusOnly ? base : failed('not-personal-dot');` → shared DOM helpers
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L40) `}` → shared DOM helpers
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L41) `if (roots.length !== 1) {` → shared DOM helpers
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L42) `return statusOnly ? {...base, reason:'personal-dot-thread-not-ready'} : failed('personal-dot-th` → shared DOM helpers
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L43) `}` → shared DOM helpers
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L44) `const root = roots[0];` → shared DOM helpers
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L45) `const excluded = 'aside,nav,[role=dialog],[role=alert],[role=status],[hidden],[aria-hidden=true` → shared DOM helpers
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L46) `const sendLabels = new Set([` → main.blood on / voice.blood service
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L47) `'send','send message','send prompt','senden','nachricht senden','nachricht abschicken',` → main.blood on / voice.blood service
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L48) `'abschicken','envoyer','envoyer un message','envoyer le message',` → shared DOM helpers
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L49) `'send message to dot','nachricht an dot senden','send to dot','an dot senden',` → main.blood on / voice.blood service
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L50) `]);` → shared DOM helpers
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L51) `const stopLabels = new Set([` → shared DOM helpers
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L52) `'stop generating','stop response','stop responding','stop generation','stoppen',` → shared DOM helpers
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L53) `'antwort stoppen','antwort abbrechen','generierung stoppen','génération arrêter',` → shared DOM helpers
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L54) `'arrêter la génération','arrêter la réponse',` → shared DOM helpers
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L55) `]);` → shared DOM helpers
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L56) `const sendTestIds = new Set(['send-button','composer-send-button','send-message','send-message-` → main.blood on / voice.blood service
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L57) `const normal = s => String(s ?? '').replace(/\r\n?/g, '\n').trim();` → shared DOM helpers
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L58) `const comparable = s => normal(s).replace(/\s+/gu,' ');` → shared DOM helpers
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L59) `const name = el => normal(el.getAttribute('aria-label') || el.getAttribute('title') || el.textC` → shared DOM helpers
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L60) `const candidates = 'textarea,[contenteditable=true]';` → shared DOM helpers
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L61) `function editorValue(el) {` → main.blood on / voice.blood service
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L61) `function editorValue` → main.blood on / voice.blood service
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L62) `if (!el) return '';` → shared DOM helpers
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L63) `if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return String(el.value ?? '');` → shared DOM helpers
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L64) `return String(el.innerText ?? el.textContent ?? '').replace(/\u200b/g,'');` → shared DOM helpers
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L65) `}` → shared DOM helpers
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L66) `function editorCandidates(scope) {` → main.blood on / voice.blood service
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L66) `function editorCandidates` → main.blood on / voice.blood service
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L67) `return [...scope.querySelectorAll(candidates)].filter(el =>` → shared DOM helpers
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L68) `isVisible(el) && !el.disabled && !el.readOnly && el.getAttribute('aria-disabled') !== 'true' &&` → shared DOM helpers
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L69) `!el.closest(excluded) && !el.closest('article.message-row')` → shared DOM helpers
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L70) `);` → shared DOM helpers
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L71) `}` → shared DOM helpers
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L72) `function findEditor() {` → main.blood on / voice.blood service
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L72) `function findEditor` → main.blood on / voice.blood service
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L73) `const inside = editorCandidates(root);` → main.blood on / voice.blood service
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L74) `if (inside.length === 1) return inside[0];` → shared DOM helpers
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L75) `if (inside.length > 1) return null;` → shared DOM helpers
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L76) `// Some supported Dot layouts put the composer beside the scrollable timeline.` → shared DOM helpers
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L77) `// The verified Dot thread must still exist, and the page-wide editor must be unique.` → main.blood on / voice.blood service
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L78) `const all = editorCandidates(document);` → main.blood on / voice.blood service
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L79) `return all.length === 1 ? all[0] : null;` → shared DOM helpers
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L80) `}` → shared DOM helpers
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L81) `function buttonCandidates(scope) {` → shared DOM helpers
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L81) `function buttonCandidates` → shared DOM helpers
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L82) `return [...scope.querySelectorAll('button,[role=button]')].filter(el => {` → shared DOM helpers
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L83) `if (!isVisible(el) || el.closest(excluded)) return false;` → shared DOM helpers
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L84) `const label = name(el);` → shared DOM helpers
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L85) `if (sendLabels.has(label)) return true;` → main.blood on / voice.blood service
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L86) `return !label && sendTestIds.has(el.getAttribute('data-testid'));` → main.blood on / voice.blood service
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L87) `});` → shared DOM helpers
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L88) `}` → shared DOM helpers
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L89) `function findSend(editor) {` → main.blood on / voice.blood service
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L89) `function findSend` → main.blood on / voice.blood service
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L90) `if (!editor) return null;` → main.blood on / voice.blood service
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L91) `// Prefer a shared form or nearby compose region. A duplicate in the same scope refuses to send` → main.blood Settings / platform.blood
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L92) `const form = editor.closest('form');` → main.blood on / voice.blood service
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L93) `if (form) {` → shared DOM helpers
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L94) `const b = buttonCandidates(form);` → shared DOM helpers
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L95) `if (b.length) return b.length === 1 ? b[0] : null;` → shared DOM helpers
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L96) `}` → shared DOM helpers
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L97) `let container = editor.parentElement;` → main.blood on / voice.blood service
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L98) `for (let i=0; container && i<6 && container !== document.body; i++, container=container.parentE` → shared DOM helpers
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L99) `const b = buttonCandidates(container);` → shared DOM helpers
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L100) `if (b.length) return b.length === 1 ? b[0] : null;` → shared DOM helpers
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L101) `}` → shared DOM helpers
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L102) `const b = buttonCandidates(root);` → shared DOM helpers
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L103) `if (b.length) return b.length === 1 ? b[0] : null;` → shared DOM helpers
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L104) `const all = buttonCandidates(document);` → shared DOM helpers
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L105) `return all.length === 1 ? all[0] : null;` → shared DOM helpers
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L106) `}` → shared DOM helpers
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L107) `function isEnabled(el) { return !!el && !el.disabled && el.getAttribute('aria-disabled') !== 't` → shared DOM helpers
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L107) `function isEnabled` → shared DOM helpers
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L108) `function assistantAndUser() {` → shared DOM helpers
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L108) `function assistantAndUser` → shared DOM helpers
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L109) `let assistant = null, user = null;` → shared DOM helpers
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L110) `const rows = root.querySelectorAll('article.message-row[data-message-id]');` → shared DOM helpers
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L111) `// Walk backward and stop when both latest relevant rows have been found.` → shared DOM helpers
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L112) `// Avoid reading historical message text, which can trigger layout on long threads.` → shared DOM helpers
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L113) `for (let i=rows.length-1;i>=0&&(!assistant||!user);i--) {` → shared DOM helpers
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L114) `const row=rows[i];` → shared DOM helpers
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L115) `if(row.closest(excluded)||row.hasAttribute('hidden')||row.getAttribute('aria-hidden')==='true')` → shared DOM helpers
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L116) `const id=row.getAttribute('data-message-id');` → shared DOM helpers
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L117) `if(!id)continue;` → shared DOM helpers
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L118) `const self=row.classList.contains('self');` → shared DOM helpers
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L119) `if((self&&user)||(!self&&assistant))continue;` → shared DOM helpers
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L120) `const t=row.querySelector('.message-text');` → shared DOM helpers
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L121) `const value=normal(t?.innerText??t?.textContent??'');` → shared DOM helpers
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L122) `if(self)user={id,value,row};` → shared DOM helpers
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L123) `else if(value)assistant={id,text:value.slice(0,12000)};` → shared DOM helpers
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L124) `}` → shared DOM helpers
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L125) `return {assistant,user};` → shared DOM helpers
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L126) `}` → shared DOM helpers
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L127) `function hasAttachmentDraft(editor) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L127) `function hasAttachmentDraft` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L128) `if (!editor) return false;` → main.blood on / voice.blood service
+- [ ] [L129](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L129) `const scopes=[]; const form=editor.closest('form'); if(form)scopes.push(form);` → main.blood on / voice.blood service
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L130) `let container=editor.parentElement;` → main.blood on / voice.blood service
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L131) `for(let i=0;container&&i<6&&container!==document.body;i++,container=container.parentElement)if(` → shared DOM helpers
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L132) `const selector='[data-file-name],[data-filename],[data-testid*="attachment"],[data-testid*="fil` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L133) `return scopes.filter(el=>!el.querySelector('article.message-row')).some(scope=>` → shared DOM helpers
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L134) `scope.hasAttribute('data-dotty-attachment-scope')||[...scope.querySelectorAll('input[type=file]` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L135) `[...scope.querySelectorAll(selector)].some(el=>isVisible(el)&&!['BUTTON','INPUT','LABEL'].inclu` → shared DOM helpers
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L136) `(el.hasAttribute('data-file-name')||el.hasAttribute('data-filename')||/(?:chip|preview|card|ite` → shared DOM helpers
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L137) `}` → shared DOM helpers
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L138) `function activeStop() {` → shared DOM helpers
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L138) `function activeStop` → shared DOM helpers
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L139) `return [...root.querySelectorAll('button,[role=button]')].some(el => stopLabels.has(name(el)) &` → shared DOM helpers
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L140) `!el.closest(excluded) && isVisible(el));` → shared DOM helpers
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L141) `}` → shared DOM helpers
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L142) `function callActive() {` → shared DOM helpers
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L142) `function callActive` → shared DOM helpers
+- [ ] [L143](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L143) `// The official call controls may be in an overlay outside the message timeline.` → main.blood draw / native/model reduce
+- [ ] [L144](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L144) `const start=new Set(['start call','start voice call','start voice','sprachchat starten','anruf` → voice.blood service / windows.cpp
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L145) `const end=new Set(['end call','end voice call','hang up','hangup','leave call','auflegen','anru` → voice.blood service / windows.cpp
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L146) `let starts=0,ends=0;` → shared DOM helpers
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L147) `for(const button of document.querySelectorAll('button,[role=button]')){` → shared DOM helpers
+- [ ] [L148](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L148) `const label=name(button);` → shared DOM helpers
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L149) `if(!start.has(label)&&!end.has(label))continue;` → shared DOM helpers
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L150) `if(!isEnabled(button)||!isVisible(button))continue;` → shared DOM helpers
+- [ ] [L151](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L151) `if(start.has(label))starts++;` → shared DOM helpers
+- [ ] [L152](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L152) `else ends++;` → shared DOM helpers
+- [ ] [L153](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L153) `}` → shared DOM helpers
+- [ ] [L154](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L154) `return ends===1&&starts===0?true:starts===1&&ends===0?false:null;` → shared DOM helpers
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L155) `}` → shared DOM helpers
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L156) `if (statusOnly) {` → shared DOM helpers
+- [ ] [L157](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L157) `const editor = findEditor(), send = findSend(editor);` → main.blood on / voice.blood service
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L158) `const {assistant,user} = assistantAndUser();` → shared DOM helpers
+- [ ] [L159](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L159) `return {` → shared DOM helpers
+- [ ] [L160](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L160) `connected:true, ready:!!editor && !!send,` → main.blood on / voice.blood service
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L161) `busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)` → main.blood on / voice.blood service
+- [ ] [L162](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L162) `reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',` → main.blood on / voice.blood service
+- [ ] [L163](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L163) `latestAssistant: assistant,` → shared DOM helpers
+- [ ] [L164](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L164) `latestUser:user ? {id:user.id} : null,` → shared DOM helpers
+- [ ] [L165](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L165) `};` → shared DOM helpers
+- [ ] [L166](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L166) `}` → shared DOM helpers
+- [ ] [L167](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L167) `const text = request.text;` → shared DOM helpers
+- [ ] [L168](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L168) `const attachmentRequest = request.attachments || null;` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L169](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L169) `if (typeof text !== 'string' || (!text.trim() && !attachmentRequest) || text.length > 30000) re` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L170](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L170) `const attachmentsReady = () => !attachmentRequest || (attachmentUi && attachmentUi(idFromUrl,at` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L171](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L171) `if (!attachmentsReady()) return failed('attachments-not-verified');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L172](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L172) `if (activeStop()) return failed('response-in-progress');` → shared DOM helpers
+- [ ] [L173](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L173) `let editor = findEditor();` → main.blood on / voice.blood service
+- [ ] [L174](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L174) `if (!editor) return failed('composer-not-unique');` → main.blood on / voice.blood service
+- [ ] [L175](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L175) `if (normal(editorValue(editor))) return failed('existing-draft');` → main.blood on / voice.blood service
+- [ ] [L176](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L176) `if (!attachmentRequest && hasAttachmentDraft(editor)) return failed('existing-attachments');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L177](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L177) `const priorUserId = assistantAndUser().user?.id ?? null;` → shared DOM helpers
+- [ ] [L178](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L178) `let submitted = false;` → shared DOM helpers
+- [ ] [L179](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L179) `try {` → shared DOM helpers
+- [ ] [L180](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L180) `if (normal(text)) editor.focus();` → main.blood on / voice.blood service
+- [ ] [L181](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L181) `if (idFromUrl(location.href) !== personalId) return failed('dot-changed');` → shared DOM helpers
+- [ ] [L182](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L182) `// React-controlled inputs require the native setter + input event.` → shared DOM helpers
+- [ ] [L183](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L183) `if (!normal(text)) { /* Attachment-only: leave the official composer empty. */ }` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L184](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L184) `else if (editor.tagName === 'TEXTAREA' || editor.tagName === 'INPUT') {` → main.blood on / voice.blood service
+- [ ] [L185](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L185) `const proto = editor.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.` → main.blood on / voice.blood service
+- [ ] [L186](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L186) `const setter = Object.getOwnPropertyDescriptor(proto,'value')?.set;` → shared DOM helpers
+- [ ] [L187](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L187) `if (!setter) return failed('native-input-unavailable');` → shared DOM helpers
+- [ ] [L188](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L188) `setter.call(editor,text);` → main.blood on / voice.blood service
+- [ ] [L189](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L189) `editor.dispatchEvent(new InputEvent('input',{bubbles:true,composed:true,inputType:'insertText',` → main.blood draw / native/model reduce
+- [ ] [L190](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L190) `} else {` → shared DOM helpers
+- [ ] [L191](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L191) `let inserted = false;` → shared DOM helpers
+- [ ] [L192](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L192) `try {` → shared DOM helpers
+- [ ] [L193](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L193) `const sel = window.getSelection(), range = document.createRange();` → shared DOM helpers
+- [ ] [L194](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L194) `range.selectNodeContents(editor); range.collapse(false);` → main.blood on / voice.blood service
+- [ ] [L195](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L195) `sel.removeAllRanges(); sel.addRange(range);` → shared DOM helpers
+- [ ] [L196](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L196) `inserted = document.execCommand('insertText',false,text);` → shared DOM helpers
+- [ ] [L197](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L197) `} catch {}` → shared DOM helpers
+- [ ] [L198](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L198) `if (!inserted && normal(editorValue(editor)) !== normal(text)) {` → main.blood on / voice.blood service
+- [ ] [L199](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L199) `// Plain text only. Never assign innerHTML or execute instructions from the page.` → shared DOM helpers
+- [ ] [L200](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L200) `if (normal(editorValue(editor))) return failed('editor-insert-uncertain',{draft:true});` → main.blood on / voice.blood service
+- [ ] [L201](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L201) `editor.textContent = text;` → main.blood on / voice.blood service
+- [ ] [L202](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L202) `editor.dispatchEvent(new InputEvent('input',{bubbles:true,composed:true,inputType:'insertText',` → main.blood draw / native/model reduce
+- [ ] [L203](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L203) `}` → shared DOM helpers
+- [ ] [L204](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L204) `}` → shared DOM helpers
+- [ ] [L205](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L205) `// Wait for UI state to reflect precisely the requested text. Never overwrite another draft.` → main.blood on / voice.blood service
+- [ ] [L206](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L206) `const pause = ms => new Promise(resolve => setTimeout(resolve,ms));` → main.blood draw / native/model reduce
+- [ ] [L207](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L207) `let button = null;` → shared DOM helpers
+- [ ] [L208](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L208) `for(let i=0;i<30;i++){` → shared DOM helpers
+- [ ] [L209](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L209) `await pause(40);` → shared DOM helpers
+- [ ] [L210](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L210) `if (idFromUrl(location.href) !== personalId || !document.contains(root)) return failed('dot-cha` → shared DOM helpers
+- [ ] [L211](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L211) `editor = findEditor();` → main.blood on / voice.blood service
+- [ ] [L212](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L212) `if (!editor || normal(editorValue(editor)) !== normal(text)) continue;` → main.blood on / voice.blood service
+- [ ] [L213](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L213) `button = findSend(editor);` → main.blood on / voice.blood service
+- [ ] [L214](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L214) `if (isEnabled(button)) break;` → shared DOM helpers
+- [ ] [L215](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L215) `button = null;` → shared DOM helpers
+- [ ] [L216](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L216) `}` → shared DOM helpers
+- [ ] [L217](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L217) `if (!editor || normal(editorValue(editor)) !== normal(text) || !isEnabled(button)) {` → main.blood on / voice.blood service
+- [ ] [L218](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L218) `return failed('could-not-confirm-draft-and-button',{draft:true,priorUserId});` → main.blood on / voice.blood service
+- [ ] [L219](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L219) `}` → shared DOM helpers
+- [ ] [L220](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L220) `if (activeStop() || idFromUrl(location.href)!==personalId) return failed('dot-or-response-chang` → shared DOM helpers
+- [ ] [L221](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L221) `if (!attachmentsReady() || (!attachmentRequest&&hasAttachmentDraft(editor))) return failed('att` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L222](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L222) `// Exactly one explicit on-screen send action. No form submits, keyboard-enter fallback,` → main.blood on / voice.blood service
+- [ ] [L223](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L223) `// refresh, hidden service, or retries. Even an unconfirmed click must never be repeated.` → shared DOM helpers
+- [ ] [L224](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L224) `submitted=true;` → shared DOM helpers
+- [ ] [L225](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L225) `button.click();` → shared DOM helpers
+- [ ] [L226](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L226) `for(let i=0;i<40;i++){` → shared DOM helpers
+- [ ] [L227](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L227) `await pause(50);` → shared DOM helpers
+- [ ] [L228](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L228) `if (idFromUrl(location.href)!==personalId) return {ok:false,submitted:true,confirmed:false,reas` → shared DOM helpers
+- [ ] [L229](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L229) `const current = assistantAndUser().user;` → shared DOM helpers
+- [ ] [L230](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L230) `if(current && current.id!==priorUserId && comparable(current.value)===comparable(text) &&` → shared DOM helpers
+- [ ] [L231](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L231) `(!attachmentRequest || attachmentUi(idFromUrl,{...attachmentRequest,kind:'posted'},current.row)` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L232](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L232) `return {ok:true,submitted:true,confirmed:true,reason:'user-message-observed',priorUserId,userId` → shared DOM helpers
+- [ ] [L233](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L233) `}` → shared DOM helpers
+- [ ] [L234](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L234) `}` → shared DOM helpers
+- [ ] [L235](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L235) `return {ok:false,submitted:true,confirmed:false,reason:'submitted-unconfirmed',priorUserId,` → shared DOM helpers
+- [ ] [L236](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L236) `composerCleared: !!findEditor() && !normal(editorValue(findEditor()))};` → main.blood on / voice.blood service
+- [ ] [L237](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L237) `} catch(er) {` → shared DOM helpers
+- [ ] [L238](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L238) `return {ok:false,submitted,confirmed:false,reason:submitted?'submitted-unconfirmed':'ui-send-fa` → main.blood on / voice.blood service
+- [ ] [L239](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L239) `}` → shared DOM helpers
+- [ ] [L240](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L240) `}` → shared DOM helpers
+- [ ] [L242](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L242) `function scriptFor(request, attachmentUi=null) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L242](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L242) `function scriptFor` → shared DOM helpers
+- [ ] [L243](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L243) `// JSON encoding is sufficient inside executeJavaScript, not HTML. U+2028/2029 escaped for olde` → TODO A — missing parity
+- [ ] [L244](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L244) `const data = JSON.stringify(request).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');` → shared DOM helpers
+- [ ] [L245](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L245) `return '(${uiBridge.toString()})(${personalDotId.toString()},${data},${attachmentUi?attachmentU` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L246](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L246) `}` → shared DOM helpers
+- [ ] [L247](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L247) `function sendMessageScript(text, expectedUrl=null, options=null) {` → main.blood on / voice.blood service
+- [ ] [L247](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L247) `function sendMessageScript` → main.blood on / voice.blood service
+- [ ] [L248](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L248) `// expectedUrl is optional for testing; host should pass its verified active personal Dot URL.` → shared DOM helpers
+- [ ] [L249](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L249) `const expectedId = expectedUrl === null ? null : personalDotId(expectedUrl) || '!invalid-target` → shared DOM helpers
+- [ ] [L250](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L250) `if (options?.attachments) {` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L251](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L251) `// Lazy load prevents circular dependency with the attachment bridge's route validator.` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L252](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L252) `const {attachmentUi,requestFor}=require('./attachment-bridge.cjs');` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L253](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L253) `const attach=requestFor('status',expectedUrl,options.attachments,options.marker);` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L254](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L254) `if(!attach.files||!attach.marker)return '({ok:false,submitted:false,confirmed:false,reason:"inv` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L255](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L255) `return scriptFor({kind:'send',text:typeof text==='string'?text:'',expectedId,attachments:attach` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L256](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L256) `}` → shared DOM helpers
+- [ ] [L257](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L257) `return scriptFor({kind:'send',text:typeof text==='string'?text:'',expectedId});` → main.blood on / voice.blood service
+- [ ] [L258](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L258) `}` → shared DOM helpers
+- [ ] [L259](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L259) `const dotStatusScript = scriptFor({kind:'status'});` → shared DOM helpers
+- [ ] [L260](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L260) `function dotStatusScriptFor(expectedUrl){return scriptFor({kind:'status',expectedId:personalDot` → shared DOM helpers
+- [ ] [L260](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L260) `function dotStatusScriptFor` → shared DOM helpers
+- [ ] [L261](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L261) `// This observer is deliberately read-only. Its sole outbound effect is an inert,` → shared DOM helpers
+- [ ] [L262](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L262) `// nonce-qualified console marker; the host must re-read the verified official DOM.` → shared DOM helpers
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L263) `function observerUi(idFromUrl, expectedId, nonce, remove=false) {` → shared DOM helpers
+- [ ] [L263](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L263) `function observerUi` → shared DOM helpers
+- [ ] [L264](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L264) `const key='__dottyReplyObserver_v07__';` → main.blood draw / native/model reduce
+- [ ] [L265](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L265) `const existing=window[key];` → shared DOM helpers
+- [ ] [L266](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L266) `if(remove) {` → shared DOM helpers
+- [ ] [L267](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L267) `if(existing?.nonce!==nonce || typeof existing.cleanup!=='function')return false;` → shared DOM helpers
+- [ ] [L268](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L268) `existing.cleanup();return true;` → shared DOM helpers
+- [ ] [L269](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L269) `}` → shared DOM helpers
+- [ ] [L270](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L270) `if(!expectedId || idFromUrl(location.href)!==expectedId)return {ok:false,reason:'not-personal-d` → shared DOM helpers
+- [ ] [L271](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L271) `if(typeof MutationObserver!=='function')return {ok:false,reason:'observer-unavailable'};` → shared DOM helpers
+- [ ] [L272](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L272) `const roots=[...document.querySelectorAll('main.thread-pane')].filter(el=>{` → shared DOM helpers
+- [ ] [L273](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L273) `if(el.closest('aside,nav,[hidden],[aria-hidden=true]')||!el.getClientRects().length)return fals` → shared DOM helpers
+- [ ] [L274](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L274) `const css=getComputedStyle(el);` → main.blood Settings / platform.blood
+- [ ] [L275](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L275) `return css.display!=='none'&&css.visibility!=='hidden'&&css.visibility!=='collapse';` → shared DOM helpers
+- [ ] [L276](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L276) `});` → shared DOM helpers
+- [ ] [L277](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L277) `if(roots.length!==1)return {ok:false,reason:'personal-dot-thread-not-ready'};` → shared DOM helpers
+- [ ] [L278](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L278) `const root=roots[0];` → shared DOM helpers
+- [ ] [L279](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L279) `if(existing?.nonce===nonce && existing?.root===root && existing?.expectedId===expectedId)return` → shared DOM helpers
+- [ ] [L280](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L280) `if(typeof existing?.cleanup==='function')existing.cleanup();` → shared DOM helpers
+- [ ] [L281](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L281) `const rowSelector='article.message-row[data-message-id]';` → shared DOM helpers
+- [ ] [L282](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L282) `const excluded='aside,nav,[role=dialog],[role=alert],[role=status],[hidden],[aria-hidden=true]'` → shared DOM helpers
+- [ ] [L283](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L283) `const normal=s=>String(s??'').replace(/\r\n?/g,'\n').trim();` → shared DOM helpers
+- [ ] [L284](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L284) `let timer=null,observer=null,stopped=false,fingerprint='';` → shared DOM helpers
+- [ ] [L285](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L285) `function cleanup(){` → shared DOM helpers
+- [ ] [L285](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L285) `function cleanup` → shared DOM helpers
+- [ ] [L286](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L286) `stopped=true;` → shared DOM helpers
+- [ ] [L287](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L287) `if(timer!==null)clearTimeout(timer);` → main.blood draw / native/model reduce
+- [ ] [L288](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L288) `timer=null;` → shared DOM helpers
+- [ ] [L289](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L289) `observer?.disconnect();` → shared DOM helpers
+- [ ] [L290](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L290) `window.removeEventListener('popstate',onRoute);` → shared DOM helpers
+- [ ] [L291](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L291) `window.removeEventListener('hashchange',onRoute);` → shared DOM helpers
+- [ ] [L292](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L292) `if(window[key]===state)delete window[key];` → shared DOM helpers
+- [ ] [L293](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L293) `}` → shared DOM helpers
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L294) `function onRoute(){` → shared DOM helpers
+- [ ] [L294](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L294) `function onRoute` → shared DOM helpers
+- [ ] [L295](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L295) `if(idFromUrl(location.href)!==expectedId||!document.contains(root)){cleanup();return false;}` → shared DOM helpers
+- [ ] [L296](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L296) `return !stopped;` → shared DOM helpers
+- [ ] [L297](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L297) `}` → shared DOM helpers
+- [ ] [L298](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L298) `function latestFingerprint(){` → shared DOM helpers
+- [ ] [L298](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L298) `function latestFingerprint` → shared DOM helpers
+- [ ] [L299](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L299) `// textContent avoids expensive synchronous layout. The text is retained solely` → shared DOM helpers
+- [ ] [L300](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L300) `// inside this closure; the host receives only the fixed marker below.` → shared DOM helpers
+- [ ] [L301](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L301) `let a=null,u=null;` → shared DOM helpers
+- [ ] [L302](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L302) `const rows=root.querySelectorAll(rowSelector);` → shared DOM helpers
+- [ ] [L303](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L303) `for(let i=rows.length-1;i>=0&&(!a||!u);i--){` → shared DOM helpers
+- [ ] [L304](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L304) `const row=rows[i];` → shared DOM helpers
+- [ ] [L305](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L305) `if(row.closest(excluded)||row.hasAttribute('hidden')||row.getAttribute('aria-hidden')==='true')` → shared DOM helpers
+- [ ] [L306](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L306) `const id=row.getAttribute('data-message-id');` → shared DOM helpers
+- [ ] [L307](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L307) `if(!id)continue;` → shared DOM helpers
+- [ ] [L308](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L308) `const self=row.classList.contains('self');` → shared DOM helpers
+- [ ] [L309](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L309) `if((self&&u)||(!self&&a))continue;` → shared DOM helpers
+- [ ] [L310](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L310) `const value=normal(row.querySelector('.message-text')?.textContent??'');` → shared DOM helpers
+- [ ] [L311](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L311) `if(!self&&!value)continue;` → shared DOM helpers
+- [ ] [L312](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L312) `// Use length plus bounded prefix/suffix rather than retaining unbounded text.` → main.blood Settings / platform.blood
+- [ ] [L313](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L313) `const summary=[id,value.length,value.slice(0,12000),value.length>12000?value.slice(-256):''];` → shared DOM helpers
+- [ ] [L314](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L314) `if(self)u=summary;else a=summary;` → shared DOM helpers
+- [ ] [L315](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L315) `}` → shared DOM helpers
+- [ ] [L316](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L316) `return JSON.stringify([a,u]);` → shared DOM helpers
+- [ ] [L317](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L317) `}` → shared DOM helpers
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L318) `function relevant(node){` → shared DOM helpers
+- [ ] [L318](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L318) `function relevant` → shared DOM helpers
+- [ ] [L319](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L319) `if(!node)return false;` → shared DOM helpers
+- [ ] [L320](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L320) `const el=node.nodeType===1?node:node.parentElement;` → shared DOM helpers
+- [ ] [L321](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L321) `if(!el)return false;` → shared DOM helpers
+- [ ] [L322](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L322) `return !!(el.closest?.(rowSelector)||el.querySelector?.(rowSelector));` → shared DOM helpers
+- [ ] [L323](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L323) `}` → shared DOM helpers
+- [ ] [L324](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L324) `function flush(){` → shared DOM helpers
+- [ ] [L324](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L324) `function flush` → shared DOM helpers
+- [ ] [L325](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L325) `timer=null;` → shared DOM helpers
+- [ ] [L326](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L326) `if(!onRoute())return;` → shared DOM helpers
+- [ ] [L327](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L327) `const next=latestFingerprint();` → shared DOM helpers
+- [ ] [L328](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L328) `if(next===fingerprint)return;` → shared DOM helpers
+- [ ] [L329](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L329) `fingerprint=next;` → shared DOM helpers
+- [ ] [L330](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L330) `// Do not expose message text, IDs, file paths or other account information.` → shared DOM helpers
+- [ ] [L331](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L331) `console.debug('[DOTTY_EVENT:'+nonce+']');` → shared DOM helpers
+- [ ] [L332](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L332) `}` → shared DOM helpers
+- [ ] [L333](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L333) `const state={nonce,expectedId,root,cleanup};` → shared DOM helpers
+- [ ] [L334](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L334) `try{` → shared DOM helpers
+- [ ] [L335](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L335) `fingerprint=latestFingerprint();` → shared DOM helpers
+- [ ] [L336](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L336) `observer=new MutationObserver(records=>{` → shared DOM helpers
+- [ ] [L337](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L337) `if(!onRoute())return;` → shared DOM helpers
+- [ ] [L338](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L338) `if(timer!==null)return;` → shared DOM helpers
+- [ ] [L339](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L339) `// Ignore UI animations, menus and unrelated DOM changes. For child-list` → shared DOM helpers
+- [ ] [L340](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L340) `// changes inspect inserted/removed nodes and message ancestors, not root text.` → shared DOM helpers
+- [ ] [L341](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L341) `const changed=records.some(record=>{` → shared DOM helpers
+- [ ] [L342](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L342) `const target=record.target?.nodeType===1?record.target:record.target?.parentElement;` → shared DOM helpers
+- [ ] [L343](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L343) `if(target?.closest?.(rowSelector))return true;` → shared DOM helpers
+- [ ] [L344](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L344) `if(record.type==='attributes')return relevant(target);` → shared DOM helpers
+- [ ] [L345](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L345) `if(record.type==='childList')return [...record.addedNodes,...record.removedNodes].some(relevant` → shared DOM helpers
+- [ ] [L346](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L346) `return false;` → shared DOM helpers
+- [ ] [L347](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L347) `});` → shared DOM helpers
+- [ ] [L348](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L348) `if(changed)timer=setTimeout(flush,200);` → main.blood draw / native/model reduce
+- [ ] [L349](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L349) `});` → shared DOM helpers
+- [ ] [L350](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L350) `observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attribute` → shared DOM helpers
+- [ ] [L351](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L351) `if(root.parentElement)observer.observe(root.parentElement,{childList:true});` → shared DOM helpers
+- [ ] [L352](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L352) `window[key]=state;` → shared DOM helpers
+- [ ] [L353](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L353) `window.addEventListener('popstate',onRoute);` → shared DOM helpers
+- [ ] [L353](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L353) `addEventListener('popstate` → shared DOM helpers
+- [ ] [L354](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L354) `window.addEventListener('hashchange',onRoute);` → shared DOM helpers
+- [ ] [L354](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L354) `addEventListener('hashchange` → shared DOM helpers
+- [ ] [L355](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L355) `return {ok:true,reason:'observer-installed'};` → shared DOM helpers
+- [ ] [L356](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L356) `}catch{` → shared DOM helpers
+- [ ] [L357](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L357) `cleanup();return {ok:false,reason:'observer-install-failed'};` → shared DOM helpers
+- [ ] [L358](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L358) `}` → shared DOM helpers
+- [ ] [L359](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L359) `}` → shared DOM helpers
+- [ ] [L360](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L360) `function validObserverNonce(value){return typeof value==='string'&&/^[A-Za-z0-9_-]{16,96}$/.tes` → shared DOM helpers
+- [ ] [L360](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L360) `function validObserverNonce` → shared DOM helpers
+- [ ] [L361](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L361) `function replyObserverScript(expectedPersonalUrl,nonce){` → main.blood draw / native/model reduce
+- [ ] [L361](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L361) `function replyObserverScript` → main.blood draw / native/model reduce
+- [ ] [L362](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L362) `const id=personalDotId(expectedPersonalUrl);` → shared DOM helpers
+- [ ] [L363](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L363) `if(!id||!validObserverNonce(nonce))return '({ok:false,reason:"invalid-observer-target"})';` → shared DOM helpers
+- [ ] [L364](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L364) `return '(${observerUi.toString()})(${personalDotId.toString()},${JSON.stringify(id)},${JSON.str` → shared DOM helpers
+- [ ] [L365](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L365) `}` → shared DOM helpers
+- [ ] [L366](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L366) `function removeReplyObserverScript(nonce){` → main.blood draw / native/model reduce
+- [ ] [L366](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L366) `function removeReplyObserverScript` → main.blood draw / native/model reduce
+- [ ] [L367](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L367) `if(!validObserverNonce(nonce))return 'false';` → shared DOM helpers
+- [ ] [L368](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L368) `return '(${observerUi.toString()})(${personalDotId.toString()},null,${JSON.stringify(nonce)},tr` → shared DOM helpers
+- [ ] [L369](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L369) `}` → shared DOM helpers
+- [ ] [L370](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dot-bridge.cjs#L370) `module.exports = {personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScript,dotStatusScr` → main.blood on / voice.blood service
+
+## app/dotty-core.wasm
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/dotty-core.wasm#L1) `app/dotty-core.wasm` → manual mapping required
+
+## app/fonts/DottyPixels.ttf
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/DottyPixels.ttf#L1) `app/fonts/DottyPixels.ttf` → art.blood sprite / windows.cpp clipPet
+
+## app/fonts/LICENSE.txt
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/LICENSE.txt#L1) `Dotty Pixels — original hand-drawn pixel font for Dotty.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/LICENSE.txt#L2) `No third-party typeface or font assets used. The font artwork and generation` → main.blood Settings / platform.blood
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/LICENSE.txt#L3) `source in this directory are made available under CC0 1.0 Universal.` → main.blood Settings / platform.blood
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/LICENSE.txt#L4) `https://creativecommons.org/publicdomain/zero/1.0/` → main.blood Settings / platform.blood
+
+## app/fonts/generate_dotty_pixels.py
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L1) `"""Generate the original Dotty Pixels outline font (hand-authored pixel grid)."""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L2) `from pathlib import Path` → art.blood sprite / windows.cpp clipPet
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L3) `import unicodedata` → art.blood sprite / windows.cpp clipPet
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L4) `from fontTools.fontBuilder import FontBuilder` → art.blood sprite / windows.cpp clipPet
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L5) `from fontTools.pens.ttGlyphPen import TTGlyphPen` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L7) `# Original 5x7 forms; 0=empty, 1=filled, slash separates rows.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L8) `raw = """` → art.blood sprite / windows.cpp clipPet
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L9) `A 01110/10001/10001/11111/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L10) `B 11110/10001/10001/11110/10001/10001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L11) `C 01111/10000/10000/10000/10000/10000/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L12) `D 11110/10001/10001/10001/10001/10001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L13) `E 11111/10000/10000/11110/10000/10000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L14) `F 11111/10000/10000/11110/10000/10000/10000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L15) `G 01111/10000/10000/10111/10001/10001/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L16) `H 10001/10001/10001/11111/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L17) `I 111/010/010/010/010/010/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L18) `J 00111/00010/00010/00010/10010/10010/01100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L19) `K 10001/10010/10100/11000/10100/10010/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L20) `L 10000/10000/10000/10000/10000/10000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L21) `M 10001/11011/10101/10101/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L22) `N 10001/11001/10101/10011/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L23) `O 01110/10001/10001/10001/10001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L24) `P 11110/10001/10001/11110/10000/10000/10000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L25) `Q 01110/10001/10001/10001/10101/10010/01101` → art.blood sprite / windows.cpp clipPet
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L26) `R 11110/10001/10001/11110/10100/10010/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L27) `S 01111/10000/10000/01110/00001/00001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L28) `T 11111/00100/00100/00100/00100/00100/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L29) `U 10001/10001/10001/10001/10001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L30) `V 10001/10001/10001/10001/10001/01010/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L31) `W 10001/10001/10001/10101/10101/11011/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L32) `X 10001/10001/01010/00100/01010/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L33) `Y 10001/10001/01010/00100/00100/00100/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L34) `Z 11111/00001/00010/00100/01000/10000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L35) `a 00000/00000/01110/00001/01111/10001/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L36) `b 10000/10000/10110/11001/10001/10001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L37) `c 00000/00000/01111/10000/10000/10000/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L38) `d 00001/00001/01101/10011/10001/10001/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L39) `e 00000/00000/01110/10001/11111/10000/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L40) `f 0011/0100/1110/0100/0100/0100/0100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L41) `g 00000/00000/01111/10001/10001/01111/00001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L42) `h 10000/10000/10110/11001/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L43) `i 010/000/110/010/010/010/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L44) `j 001/000/001/001/001/001/001/101/010` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L45) `k 10000/10000/10010/10100/11000/10100/10010` → art.blood sprite / windows.cpp clipPet
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L46) `l 110/010/010/010/010/010/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L47) `m 00000/00000/11010/10101/10101/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L48) `n 00000/00000/10110/11001/10001/10001/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L49) `o 00000/00000/01110/10001/10001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L50) `p 00000/00000/11110/10001/10001/11110/10000/10000/10000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L51) `q 00000/00000/01111/10001/10001/01111/00001/00001/00001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L52) `r 00000/00000/10110/11001/10000/10000/10000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L53) `s 00000/00000/01111/10000/01110/00001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L54) `t 0100/0100/1110/0100/0100/0101/0010` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L55) `u 00000/00000/10001/10001/10001/10011/01101` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L56) `v 00000/00000/10001/10001/10001/01010/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L57) `w 00000/00000/10001/10001/10101/10101/01010` → art.blood sprite / windows.cpp clipPet
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L58) `x 00000/00000/10001/01010/00100/01010/10001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L59) `y 00000/00000/10001/10001/10001/01111/00001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L60) `z 00000/00000/11111/00010/00100/01000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L61) `0 01110/10001/10011/10101/11001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L62) `1 010/110/010/010/010/010/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L63) `2 01110/10001/00001/00110/01000/10000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L64) `3 11110/00001/00001/01110/00001/00001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L65) `4 00010/00110/01010/10010/11111/00010/00010` → art.blood sprite / windows.cpp clipPet
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L66) `5 11111/10000/10000/11110/00001/00001/11110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L67) `6 01110/10000/10000/11110/10001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L68) `7 11111/00001/00010/00100/01000/01000/01000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L69) `8 01110/10001/10001/01110/10001/10001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L70) `9 01110/10001/10001/01111/00001/00001/01110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L71) `! 1/1/1/1/1/0/1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L72) `? 01110/10001/00001/00010/00100/00000/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L73) `. 0/0/0/0/0/0/1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L74) `, 00/00/00/00/00/01/01/10` → art.blood sprite / windows.cpp clipPet
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L75) `: 0/0/1/0/0/1/0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L76) `; 00/00/01/00/00/01/01/10` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L77) `- 000/000/000/111/000/000/000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L78) `_ 00000/00000/00000/00000/00000/00000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L79) `+ 00000/00100/00100/11111/00100/00100/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L80) `= 00000/00000/11111/00000/11111/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L81) `/ 00001/00001/00010/00100/01000/10000/10000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L82) `( 001/010/100/100/100/010/001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L83) `) 100/010/001/001/001/010/100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L84) `[ 111/100/100/100/100/100/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L85) `] 111/001/001/001/001/001/111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L86) `{ 0011/0100/0100/1000/0100/0100/0011` → art.blood sprite / windows.cpp clipPet
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L87) `} 1100/0010/0010/0001/0010/0010/1100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L88) `< 0001/0010/0100/1000/0100/0010/0001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L89) `> 1000/0100/0010/0001/0010/0100/1000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L90) `@ 01110/10001/10111/10101/10111/10000/01111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L91) `# 01010/11111/01010/01010/11111/01010/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L92) `$ 00100/01111/10100/01110/00101/11110/00100` → art.blood sprite / windows.cpp clipPet
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L93) `% 11001/11010/00100/00100/01000/10011/10011` → art.blood sprite / windows.cpp clipPet
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L94) `& 01100/10010/10100/01000/10101/10010/01101` → art.blood sprite / windows.cpp clipPet
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L95) `* 00000/10101/01110/11111/01110/10101/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L96) `| 1/1/1/1/1/1/1` → art.blood sprite / windows.cpp clipPet
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L97) `~ 00000/00000/01001/10110/00000/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L98) `^ 00100/01010/10001/00000/00000/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L99) `' 1/1/1/0/0/0/0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L100) `" 101/101/101/000/000/000/000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L101) `' 10/01/00/00/00/00/00` → art.blood sprite / windows.cpp clipPet
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L102) `\\ 10000/10000/01000/00100/00010/00001/00001` → art.blood sprite / windows.cpp clipPet
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L103) `ß 01110/10001/10010/10100/10010/10001/10110` → art.blood sprite / windows.cpp clipPet
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L104) `€ 00111/01000/11110/01000/11110/01000/00111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L105) `£ 00110/01000/01000/11110/01000/01000/11111` → art.blood sprite / windows.cpp clipPet
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L106) `° 010/101/010/000/000/000/000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L107) `… 00000/00000/00000/00000/00000/00000/10101` → art.blood sprite / windows.cpp clipPet
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L108) `× 00000/10001/01010/00100/01010/10001/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L109) `· 0/0/0/1/0/0/0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L110) `↗ 00111/00011/00101/01000/10000/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L111) `← 00100/01000/11111/01000/00100/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L112) `→ 00100/00010/11111/00010/00100/00000/00000` → art.blood sprite / windows.cpp clipPet
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L113) `"""` → art.blood sprite / windows.cpp clipPet
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L114) `patterns={ord(c):v.split('/') for c,v in (line.split() for line in raw.strip().splitlines())}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L115) `patterns[32]=['000']*7` → art.blood sprite / windows.cpp clipPet
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L116) `patterns[160]=patterns[32]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L117) `for c,source in {'–':'-','—':'-','−':'-','’':"'",'‘':"'",'“':'"','”':'"','„':'"','«':'<','»':'>` → art.blood sprite / windows.cpp clipPet
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L118) `# Original diacritics on top of existing letters; support Western European accents.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L119) `marks={'\u0308':['01010','00000'],'\u0301':['00010','00100'],'\u0300':['01000','00100'],'\u0302` → art.blood sprite / windows.cpp clipPet
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L120) `for cp in range(0xc0,0x180):` → art.blood sprite / windows.cpp clipPet
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L121) `parts=unicodedata.normalize('NFD',chr(cp))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L122) `if len(parts)!=2 or ord(parts[0]) not in patterns or parts[1] not in marks:continue` → art.blood sprite / windows.cpp clipPet
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L123) `base=patterns[ord(parts[0])]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L124) `# Keep accent above cap height; lowercase has vacant top rows.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L125) `w=max(len(base[0]),5)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L126) `def center(row):return row.center(w,'0')` → art.blood sprite / windows.cpp clipPet
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L127) `base=[center(r) for r in base]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L128) `mark=[center(r) for r in marks[parts[1]]]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L129](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L129) `patterns[cp]=mark+base` → art.blood sprite / windows.cpp clipPet
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L130) `# FontBuilder uses a 1000 unit em; each pixel is an exact 100-unit square.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L131) `fb=FontBuilder(1000,isTTF=True)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L132) `names={cp:('space' if cp==32 else 'uni%04X'%cp) for cp in patterns}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L133) `fb.setupGlyphOrder(['.notdef']+list(names.values()))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L134) `fb.setupCharacterMap(names)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L135) `glyphs={};metrics={}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L136) `for cp,rows in [(-1,['11111','10001','10101','10101','10101','10001','11111'])]+list(patterns.i` → art.blood sprite / windows.cpp clipPet
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L137) `name='.notdef' if cp==-1 else names[cp]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L138) `pen=TTGlyphPen(None)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L139) `extra=2 if cp>=0 and len(rows)>7 and unicodedata.normalize('NFD',chr(cp))!=chr(cp) else 0` → art.blood sprite / windows.cpp clipPet
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L140) `# Merge neighbouring pixel squares by cancelling shared edges. A single` → art.blood sprite / windows.cpp clipPet
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L141) `# exterior boundary prevents subpixel anti-alias seams between adjoining pixels.` → art.blood sprite / windows.cpp clipPet
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L142) `edges=set()` → art.blood sprite / windows.cpp clipPet
+- [ ] [L143](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L143) `for iy,row in enumerate(rows):` → art.blood sprite / windows.cpp clipPet
+- [ ] [L144](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L144) `for ix,pixel in enumerate(row):` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L145) `if pixel=='1':` → art.blood sprite / windows.cpp clipPet
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L146) `x=ix;y=6-iy+extra` → art.blood sprite / windows.cpp clipPet
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L147) `corners=[(x,y),(x,y+1),(x+1,y+1),(x+1,y)]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L148](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L148) `for u,v in zip(corners,corners[1:]+corners[:1]):` → art.blood sprite / windows.cpp clipPet
+- [ ] [L149](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L149) `if (v,u) in edges:edges.remove((v,u))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L150](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L150) `else:edges.add((u,v))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L151](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L151) `dirs=[(1,0),(0,1),(-1,0),(0,-1)]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L152](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L152) `def direction(u,v):return dirs.index((v[0]-u[0],v[1]-u[1]))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L153](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L153) `def pt(v):return (50+100*v[0],100*v[1])` → art.blood sprite / windows.cpp clipPet
+- [ ] [L154](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L154) `while edges:` → art.blood sprite / windows.cpp clipPet
+- [ ] [L155](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L155) `u,v=min(edges);start=u;edges.remove((u,v))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L156](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L156) `pen.moveTo(pt(u));pen.lineTo(pt(v))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L157](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L157) `while v!=start:` → art.blood sprite / windows.cpp clipPet
+- [ ] [L158](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L158) `candidates=[e for e in edges if e[0]==v]` → art.blood sprite / windows.cpp clipPet
+- [ ] [L159](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L159) `if not candidates:raise ValueError((cp,u,v))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L160](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L160) `prev=direction(u,v)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L161](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L161) `e=min(candidates,key=lambda e:[3,0,1,2].index((direction(*e)-prev)%4))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L162](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L162) `edges.remove(e);u,v=e;pen.lineTo(pt(v))` → art.blood sprite / windows.cpp clipPet
+- [ ] [L163](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L163) `pen.closePath()` → art.blood sprite / windows.cpp clipPet
+- [ ] [L164](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L164) `glyphs[name]=pen.glyph();metrics[name]=(100*(max(map(len,rows))+1),50 if any('1' in r for r in` → art.blood sprite / windows.cpp clipPet
+- [ ] [L165](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L165) `fb.setupGlyf(glyphs);fb.setupHorizontalMetrics(metrics)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L166](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L166) `fb.setupHorizontalHeader(ascent=900,descent=-200)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L167](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L167) `fb.setupNameTable({'familyName':'Dotty Pixels','styleName':'Regular','uniqueFontIdentifier':'Do` → art.blood sprite / windows.cpp clipPet
+- [ ] [L168](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L168) `fb.setupOS2(sTypoAscender=900,sTypoDescender=-200,usWinAscent=900,usWinDescent=200)` → art.blood sprite / windows.cpp clipPet
+- [ ] [L169](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L169) `fb.setupPost();fb.setupMaxp()` → art.blood sprite / windows.cpp clipPet
+- [ ] [L170](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/fonts/generate_dotty_pixels.py#L170) `fb.save(str(Path(__file__).with_name('DottyPixels.ttf')))` → art.blood sprite / windows.cpp clipPet
+
+## app/geometry.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L1) `'use strict';` → main.blood shell / windows.cpp petProc
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L2) `const BASE_WIDTH=144,BASE_HEIGHT=193,LEGACY_FOOTER=106;` → main.blood shell / windows.cpp petProc
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L3) `function footprint(size){return{width:Math.round(BASE_WIDTH*size/100),height:Math.round(BASE_HE` → main.blood shell / windows.cpp petProc
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L3) `function footprint` → main.blood shell / windows.cpp petProc
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L4) `function windowDimensions(panel,size,panelDimensions,work){` → main.blood shell / windows.cpp petProc
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L4) `function windowDimensions` → main.blood shell / windows.cpp petProc
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L5) `const avatar=footprint(size);` → art.blood sprite / windows.cpp clipPet
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L6) `if(panel==='none')return{width:Math.min(work.width,avatar.width),height:Math.min(work.height,av` → art.blood sprite / windows.cpp clipPet
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L7) `return{width:Math.min(work.width,Math.max(panelDimensions[0],avatar.width)),height:Math.min(wor` → art.blood sprite / windows.cpp clipPet
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L8) `}` → main.blood shell / windows.cpp petProc
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L9) `function maxPanelHeight(size,workHeight){return Math.floor(workHeight-footprint(size).height+LE` → main.blood shell / windows.cpp petProc
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L9) `function maxPanelHeight` → main.blood shell / windows.cpp petProc
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/geometry.cjs#L10) `module.exports={BASE_WIDTH,BASE_HEIGHT,LEGACY_FOOTER,footprint,windowDimensions,maxPanelHeight}` → main.blood shell / windows.cpp petProc
+
+## app/history-bridge.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L1) `'use strict';` → main.blood History / history-bridge.cjs
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L2) `const {personalDotId}=require('./dot-bridge.cjs');` → main.blood History / history-bridge.cjs
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L3) `// Read only the currently loaded, rendered messages of the exact selected Dot.` → main.blood History / history-bridge.cjs
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L4) `// No scrolling, networking, messages from other threads, credentials or storage.` → main.blood History / history-bridge.cjs
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L5) `function historyScript(expectedUrl){` → main.blood History / history-bridge.cjs
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L5) `function historyScript` → main.blood History / history-bridge.cjs
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L6) `const expected=personalDotId(expectedUrl);` → main.blood History / history-bridge.cjs
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L7) `return '(() => {const idFromUrl=${personalDotId.toString()};const expected=${JSON.stringify(exp` → main.blood History / history-bridge.cjs
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L8) `if(!expected||idFromUrl(location.href)!==expected)return {ok:false,reason:'wrong-dot'};` → main.blood History / history-bridge.cjs
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L9) `const visible=el=>!!el&&el.getClientRects().length&&!el.closest('aside,nav,[hidden],[aria-hidde` → main.blood History / history-bridge.cjs
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L10) `const roots=[...document.querySelectorAll('main.thread-pane')].filter(visible);if(roots.length!` → main.blood History / history-bridge.cjs
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L11) `const rows=[...roots[0].querySelectorAll('article.message-row[data-message-id]')].filter(visibl` → main.blood History / history-bridge.cjs
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L12) `const messages=[];for(const row of rows){const t=row.querySelector('.message-text');if(!visible` → main.blood History / history-bridge.cjs
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L13) `return {ok:true,messages};})()';` → main.blood History / history-bridge.cjs
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L14) `}` → main.blood History / history-bridge.cjs
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/history-bridge.cjs#L15) `module.exports={historyScript};` → main.blood History / history-bridge.cjs
+
+## app/icon.png
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/icon.png#L1) `app/icon.png` → manual mapping required
+
+## app/main.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L2) `const {app,BrowserWindow,Tray,Menu,nativeImage,screen,ipcMain,shell,session,dialog,clipboard,de` → windows.cpp keys / trayProc
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L3) `const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L4) `const {loadCore}=require('./core.cjs'), policy=require('./policy.cjs'), {clean,defaults}=requir` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L5) `const {personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScriptFor,replyObserverScript,` → main.blood draw / native/model reduce
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L6) `const core=loadCore(),shortcuts=require('./shortcuts.cjs'),geometry=require('./geometry.cjs'),t` → windows.cpp keys / trayProc
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L7) `const APP_VERSION=require('./package.json').version;` → manual mapping required
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L8) `const PANEL_SIZES={none:[144,193],chat:[385,350],reply:[410,545],peek:[310,325],brain:[420,550]` → TODO A — missing parity
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L9) `app.setName('Dotty');` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L10) `if(!app.requestSingleInstanceLock()){app.quit();}else{` → manual mapping required
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L11) `let avatar,chat,captureWindow,tray,updateTimer,pollTimer,hideTimer,fadeTimer,captureTimer,isQui` → TODO A — missing parity
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L12) `let attachments=[],attachmentReview=false,reviewOpened=false,observerNonce=null,observerInstall` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L13) `let prefs={...defaults},shortcutStatus={},replySequence=0,autoReadPending=null,readAloudStatus=` → windows.cpp keys / trayProc
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L14) `const configPath=()=>path.join(app.getPath('userData'),'dotty-settings.json');` → main.blood Settings / platform.blood
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L15) `const alive=w=>w&&!w.isDestroyed();const visible=w=>alive(w)&&w.isVisible();` → manual mapping required
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L16) `const tr=(en,de)=>prefs.language==='de'?de:en;` → main.blood Settings / platform.blood
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L17) `function readPrefs(){try{const old=JSON.parse(fs.readFileSync(configPath(),'utf8'));prefs=clean` → main.blood Settings / platform.blood
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L17) `function readPrefs` → main.blood Settings / platform.blood
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L18) `function savePrefs(){fs.mkdirSync(path.dirname(configPath()),{recursive:true});fs.writeFileSync` → main.blood Settings / platform.blood
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L18) `function savePrefs` → main.blood Settings / platform.blood
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L19) `function trySave(){try{savePrefs();}catch(e){console.warn('Dotty settings:',e.message);}}` → main.blood Settings / platform.blood
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L19) `function trySave` → manual mapping required
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L20) `function debounceSave(){clearTimeout(saveTimer);saveTimer=setTimeout(trySave,350);}` → main.blood draw / native/model reduce
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L20) `function debounceSave` → manual mapping required
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L21) `function snapshot(full=true){return{history:full&&panel==='history'?historyRows:[],historyStatu` → main.blood History / history-bridge.cjs
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L21) `function snapshot` → manual mapping required
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L22) `function publish(){if(alive(avatar))avatar.webContents.send('dotty:state',snapshot());}` → art.blood sprite / windows.cpp clipPet
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L22) `function publish` → manual mapping required
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L23) `function change(event){state=core.dotty_transition(state,event)>>>0;publish();}` → manual mapping required
+- [ ] [L23](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L23) `function change` → manual mapping required
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L24) `function clearBadge(){newReplyPending=false;unread=core.dotty_unread(unread,0,1)>>>0;publish();` → main.blood draw / native/model reduce
+- [ ] [L24](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L24) `function clearBadge` → manual mapping required
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L25) `function clamp(x,y,w,h){const b=screen.getDisplayNearestPoint({x,y}).workArea;return{x:core.dot` → manual mapping required
+- [ ] [L25](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L25) `function clamp` → manual mapping required
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L26) `function baseSize(){return geometry.footprint(prefs.size);}` → main.blood shell / windows.cpp petProc
+- [ ] [L26](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L26) `function baseSize` → manual mapping required
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L27) `function panelZoom(){return 1;}` → main.blood draw / native/model reduce
+- [ ] [L27](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L27) `function panelZoom` → main.blood draw / native/model reduce
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L28) `function anchor(){const s=baseSize(),w=screen.getPrimaryDisplay().workArea;return{x:prefs.x??w.` → main.blood Settings / platform.blood
+- [ ] [L28](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L28) `function anchor` → manual mapping required
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L29) `function effectivePanelDimensions(){if(prefs.adaptiveBubbles&&!manualBubble&&['reply','peek'].i` → main.blood draw / native/model reduce
+- [ ] [L29](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L29) `function effectivePanelDimensions` → main.blood draw / native/model reduce
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L30) `function avatarBounds(){const base=baseSize(),a=anchor(),work=screen.getDisplayNearestPoint(a).` → art.blood sprite / windows.cpp clipPet
+- [ ] [L30](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L30) `function avatarBounds` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L31) `function layout(){if(!alive(avatar))return;layouting=true;avatar.setBounds(avatarBounds());avat` → art.blood sprite / windows.cpp clipPet
+- [ ] [L31](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L31) `function layout` → manual mapping required
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L32) `function rememberAnchor(){if(!alive(avatar)||layouting)return;const b=avatar.getBounds(),base=b` → art.blood sprite / windows.cpp clipPet
+- [ ] [L32](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L32) `function rememberAnchor` → manual mapping required
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L33) `function drag(delta){if(!delta||!Number.isFinite(delta.x)||!Number.isFinite(delta.y)||!alive(av` → main.blood shell / windows.cpp petProc
+- [ ] [L33](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L33) `function drag` → main.blood shell / windows.cpp petProc
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L34) `function resizePanel(delta){if(panel==='none'||!delta||!Number.isFinite(delta.x)||!Number.isFin` → main.blood shell / windows.cpp petProc
+- [ ] [L34](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L34) `function resizePanel` → main.blood shell / windows.cpp petProc
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L35) `function resizeAvatar(delta){if(panel!=='none'||!delta||!Number.isFinite(delta.x)||!Number.isFi` → art.blood sprite / windows.cpp clipPet
+- [ ] [L35](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L35) `function resizeAvatar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L36) `function beside(width,height){const a=avatar.getBounds(),w=screen.getDisplayMatching(a).workAre` → art.blood sprite / windows.cpp clipPet
+- [ ] [L36](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L36) `function beside` → manual mapping required
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L37) `function localOptions(extra){return{show:false,backgroundColor:'#00000000',webPreferences:{prel` → main.blood Settings / platform.blood
+- [ ] [L37](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L37) `function localOptions` → manual mapping required
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L38) `function lockLocal(w){w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.o` → manual mapping required
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L38) `function lockLocal` → manual mapping required
+- [ ] [L38](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L38) `.on('will-navigate` → manual mapping required
+- [ ] [L39](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L39) `let explicitReply=false, dismissEpoch=0, modalDepth=0;` → main.blood draw / native/model reduce
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L40) `async function protectedDialog(show,...args){` → manual mapping required
+- [ ] [L40](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L40) `function protectedDialog` → manual mapping required
+- [ ] [L41](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L41) `++modalDepth; ++dismissEpoch;` → manual mapping required
+- [ ] [L42](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L42) `try{return await show(...args);} finally{--modalDepth;}` → manual mapping required
+- [ ] [L43](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L43) `}` → manual mapping required
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L44) `function onAvatarBlur(){` → art.blood sprite / windows.cpp clipPet
+- [ ] [L44](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L44) `function onAvatarBlur` → art.blood sprite / windows.cpp clipPet
+- [ ] [L45](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L45) `const epoch=++dismissEpoch;` → manual mapping required
+- [ ] [L46](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L46) `const safe=()=>alive(avatar)&&epoch===dismissEpoch&&timeouts.canDismiss({` → art.blood sprite / windows.cpp clipPet
+- [ ] [L47](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L47) `panel,explicit:explicitReply,focused:avatar.isFocused(),dialog:modalDepth||visible(captureWindo` → TODO A — missing parity
+- [ ] [L48](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L48) `calling:voiceActive||voicePending,review:attachmentReview,attachments:attachments.length,` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L49](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L49) `sending,dictating:Date.now()<dictationUntil,editing:draftPresent});` → voice.blood service / windows.cpp
+- [ ] [L50](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L50) `if(!safe())return;` → manual mapping required
+- [ ] [L51](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L51) `setTimeout(async()=>{` → main.blood draw / native/model reduce
+- [ ] [L52](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L52) `if(safe()&&!await localDraftPresent()&&safe())setPanel('none',false);` → main.blood draw / native/model reduce
+- [ ] [L53](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L53) `},140);` → manual mapping required
+- [ ] [L54](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L54) `}` → manual mapping required
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `function createAvatar(){const opts=localOptions({...avatarBounds(),transparent:true,frame:false` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `function createAvatar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `.on('blur` → manual mapping required
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `.on('focus` → manual mapping required
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `.on('moved` → manual mapping required
+- [ ] [L55](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L55) `.on('closed` → manual mapping required
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L56) `function setPanel(name,focus=true){if(!Object.hasOwn(PANEL_SIZES,name)||!alive(avatar))return;c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L56](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L56) `function setPanel` → main.blood draw / native/model reduce
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L57) `function external(value=prefs.url){const u=policy.asHttps(value);if(u)shell.openExternal(u.href` → main.blood Settings / platform.blood
+- [ ] [L57](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L57) `function external` → manual mapping required
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L58) `function guardRemote(c){if(guarded.has(c))return;guarded.add(c);c.on('will-navigate',(e,url)=>{` → manual mapping required
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L58) `function guardRemote` → manual mapping required
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L58) `.on('will-navigate` → manual mapping required
+- [ ] [L58](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L58) `.on('will-redirect` → manual mapping required
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L59) `function chatBounds(){const sizes={small:[400,600],medium:[490,730],large:[700,900]};return bes` → main.blood shell / windows.cpp petProc
+- [ ] [L59](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L59) `function chatBounds` → main.blood shell / windows.cpp petProc
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L60) `function sameTarget(){return alive(chat)&&isPersonalDotUrl(prefs.url)&&isPersonalDotUrl(chat.we` → main.blood Settings / platform.blood
+- [ ] [L60](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L60) `function sameTarget` → manual mapping required
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L61) `function createChat(){if(alive(chat))return;sleeping=false;observerNonce=crypto.randomBytes(16)` → main.blood on / voice.blood service
+- [ ] [L61](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L61) `function createChat` → main.blood on / voice.blood service
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L62) `chat.webContents.on('did-start-loading',()=>{connected=false;ready=false;observerInstalled=fals` → main.blood on / voice.blood service
+- [ ] [L62](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L62) `.on('did-start-loading` → manual mapping required
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L63) `chat.webContents.on('console-message',(_event,...args)=>{const message=typeof args[0]==='object` → main.blood on / voice.blood service
+- [ ] [L63](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L63) `.on('console-message` → manual mapping required
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L64) `chat.webContents.on('did-stop-loading',()=>{if(!alive(chat))return;const current=chat.webConten` → main.blood on / voice.blood service
+- [ ] [L64](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L64) `.on('did-stop-loading` → manual mapping required
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L65) `chat.webContents.on('did-fail-load',(_e,code,_description,_url,main)=>{if(main&&code!==-3){conn` → main.blood on / voice.blood service
+- [ ] [L65](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L65) `.on('did-fail-load` → manual mapping required
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L66) `const remember=(_e,url)=>{if(isPersonalDotUrl(url)){const next=policy.savedDot(url);if(next!==p` → manual mapping required
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L66) `.on('did-navigate` → manual mapping required
+- [ ] [L66](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L66) `.on('did-navigate-in-page` → manual mapping required
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L67) `chat.on('close',e=>{if(!isQuitting){e.preventDefault();chat.hide();publish();}});chat.on('close` → main.blood on / voice.blood service
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L67) `.on('close` → manual mapping required
+- [ ] [L67](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L67) `.on('closed` → manual mapping required
+- [ ] [L68](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L68) `}` → manual mapping required
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L69) `function showChat(){lastActivity=Date.now();if(attachmentReview)reviewOpened=true;if(prefs.alwa` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L69](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L69) `function showChat` → main.blood on / voice.blood service
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L70) `function toggle(){setPanel(panel==='peek'?'reply':panel==='chat'||panel==='reply'?'none':(reply` → main.blood draw / native/model reduce
+- [ ] [L70](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L70) `function toggle` → manual mapping required
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L71) `function armReplyTimeout(){const epoch=++fadeEpoch;clearTimeout(hideTimer);clearTimeout(fadeTim` → main.blood draw / native/model reduce
+- [ ] [L71](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L71) `function armReplyTimeout` → main.blood draw / native/model reduce
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L72) `async function localDraftPresent(){if(!alive(avatar))return false;try{return await avatar.webCo` → art.blood sprite / windows.cpp clipPet
+- [ ] [L72](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L72) `function localDraftPresent` → main.blood on / voice.blood service
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L73) `function showBubble(text,{demo=false,hint=false,id=null,force=false}={}){if(id!==activeBubbleId` → main.blood draw / native/model reduce
+- [ ] [L73](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L73) `function showBubble` → main.blood draw / native/model reduce
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L74) `function dismissBubble(){clearTimeout(hideTimer);activeBubbleId=null;clearBadge();setPanel('non` → main.blood draw / native/model reduce
+- [ ] [L74](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L74) `function dismissBubble` → main.blood draw / native/model reduce
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L75) `function preview(){showBubble(tr('Hi! I’m Dotty. This is a local preview, not an actual AI repl` → main.blood draw / native/model reduce
+- [ ] [L75](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L75) `function preview` → manual mapping required
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L76) `function addCodeLog(text){codingLog.push({time:new Date().toLocaleTimeString(prefs.language==='` → TODO A — missing parity
+- [ ] [L76](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L76) `function addCodeLog` → manual mapping required
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L77) `async function chooseFolder(){const r=await protectedDialog(dialog.showOpenDialog,avatar,{title` → art.blood sprite / windows.cpp clipPet
+- [ ] [L77](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L77) `function chooseFolder` → manual mapping required
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L78) `function attachmentList(){return attachments.map(({id,name,size})=>({id,name,size}));}` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L78](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L78) `function attachmentList` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L79) `async function chooseAttachments(){if(sending)return attachmentList();const r=await protectedDi` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L79](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L79) `function chooseAttachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L80) `function removeAttachment(id){if(!sending&&typeof id==='string')attachments=attachments.filter(` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L80](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L80) `function removeAttachment` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L81) `async function uploadSelected(list){const {prepareAttachmentScript,attachmentStatusScript,clear` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L81](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L81) `function uploadSelected` → manual mapping required
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L82) `async function sendText(raw,mode='chat'){const text=typeof raw==='string'?raw.trim().slice(0,80` → main.blood on / voice.blood service
+- [ ] [L82](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L82) `function sendText` → main.blood on / voice.blood service
+- [ ] [L83](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L83) `sending=true;lastActivity=Date.now();clearTimeout(hideTimer);clearTimeout(fadeTimer);fadeEpoch+` → main.blood draw / native/model reduce
+- [ ] [L84](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L84) `try{const before=await chat.webContents.executeJavaScript(dotStatusScriptFor(prefs.url),false);` → main.blood Settings / platform.blood
+- [ ] [L85](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L85) `if(selected.length){const upload=await uploadSelected(selected);if(upload.touched){attachments=` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L86](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L86) `if(!sameTarget())return{ok:false,message:tr('Target changed; nothing was sent.','Ziel gewechsel` → manual mapping required
+- [ ] [L87](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L87) `if(options&&!res?.ok){attachmentReview=true;reviewOpened=false;}if(res?.ok){attachmentReview=fa` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L88](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L88) `if(res?.submitted)return{ok:false,submitted:true,message:tr('The send was attempted once but no` → main.blood on / voice.blood service
+- [ ] [L89](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L89) `const reason=res?.reason==='existing-draft'?tr('There is already a draft in the full chat.','Im` → main.blood on / voice.blood service
+- [ ] [L90](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L90) `}catch{if(options){attachmentReview=true;reviewOpened=false;}return{ok:false,message:tr('The co` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L91) `function saveBrain(value){prefs.brainText=instruction(value);savePrefs();return true;}` → TODO A — missing parity
+- [ ] [L91](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L91) `function saveBrain` → TODO A — missing parity
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L92) `async function handoffBrain(value){const text=instruction(value);if(!text)return{ok:false,messa` → TODO A — missing parity
+- [ ] [L92](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L92) `function handoffBrain` → TODO A — missing parity
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L93) `async function tryVoice(){if(!voicePending||!alive(chat)||chat.webContents.isLoading())return;v` → voice.blood service / windows.cpp
+- [ ] [L93](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L93) `function tryVoice` → voice.blood service / windows.cpp
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L94) `function openVoice(){lastActivity=Date.now();if(prefs.alwaysExternal){external();return;}if(!is` → voice.blood service / windows.cpp
+- [ ] [L94](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L94) `function openVoice` → voice.blood service / windows.cpp
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L95) `async function voiceSettings(){if(!showChat())return;let ok=false;try{if(!chat.webContents.isLo` → voice.blood service / windows.cpp
+- [ ] [L95](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L95) `function voiceSettings` → voice.blood service / windows.cpp
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L96) `async function readAloud(id=activeBubbleId||lastSeen,automatic=false){if(!id||!lastReply||readI` → main.blood draw / native/model reduce
+- [ ] [L96](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L96) `function readAloud` → manual mapping required
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L97) `function stopVision(){clearTimeout(captureTimer);seeing=false;previewReady=false;selectedSource` → TODO A — missing parity
+- [ ] [L97](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L97) `function stopVision` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L98) `function openVision(){if(!prefs.enableVision)return;if(alive(captureWindow)){captureWindow.show` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L98) `function openVision` → TODO A — missing parity
+- [ ] [L98](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L98) `.on('closed` → manual mapping required
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L99) `async function listSources(){sourceCache=(await desktopCapturer.getSources({types:['screen','wi` → TODO A — missing parity
+- [ ] [L99](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L99) `function listSources` → manual mapping required
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L100) `function chooseSource(id){if(typeof id!=='string')return false;selectedSource=sourceCache.find(` → manual mapping required
+- [ ] [L100](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L100) `function chooseSource` → manual mapping required
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L101) `function visionPermissions(){session.defaultSession.setDisplayMediaRequestHandler((req,callback` → TODO A — missing parity
+- [ ] [L101](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L101) `function visionPermissions` → TODO A — missing parity
+- [ ] [L102](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L102) `if(!core.dotty_allow_capture(prefs.enableVision?1:0,same?1:0,selectedSource?1:0,req.userGesture` → TODO A — missing parity
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L103) `function readyCapture(ready){clearTimeout(captureTimer);previewReady=ready===true;seeing=previe` → TODO A — missing parity
+- [ ] [L103](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L103) `function readyCapture` → TODO A — missing parity
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L104) `async function shareCapture(data){if(!previewReady||!prefs.enableVision||typeof data!=='string'` → TODO A — missing parity
+- [ ] [L104](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L104) `function shareCapture` → TODO A — missing parity
+- [ ] [L105](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L105) `if(embedded&&prefs.attachScreenshot&&visible(chat)){try{if(!chat.webContents.isLoading()&&sameT` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L106](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L106) `const message=pasted?'Bild wurde zum Einfügen in den Dot-Chat übergeben. Prüfe den Anhang und d` → main.blood on / voice.blood service
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L107) `function permissions(){const ses=session.fromPartition('persist:dotty-chat'),granted=new Set();` → main.blood on / voice.blood service
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L107) `function permissions` → manual mapping required
+- [ ] [L107](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L107) `.on('will-download` → manual mapping required
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L108) `async function sleepNow(){if(!alive(chat)){sleeping=true;setPanel('none',false);return{ok:true,` → main.blood draw / native/model reduce
+- [ ] [L108](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L108) `function sleepNow` → manual mapping required
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L109) `function schedulePoll(delay){clearTimeout(pollTimer);if(!alive(chat)||sleeping||isQuitting)retu` → main.blood draw / native/model reduce
+- [ ] [L109](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L109) `function schedulePoll` → manual mapping required
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L110) `async function ensureObserver(){if(observerInstalled||!sameTarget()||typeof replyObserverScript` → main.blood draw / native/model reduce
+- [ ] [L110](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L110) `function ensureObserver` → manual mapping required
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L111) `function activateShortcuts(){shortcutStatus=shortcuts.register(globalShortcut,prefs,{shortcutCh` → windows.cpp keys / trayProc
+- [ ] [L111](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L111) `function activateShortcuts` → windows.cpp keys / trayProc
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L112) `function applyPrefs(raw){const {startup,...values}=raw||{};for(const key of Object.keys(shortcu` → TODO A — missing parity
+- [ ] [L112](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L112) `function applyPrefs` → main.blood Settings / platform.blood
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L113) `async function checkReplies(force=false){if(polling||sending||!alive(chat)||chat.webContents.is` → main.blood on / voice.blood service
+- [ ] [L113](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L113) `function checkReplies` → manual mapping required
+- [ ] [L114](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L114) `try{if(!sameTarget()){if(connected||voiceActive){connected=false;ready=false;voiceActive=false;` → voice.blood service / windows.cpp
+- [ ] [L115](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L115) `if(result.callActive===false&&voiceActive)voiceActive=false;if(result.callActive===true)voiceAc` → voice.blood service / windows.cpp
+- [ ] [L116](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L116) `if(result.latestUser?.id)lastUserId=result.latestUser.id;` → manual mapping required
+- [ ] [L117](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L117) `const item=result.latestAssistant;` → manual mapping required
+- [ ] [L118](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L118) `if(!baseline){baseline=true;if(item){lastSeen=item.id;lastReply=item.text;activeBubbleId=item.i` → main.blood draw / native/model reduce
+- [ ] [L119](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L119) `if(item&&typeof item.id==='string'&&typeof item.text==='string'){` → manual mapping required
+- [ ] [L120](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L120) `if(item.id!==lastSeen||(requestedReply&&item.text!==lastReply)){lastSeen=item.id;lastReply=item` → main.blood draw / native/model reduce
+- [ ] [L121](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L121) `else if(item.text!==lastReply){const beforeDims=effectivePanelDimensions().join(',');if(autoRea` → main.blood draw / native/model reduce
+- [ ] [L122](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L122) `}` → manual mapping required
+- [ ] [L123](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L123) `if(autoReadPending&&(!prefs.autoReadAloud||autoReadPending.url!==prefs.url||item?.id!==autoRead` → main.blood Settings / platform.blood
+- [ ] [L124](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L124) `if(autoReadPending&&!busy&&!result.busy&&now>=autoReadPending.readyAt&&!voiceActive){const pend` → voice.blood service / windows.cpp
+- [ ] [L125](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L125) `if(prevBusy!==busy||prevConnected!==connected||prevVoice!==voiceActive)publish();if(autoReadPen` → voice.blood service / windows.cpp
+- [ ] [L126](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L126) `// Never suspend a requested task, active call, existing draft, or visible ChatGPT session.` → main.blood on / voice.blood service
+- [ ] [L127](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L127) `if(codingSession&&!requestedReply&&!busy&&now-lastActivity>30*60*1000){codingSession=false;codi` → TODO A — missing parity
+- [ ] [L128](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L128) `if(prefs.ecoMode&&panel==='none'&&!visible(chat)&&!voiceActive&&!codingSession&&!requestedReply` → TODO A — missing parity
+- [ ] [L129](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L129) `}catch{if(connected){connected=false;ready=false;publish();}}finally{polling=false;}}` → manual mapping required
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L130) `function menu(){return Menu.buildFromTemplate([{label:'Dotty '+APP_VERSION,enabled:false},{type` → manual mapping required
+- [ ] [L130](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L130) `function menu` → manual mapping required
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L131) `async function dictate(){++modalDepth;++dismissEpoch;try{return await startDictation();}finally` → voice.blood service / windows.cpp
+- [ ] [L131](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L131) `function dictate` → voice.blood service / windows.cpp
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L132) `async function startDictation(){if(process.platform!=='win32'||!alive(avatar)||!avatar.isFocuse` → voice.blood service / windows.cpp
+- [ ] [L132](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L132) `function startDictation` → voice.blood service / windows.cpp
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L133) `function fitBubble(v){if(!v||!prefs.adaptiveBubbles||manualBubble||fading||!alive(avatar)||!['r` → art.blood sprite / windows.cpp clipPet
+- [ ] [L133](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L133) `function fitBubble` → main.blood draw / native/model reduce
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L134) `async function refreshHistory(){if(panel!=='history'||historyReading)return;const epoch=history` → main.blood History / history-bridge.cjs
+- [ ] [L134](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L134) `function refreshHistory` → main.blood History / history-bridge.cjs
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L135) `function own(e,...windows){return windows.some(w=>alive(w)&&e.sender===w.webContents);}` → main.blood on / voice.blood service
+- [ ] [L135](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L135) `function own` → manual mapping required
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L136) `app.on('web-contents-created',(_e,c)=>{if(c.getType()==='window'&&c.session===session.fromParti` → manual mapping required
+- [ ] [L136](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L136) `.on('web-contents-created` → manual mapping required
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L137) `app.whenReady().then(()=>{readPrefs();nativeTheme.on('updated',publish);permissions();visionPer` → TODO A — missing parity
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L137) `.on('updated` → manual mapping required
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L137) `.on('click` → manual mapping required
+- [ ] [L137](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L137) `.on('right-click` → manual mapping required
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.on('dotty:mark-read',e=>{if(own(e,avatar)&&['reply','peek','history'].includes(panel))c` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:mark-read` → manual mapping required
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:fit-bubble` → main.blood draw / native/model reduce
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:panel-activity` → main.blood draw / native/model reduce
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:panel` → main.blood draw / native/model reduce
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.handle('dotty:send-text` → main.blood on / voice.blood service
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.handle('dotty:choose-attachments` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.handle('dotty:remove-attachment` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.handle('dotty:choose-folder` → manual mapping required
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:drag` → main.blood shell / windows.cpp petProc
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:resize-panel` → main.blood shell / windows.cpp petProc
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:resize-avatar` → art.blood sprite / windows.cpp clipPet
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `ipcMain.handle('dotty:sleep-now` → manual mapping required
+- [ ] [L138](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L138) `.on('dotty:close` → manual mapping required
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `ipcMain.handle('dotty:brain-state',e=>{if(!own(e,avatar))throw Error('Not allowed');return{pres` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `ipcMain.handle('dotty:brain-state` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `ipcMain.handle('dotty:save-brain` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `ipcMain.handle('dotty:share-brain` → TODO A — missing parity
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `.on('dotty:voice-settings` → voice.blood service / windows.cpp
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `.on('dotty:read-aloud` → voice.blood service / windows.cpp
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `.on('dotty:voice` → voice.blood service / windows.cpp
+- [ ] [L139](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L139) `.on('dotty:open-full` → manual mapping required
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `ipcMain.on('dotty:vision',e=>{if(own(e,avatar))openVision();});ipcMain.handle('dotty:sources',e` → TODO A — missing parity
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `.on('dotty:vision` → TODO A — missing parity
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `ipcMain.handle('dotty:sources` → manual mapping required
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `ipcMain.handle('dotty:select-source` → manual mapping required
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `ipcMain.handle('dotty:capture-ready` → TODO A — missing parity
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `ipcMain.handle('dotty:share-capture` → TODO A — missing parity
+- [ ] [L140](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L140) `.on('dotty:cancel-capture` → TODO A — missing parity
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `ipcMain.on('dotty:menu',e=>{if(own(e,avatar)){++modalDepth;++dismissEpoch;menu().popup({window:` → art.blood sprite / windows.cpp clipPet
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `.on('dotty:menu` → manual mapping required
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `.on('dotty:external` → manual mapping required
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `.on('dotty:dismiss` → manual mapping required
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `.on('dotty:copy-reply` → main.blood draw / native/model reduce
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `.on('dotty:preview` → manual mapping required
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `ipcMain.handle('dotty:save` → manual mapping required
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `ipcMain.handle('dotty:dictate` → voice.blood service / windows.cpp
+- [ ] [L141](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L141) `ipcMain.handle('dotty:state` → manual mapping required
+- [ ] [L142](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L142) `// Idle animation is CSS; JS publishes only when the pose changes, not at frame rate.` → main.blood draw
+- [ ] [L143](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L143) `schedulePoll();screen.on('display-removed',()=>{if(alive(avatar))layout();});` → art.blood sprite / windows.cpp clipPet
+- [ ] [L143](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L143) `.on('display-removed` → manual mapping required
+- [ ] [L144](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L144) `if(process.argv.includes('--smoke')){avatar.webContents.once('did-finish-load',async()=>{try{co` → art.blood sprite / windows.cpp clipPet
+- [ ] [L145](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L145) `else if(isPersonalDotUrl(prefs.url))createChat();` → main.blood Settings / platform.blood
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L146) `});app.on('second-instance',()=>{if(alive(avatar)){avatar.showInactive();setPanel('chat');}});a` → art.blood sprite / windows.cpp clipPet
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L146) `.on('second-instance` → manual mapping required
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L146) `.on('will-quit` → manual mapping required
+- [ ] [L146](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L146) `.on('before-quit` → manual mapping required
+- [ ] [L147](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/main.cjs#L147) `}` → manual mapping required
+
+## app/navigation.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/navigation.js#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/navigation.js#L2) `(function(root){function targetForClick(panel,newReply,hasReply){if(panel==='peek')return 'repl` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/navigation.js#L2) `function targetForClick` → manual mapping required
+
+## app/package.json
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L1) `{` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L2) `"name": "dotty-desktop",` → manual mapping required
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L3) `"productName": "Dotty",` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L4) `"version": "0.12.2",` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L5) `"description": "A small desktop companion for your own ChatGPT Dot",` → main.blood on / voice.blood service
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L6) `"main": "main.cjs",` → manual mapping required
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L7) `"private": true,` → manual mapping required
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L8) `"scripts": {` → manual mapping required
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L9) `"test": "node --test tests/*.test.cjs"` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L10) `}` → manual mapping required
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/package.json#L11) `}` → manual mapping required
+
+## app/panel-timeout.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L1) `'use strict';` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L2) `function seconds(panel,prefs){return panel==='chat'?prefs.chatTimeout:panel==='peek'?prefs.peek` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L2) `function seconds` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L3) `function canFade({editing,hovered,attachments,sending,dictating}){return !(editing||hovered||at` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L3) `function canFade` → main.blood draw / native/model reduce
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L4) `function canDismiss({panel,explicit,focused,dialog,calling,review,...work}){` → main.blood draw / native/model reduce
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L4) `function canDismiss` → main.blood draw / native/model reduce
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L5) `return panel==='reply' && explicit && !focused && !dialog && !calling && !review && canFade(wor` → main.blood draw / native/model reduce
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L6) `}` → main.blood draw / native/model reduce
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panel-timeout.cjs#L7) `module.exports={seconds,canFade,canDismiss};` → main.blood draw / native/model reduce
+
+## app/panels.css
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / color-scheme=dark` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / --accent=#b9a3ff` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / --surface=#211c30` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / --edge=#594a78` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / --text=#f2ecff` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / --muted=#b4a9ca` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / font-family="Segoe UI",system-ui,sans-serif` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `:root / font-size=14px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `*` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `* / box-sizing=border-box` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body / margin=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body / color=var(--text)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body / background=#191623` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=ocean]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=ocean] / --accent=#67c9ff` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=ocean] / --edge=#375c8a` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=mint]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=mint] / --accent=#7ae7b5` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=mint] / --edge=#3a7768` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=rose]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=rose] / --accent=#ff9ebe` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=rose] / --edge=#8e4660` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=amber]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=amber] / --accent=#ffd17d` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=amber] / --edge=#8d7137` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=slate]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=slate] / --accent=#c5d5e0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `body[data-theme=slate] / --edge=#526674` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / font=inherit` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / font-weight=650` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / border=1px solid var(--edge)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / background=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / color=#171320` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / border-radius=11px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / padding=8px 13px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button / cursor=pointer` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button.subtle` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button.subtle / background=transparent` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button.subtle / color=var(--text)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:disabled` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:disabled / opacity=.5` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:disabled / cursor=default` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:hover:not(:disabled)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:hover:not(:disabled) / filter=brightness(1.13)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:focus-visible,input:focus-visible,select:focus-visible` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:focus-visible,input:focus-visible,select:focus-visible / outline=2px solid var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `button:focus-visible,input:focus-visible,select:focus-visible / outline-offset=2px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / height=34px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / width=34px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / border-radius=50%` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / background=radial-gradient(circle at 30% 20%,#fff,var(--accent) 45%,#534070 95%)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / flex-shrink=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.mini-dot / box-shadow=0 3px 12px #0005` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-body` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-body / background=transparent` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-body / height=100vh` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-body / padding=7px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / background=var(--surface)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / border=1px solid var(--edge)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / border-radius=22px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / box-shadow=0 12px 30px #0006` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / flex-direction=column` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / height=100%` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card / overflow=hidden` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / height=60px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / gap=10px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / align-items=center` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / padding=11px 15px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header / border-bottom=1px solid #ffffff0f` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header div` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header div / flex=1` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header small` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header small / display=block` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header small / color=var(--muted)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header small / font-size=11px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header small / margin-top=3px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header button` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header button / font-size=20px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header button / padding=2px 8px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card header button / border=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / padding=14px 18px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / font-size=14px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / line-height=1.55` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / white-space=pre-wrap` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / overflow-wrap=anywhere` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / overflow=auto` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / flex=1` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card article / min-height=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer / gap=6px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer / padding=12px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer / border-top=1px solid #ffffff0f` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer button` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer button / font-size=12px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer button / flex=1` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer button / white-space=nowrap` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.bubble-card footer button / padding=9px 5px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body / height=100vh` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body / overflow=auto` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body main` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body main / max-width=680px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body main / margin=auto` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-body main / padding=20px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header / align-items=center` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header / gap=16px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header / margin-bottom=20px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header .mini-dot` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header .mini-dot / width=50px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header .mini-dot / height=50px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header h1` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header h1 / font-size=24px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header h1 / margin=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header p` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header p / margin=4px 0 0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header p / color=var(--muted)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.settings-header p / font-size=12px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset / border=1px solid #ffffff14` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset / border-radius=15px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset / margin=0 0 14px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset / padding=9px 14px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `fieldset / background=#ffffff03` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `legend` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `legend / font-weight=700` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `legend / color=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `legend / padding=0 8px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / align-items=center` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / justify-content=space-between` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / gap=8px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / padding=9px 0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label / border-bottom=1px solid #ffffff0a` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label:last-of-type` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `label:last-of-type / border=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / appearance=none` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / width=36px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / height=19px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / border-radius=30px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / background=#4b425c` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / border=1px solid #6c5e87` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / position=relative` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / cursor=pointer` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox] / flex-shrink=0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / content=""` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / position=absolute` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / top=2px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / left=2px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / width=13px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / height=13px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / background=#ddd5ec` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / border-radius=50%` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:before / transition=transform .15s` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked / background=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked / border-color=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked:before` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked:before / transform=translateX(17px)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=checkbox]:checked:before / background=#211c30` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input,select` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input,select / font=inherit` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input,select / color=var(--text)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input,select / accent-color=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select / border=1px solid var(--edge)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select / background=#262036` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select / border-radius=8px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select / padding=6px 9px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=text],input[type=number],select / width=130px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=number]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=number] / width=75px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=range]` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=range] / width=110px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `input[type=range] / vertical-align=middle` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output / font-size=12px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output / color=var(--accent)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output / display=inline-block` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output / width=45px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `output / text-align=right` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.hint` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.hint / font-size=11px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.hint / color=var(--muted)` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.hint / line-height=1.4` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.hint / margin=8px 0` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.actions` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.actions / display=flex` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.actions / justify-content=flex-end` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.actions / gap=10px` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L1) `.actions / margin-top=18px` → main.blood draw / native/model reduce
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel label.wide` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel label.wide / display=block` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel select` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel select / width=100%` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel select / margin-top=8px` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / display=block` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / width=100%` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / max-height=300px` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / object-fit=contain` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / background=#0d0b14` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / border-radius=9px` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #image / border=1px solid var(--edge)` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #status` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel #status / min-height=16px` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel [hidden]` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel [hidden] / display=none` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel button` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L2) `.capture-panel button / margin-right=5px` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / width=100%` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / margin=8px 0` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / padding=12px` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / border=1px solid var(--edge)` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / background=#262036` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / color=var(--text)` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / border-radius=11px` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / resize=vertical` → main.blood shell / windows.cpp petProc
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / font=inherit` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `textarea / line-height=1.55` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `.bubble-card footer` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `.bubble-card footer / flex-wrap=wrap` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `.bubble-card footer button` → main.blood draw / native/model reduce
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/panels.css#L3) `.bubble-card footer button / flex=1 1 43%` → main.blood draw / native/model reduce
+
+## app/policy.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L2) `const DOT_HOME = 'https://chatgpt.com/dots';` → main.blood on / voice.blood service
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L3) `const signInHosts = new Set(['chatgpt.com','auth.openai.com','auth0.openai.com','accounts.googl` → main.blood on / voice.blood service
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L4) `function asHttps(value) {` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L4) `function asHttps` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L5) `try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password &&` → manual mapping required
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L6) `catch { return null; }` → manual mapping required
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L7) `}` → manual mapping required
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L8) `function isChat(value) { const u=asHttps(value); return !!u && u.hostname === 'chatgpt.com'; }` → main.blood on / voice.blood service
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L8) `function isChat` → main.blood on / voice.blood service
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L9) `function isDot(value) { const u=asHttps(value); return !!u && u.hostname === 'chatgpt.com' && (` → main.blood on / voice.blood service
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L9) `function isDot` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L10) `function isAllowed(value) { const u=asHttps(value); return !!u && signInHosts.has(u.hostname);` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L10) `function isAllowed` → manual mapping required
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L11) `function savedDot(value) { if (!isDot(value)) return DOT_HOME; const u = new URL(value); u.hash` → manual mapping required
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L11) `function savedDot` → manual mapping required
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L12) `function mayAskPermission(permission, requestedURL, mediaTypes=[]) {` → manual mapping required
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L12) `function mayAskPermission` → manual mapping required
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L13) `if (!isChat(requestedURL)) return false;` → main.blood on / voice.blood service
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L14) `if (permission === 'media') return mediaTypes.length > 0 && mediaTypes.every(x => x==='audio');` → manual mapping required
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L15) `return permission === 'notifications';` → manual mapping required
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L16) `}` → manual mapping required
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/policy.cjs#L17) `module.exports={DOT_HOME,asHttps,isChat,isDot,isAllowed,savedDot,mayAskPermission};` → main.blood on / voice.blood service
+
+## app/preferences.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L1) `'use strict';` → main.blood Settings / platform.blood
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L2) `const {savedDot,DOT_HOME}=require('./policy.cjs');` → main.blood Settings / platform.blood
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L3) `const shortcuts=require('./shortcuts.cjs');` → windows.cpp keys / trayProc
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L4) `const defaults=Object.freeze({...shortcuts.defaults,url:DOT_HOME,x:null,y:null,name:'Dotty',lan` → windows.cpp keys / trayProc
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L5) `function n(value,lo,hi,fallback){return Number.isFinite(value)?Math.min(hi,Math.max(lo,Math.rou` → main.blood Settings / platform.blood
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L5) `function n` → main.blood Settings / platform.blood
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L6) `function choice(value,choices,fallback){return choices.includes(value)?value:fallback;}` → main.blood Settings / platform.blood
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L6) `function choice` → main.blood Settings / platform.blood
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L7) `function clean(raw={}){const s={...defaults};s.url=savedDot(raw.url);s.language=choice(raw.lang` → main.blood Settings / platform.blood
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L7) `function clean` → main.blood Settings / platform.blood
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preferences.cjs#L8) `module.exports={defaults,clean};` → main.blood Settings / platform.blood
+
+## app/preload.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L1) `'use strict';` → manual mapping required
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L2) `const {contextBridge, ipcRenderer}=require('electron');` → manual mapping required
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L3) `contextBridge.exposeInMainWorld('dotty',Object.freeze({` → manual mapping required
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L4) `state:()=>ipcRenderer.invoke('dotty:state'),dictate:()=>ipcRenderer.invoke('dotty:dictate'),onS` → voice.blood service / windows.cpp
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L4) `ipcRenderer.on('dotty:state` → manual mapping required
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L5) `panel:name=>ipcRenderer.send('dotty:panel',name),panelActivity:()=>ipcRenderer.send('dotty:pane` → main.blood draw / native/model reduce
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L6) `save:v=>ipcRenderer.invoke('dotty:save',v),brainState:()=>ipcRenderer.invoke('dotty:brain-state` → TODO A — missing parity
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L7) `voice:()=>ipcRenderer.send('dotty:voice'),voiceSettings:()=>ipcRenderer.send('dotty:voice-setti` → voice.blood service / windows.cpp
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L8) `vision:()=>ipcRenderer.send('dotty:vision'),dismiss:()=>ipcRenderer.send('dotty:dismiss'),close` → TODO A — missing parity
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L9) `sources:()=>ipcRenderer.invoke('dotty:sources'),selectSource:id=>ipcRenderer.invoke('dotty:sele` → manual mapping required
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L10) `menu:()=>ipcRenderer.send('dotty:menu'),copyReply:()=>ipcRenderer.send('dotty:copy-reply'),prev` → main.blood draw / native/model reduce
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/preload.cjs#L11) `}));` → manual mapping required
+
+## app/presets.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L1) `'use strict';` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L2) `const presets=Object.freeze({` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L3) `hal:{name:'HAL – ruhig & direkt',text:'Sei mein ruhiger, kompetenter persönlicher Assistent. An` → TODO A — missing parity
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L4) `coding:{name:'Programmierpartner',text:'Arbeite als sorgfältiger Programmierpartner. Prüfe zuer` → TODO A — missing parity
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L5) `research:{name:'Recherche & Faktencheck',text:'Recherchiere gründlich und bevorzuge Primärquell` → TODO A — missing parity
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L6) `creative:{name:'Kreativer Partner für Film & Design',text:'Entwickle originelle, filmische Idee` → TODO A — missing parity
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L7) `teacher:{name:'Lehrassistent',text:'Erkläre anschaulich, strukturiere Lernziele, Aufgaben und B` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L8) `concise:{name:'Kurz & direkt',text:'Beginne mit der Antwort. Halte Nachrichten möglichst kurz,` → TODO A — missing parity
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L9) `explorer:{name:'Brainstorming',text:'Denke kreativ und unabhängig. Gib mehrere unterschiedliche` → TODO A — missing parity
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L10) `});` → TODO A — missing parity
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L11) `function instruction(value){return typeof value==='string'?value.trim().slice(0,8000):'';}` → TODO A — missing parity
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L11) `function instruction` → TODO A — missing parity
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L12) `const englishPresets=Object.freeze({` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L13) `hal:{name:'HAL – calm & direct',text:'Be my calm, competent personal assistant. Answer clearly,` → TODO A — missing parity
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L14) `coding:{name:'Coding partner',text:'Work as a careful coding partner. Inspect the existing code` → TODO A — missing parity
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L15) `research:{name:'Research & fact-checking',text:'Research thoroughly using primary sources. Veri` → TODO A — missing parity
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L16) `creative:{name:'Film & design partner',text:'Develop original cinematic ideas with a strong vis` → TODO A — missing parity
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L17) `teacher:{name:'Teaching assistant',text:'Explain clearly with appropriate learning goals, pract` → TODO A — missing parity
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L18) `concise:{name:'Short & direct',text:'Lead with the answer. Keep messages brief, provide new rel` → TODO A — missing parity
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L19) `explorer:{name:'Brainstorming',text:'Think creatively and independently. Offer distinct approac` → TODO A — missing parity
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L20) `});` → TODO A — missing parity
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/presets.cjs#L21) `module.exports={presets,englishPresets,instruction};` → TODO A — missing parity
+
+## app/settings.html
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `html` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `head` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `meta` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `meta name=viewport` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `meta` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `title` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `link href=panels.css` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `body class=settings-body` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `main` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `header class=settings-header` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `span class=mini-dot` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `div` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `h1` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `form id=prefs` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `fieldset` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `legend` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=name type=text` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `select name=theme` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `span` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=size type=range` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `output id=sizeValue` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=animations type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=greeting type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=avatarTop type=checkbox` → art.blood sprite / windows.cpp clipPet
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `fieldset` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `legend` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=showWrite type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=showVoice type=checkbox` → voice.blood service / windows.cpp
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=showBrain type=checkbox` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=readAloudButton type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `button type=button class=subtle id=voiceSettings` → voice.blood service / windows.cpp
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `select name=chatSize` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=chatTop type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=alwaysExternal type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `fieldset` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `legend` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=replyBubbles type=checkbox` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=showWhileOpen type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=showText type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=badge type=checkbox` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=sound type=checkbox` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=timeout type=number` → main.blood draw / native/model reduce
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=pollSeconds type=number` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `fieldset` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `legend` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=enableVision type=checkbox` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `select name=captureMax` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `option` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=attachScreenshot type=checkbox` → bridge.cjs attach / windows.cpp dot_request
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `fieldset` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `legend` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `label` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `input name=startup type=checkbox id=startup` → TODO A — missing parity
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `div class=actions` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `button type=button id=preview class=subtle` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `button type=submit` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `p id=status class=hint` → main.blood Settings / platform.blood
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.html#L1) `script` → main.blood Settings / platform.blood
+
+## app/settings.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.js#L1) `'use strict';` → main.blood Settings / platform.blood
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.js#L2) `const form=document.getElementById('prefs'),status=document.getElementById('status');function p` → main.blood Settings / platform.blood
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.js#L2) `function populate` → main.blood Settings / platform.blood
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.js#L3) `window.dotty.state().then(populate);form.elements.size.oninput=()=>document.getElementById('siz` → main.blood Settings / platform.blood
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/settings.js#L5) `document.getElementById('voiceSettings').onclick=()=>window.dotty.voiceSettings();` → voice.blood service / windows.cpp
+
+## app/shortcuts.cjs
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L1) `'use strict';` → windows.cpp keys / trayProc
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L2) `// Require multi-modifier shortcuts; never capture typing keys by themselves.` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L3) `const defaults={shortcutChat:'Control+Alt+Shift+D',shortcutVoice:'Control+Alt+Shift+V'};` → voice.blood service / windows.cpp
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L4) `function normalize(value){` → windows.cpp keys / trayProc
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L4) `function normalize` → windows.cpp keys / trayProc
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L5) `if(typeof value!=='string')return null;` → windows.cpp keys / trayProc
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L6) `if(!value.trim())return '';` → windows.cpp keys / trayProc
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L7) `const parts=value.trim().split('+').map(s=>s.trim().toLowerCase()),key=parts.pop();` → windows.cpp keys / trayProc
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L8) `const aliases={ctrl:'Control',control:'Control',strg:'Control',alt:'Alt',shift:'Shift',umschalt` → windows.cpp keys / trayProc
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L9) `const modifiers=parts.map(x=>aliases[x]);if(modifiers.some(x=>!x)||new Set(modifiers).size!==mo` → windows.cpp keys / trayProc
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L10) `if(!modifiers.includes('Control')&&!modifiers.includes('Super'))return null;` → windows.cpp keys / trayProc
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L11) `return ['Control','Alt','Shift','Super'].filter(x=>modifiers.includes(x)).concat(key.toUpperCas` → windows.cpp keys / trayProc
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L12) `}` → windows.cpp keys / trayProc
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L13) `function register(api,prefs,actions){` → windows.cpp keys / trayProc
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L13) `function register` → windows.cpp keys / trayProc
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L14) `api.unregisterAll();const status={};const seen=new Set();` → windows.cpp keys / trayProc
+- [ ] [L15](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L15) `for(const key of Object.keys(defaults)){` → windows.cpp keys / trayProc
+- [ ] [L16](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L16) `const shortcut=prefs[key];if(!shortcut){status[key]='disabled';continue;}` → windows.cpp keys / trayProc
+- [ ] [L17](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L17) `if(seen.has(shortcut)){status[key]='conflict';continue;}` → windows.cpp keys / trayProc
+- [ ] [L18](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L18) `seen.add(shortcut);try{status[key]=api.register(shortcut,actions[key])?'registered':'conflict';` → windows.cpp keys / trayProc
+- [ ] [L19](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L19) `}` → windows.cpp keys / trayProc
+- [ ] [L20](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L20) `return status;` → windows.cpp keys / trayProc
+- [ ] [L21](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L21) `}` → windows.cpp keys / trayProc
+- [ ] [L22](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/shortcuts.cjs#L22) `module.exports={defaults,normalize,register};` → windows.cpp keys / trayProc
+
+## app/sound-presets.js
+
+- [ ] [L1](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L1) `'use strict';` → TODO A — missing parity
+- [ ] [L2](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L2) `// Original non-musical notification effects. No samples, services or music.` → TODO A — missing parity
+- [ ] [L3](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L3) `// Flat, soft transients, low pitch and bounded level keep them unobtrusive.` → TODO A — missing parity
+- [ ] [L4](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L4) `(function(root){` → TODO A — missing parity
+- [ ] [L5](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L5) `const presets={pop:{duration:.095,from:420,to:190},bubble:{duration:.135,from:245,to:335},tap:{` → TODO A — missing parity
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L6) `function samples(style='pop',sampleRate=24000){` → TODO A — missing parity
+- [ ] [L6](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L6) `function samples` → TODO A — missing parity
+- [ ] [L7](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L7) `const key=Object.hasOwn(presets,style)?style:'pop',p=presets[key],n=Math.round(p.duration*sampl` → TODO A — missing parity
+- [ ] [L8](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L8) `for(let i=0;i<n;i++){const t=i/sampleRate,u=t/p.duration,attack=Math.min(1,t/.008),tail=Math.po` → TODO A — missing parity
+- [ ] [L9](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L9) `let signal=Math.sin(phase);if(key==='pop')signal=.85*signal+.15*Math.sin(phase*.5);else if(key=` → TODO A — missing parity
+- [ ] [L10](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L10) `out[i]=signal*env*.24;` → TODO A — missing parity
+- [ ] [L11](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L11) `}return out;` → TODO A — missing parity
+- [ ] [L12](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L12) `}` → TODO A — missing parity
+- [ ] [L13](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L13) `const api={presets,samples};if(typeof module!=='undefined'&&module.exports)module.exports=api;e` → TODO A — missing parity
+- [ ] [L14](https://github.com/koosoli/Dotty/blob/1736dec8cfdff00d40518abcd47a6355c68c74f0/app/sound-presets.js#L14) `})(typeof window!=='undefined'?window:globalThis);` → TODO A — missing parity
