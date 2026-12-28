@@ -2,7 +2,7 @@
 // Shared by local renderer and main. A block is data only.
 const dottyProtocol=(()=>{
   function parse(raw,kind){
-    if(typeof raw!=='string'||raw.length>12000||!['patch','visual','film'].includes(kind))return null;
+    if(typeof raw!=='string'||raw.length>12000||!['patch','visual','film','slides'].includes(kind))return null;
     const lines=raw.split(/\r?\n/);
     const fences=[];
     for(let i=0;i<lines.length;i++)if(/^\s*```/.test(lines[i]))fences.push(i);
@@ -15,7 +15,7 @@ const dottyProtocol=(()=>{
       if(quoted&&c==='\\'){i++;continue;}
       if(c==='"')quoted=!quoted;
       if(quoted)continue;
-      if(c==='['||c==='{'){if(++depth>(kind==='film'?5:3))return null;}
+      if(c==='['||c==='{'){if(++depth>(kind==='film'?5:kind==='slides'?4:3))return null;}
       if(c===']'||c==='}')depth--;
     }
     try{

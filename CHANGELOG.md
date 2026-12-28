@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.9 (local testing)
+
+- Export bounded dotty-slides v1 decks as editable widescreen PPTX via Local files.
+
 ## 0.13.0-dev.8 (local testing)
 
 - Export a validated table as a local XLSX file through the existing confirmation dialog. No new runtime dependencies.

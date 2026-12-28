@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.9
+- [x] Local text-only PPTX export from validated slides with explicit confirmation. PowerPoint desktop visual review pending.
+
 ## dev.8
 - [x] Local single-sheet XLSX export from bounded table cards with confirmation and atomic publication. Multi-sheet editing remains outside this increment.
 
@@ -44,7 +47,7 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] Discover the Downloads workspace, support a user-selected directory and test atomic export in a temporary folder. Reject redirected destinations.
 - [x] Test plain-text formatting, CSV escaping, A4 PDF generation and resizing a selected PNG copy. Actual user-selected destinations and native confirmation dialogs still need manual QA.
 - [x] Add parser-only TypeScript, module and JSON checks, plus a five-change undo stack and conflict checks.
-- [ ] Advanced spreadsheets and presentation formats, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
+- [ ] Advanced spreadsheet and presentation layouts, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
 
 ## 0.13.0-dev.3 scope
 

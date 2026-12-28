@@ -30,9 +30,13 @@ test('default localized and custom output paths, atomic non-overwriting copies',
  for(let i=0;i<2;i++)saved.push(await store(downloads,custom,'xlsx',bytes));
  assert.notEqual(saved.at(-1),saved.at(-2));
  assert.deepEqual(await fs.readFile(saved.at(-2)),bytes);
+ const deck=makeDeck([{title:'One',points:['A']}]);
+ for(let i=0;i<2;i++)saved.push(await store(downloads,custom,'pptx',pptx(deck)));
+ assert.notEqual(saved.at(-1),saved.at(-2));
+ assert.deepEqual(await fs.readFile(saved.at(-2)),pptx(deck));
  const junction=path.join(downloads,'redirect');
  await fs.symlink(custom,junction,'junction');
- try{await assert.rejects(store(downloads,junction,'xlsx',bytes));}
+ try{await assert.rejects(store(downloads,junction,'pptx',pptx(deck)));await assert.rejects(store(downloads,junction,'xlsx',bytes));}
  finally{await fs.unlink(junction);}
 });
 test('reject invalid and oversized PNG before decoding',()=>{
@@ -54,4 +58,16 @@ test('bounded XLSX contains only fixed relationships and literal strings',()=>{
    assert.throws(()=>xlsx(table.replace(JSON.stringify(data),JSON.stringify({...data,rows}))));
  }
  assert.throws(()=>xlsx(table.repeat(200)));
+});
+
+const {pptx}=require('../pptx.cjs');
+const makeDeck=slides=>'```dotty-slides\n'+JSON.stringify({v:1,slides})+'\n```';
+test('PPTX bounds, escaped text and no external relationships',()=>{
+ const slide={title:'A & B',points:['Result']};
+ const bytes=pptx(makeDeck(Array(8).fill({...slide,points:Array(4).fill('&'.repeat(68))})));
+ assert.ok(bytes.length<=65536&&bytes.includes('A &amp; B'));
+ for(const key of ['TargetMode','vbaProject','oleObject','<a:hlinkClick'])assert.ok(!bytes.includes(key));
+ for(const slides of [[],Array(9).fill(slide),[{...slide,path:'../a'}],[{...slide,points:Array(5).fill('x')}],
+   ...['https://example.org','file:///test','<script>','x'.repeat(43),'\u0000'].map(title=>[{...slide,title}])])
+   assert.throws(()=>pptx(makeDeck(slides)));
 });

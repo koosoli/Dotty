@@ -16,7 +16,7 @@ async function directory(dir,create=false){
   if(!(await fs.lstat(dir)).isDirectory()||await fs.realpath(dir)!==dir)throw Error('redirect');
 }
 async function store(downloads,custom,ext,bytes){
-  if(!['pdf','txt','csv','xlsx','png'].includes(ext)||!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024*1024)throw Error('output');
+  if(!['pdf','txt','csv','xlsx','pptx','png'].includes(ext)||!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024*1024)throw Error('output');
   const dir=destination(downloads,custom);
   if(!custom)await directory(downloads);
   await directory(path.dirname(dir),!custom);

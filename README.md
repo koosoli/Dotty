@@ -1,6 +1,16 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Local presentation export in dev.9
+
+Ask your Dot for one fenced dotty-slides block like this, then choose **Local files → Slides as PPTX** and confirm the destination.
+
+```dotty-slides
+{"v":1,"slides":[{"title":"Pilot results","points":["18 people completed the pilot","Two questions need revision"]},{"title":"Next week","points":["Review the revised questions"]}]}
+```
+
+The local exporter creates editable text on fixed 16:9 slides. Use 1–8 slides, each with a title up to 42 characters and 1–4 points up to 68 characters each. Use plain text only. No links, files, macros or custom geometry. JSON is limited to 6,000 characters and the package to 64 KiB.
+
 ### Local XLSX export in dev.8
 
 For a validated dotty-visual v1 table reply, choose **Local files → Table as XLSX** and confirm the folder. The single sheet contains headers and up to 20 data rows by 5 columns (105 cells total). Data strings are limited to 100 characters, JSON to 6,000 characters and workbook size to 64 KiB. Numeric values remain numbers. All strings stay literal, including formula-like text. No macros, formulas or external relationships are generated.

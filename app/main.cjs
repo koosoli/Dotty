@@ -385,6 +385,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
          bytes=outputs.pngCopy(nativeImage,data);
        }finally{await handle.close();}
      }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
+     else if(kind==='pptx')bytes=require('./pptx.cjs').pptx(raw);
      else if(kind==='xlsx')bytes=outputs.xlsx(raw);
      else if(kind==='csv')bytes=outputs.csv(raw);
      else bytes=Buffer.from(outputs.documentText(raw));
@@ -445,6 +446,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      {type:'separator'},
      entry('pdf','Reply as PDF','Antwort als PDF',available),
      entry('txt','Reply as text','Antwort als Text',available),
+     entry('pptx','Slides as PPTX','Folien als PPTX',available&&!!require('./pptx.cjs').slides(replyText)),
      entry('xlsx','Table as XLSX','Tabelle als XLSX',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
      entry('csv','Table as CSV','Tabelle als CSV',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
      {label:tr('Preview reply image','Antwortbild anzeigen'),enabled:available&&!!lastSeen&&activeBubbleId===lastSeen&&['reply','peek'].includes(panel),click:viewReplyImage},
@@ -578,6 +580,28 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
          await entry.click();
          if(!saved.endsWith('.xlsx')||!fs.existsSync(saved))throw Error('XLSX save');
          console.log('DOTTY_SMOKE XLSX '+saved);
+       }finally{
+         replyText=original.replyText;prefs.outputRoot=original.root;
+         dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
+       }
+     }
+     if(process.argv.includes('--check-pptx')){
+       const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottySlides-'));
+       const original={replyText,root:prefs.outputRoot,show:dialog.showMessageBox,reveal:shell.showItemInFolder};
+       let saved='',response=1;
+       try{
+         prefs.outputRoot=root;
+         replyText=['```dotty-slides',JSON.stringify({v:1,slides:[{title:'Research & design',points:['First result','Second result']},{title:'Next',points:['Review']}]}),'```'].join('\n');
+         const entry=outputMenu().submenu.find(x=>x.label?.includes('PPTX'));
+         if(!entry?.enabled)throw Error('PPTX menu');
+         dialog.showMessageBox=async()=>({response});
+         shell.showItemInFolder=file=>{saved=file;};
+         await entry.click();
+         if(saved||fs.readdirSync(root).length)throw Error('PPTX cancel');
+         response=0;
+         await entry.click();
+         if(!saved.endsWith('.pptx')||!fs.existsSync(saved))throw Error('PPTX save');
+         console.log('DOTTY_SMOKE PPTX '+saved);
        }finally{
          replyText=original.replyText;prefs.outputRoot=original.root;
          dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
