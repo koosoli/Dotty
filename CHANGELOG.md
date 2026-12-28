@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0-rc.1 - 2026-12-28
+
+- Keep the original Electron desktop, pixel art, themes and personal Dot profile.
+- Add local Windows voice selection, one-shot playback, stop, voice samples and synchronized auto-read controls. Automatic reading remains opt-in.
+- Auto uses Windows by default on public installations. Optional German Nano support requires a separately verified pack. The release contains no model or voice pack.
+- Add optional remembered microphone consent scoped to the selected Dot and explicit call initiation. Clear it in Settings to revoke future access.
+- Mirror recognized language buttons in mini chat and replies. Revalidate the original controls before a single selection.
+- Candidate limitations include unverified live calling, actual language cards and live send/receive. Keep 0.12.2 for rollback and test with the portable package before updating.
+
 ## 0.12.2 - 2026-12-28
 
 - Click outside an explicitly opened reply to collapse it without taking focus back.

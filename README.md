@@ -8,7 +8,7 @@
 <p align="center"><b>A tiny pixel-art desktop companion for your own ChatGPT Dot.</b></p>
 
 <p align="center">
-  <a href="https://github.com/koosoli/Dotty"><img alt="Version" src="https://img.shields.io/badge/version-0.12.2-9c79d0"></a>
+  <a href="https://github.com/koosoli/Dotty"><img alt="Version" src="https://img.shields.io/badge/version-0.13.0--rc.1-9c79d0"></a>
   <a href="LICENSE"><img alt="License: MITNC-1.0" src="https://img.shields.io/badge/license-MITNC--1.0-red"></a>
   <img alt="Windows" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4">
   <a href="https://github.com/sponsors/koosoli"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>

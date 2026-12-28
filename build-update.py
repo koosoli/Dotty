@@ -13,7 +13,7 @@ with ZipFile(update,'w',ZIP_DEFLATED) as z:
  for f in (root/'licenses').glob('*'): z.write(f,'licenses/'+f.name)
 source=out/f'Dotty-{ver}-source.zip'
 with ZipFile(source,'w',ZIP_DEFLATED) as z:
- for p in [root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-update.py',root/'build-windows.py',*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*')),*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*'))]:
+ for p in [root/'TODO.md',root/'speech/player.cpp',root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-update.py',root/'build-windows.py',*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*')),*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*'))]:
   if p.is_file() and 'node_modules' not in p.parts:z.write(p,'dotty/'+str(p.relative_to(root)))
 for p in [update,source]:
  with ZipFile(p) as z:assert z.testzip() is None
