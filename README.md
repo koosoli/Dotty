@@ -1,4 +1,4 @@
-> **Development branch** | [Stable roadmap](TODO.md) builds on the original Electron 0.12.2 desktop UI. The experimental [Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is preserved separately. Use the published release for daily use.
+> **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 <p align="center">
   <img src="app/icon.png" width="100" alt="Dotty icon">
@@ -34,6 +34,9 @@ Dotty is an independent, experimental Windows app, not an OpenAI product. It req
 - Drag, resize and pin the mascot. The avatar keeps its selected size while panels open.
 - Minimal chat composer, actual reply bubbles matched to message length, recent conversation history (also from a reply), direct access to unread answers, optional fade times and discreet configurable reply sounds. Idle controls reveal on hover or keyboard focus by default.
 - Official Dot voice calls with a tiny handset indicator; OpenAI voice settings if exposed by the original chat.
+- Optional local Windows read-aloud with voice selection, language-aware fallback, one-shot playback, voice samples, stop and a persistent auto-read toggle. An optional German neural voice pack is experimental and not distributed with the release.
+- Optional remembered microphone consent, restricted to the selected personal Dot and revocable in Settings.
+- Recognised language-choice buttons displayed directly in mini-chat and reply bubbles, with guarded activation of the original Dot controls (live choice-card compatibility still being tested).
 - Windows voice typing for drafts, selectable file attachments, and an explicitly chosen still image preview before sharing.
 - Editable instructions and personality presets; a local project folder picker and coding-task handoff to your existing Dot.
 - Customizable keyboard shortcuts, Windows startup option, and optional Eco mode.
@@ -50,7 +53,7 @@ These are real screenshots from a development build using the German interface; 
 
 ## Get started on Windows
 
-1. Download the portable Windows x64 ZIP from [GitHub Releases](https://github.com/koosoli/Dotty/releases), or build it below.
+1. Download the current [0.13.0-rc.1 portable Windows x64 ZIP](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1), or build it below. Keep the previous [0.12.2 release](https://github.com/koosoli/Dotty/releases/tag/v0.12.2) for rollback.
 2. Extract the whole ZIP to a normal folder. Run **Dotty.exe** from that folder; do not run inside the ZIP.
 3. Right-click Dotty and select the option to choose your personal Dot. Sign in normally on ChatGPT and select the Dot you already use.
 4. Close the full chat to leave the mascot active. Open the mini chat by clicking Dotty or pressing **Ctrl + Alt + Shift + D**. **Ctrl + Alt + Shift + V** starts or ends a Dot call. Both shortcuts are configurable.
@@ -90,7 +93,7 @@ The local UI can also be run from an installed Electron 45.8.2 runtime by launch
 - Dotty uses the official rendered ChatGPT web interface rather than a private Dot API. It does not collect or extract login credentials, cookies, or API tokens; the official page owns its normal browser-profile storage.
 - Reply detection, recent loaded history and guarded sending are scoped to the confirmed personal Dot. History is kept in memory while its panel is open; no additional history archive is created. Attachment sending requires explicit file selection and Send, and is experimental.
 - Dotty never starts screen capture automatically. Only a selected still image can be previewed and explicitly shared. Dictation invokes Windows voice typing, which may process speech online through Microsoft.
-- Real mini chat sends and Dot calls have worked in Windows testing. The UI bridge depends on the website's actual layout; changes to ChatGPT may break it. Original **Read Aloud** is attempted only when the actual official control is exposed; that action was not available in the tested personal Dot web UI. The app does not promise a different voice or charge for a separate service.
+- In 0.13.0-rc.1, a real mini-chat message reached the selected personal Dot, the correct reply appeared, and conversation history survived a restart. Live calling and real choice-card compatibility still require verification on this candidate. The UI bridge depends on the website's actual layout; changes to ChatGPT may break it. The optional official **Read Aloud** action requires a visible official control; local Windows speech is available independently.
 - Coding tasks are handed off to the existing Dot, not a local replacement for Codex. Work/Codex tasks still use the applicable ChatGPT allowances. More information: [Getting started with your Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot).
 - Eco mode may suspend the hidden web page during safe idle; replies cannot be detected while it is suspended. Electron's runtime memory footprint is not zero.
 - Windows x64 is the supported experimental platform. Other operating systems, live file uploading, all speech modes and full UI behavior across accounts still need more testing.
@@ -105,7 +108,7 @@ If you find Dotty useful, consider supporting development through [GitHub Sponso
 
 Original project code and documentation are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), SPDX `LicenseRef-MITNC-1.0`. It grants MIT-style permissions except to the defined excluded parties (Anthropic and covered related entities). It is **not** an OSI-approved open-source license. See [the upstream frozen license text](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE) and [NOTICE](NOTICE) for third-party components, character references and separate font licensing.
 
-### Local speech on the stable roadmap branch
+### Local speech in 0.13.0-rc.1
 
 Settings offers Auto, Windows desktop speech and the official Read Aloud action. A selects automatic reading of future replies. The square stops local speech. Automatic playback is off by default. Existing automatic readers retain the official provider. The local helper uses Windows PowerShell and System.Speech on demand. It receives plain text through stdin, never as a command, and exits after playback. Only voices exposed to that process are listed. Auto prefers the selected language, then English. Voice labels are hints, not quality measurements. No neural model is bundled.
 
@@ -117,7 +120,7 @@ Starting a Dotty call opens a 30-second permission request window for audio on t
 
 Auto uses a verified local Kitten TTS 2 Nano German pack with Apptor G2P for supported German text of up to 350 UTF-16 units. Other languages, missing packs and unsupported inputs use Windows speech. Explicit Windows and official selections take precedence. Use the sample button in Settings to test local output. New automatic reading remains opt-in.
 
-The development machine has a private pack under %LOCALAPPDATA%/Dotty/voices/nano-de-v1. No weights or binaries are published. The exact six file hashes are pinned in app/neural.cjs. The worker in speech/player.cpp is built with clang-cl /O1 /MD /EHsc /std:c++20 and requires the matching DottyNano renderer. The [experimental renderer sources](https://github.com/koosoli/Dotty/tree/53ef826/lightweight) document the model inputs. A reproducible public pack and licensing review remain pending. The worker handles one utterance and exits. It uses no network or resident service.
+A separately validated local pack may be placed under %LOCALAPPDATA%/Dotty/voices/nano-de-v1. No weights or binaries are published. The exact six file hashes are pinned in app/neural.cjs. The worker in speech/player.cpp is built with clang-cl /O1 /MD /EHsc /std:c++20 and requires the matching DottyNano renderer. The [experimental renderer sources](https://github.com/koosoli/Dotty/tree/53ef826/lightweight) document the model inputs. A reproducible public pack and licensing review remain pending. The worker handles one utterance and exits. It uses no network or resident service.
 
 ### Language choices in mini chat
 
