@@ -71,6 +71,25 @@ for(const kind of ['peek','reply']){
  $(kind+'-auto').onclick=()=>api.toggleAuto();
  $(kind+'-stop').onclick=()=>api.stopSpeech();
 }
+function renderLanguages(kind,card){
+ const bar=$(kind+'-languages');
+ const key=JSON.stringify(card);
+ if(bar.dataset.key===key)return;
+ bar.dataset.key=key;
+ bar.replaceChildren();bar.hidden=!card;
+ if(!card)return;
+ for(const label of card.labels){
+   const button=document.createElement('button');
+   button.type='button';button.textContent=label;button.disabled=!!card.selected;
+   button.setAttribute('aria-pressed',String(card.selected===label));
+   button.onclick=async()=>{
+     for(const b of bar.children)b.disabled=true;
+     const ok=await api.language(card.id,label).catch(()=>false);
+     if(!ok&&bar.dataset.key===key)bar.textContent=lang==='de'?'Bitte Original-Chat nutzen.':'Use the original chat.';
+   };
+   bar.append(button);
+ }
+}
 function updateUI(data){
  if(!data)return;
  replyAudio(data);
@@ -94,6 +113,7 @@ function updateUI(data){
  if(panel!=='brain')brainLoaded=false;
  $('connected-light').className='status-dot'+(data.busy?' busy':data.connected?' online':'');
  $('connection-text').textContent=data.busy?t('busy'):data.connected?t('connected'):data.state===1?t('connecting'):t('notConnected');
+ for(const kind of ['chat','reply'])renderLanguages(kind,data.languageCard);
  const reply=(typeof data.reply==='string'?data.reply:'').trim();
  if($('peek-text').textContent!==reply){$('peek-text').textContent=reply;$('peek-text').scrollTop=0;}
  $('reply-wrap').hidden=false;$('latest-reply').hidden=!reply;

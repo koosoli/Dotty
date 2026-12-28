@@ -331,3 +331,7 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 @media(prefers-reduced-motion:reduce){body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip){transition:none!important}}
 
 #reply-auto[aria-pressed=true],#peek-auto[aria-pressed=true]{background:var(--accent);color:var(--panel)}
+
+.language-options:not([hidden]){display:flex;gap:4px;overflow:auto;flex:none;max-width:100%}
+.language-options button{flex:none;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--edge);padding:3px 6px}
+.language-options button[aria-pressed=true]{background:var(--accent);color:var(--panel)}

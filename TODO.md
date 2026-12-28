@@ -9,6 +9,8 @@ This branch extends Electron 0.12.2 (1736dec). Preserve the released shell, spri
 - [ ] Local speech and explicit voice selection, original voice support, stop and opt-in automatic reading.
 - [x] Unit-tested permission scope, rejection of OS denial, saved consent and revoke. 70 tests passed. Live microphone, call and OS dialogs untested.
 - [ ] Verify profile continuity, scoped microphone consent and safe resource savings.
+- [x] Reopened the existing Electron chat partition twice on the saved personal route. The original composer and a prior assistant reply were present both times without sign-in. No message sent.
+- [x] Language picker fixtures and isolated Electron panel checks passed. The official page had no current language card. Live selection, historical cards, general choices and an end-to-end reply remain open.
 - [ ] Official choices and authorized inline images. Continue B through E in order with F for each release.
 - [ ] Verify on Windows with rollback before updating any installation.
 

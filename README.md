@@ -118,3 +118,9 @@ Starting a Dotty call opens a 30-second permission request window for audio on t
 Auto uses a verified local Kitten TTS 2 Nano German pack with Apptor G2P for supported German text of up to 350 UTF-16 units. Other languages, missing packs and unsupported inputs use Windows speech. Explicit Windows and official selections take precedence. Use the sample button in Settings to test local output. New automatic reading remains opt-in.
 
 The development machine has a private pack under %LOCALAPPDATA%/Dotty/voices/nano-de-v1. No weights or binaries are published. The exact six file hashes are pinned in app/neural.cjs. The worker in speech/player.cpp is built with clang-cl /O1 /MD /EHsc /std:c++20 and requires the matching DottyNano renderer. The [experimental renderer sources](https://github.com/koosoli/Dotty/tree/53ef826/lightweight) document the model inputs. A reproducible public pack and licensing review remain pending. The worker handles one utterance and exits. It uses no network or resident service.
+
+### Language choices in mini chat
+
+The development bridge recognizes one visible, explicitly language-labelled group on the latest personal Dot assistant row. Its ordinary buttons must carry supported language names. Tab to a choice and press Enter or Space. Dotty checks the route, message ID, selection and complete option list again before activating one original button. It never converts choices into typed messages. Ambiguous groups, forms and approvals are excluded. For unsupported cards or uncertain results use the original chat. Real-world markup may differ from the test fixtures.
+
+Run node --test app/tests/*.test.cjs from the repository root. For the panel smoke test, launch the pinned Electron runtime with the app directory, --smoke, --check-panels and --user-data-dir pointing at a fresh empty test directory. The fixture checks the original settings form, keyboard controls, draft preservation and button placement without sending.

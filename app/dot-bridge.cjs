@@ -153,6 +153,42 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     }
     return ends===1&&starts===0?true:starts===1&&ends===0?false:null;
   }
+  // Only an explicitly language-labelled group on the newest assistant row.
+  // Never fall back to guessing by nearby button captions or submitting text.
+  function languagePicker(){
+    const row=[...root.querySelectorAll('article.message-row[data-message-id]')].at(-1);
+    if(!row||row.classList.contains('self')||row.closest(excluded)||!isVisible(row)||!row.querySelectorAll)return null;
+    const id=row.getAttribute('data-message-id');
+    const groups=[...row.querySelectorAll('[role=radiogroup],[role=group]')]
+      .filter(g=>isVisible(g)&&/^(language|sprache|choose language|sprache ausw\u00e4hlen)$/i.test(g.getAttribute('aria-label')||''));
+    if(!id||groups.length!==1)return null;
+    const group=groups[0];
+    if(group.closest(excluded+',form,a,[role=alertdialog]'))return null;
+    const nodes=[...group.querySelectorAll('button,[role=radio],input,a,[role=button]')];
+    if(nodes.length<2||nodes.length>8)return null;
+    const labels=[];
+    let selected=null;
+    for(const n of nodes){
+      const label=normal(n.innerText);
+      if(n.tagName!=='BUTTON'||!isVisible(n)||!isEnabled(n)||n.form||n.hasAttribute('formaction')||
+        n.closest(excluded+',a,form,[role=alertdialog]')||
+        !/^(Deutsch|English|German|Englisch|Fran\u00e7ais|French|Italiano|Espa\u00f1ol|Portugu\u00eas|Nederlands)$/i.test(label)||
+        (n.hasAttribute('aria-label')&&n.getAttribute('aria-label')!==label)||
+        labels.some(v=>v.toLowerCase()===label.toLowerCase()))return null;
+      labels.push(label);
+      if(n.getAttribute('aria-checked')==='true'||n.getAttribute('aria-pressed')==='true')selected=label;
+    }
+    return {card:{id,labels,selected},nodes};
+  }
+  if(request.kind==='language'){
+    const match=languagePicker();
+    if(!match||match.card.selected||activeStop()||callActive()===true||
+       JSON.stringify(match.card)!==JSON.stringify(request.card))return false;
+    const index=match.card.labels.indexOf(request.label);
+    if(index<0)return false;
+    match.nodes[index].click();
+    return true;
+  }
   if (statusOnly) {
     const editor = findEditor(), send = findSend(editor);
     const {assistant,user} = assistantAndUser();
@@ -160,7 +196,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
       connected:true, ready:!!editor && !!send,
       busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
       reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',
-      latestAssistant: assistant,
+      latestAssistant: assistant, languageCard:languagePicker()?.card??null,
       latestUser:user ? {id:user.id} : null,
     };
   }
@@ -367,4 +403,7 @@ function removeReplyObserverScript(nonce){
   if(!validObserverNonce(nonce))return 'false';
   return `(${observerUi.toString()})(${personalDotId.toString()},null,${JSON.stringify(nonce)},true)`;
 }
-module.exports = {personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScript,dotStatusScriptFor,replyObserverScript,removeReplyObserverScript};
+function languageScript(url,card,label){
+  return scriptFor({kind:'language',expectedId:personalDotId(url)||'!invalid-target',card,label});
+}
+module.exports = {languageScript,personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScript,dotStatusScriptFor,replyObserverScript,removeReplyObserverScript};
