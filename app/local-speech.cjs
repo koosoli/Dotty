@@ -56,6 +56,8 @@ async function speak(text,prefs,test=false){
   stop();
   const session=active=new AbortController();
   try{
+    if(!test&&await require('./neural.cjs').play(text,prefs,session.signal))return true;
+    if(session.signal.aborted)return false;
     const voice=selectVoice(await list(),prefs.language,prefs.localVoice);
     if(!voice||session.signal.aborted)return false;
     const result=await run({name:voice.name,text:text.slice(0,12000),test},session.signal);

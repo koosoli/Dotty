@@ -107,8 +107,14 @@ Original project code and documentation are source-available under the [MIT + NO
 
 ### Local speech on the stable roadmap branch
 
-Settings offers Windows desktop speech or the existing official Read Aloud action. A selects automatic reading of future replies. The square stops local speech. Automatic playback is off by default. Existing automatic readers retain the official provider. The local helper uses Windows PowerShell and System.Speech on demand. It receives plain text through stdin, never as a command, and exits after playback. Only voices exposed to that process are listed. Auto prefers the selected language, then English. Voice labels are hints, not quality measurements. No neural model is bundled.
+Settings offers Auto, Windows desktop speech and the official Read Aloud action. A selects automatic reading of future replies. The square stops local speech. Automatic playback is off by default. Existing automatic readers retain the official provider. The local helper uses Windows PowerShell and System.Speech on demand. It receives plain text through stdin, never as a command, and exits after playback. Only voices exposed to that process are listed. Auto prefers the selected language, then English. Voice labels are hints, not quality measurements. No neural model is bundled.
 
 ### Remember microphone consent
 
 Starting a Dotty call opens a 30-second permission request window for audio on the selected personal Dot at https://chatgpt.com. The first request requires approval. Remembering is optional. Clear the checkbox in Settings and save to revoke future access. End an ongoing call using the call control. Changing Dot clears approval. Camera and screen capture are excluded. OS permission remains necessary. Live calling has not been verified on this branch.
+
+### Optional German neural voice
+
+Auto uses a verified local Kitten TTS 2 Nano German pack with Apptor G2P for supported German text of up to 350 UTF-16 units. Other languages, missing packs and unsupported inputs use Windows speech. Explicit Windows and official selections take precedence. Use the sample button in Settings to test local output. New automatic reading remains opt-in.
+
+The development machine has a private pack under %LOCALAPPDATA%/Dotty/voices/nano-de-v1. No weights or binaries are published. The exact six file hashes are pinned in app/neural.cjs. The worker in speech/player.cpp is built with clang-cl /O1 /MD /EHsc /std:c++20 and requires the matching DottyNano renderer. The [experimental renderer sources](https://github.com/koosoli/Dotty/tree/53ef826/lightweight) document the model inputs. A reproducible public pack and licensing review remain pending. The worker handles one utterance and exits. It uses no network or resident service.

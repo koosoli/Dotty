@@ -100,11 +100,11 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    speech.stop();
    readAloudStatus='';
  }
- function localRead(text){
+ function localRead(text,settings=prefs){
    const epoch=++speechEpoch;localSpeaking=true;
    readAloudStatus=tr('Reading locally...','Lokale Wiedergabe...');
    publish();
-   speech.speak(text,prefs).catch(()=>false).then(ok=>{
+   speech.speak(text,settings).catch(()=>false).then(ok=>{
      if(epoch!==speechEpoch||isQuitting)return;
      localSpeaking=false;readAloudStatus=ok?'':tr('No compatible Windows voice available.','Keine passende Windows-Stimme verfuegbar.');
      publish();
@@ -114,7 +114,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  async function voiceSettings(){if(!showChat())return;let ok=false;try{if(!chat.webContents.isLoading()&&policy.isChat(chat.webContents.getURL())){ok=await chat.webContents.executeJavaScript(actionScript(['Voice','Stimme','Sprache','Voix']),true);if(!ok){const menu=await chat.webContents.executeJavaScript(actionScript(['Settings','Einstellungen','Paramètres']),true);if(menu){await new Promise(r=>setTimeout(r,500));ok=await chat.webContents.executeJavaScript(actionScript(['Voice','Stimme','Sprache','Voix']),true);}}}}catch{}if(!ok)showBubble(tr('Choose ChatGPT Settings → Voice to hear and select the original OpenAI voices.','Wähle ChatGPT Einstellungen → Stimme für die originalen OpenAI-Stimmen.'),{hint:true,force:true});}
  async function readAloud(id=activeBubbleId||lastSeen,automatic=false){if(!id||!lastReply||readInFlight||voiceActive||busy||(!automatic&&(replyDemo||replyHint)))return false;if(id!==lastSeen)return false;
  if(autoReadPending?.id===id)autoReadPending=null;
- if(prefs.speechEngine==='windows'){
+ if(prefs.speechEngine!=='official'){
    localRead(lastReply);
    return true;
  }
@@ -202,7 +202,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  app.on('web-contents-created',(_e,c)=>{if(c.getType()==='window'&&c.session===session.fromPartition('persist:dotty-chat'))guardRemote(c);});
  app.whenReady().then(()=>{readPrefs();nativeTheme.on('updated',publish);permissions();visionPermissions();createAvatar();activateShortcuts();tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'icon.png')));tray.setToolTip('Dotty');tray.on('click',()=>{if(!visible(avatar))avatar.showInactive();else toggle();});tray.on('right-click',()=>tray.popUpContextMenu(menu()));
   ipcMain.on('dotty:mark-read',e=>{if(own(e,avatar)&&['reply','peek','history'].includes(panel))clearBadge();});ipcMain.on('dotty:fit-bubble',(e,v)=>{if(own(e,avatar))fitBubble(v);});ipcMain.on('dotty:panel-activity',e=>{if(own(e,avatar))armReplyTimeout();});ipcMain.on('dotty:panel',(e,n)=>{if(own(e,avatar))setPanel(n);});ipcMain.handle('dotty:send-text',(e,v,m)=>{if(!own(e,avatar))throw Error('Not allowed');return sendText(v,m);});ipcMain.handle('dotty:choose-attachments',e=>{if(!own(e,avatar))throw Error('Not allowed');return chooseAttachments();});ipcMain.handle('dotty:remove-attachment',(e,id)=>{if(!own(e,avatar))throw Error('Not allowed');return removeAttachment(id);});ipcMain.handle('dotty:choose-folder',e=>{if(!own(e,avatar))throw Error('Not allowed');return chooseFolder();});ipcMain.on('dotty:drag',(e,d)=>{if(own(e,avatar))drag(d);});ipcMain.on('dotty:resize-panel',(e,d)=>{if(own(e,avatar))resizePanel(d);});ipcMain.on('dotty:resize-avatar',(e,d)=>{if(own(e,avatar))resizeAvatar(d);});ipcMain.handle('dotty:sleep-now',e=>{if(!own(e,avatar))throw Error('Not allowed');return sleepNow();});ipcMain.on('dotty:close',e=>{if(own(e,avatar)){isQuitting=true;app.quit();}});
-  ipcMain.handle('dotty:brain-state',e=>{if(!own(e,avatar))throw Error('Not allowed');return{presets:prefs.language==='de'?presets:englishPresets,text:prefs.brainText,theme:prefs.theme};});ipcMain.handle('dotty:save-brain',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return saveBrain(v);});ipcMain.handle('dotty:share-brain',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return handoffBrain(v);});ipcMain.on('dotty:voice-settings',e=>{if(own(e,avatar))voiceSettings();});ipcMain.handle('dotty:voices',e=>own(e,avatar)?speech.list():[]);
+  ipcMain.handle('dotty:brain-state',e=>{if(!own(e,avatar))throw Error('Not allowed');return{presets:prefs.language==='de'?presets:englishPresets,text:prefs.brainText,theme:prefs.theme};});ipcMain.handle('dotty:save-brain',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return saveBrain(v);});ipcMain.handle('dotty:share-brain',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return handoffBrain(v);});ipcMain.on('dotty:voice-settings',e=>{if(own(e,avatar))voiceSettings();});ipcMain.on('dotty:sample',(e,engine,voice)=>{
+   if(!own(e,avatar)||panel!=='settings'||voiceActive||voicePending||!['windows','auto'].includes(engine))return;
+   if(localSpeaking){stopSpeech();publish();return;}
+   const settings=clean({...prefs,speechEngine:engine,localVoice:voice});
+   localRead(tr('Hello. This is test number 42.','Hallo. Dies ist Test Nummer 42.'),settings);
+ });
+ ipcMain.handle('dotty:voices',e=>own(e,avatar)?speech.list():[]);
  ipcMain.on('dotty:toggle-auto',e=>{
    if(!own(e,avatar))return;
    prefs.autoReadAloud=!prefs.autoReadAloud;
