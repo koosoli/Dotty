@@ -342,3 +342,12 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 .local-chart>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(36px,1fr) auto;align-items:center;gap:4px}
 .local-chart meter{width:100%;min-width:0}
 .local-chart meter::-webkit-meter-optimum-value{background:var(--accent)}
+
+.dotty-card{margin:4px 0;white-space:normal;overflow:auto;font:inherit}
+.dotty-card figcaption{color:var(--accent);font-weight:bold;margin-bottom:4px}
+.dotty-card label,.dotty-card>div{display:flex;align-items:center;gap:6px;padding:3px 0}
+.dotty-card input[type=number]{min-width:0;width:42%;background:var(--card);color:var(--text);font:inherit;border:1px solid var(--edge)}
+.dotty-card input{accent-color:var(--accent)}
+.dotty-card output{display:block;color:var(--accent)}
+.dotty-card table{border-collapse:collapse;width:100%;font:inherit}
+.dotty-card td,.dotty-card th{border:1px solid var(--edge);padding:3px;text-align:left}

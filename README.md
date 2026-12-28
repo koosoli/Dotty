@@ -130,7 +130,7 @@ Run node --test app/tests/*.test.cjs from the repository root. For the panel smo
 
 ### Local tools and speech checks
 
-In Coding select the project, then use Local JS check to choose a single .js or .cjs file up to 256 KiB. Confirm the exact executable, arguments, project folder and input file. The bundled runtime runs Node in syntax-check mode with the selected source on stdin, a 64 MiB old-space limit and 12-second timeout. Stop cancels it. Output is limited to 2 KiB per stream. This check does not run the project or resolve its imports. General build commands and Hybrid/Codex routing remain open.
+In Coding select the project, then use Local check to choose a single .js, .cjs, .mjs, .ts or .json file up to 256 KiB. Confirm the exact executable, arguments, project folder and input file. The bundled runtime accepts source on stdin with a 64 MiB old-space limit and 12-second timeout. JavaScript uses Node syntax checking. A fixed local worker parses JSON or strips erasable TypeScript annotations. Type checking, JSX and non-erasable TypeScript constructs are outside this check. Stop cancels it. Output is limited to 2 KiB per stream. This check does not run the project or resolve its imports. General build commands and Hybrid/Codex routing remain open.
 
 Send to Dot is a separate online action requiring confirmation of the message. Sharing the folder path is optional and off by default. A full-chat draft blocks sending. Local operations continue without a model request.
 
@@ -150,7 +150,7 @@ Ask your Dot for exactly one fenced block using this example. The file must be r
 {"v":1,"file":"demo.js","before":"let a=1;","after":"let a=2;"}
 ```
 
-Use **Diff** to read the latest completed response. Choose the existing file yourself. Review the name, line number and removed and added text before applying. Cancel is the default. The match must be unique and cover complete lines. This first version supports UTF-8 JS/CommonJS, LF or CRLF, up to 900 characters per side. Hidden paths, links, node_modules, new files and multi-file operations are excluded. **Undo** is available for the last patch until another patch, changing projects or quitting. Dotty checks file contents again before each replacement. Avoid concurrent editors during replacement. A filesystem race is still possible. Use version control for lasting rollback. Replacing a file can change filesystem metadata.
+Use **Diff** to read the latest completed response. Choose the existing file yourself. Review the name, line number and removed and added text before applying. Cancel is the default. The match must be unique and cover complete lines. Supported files are UTF-8 JS, CommonJS, ES modules, TS and JSON using LF or CRLF, up to 900 characters per side. Hidden paths, links, node_modules, new files and multi-file operations are excluded. **Undo** works newest first for up to five reviewed changes in the current project until switching projects or quitting. If a later edit conflicts, undo stops. Dotty checks file contents again before each replacement. Avoid concurrent editors during replacement. A filesystem race is still possible. Use version control for lasting rollback. Replacing a file can change filesystem metadata.
 
 ### Local charts
 
@@ -163,3 +163,27 @@ If desired, paste this instruction into your normal Dot conversation. Nothing is
 ```
 
 The reply and peek panels render validated data with native HTML meters. Unsupported blocks stay readable as text. There is no extra model call, script execution, file access or network fetch by the renderer. 3D, inline media and general card rendering remain planned.
+
+### Local interactive cards
+
+Ask for one fenced block, opening with three backticks followed by dotty-visual, as in the chart example. Replace its JSON with **one** of the following examples.
+
+```json
+{"v":1,"type":"checklist","title":"Pack","items":["Water","Keys"]}
+{"v":1,"type":"poll","title":"Choose a day","options":["Friday","Saturday"]}
+{"v":1,"type":"quiz","title":"Two plus two?","options":["Three","Four"],"answer":1}
+{"v":1,"type":"table","title":"Hours","columns":["Activity","Hours"],"rows":[["Reading",3],["Practice",5]]}
+{"v":1,"type":"calculator","title":"Estimate","op":"*","a":12,"b":5}
+```
+
+Each line above is an independent object. A checklist has 1–12 items, polls and quizzes have 2–6 unique options, and quiz answers use zero-based indices. Tables allow 1–5 columns and 1–20 rows. The calculator supports +, -, * and / with finite operands up to one billion in magnitude. It never evaluates expressions. Local choices are not sent or stored. They survive switching from peek to reply for the same answer. A new reply, rerender in a different language or restart clears them. A poll is a personal choice, not a group vote. Official Dot interaction controls remain separate.
+
+### Local files
+
+Right-click Dotty and open **Local files**. The default working directory is Dotty inside the OS Downloads folder. Choose a different local directory or reset from the same menu. Only the outputs subdirectory is used here. The preference is distinct from the coding project and the login profile. Files are created only after confirmation. If you select a synchronized directory, its sync provider may upload the files.
+
+- Save the latest reply as a plain text file or A4 PDF. Cards export their original content without your local selections. A validated table can also be saved as UTF-8 CSV with formula-like string values escaped.
+- Select a local PNG to make a new copy capped at 1280 pixels wide. Inputs are limited to 12 MB, 12 megapixels and 8192 pixels per dimension. This creates a static raster copy and does not preserve PNG metadata or animation.
+- Files receive unique names. Dotty publishes a completed file via a hard link, then removes its temporary name. Use a local filesystem supporting hard links. Linked workspace paths and network shares are unsupported. Existing files are not overwritten.
+
+Development checks use an isolated profile with --smoke --check-panels --check-outputs --check-local-runner. These checks create synthetic cards, render an in-memory PDF and PNG, and run only fixed parser fixtures. No live Dot request is required.

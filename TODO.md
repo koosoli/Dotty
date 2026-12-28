@@ -15,6 +15,14 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] 0.13.0-rc.1 published as a Windows prerelease: 75 tests, two portable starts, real mini-chat send/reply and history after a restart. Keep 0.12.2 as rollback; live calling and real choice cards still need tests.
 - [ ] Verify on Windows with rollback before updating any installation.
 
+## 0.13.0-dev.4 scope
+
+- [x] Exercise all five v1 interactive card types using a synthetic Electron reply. No implicit network or persistence.
+- [x] Discover the Downloads workspace, support a user-selected directory and test atomic export in a temporary folder. Reject redirected destinations.
+- [x] Test plain-text formatting, CSV escaping, A4 PDF generation and resizing a selected PNG copy. Actual user-selected destinations and native confirmation dialogs still need manual QA.
+- [x] Add parser-only TypeScript, module and JSON checks, plus a five-change undo stack and conflict checks.
+- [ ] Spreadsheet and presentation formats, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
+
 ## 0.13.0-dev.3 scope
 
 - [x] Local syntax command with confirmation, output bounds, timeout and cancellation. The isolated Electron runner checked input without executing it.

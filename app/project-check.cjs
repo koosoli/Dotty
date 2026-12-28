@@ -5,7 +5,7 @@ const {Script}=require('node:vm');
 
 // Compile one selected CommonJS source file without loading it or its imports.
 async function readSource(folder,file){
-  if(!path.isAbsolute(folder)||!path.isAbsolute(file)||!/\.(?:js|cjs)$/i.test(file))throw Error('file');
+  if(!path.isAbsolute(folder)||!path.isAbsolute(file)||!/\.(?:js|cjs|mjs|ts|json)$/i.test(file))throw Error('file');
   if(process.platform==='win32'&&(/^[\\/]{2}/.test(folder)||file.slice(2).includes(':')))throw Error('path');
   if(process.platform==='win32'&&/^[\\/]{2}/.test(file))throw Error('remote');
   const lexical=path.relative(folder,file);

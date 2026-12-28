@@ -20,7 +20,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function debounceSave(){clearTimeout(saveTimer);saveTimer=setTimeout(trySave,350);}
  let languageCard=null,chosenCard=null;
  function snapshot(full=true){return{languageCard:connected&&!busy&&!voiceActive&&!sending&&prefs.showText&&!replyHint&&!replyDemo&&languageCard&&languageCard.id===lastSeen?
-   {...languageCard,selected:languageCard.selected||(chosenCard?.id===lastSeen?chosenCard.label:null)}:null,history:full&&panel==='history'?historyRows:[],historyStatus:full&&panel==='history'?historyStatus:'',appVersion:APP_VERSION,systemDark:nativeTheme.shouldUseDarkColors,calling:voiceActive,shortcutStatus,replySequence,readAloudStatus,localSpeaking,lastVoice,fading,state,unread,newReplyPending,seeing,panel,connected,busy:busy||sending||requestedReply,sleeping,pose:core.dotty_pose(state,Math.max(0,Date.now()-start)>>>0,unread),preferences:Object.fromEntries(Object.entries(prefs).filter(([k])=>k!=='brainText'&&k!=='url')),reply:full&&prefs.showText?replyText:(replyText?tr('New response from your Dot.','Neue Antwort von deinem Dot.'):''),replyDemo,replyHint,attachments:attachments.map(({id,name,size})=>({id,name,size})),folder,codingStatus,codingLog:full?codingLog.slice(-12):[],canStartup:process.platform==='win32',startup:process.platform==='win32'&&app.getLoginItemSettings().openAtLogin};}
+   {...languageCard,selected:languageCard.selected||(chosenCard?.id===lastSeen?chosenCard.label:null)}:null,history:full&&panel==='history'?historyRows:[],historyStatus:full&&panel==='history'?historyStatus:'',appVersion:APP_VERSION,systemDark:nativeTheme.shouldUseDarkColors,calling:voiceActive,shortcutStatus,replySequence,readAloudStatus,localSpeaking,lastVoice,fading,state,unread,newReplyPending,seeing,panel,connected,busy:busy||sending||requestedReply,sleeping,pose:core.dotty_pose(state,Math.max(0,Date.now()-start)>>>0,unread),preferences:Object.fromEntries(Object.entries(prefs).filter(([k])=>k!=='brainText'&&k!=='url'&&k!=='outputRoot')),reply:full&&prefs.showText?replyText:(replyText?tr('New response from your Dot.','Neue Antwort von deinem Dot.'):''),replyDemo,replyHint,attachments:attachments.map(({id,name,size})=>({id,name,size})),folder,codingStatus,codingLog:full?codingLog.slice(-12):[],canStartup:process.platform==='win32',startup:process.platform==='win32'&&app.getLoginItemSettings().openAtLogin};}
  function publish(){if(alive(avatar))avatar.webContents.send('dotty:state',snapshot());}
  function change(event){state=core.dotty_transition(state,event)>>>0;publish();}
  function clearBadge(){newReplyPending=false;unread=core.dotty_unread(unread,0,1)>>>0;publish();}
@@ -79,7 +79,8 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function preview(){showBubble(tr('Hi! I’m Dotty. This is a local preview, not an actual AI reply.','Hallo! Ich bin Dotty. Das ist nur eine lokale Vorschau, keine echte KI-Antwort.'),{demo:true,force:true});}
  function addCodeLog(text){codingLog.push({time:new Date().toLocaleTimeString(prefs.language==='de'?'de-DE':'en-GB',{hour:'2-digit',minute:'2-digit'}),text:String(text).slice(0,1600)});if(codingLog.length>20)codingLog.shift();}
  const projectActions=require('./project-actions.cjs');
- let projectJob=null,lastPatch=null;
+ const undo=projectActions.undoStack();
+ let projectJob=null;
  ipcMain.on('dotty:cancel-local',e=>{if(own(e,avatar))projectJob?.abort();});
  ipcMain.handle('dotty:local-check',async(e,action)=>{
    if(!own(e,avatar)||panel!=='coding'||!folder||sending||projectJob||
@@ -95,9 +96,10 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    };
    try{
      if(action==='undo'){
+       const lastPatch=undo.latest();
        if(lastPatch?.folder!==folder)return {message:tr('Nothing to undo.','Keine Änderung vorhanden.')};
        if(!await confirm(tr('Undo this patch?','Änderung zurücknehmen?'),lastPatch.file+'\n'+lastPatch.diff,tr('Undo','Zurücknehmen')))return null;
-       await projectActions.apply(lastPatch,true);lastPatch=null;
+       await undo.revert(lastPatch);
        return {message:tr('Reverted.','Zurückgenommen.')};
      }
      const raw=lastReply;
@@ -107,7 +109,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      }
      const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
        title:tr('Choose one local file','Lokale Datei auswählen'),defaultPath:project,
-       properties:['openFile'],filters:[{name:'JS / CommonJS',extensions:['js','cjs']}]
+       properties:['openFile'],filters:[{name:'JS / TS / JSON',extensions:['js','cjs','mjs','ts','json']}]
      });
      if(!valid()||pick.canceled||pick.filePaths.length!==1)return null;
      const file=pick.filePaths[0];
@@ -115,12 +117,12 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        const plan=await projectActions.review(project,file,raw);
        if(!await confirm(tr('Apply this change?','Änderung anwenden?'),file+'\n'+plan.diff,tr('Apply','Anwenden')))return null;
        if(raw!==lastReply||!sameTarget()||busy)throw Error('changed');
-       await projectActions.apply(plan);lastPatch=plan;
+       await projectActions.apply(plan);undo.record(plan);
        return {message:tr('Applied. Undo available.','Angewendet. Rücknahme möglich.')};
      }
      const result=await projectActions.runCheck(project,file,({exe,args})=>confirm(
        tr('Check syntax locally?','Syntax lokal prüfen?'),
-       exe+' '+args.join(' ')+'\n'+project+'\nstdin: '+file,tr('Run','Ausführen')),job.signal);
+       JSON.stringify(exe)+' '+args.map(arg=>JSON.stringify(arg)).join(' ')+'\n'+project+'\nstdin: '+file,tr('Run','Ausführen')),job.signal);
      if(!result||!valid())return null;
      const summary='Exit '+(result.exitCode??result.termination)+' · '+result.ms+' ms';
      if(result.stderr||result.stdout)await protectedDialog(dialog.showMessageBox,avatar,{
@@ -132,7 +134,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      return {message:action==='patch'?tr('Check patch and selected file.','Patch und Datei prüfen.'):tr('Check project file.','Projektdatei prüfen.')};
    }finally{projectJob=null;}
  });
- async function chooseFolder(){const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose project folder','Projektordner auswählen'),properties:['openDirectory']});if(r.canceled||r.filePaths.length!==1)return null;if(folder!==r.filePaths[0])lastPatch=null;folder=r.filePaths[0];publish();return folder;}
+ async function chooseFolder(){const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose project folder','Projektordner auswählen'),properties:['openDirectory']});if(r.canceled||r.filePaths.length!==1)return null;if(folder!==r.filePaths[0])undo.clear();folder=r.filePaths[0];publish();return folder;}
  function attachmentList(){return attachments.map(({id,name,size})=>({id,name,size}));}
  async function chooseAttachments(){if(sending)return attachmentList();const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose files to attach','Dateien anhängen'),properties:['openFile','multiSelections']});if(r.canceled)return attachmentList();const next=[...attachments],existing=new Set(next.map(f=>f.name.toLowerCase()));for(const file of r.filePaths){const stat=fs.statSync(file);if(!stat.isFile())throw Error(tr('Only normal files can be attached.','Nur normale Dateien können angehängt werden.'));const name=path.basename(file);if(next.some(f=>f.path===file))continue;if(existing.has(name.toLowerCase()))throw Error(tr('Duplicate filenames are not supported in mini upload.','Doppelte Dateinamen werden im Mini-Upload nicht unterstützt.'));const image=/\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(name),max=(image?20:512)*1024*1024;if(stat.size>max)throw Error(tr('File too large for this attachment type: ','Datei zu groß für diesen Anhangstyp: ')+name);if(next.length>=20)throw Error(tr('Maximum 20 files.','Maximal 20 Dateien.'));next.push({id:crypto.randomBytes(12).toString('hex'),path:file,name,size:stat.size,mtime:stat.mtimeMs});existing.add(name.toLowerCase());}attachments=next;publish();return attachmentList();}
  function removeAttachment(id){if(!sending&&typeof id==='string')attachments=attachments.filter(f=>f.id!==id);publish();return attachmentList();}
@@ -247,7 +249,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  async function ensureObserver(){if(observerInstalled||!sameTarget()||typeof replyObserverScript!=='function')return;try{const result=await chat.webContents.executeJavaScript(replyObserverScript(prefs.url,observerNonce),false);observerInstalled=result?.ok===true;}catch{observerInstalled=false;}}
  function activateShortcuts(){shortcutStatus=shortcuts.register(globalShortcut,prefs,{shortcutChat:()=>setPanel('chat'),shortcutVoice:()=>{if(!voicePending)openVoice();}});}
  function applyPrefs(raw){const {startup,...values}=raw||{};for(const key of Object.keys(shortcuts.defaults)){if(Object.hasOwn(values,key)&&shortcuts.normalize(values[key])===null)throw Error(tr('Use at least two modifiers and a letter, digit or F-key (e.g. Control+Alt+Shift+D), or leave blank.','Nutze mindestens zwei Modifikatortasten und einen Buchstaben, eine Zahl oder F-Taste (z. B. Strg+Alt+Umschalt+D), oder lasse das Feld leer.'));}const next=clean({...prefs,...values});if(next.shortcutChat&&next.shortcutChat===next.shortcutVoice)throw Error(tr('Choose different shortcuts for chat and calls.','Wähle unterschiedliche Kürzel für Chat und Anruf.'));if(next.speechEngine!==prefs.speechEngine||next.localVoice!==prefs.localVoice||(prefs.autoReadAloud&&!next.autoReadAloud))stopSpeech();if(!next.rememberMic){micRevision++;micUntil=0;}
- prefs=clean({...prefs,...values,micApproved:prefs.micApproved&&next.rememberMic,x:prefs.x,y:prefs.y,url:prefs.url,brainText:prefs.brainText,panelSizes:prefs.panelSizes});activateShortcuts();savePrefs();if(process.platform==='win32'&&typeof startup==='boolean')app.setLoginItemSettings({openAtLogin:startup});if(alive(avatar)){avatar.setAlwaysOnTop(prefs.avatarTop);layout();}if(alive(chat)){chat.setAlwaysOnTop(prefs.chatTop);if(visible(chat))chat.setBounds(chatBounds());}if(!prefs.enableVision&&alive(captureWindow))captureWindow.close();if(!prefs.badge){unread=0;publish();}if(!prefs.autoReadAloud)autoReadPending=null;armReplyTimeout();if(!prefs.ecoMode&&sleeping&&isPersonalDotUrl(prefs.url))createChat();publish();schedulePoll(500);return snapshot();}
+ prefs=clean({...prefs,...values,outputRoot:prefs.outputRoot,micApproved:prefs.micApproved&&next.rememberMic,x:prefs.x,y:prefs.y,url:prefs.url,brainText:prefs.brainText,panelSizes:prefs.panelSizes});activateShortcuts();savePrefs();if(process.platform==='win32'&&typeof startup==='boolean')app.setLoginItemSettings({openAtLogin:startup});if(alive(avatar)){avatar.setAlwaysOnTop(prefs.avatarTop);layout();}if(alive(chat)){chat.setAlwaysOnTop(prefs.chatTop);if(visible(chat))chat.setBounds(chatBounds());}if(!prefs.enableVision&&alive(captureWindow))captureWindow.close();if(!prefs.badge){unread=0;publish();}if(!prefs.autoReadAloud)autoReadPending=null;armReplyTimeout();if(!prefs.ecoMode&&sleeping&&isPersonalDotUrl(prefs.url))createChat();publish();schedulePoll(500);return snapshot();}
  async function checkReplies(force=false){if(polling||sending||!alive(chat)||chat.webContents.isLoading())return;const now=Date.now(),interval=busy||requestedReply||voiceActive?2000:Math.max(5000,prefs.pollSeconds*1000);if(!force&&now-lastPoll<interval)return;lastPoll=now;polling=true;
   try{if(!sameTarget()){if(connected||voiceActive){connected=false;ready=false;voiceActive=false;publish();}return;}const result=await chat.webContents.executeJavaScript(dotStatusScriptFor(prefs.url),false);if(!result||typeof result.connected!=='boolean')return;const prevConnected=connected,prevBusy=busy,prevVoice=voiceActive;if(result.callActive&&!voiceActive)stopSpeech();connected=result.connected;ready=result.ready;draftPresent=!!result.draftPresent||!!result.attachmentsPresent;if(attachmentReview&&reviewOpened&&visible(chat)&&!result.draftPresent&&!result.attachmentsPresent&&result.ready){attachmentReview=false;reviewOpened=false;}busy=!!result.busy||requestedReply&&!result.latestAssistant;state=connected?(busy?1:2):0;
     if(result.callActive===false&&voiceActive){voiceActive=false;micUntil=0;}if(result.callActive===true)voiceActive=true;if(!connected){if(prevConnected!==connected||prevVoice!==voiceActive)publish();return;}await ensureObserver();if(panel==='history')await refreshHistory();
@@ -267,7 +269,79 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
     if(codingSession&&!requestedReply&&!busy&&now-lastActivity>30*60*1000){codingSession=false;codingStatus=tr('Monitoring paused after inactivity','Überwachung nach Inaktivität pausiert');publish();}
     if(prefs.ecoMode&&panel==='none'&&!visible(chat)&&!voiceActive&&!codingSession&&!requestedReply&&!busy&&!draftPresent&&!attachmentReview&&now-lastActivity>8*60*1000){await sleepNow();}
   }catch{if(connected){connected=false;ready=false;publish();}}finally{polling=false;}}
- function menu(){return Menu.buildFromTemplate([{label:'Dotty '+APP_VERSION,enabled:false},{type:'separator'},{label:tr('Mini chat','Mini-Chat'),click:()=>setPanel('chat')},{label:tr('Last reply','Letzte Antwort'),enabled:!!replyText,click:()=>setPanel('reply')},{label:tr('Talk','Reden'),click:openVoice},{label:tr('Coding studio','Coding-Studio'),click:()=>setPanel('coding')},{label:tr('Brain','Gehirn'),click:()=>setPanel('brain')},{label:tr('Share a still image…','Einzelbild teilen…'),enabled:prefs.enableVision,click:openVision},{label:tr('Full official chat','Ganzer Original-Chat'),click:showChat},{label:tr('Choose personal Dot','Persönlichen Dot auswählen'),click:()=>{if(showChat())chat.loadURL(policy.DOT_HOME).catch(()=>{});}},{label:tr('Preferences…','Einstellungen…'),click:()=>setPanel('settings')},{label:tr('Preview speech bubble','Sprechblase testen'),click:preview},{label:tr('Sleep now (save memory)','Jetzt schlafen (RAM sparen)'),click:()=>sleepNow().then(r=>{if(!r.ok)showBubble(r.message,{hint:true,force:true});})},{type:'separator'},{label:tr('Hide','Ausblenden'),click:()=>avatar.hide()},{label:tr('Quit Dotty','Dotty beenden'),click:()=>{isQuitting=true;app.quit();}}]);}
+ const outputs=require('./outputs.cjs');
+ let exporting=false;
+ async function exportAction(kind){
+   if(exporting||!alive(avatar))return;
+   exporting=true;
+   try{
+     const downloads=app.getPath('downloads'),root=prefs.outputRoot;
+     if(kind==='choose'||kind==='reset'){
+       let next='';
+       if(kind==='choose'){
+         const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
+           title:tr('Choose workspace','Arbeitsordner wählen'),defaultPath:root||downloads,
+           properties:['openDirectory','createDirectory']});
+         if(pick.canceled||pick.filePaths.length!==1)return;
+         next=pick.filePaths[0];
+         outputs.destination(downloads,next);
+         await outputs.directory(next);
+       }
+       prefs.outputRoot=next;
+       try{savePrefs();}catch(err){prefs.outputRoot=root;throw err;}
+       return;
+     }
+     const raw=replyText;
+     let file='';
+     if(kind==='png'){
+       const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
+         title:tr('Resize PNG copy','PNG-Kopie verkleinern'),properties:['openFile'],
+         filters:[{name:'PNG',extensions:['png']}]});
+       if(pick.canceled||pick.filePaths.length!==1)return;
+       file=pick.filePaths[0];
+     }else if(!raw||!prefs.showText||replyDemo||replyHint)return;
+     const target=outputs.destination(downloads,root);
+     const source=file||outputs.documentText(raw).slice(0,180).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu,' ');
+     const answer=await protectedDialog(dialog.showMessageBox,avatar,{
+       type:'question',title:'Dotty',message:tr('Save a local copy?','Lokale Kopie speichern?'),
+       detail:source+'\n\n'+kind.toUpperCase()+' → '+target,
+       buttons:[tr('Save','Speichern'),tr('Cancel','Abbrechen')],defaultId:1,cancelId:1});
+     if(answer.response!==0)return;
+     if(!file&&(raw!==replyText||!prefs.showText||replyHint||replyDemo))throw Error('changed');
+     let bytes;
+     if(file){
+       if(!/\.png$/i.test(file)||/^[/\\]{2}/.test(file)||file.slice(2).includes(':'))throw Error('path');
+       const stat=await fs.promises.lstat(file);
+       if(!stat.isFile()||stat.size>12000000||await fs.promises.realpath(file)!==file)throw Error('size');
+       const handle=await fs.promises.open(file,'r');
+       try{
+         const data=Buffer.alloc(stat.size);
+         if((await handle.read(data,0,data.length,0)).bytesRead!==data.length)throw Error('read');
+         bytes=outputs.pngCopy(nativeImage,data);
+       }finally{await handle.close();}
+     }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
+     else if(kind==='csv')bytes=outputs.csv(raw);
+     else bytes=Buffer.from(outputs.documentText(raw));
+     const saved=await outputs.store(downloads,root,kind,bytes);
+     shell.showItemInFolder(saved);
+   }catch{
+     await protectedDialog(dialog.showMessageBox,avatar,{type:'warning',title:'Dotty',
+       message:tr('Check the file and output folder.','Datei und Ausgabeordner prüfen.')});
+   }finally{exporting=false;}
+ }
+ function outputMenu(){
+   const available=!!replyText&&prefs.showText&&!replyDemo&&!replyHint;
+   const entry=(kind,en,de,enabled=true)=>({label:tr(en,de),enabled,click:()=>exportAction(kind)});
+   return {label:tr('Local files','Lokale Dateien'),submenu:[
+     entry('pdf','Reply as PDF','Antwort als PDF',available),
+     entry('txt','Reply as text','Antwort als Text',available),
+     entry('csv','Table as CSV','Tabelle als CSV',available&&require('./protocol.js').visual(replyText)?.item.type==='table'),
+     entry('png','PNG copy · max 1280 px wide','PNG-Kopie · max. 1280 px breit'),
+     {type:'separator'},entry('choose','Choose workspace…','Arbeitsordner wählen…'),
+     entry('reset','Use Downloads/Dotty','Downloads/Dotty verwenden',!!prefs.outputRoot)
+   ]};
+ }
+ function menu(){return Menu.buildFromTemplate([{label:'Dotty '+APP_VERSION,enabled:false},{type:'separator'},{label:tr('Mini chat','Mini-Chat'),click:()=>setPanel('chat')},{label:tr('Last reply','Letzte Antwort'),enabled:!!replyText,click:()=>setPanel('reply')},{label:tr('Talk','Reden'),click:openVoice},{label:tr('Coding studio','Coding-Studio'),click:()=>setPanel('coding')},{label:tr('Brain','Gehirn'),click:()=>setPanel('brain')},{label:tr('Share a still image…','Einzelbild teilen…'),enabled:prefs.enableVision,click:openVision},{label:tr('Full official chat','Ganzer Original-Chat'),click:showChat},{label:tr('Choose personal Dot','Persönlichen Dot auswählen'),click:()=>{if(showChat())chat.loadURL(policy.DOT_HOME).catch(()=>{});}},outputMenu(),{label:tr('Preferences…','Einstellungen…'),click:()=>setPanel('settings')},{label:tr('Preview speech bubble','Sprechblase testen'),click:preview},{label:tr('Sleep now (save memory)','Jetzt schlafen (RAM sparen)'),click:()=>sleepNow().then(r=>{if(!r.ok)showBubble(r.message,{hint:true,force:true});})},{type:'separator'},{label:tr('Hide','Ausblenden'),click:()=>avatar.hide()},{label:tr('Quit Dotty','Dotty beenden'),click:()=>{isQuitting=true;app.quit();}}]);}
  async function dictate(){++modalDepth;++dismissEpoch;try{return await startDictation();}finally{--modalDepth;}}
  async function startDictation(){
    const failed={ok:false};
@@ -344,6 +418,34 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      return bars.length===2&&bars[1].value===8&&bars[1].offsetWidth>0;
    })()`);
    console.log('DOTTY_SMOKE local chart OK');
+   if(process.argv.includes('--check-outputs')){
+     const exercise=await avatar.webContents.executeJavaScript(`(()=>{
+       const root=document.getElementById('reply');
+       const show=spec=>dottyProtocol.render(root,['\`\`\`dotty-visual',JSON.stringify({v:1,title:'Demo',...spec}),'\`\`\`'].join('\\n'));
+       show({type:'checklist',items:['A','B']});
+       root.querySelector('input').click();
+       if(root.querySelector('output').textContent!=='1 / 2')return false;
+       show({type:'quiz',options:['A','B'],answer:1});
+       root.querySelectorAll('input')[1].click();
+       if(root.querySelector('output').textContent!=='Correct')return false;
+       show({type:'poll',options:['A','B']});
+       root.querySelector('input').click();
+       if(!root.querySelector('output').textContent.endsWith('A'))return false;
+       show({type:'table',columns:['A','B'],rows:[[1,2]]});
+       if(root.querySelectorAll('td').length!==2)return false;
+       show({type:'calculator',op:'*',a:3,b:4});
+       const input=root.querySelector('input');
+       input.value='5';input.dispatchEvent(new Event('input',{bubbles:true}));
+       return root.querySelector('output').textContent==='= 20';
+     })()`);
+     if(!exercise)throw Error('Card controls failed');
+     const pdf=await outputs.pdf(BrowserWindow,'Demo <b>plain text</b>');
+     if(pdf.subarray(0,5).toString()!=='%PDF-'||!pdf.includes(Buffer.from('%%EOF')))throw Error('PDF failed');
+     const img=nativeImage.createFromBitmap(Buffer.alloc(1600*20*4,255),{width:1600,height:20});
+     const reduced=nativeImage.createFromBuffer(outputs.pngCopy(nativeImage,img.toPNG())).getSize();
+     if(reduced.width!==1280||reduced.height!==16)throw Error('PNG failed');
+     console.log('DOTTY_SMOKE five cards, PDF bytes',pdf.length,'PNG',reduced.width,reduced.height);
+   }
    if(process.argv.includes('--check-local-runner')){
      const testDir=fs.mkdtempSync(path.join(app.getPath('temp'),'dotty-isolated-'));
      const testFile=path.join(testDir,'demo.js');
@@ -354,6 +456,14 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
          new AbortController().signal);
        if(result?.exitCode!==0)throw Error('Local runner failed');
        console.log('DOTTY_SMOKE local runner exit',result.exitCode);
+       const ts=path.join(testDir,'test.ts');
+       fs.writeFileSync(ts,'const n: number = 1;process.exit(55);',{flag:'wx'});
+       try{
+         const parsed=await projectActions.runCheck(testDir,ts,
+           info=>info.file===ts&&info.args.at(-1)==='ts',new AbortController().signal);
+         if(parsed?.exitCode!==0)throw Error('TypeScript worker failed');
+         console.log('DOTTY_SMOKE TypeScript parser OK');
+       }finally{fs.unlinkSync(ts);}
      }finally{fs.unlinkSync(testFile);fs.rmdirSync(testDir);}
    }
    if(process.argv.includes('--check-nano')){

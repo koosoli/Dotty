@@ -51,3 +51,32 @@ test('partial-line replacements and ambiguous targets are rejected',async t=>{
  await fs.writeFile(file,'let a=1;\nlet a=1;\n');
  await assert.rejects(review(dir,file,block()));
 });
+
+test('undo retains five changes and checks identity',async t=>{
+ const [dir,file]=await fixture(t);
+ const stack=require('../project-actions.cjs').undoStack();
+ for(let i=1;i<=6;i++){
+   const plan=await review(dir,file,block({before:'let a='+i+';',after:'let a='+(i+1)+';'}));
+   await apply(plan);stack.record(plan);
+ }
+ await assert.rejects(stack.revert({...stack.latest()}));
+ for(let i=0;i<5;i++)await stack.revert(stack.latest());
+ assert.equal(stack.latest(),undefined);
+ assert.equal(await fs.readFile(file,'utf8'),'\ufefflet a=2;\r\n');
+});
+test('approved parsers never run source or resolve imports',async t=>{
+ const [dir]=await fixture(t);
+ for(const [ext,good,bad] of [
+  ['json','{"a":1}','{"a":}'],['ts','const n: number = 4;process.exit(66)','const x: = ;'],
+  ['mjs','import "missing";process.exit(77)','export const = 1']
+ ]){
+   const file=path.join(dir,'example.'+ext);
+   try{
+     for(const text of [good,bad]){
+       await fs.writeFile(file,text);
+       const result=await runCheck(dir,file,({args})=>!args.includes(text),new AbortController().signal);
+       assert.equal(result.exitCode,text===good?0:1);
+     }
+   }finally{await fs.unlink(file);}
+ }
+});

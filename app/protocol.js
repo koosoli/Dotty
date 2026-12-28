@@ -29,6 +29,27 @@ const dottyProtocol=(()=>{
     if(!block)return null;
     const {item}=block;
     const safe=(s,n)=>typeof s==='string'&&s.length<=n&&s.trim()&&!/[\x00-\x1f<>\u202a-\u202e\u2066-\u2069]/u.test(s);
+    if(!safe(item.title,80))return null;
+    const fields=keys=>Object.keys(item).sort().join()===keys;
+    const list=(arr,min,max,limit)=>Array.isArray(arr)&&arr.length>=min&&arr.length<=max&&arr.every(x=>safe(x,limit));
+    const numeric=n=>Number.isFinite(n)&&Math.abs(n)<=1e9;
+    switch(item.type){
+      case 'checklist':
+        return fields('items,title,type,v')&&list(item.items,1,12,100)?block:null;
+      case 'poll':
+      case 'quiz':{
+        const quiz=item.type==='quiz';
+        if(!fields(quiz?'answer,options,title,type,v':'options,title,type,v')||
+           !list(item.options,2,6,80)||new Set(item.options).size!==item.options.length)return null;
+        return !quiz||Number.isInteger(item.answer)&&item.answer>=0&&item.answer<item.options.length?block:null;
+      }
+      case 'table':
+        return fields('columns,rows,title,type,v')&&list(item.columns,1,5,40)&&Array.isArray(item.rows)&&
+          item.rows.length>0&&item.rows.length<=20&&item.rows.every(row=>Array.isArray(row)&&
+            row.length===item.columns.length&&row.every(cell=>safe(cell,100)||numeric(cell)))?block:null;
+      case 'calculator':
+        return fields('a,b,op,title,type,v')&&['+','-','*','/'].includes(item.op)&&numeric(item.a)&&numeric(item.b)?block:null;
+    }
     if(Object.keys(item).sort().join()!=='bars,title,type,v'||item.type!=='bar'||
        !safe(item.title,80)||!Array.isArray(item.bars)||!item.bars.length||item.bars.length>12)return null;
     for(const pair of item.bars){
@@ -37,7 +58,60 @@ const dottyProtocol=(()=>{
     }
     return block;
   }
-  function render(el,raw){
+  function calculate(op,a,b){
+    if(![a,b].every(x=>Number.isFinite(x)&&Math.abs(x)<=1e9))return null;
+    const value=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:op==='/'&&b!==0?a/b:NaN;
+    return Number.isFinite(value)?Number(value.toPrecision(12)):null;
+  }
+  function interactive(figure,item,de){
+    const make=tag=>document.createElement(tag);
+    if(item.type==='table'){
+      const table=make('table');
+      for(const [i,row] of [item.columns,...item.rows].entries()){
+        const tr=make('tr');
+        for(const value of row){
+          const cell=make(i?'td':'th');
+          if(!i)cell.scope='col';
+          cell.textContent=String(value);tr.append(cell);
+        }
+        table.append(tr);
+      }
+      figure.append(table);return;
+    }
+    const output=make('output');
+    output.setAttribute('aria-live','polite');
+    if(item.type==='calculator'){
+      const controls=make('div');
+      const inputs=['a','b'].map(k=>{
+        const input=make('input');
+        input.type='number';input.min='-1000000000';input.max='1000000000';input.step='any';
+        input.setAttribute('aria-label',k.toUpperCase());input.value=String(item[k]);
+        return input;
+      });
+      const update=()=>{
+        const value=calculate(item.op,...inputs.map(x=>x.valueAsNumber));
+        output.textContent=value===null?'—':'= '+String(value);
+      };
+      controls.append(inputs[0],item.op,inputs[1]);
+      controls.oninput=update;update();figure.append(controls,output);return;
+    }
+    const check=item.type==='checklist',items=check?item.items:item.options;
+    const group='dotty-'+crypto.randomUUID();
+    const inputs=items.map((text,index)=>{
+      const row=make('label'),input=make('input');
+      input.type=check?'checkbox':'radio';input.name=group;
+      row.append(input,text);figure.append(row);
+      input.onchange=()=>{
+        if(check)output.textContent=inputs.filter(x=>x.checked).length+' / '+items.length;
+        else if(item.type==='poll')output.textContent=(de?'Lokal gewählt: ':'Local choice: ')+text;
+        else output.textContent=index===item.answer?(de?'Richtig':'Correct'):(de?'Noch einmal':'Try again');
+      };
+      return input;
+    });
+    if(check)output.textContent='0 / '+items.length;
+    figure.append(output);
+  }
+  function render(el,raw,de=false){
     const block=visual(raw);
     if(!block){el.textContent=raw;return;}
     const {item,before,after}=block;
@@ -45,6 +119,12 @@ const dottyProtocol=(()=>{
     figure.className='local-chart';
     const caption=document.createElement('figcaption');
     caption.textContent=item.title;figure.append(caption);
+    if(item.type!=='bar'){
+      figure.className='dotty-card';
+      caption.textContent=(de?'Lokal · ':'Local · ')+item.title;
+      interactive(figure,item,de);
+      el.replaceChildren(before,figure,after);return;
+    }
     const max=Math.max(1,...item.bars.map(pair=>pair[1]));
     for(const [name,value] of item.bars){
       const row=document.createElement('div');
@@ -55,6 +135,6 @@ const dottyProtocol=(()=>{
     }
     el.replaceChildren(before,figure,after);
   }
-  return {parse,visual,render};
+  return {parse,visual,render,calculate};
 })();
 if(typeof module!=='undefined')module.exports=dottyProtocol;

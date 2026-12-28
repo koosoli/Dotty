@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0-dev.4 (local testing)
+
+- Add five kinds of local interactive cards and keep inputs between peek and reply.
+- Choose a local workspace, confirm text, PDF and CSV exports and resize selected PNG copies.
+- Extend approved local checks to modules, JSON and erasable TypeScript. Retain up to five changes for undo.
+- Keep the installed application and active test profiles separate from the development build.
+
 ## 0.13.0-dev.3 (local testing)
 
 - Add explicit review and undo for a single selected JS file. Require approval before sending a coding request and make path sharing opt-in.
