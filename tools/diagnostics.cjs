@@ -38,7 +38,8 @@ function server(secret,allowTests=false){
       return error(-32602,'Unsupported tool or arguments');
     const output=value=>result({content:[{type:'text',text:JSON.stringify(value)}]});
     if(name==='dotty_info')return output({version,platform:process.platform,
-      nanoVerified:!!await require('../app/neural.cjs').verified(),liveState:'unavailable'});
+      nanoVerified:!!await require('../app/neural.cjs').verified(),liveState:process.platform==='win32'&&process.env.APPDATA
+        ? require('../app/live.cjs').read(path.join(process.env.APPDATA,'Dotty')) : 'unavailable'});
     if(name==='dotty_fixture'){
       const {segments,eligible}=require('../app/neural.cjs');
       const pieces=segments('**Hallo**. Test Nummer 42. '.repeat(22));

@@ -27,3 +27,23 @@ test('busy and call transitions cannot authorize sending', () => {
     assert.equal(assess(status,true,true),'active');
   }
 });
+
+test('opt-in diagnostic heartbeat strips private fields and expires', t => {
+  const fs = require('node:fs');
+  const dir = fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'dotty-live-'));
+  const file = require('node:path').join(dir,'dotty-live-v1.json');
+  const live = require('../live.cjs');
+  const state = {selected:true,open:true,exact:true,ready:true,draft:true,url:'sensitive'};
+  const stop = live.start(dir,()=>state);
+  t.after(()=>{stop();fs.rmdirSync(dir);});
+  assert.deepEqual(live.read(dir),{route:'exact',reason:'draft'});
+  assert.ok(!fs.readFileSync(file,'utf8').includes('sensitive'));
+  assert.equal(live.classify({...state,exact:false}).reason,'route-mismatch');
+  assert.equal(live.classify({...state,selected:false}).reason,'choose-dot');
+  for (const data of [{route:'exact',reason:'ready',time:0},{route:'private',reason:'ready',time:Date.now()}]) {
+    fs.writeFileSync(file,JSON.stringify(data));
+    assert.equal(live.read(dir),'unavailable');
+  }
+  stop();
+  assert.ok(!fs.existsSync(file));
+});

@@ -361,3 +361,5 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 #png-view>div{overflow:auto;max-width:80vw;max-height:68vh}
 #png-image{display:block;max-width:100%;cursor:zoom-in}
 #png-image.zoom{max-width:none;cursor:zoom-out}
+
+#chat-status #connect-dot{font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:0;line-height:1.1;white-space:normal;flex-shrink:1}

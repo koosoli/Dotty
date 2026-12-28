@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.13.0-dev.6 (local testing)
+- Open the official sign-in and Dot picker from the mini-chat status line. Add opt-in local diagnostics without chat content.
 
 - Distinguish an isolated test profile from first-time Dot setup. Keep the normal persistent partition and saved route.
 - Reject stale connection results and guard sending on target, editor readiness, drafts, attachments and active calls.

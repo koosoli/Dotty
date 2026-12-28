@@ -116,7 +116,16 @@ function updateUI(data){
  }
  if(panel!=='brain')brainLoaded=false;
  $('connected-light').className='status-dot'+(data.busy?' busy':data.connected?' online':'');
- $('connection-text').textContent=data.isolated?(lang==='de'?'Separates Profil':'Separate profile'):data.busy?t('busy'):data.connected?t('connected'):data.state===1?t('connecting'):t('notConnected');
+ const link=$('connect-dot'),de=lang==='de';
+ link.hidden=!!(data.connected&&data.ready&&!data.draftPresent||data.busy||data.calling);
+ $('connection-text').textContent=link.hidden?(data.busy?t('busy'):data.connected?t('connected'):t('connecting')):'';
+ link.textContent=data.loginPage?(de?'Bei ChatGPT anmelden':'Sign in to ChatGPT'):
+   data.isolated?(de?'Testprofil · Mit ChatGPT verbinden':'Test profile · Connect to ChatGPT'):
+   data.draftPresent&&data.connected?(de?'Entwurf im Chat prüfen':'Review full-chat draft'):
+   data.exactRoute?(de?'Eingabe fehlt · Erneut prüfen':'Editor unavailable · Retry'):
+   (de?'Mit ChatGPT verbinden':'Connect to ChatGPT');
+ link.title=de?'Im offiziellen Chat bei Bedarf anmelden und deinen bestehenden persönlichen Dot auswählen.':'Sign in if prompted in the official chat and select your existing personal Dot.';
+ link.onclick=()=>api.connectDot();
  for(const kind of ['chat','reply'])renderLanguages(kind,data.languageCard);
  const reply=(typeof data.reply==='string'?data.reply:'').trim();
  const key=JSON.stringify([data.replySequence,lang,reply]);

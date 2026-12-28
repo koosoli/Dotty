@@ -1,6 +1,7 @@
 # Stable roadmap
 
 ## dev.6 profile recovery
+- [x] Inline ChatGPT connection action and opt-in redacted status via local MCP. Live user retry pending.
 - [x] Separate profile indicator, normal startup using the saved personal route, stale status rejection and draft/attachment guard tests.
 - [ ] Confirm physical Windows dictation insertion and manual mini-chat resend after the user resolves any full-chat draft.
 
