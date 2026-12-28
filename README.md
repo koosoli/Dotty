@@ -1,0 +1,98 @@
+<p align="center">
+  <img src="app/icon.png" width="100" alt="Dotty icon">
+</p>
+
+<h1 align="center">Dotty</h1>
+<p align="center"><b>A tiny pixel-art desktop companion for your own ChatGPT Dot.</b></p>
+
+<p align="center">
+  <a href="https://github.com/koosoli/Dotty"><img alt="Version" src="https://img.shields.io/badge/version-0.12.0-9c79d0"></a>
+  <a href="LICENSE"><img alt="License: MITNC-1.0" src="https://img.shields.io/badge/license-MITNC--1.0-red"></a>
+  <img alt="Windows" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4">
+  <a href="https://github.com/sponsors/koosoli"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+  <a href="https://buymeacoffee.com/koosoli"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/chat.png" alt="Dotty's desktop mascot with a compact reply bubble" width="300">
+  <img src="docs/screenshots/call.png" alt="Dotty holding a pixel-art handset during a call" width="190">
+</p>
+
+Dotty connects to the **personal Dot you already have in ChatGPT**. Instead of keeping the full chat open, a little desktop character shows small, adaptive speech bubbles and lets you reply, dictate, call your Dot, share a still image, or delegate a coding task.
+
+Dotty is an independent, experimental Windows app, not an OpenAI product. It requires your own account with access to Dots; it does not create a new assistant, provide an API key, or bypass usage limits.
+
+## Features
+
+- Seven selectable characters, including retro paperclip and red-camera-eye mascots; pixel manga, soft, ink and retro themes. Original pixel font, optional animation and mouse-petting reactions.
+- Drag, resize and pin the mascot. The avatar keeps its selected size while panels open.
+- Minimal chat composer, actual reply bubbles matched to message length, recent conversation history, optional fade times and discreet configurable reply sounds.
+- Official Dot voice calls with a tiny handset indicator; OpenAI voice settings if exposed by the original chat.
+- Windows voice typing for drafts, selectable file attachments, and an explicitly chosen still image preview before sharing.
+- Editable instructions and personality presets; a local project folder picker and coding-task handoff to your existing Dot.
+- Customizable keyboard shortcuts, Windows startup option, and optional Eco mode.
+- English and German localization.
+
+## Screenshots
+
+These are real screenshots from a development build using the German interface; English is supported too.
+
+<table>
+<tr><td align="center"><b>My brain</b><br><img src="docs/screenshots/brain.png" width="320" alt="Instructions editor"></td><td align="center"><b>Coding</b><br><img src="docs/screenshots/coding.png" width="320" alt="Coding task panel"></td></tr>
+<tr><td colspan="2" align="center"><b>Settings and character gallery</b><br><img src="docs/screenshots/settings.png" width="370" alt="Theme, avatar and preferences"></td></tr>
+</table>
+
+## Get started on Windows
+
+1. Build the portable Windows x64 package below (or download a portable release when supplied).
+2. Extract the whole ZIP to a normal folder. Run **Dotty.exe** from that folder; do not run inside the ZIP.
+3. Right-click Dotty and select the option to choose your personal Dot. Sign in normally on ChatGPT and select the Dot you already use.
+4. Close the full chat to leave the mascot active. Open the mini chat by clicking Dotty or pressing **Ctrl + Alt + Shift + D**. **Ctrl + Alt + Shift + V** starts or ends a Dot call. Both shortcuts are configurable.
+5. The settings menu controls appearance, sounds, notification duration, language, startup and more. Right-click the mascot or use the system tray to quit.
+
+No administrator access is required. The portable Windows executable is the official Electron runtime renamed to Dotty.exe; this experimental build is unsigned. Keep the directory together. Local settings and the isolated browser profile remain in the Dotty app-data directory after removal of the executable folder.
+
+## Build and test
+
+The app combines a [Blood](https://github.com/anomalyco/blood) state-machine core compiled to WebAssembly, an Electron host, and a lightweight local SVG/CSS interface. The full ChatGPT web page is isolated from the local UI.
+
+**Requirements:** Python 3.11+ for packaging, Node.js 22+ for tests, Windows x64 for running the portable build. The checked-in WebAssembly binary allows building the app without installing the Blood compiler.
+
+```sh
+cd app
+npm test
+cd ..
+python3 build-windows.py
+```
+
+The build script downloads the official Electron 45.8.2 Windows x64 distribution and verifies the published SHA-256. It produces a portable archive, source archive, and a small update archive in `dist/`. The update archive upgrades a previously extracted Dotty installation after closing it, without replacing the browser profile. The package is unsigned.
+
+To rebuild the Blood core with version [0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) and Clang/wasm-ld:
+
+```sh
+cd prototype
+blood test
+blood check
+blood lint
+blood build dotty --target wasm32-unknown --emit cdylib -o ../app/dotty-core.wasm
+```
+
+The local UI can also be run from an installed Electron 45.8.2 runtime by launching Electron with the absolute path to the `app/` directory.
+
+## Privacy and limitations
+
+- Dotty uses the official rendered ChatGPT web interface rather than a private Dot API. It does not collect or extract login credentials, cookies, or API tokens; the official page owns its normal browser-profile storage.
+- Reply detection, recent loaded history and guarded sending are scoped to the confirmed personal Dot. History is kept in memory while its panel is open; no additional history archive is created. Attachment sending requires explicit file selection and Send, and is experimental.
+- Dotty never starts screen capture automatically. Only a selected still image can be previewed and explicitly shared. Dictation invokes Windows voice typing, which may process speech online through Microsoft.
+- Real mini chat sends and Dot calls have worked in Windows testing. The UI bridge depends on the website's actual layout; changes to ChatGPT may break it. Original **Read Aloud** is attempted only when the actual official control is exposed; that action was not available in the tested personal Dot web UI. The app does not promise a different voice or charge for a separate service.
+- Coding tasks are handed off to the existing Dot, not a local replacement for Codex. Work/Codex tasks still use the applicable ChatGPT allowances. More information: [Getting started with your Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot).
+- Eco mode may suspend the hidden web page during safe idle; replies cannot be detected while it is suspended. Electron's runtime memory footprint is not zero.
+- Windows x64 is the supported experimental platform. Other operating systems, live file uploading, all speech modes and full UI behavior across accounts still need more testing.
+
+## Support the project
+
+If you find Dotty useful, consider supporting development through [GitHub Sponsors](https://github.com/sponsors/koosoli) or [Buy Me a Coffee](https://buymeacoffee.com/koosoli).
+
+## License
+
+Original project code and documentation are source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), SPDX `LicenseRef-MITNC-1.0`. It grants MIT-style permissions except to the defined excluded parties (Anthropic and covered related entities). It is **not** an OSI-approved open-source license. See [the upstream frozen license text](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE) and [NOTICE](NOTICE) for third-party components, character references and separate font licensing.

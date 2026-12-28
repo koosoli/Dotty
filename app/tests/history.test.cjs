@@ -1,0 +1,6 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+const {historyScript}=require('../history-bridge.cjs');
+const url='https://chatgpt.com/dots?id=personal123';
+function fixture(rows,href=url,roots=1){const visible={getClientRects:()=>[{}],closest:()=>null};const row=({self=false,text,hidden=false})=>({...visible,getClientRects:()=>hidden?[]:[{}],classList:{contains:()=>self},querySelector:()=>({...visible,innerText:text})});const main={...visible,querySelectorAll:()=>rows.map(row)};return JSON.parse(JSON.stringify(vm.runInNewContext(historyScript(url),{URL,location:{href},document:{querySelectorAll:()=>Array(roots).fill(main)}})));}
+test('history reads the loaded exact personal Dot only, with roles and caps',()=>{let r=fixture([{self:true,text:'Hello'},{text:'Hi'},{hidden:true,text:'not visible'}]);assert.deepEqual(r,{ok:true,messages:[{role:'user',text:'Hello'},{role:'assistant',text:'Hi'}]});assert.equal(fixture(Array.from({length:80},(_,i)=>({text:String(i)}))).messages.length,60);assert.equal(fixture([{text:'x'.repeat(14000)}]).messages[0].text.length,12001);});
+test('wrong Dot and ambiguous roots refuse history',()=>{assert.equal(fixture([{text:'secret'}],'https://chatgpt.com/dots?id=other123').ok,false);assert.equal(fixture([{text:'secret'}],url,2).ok,false);});

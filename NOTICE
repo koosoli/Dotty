@@ -1,0 +1,21 @@
+Dotty is an independent, unofficial project. It is not affiliated with OpenAI,
+Microsoft, or the rights holders of 2001: A Space Odyssey.
+
+The MITNC-1.0 license covers original Dotty code and documentation only to
+the extent of the project's rights. No rights in any third-party trademarks,
+characters or underlying fictional works are granted. Clippy and H.A.L. are
+recognisable nostalgic character-inspired illustrations drawn for Dotty; the
+associated names, characters and any third-party rights remain with their
+respective owners. No original Office or film asset is distributed.
+
+Dotty Pixels is the original font in app/fonts; its source and font artwork
+are separately available under CC0 1.0 (see app/fonts/LICENSE.txt).
+
+The project uses the Blood compiler (MIT; see licenses/Blood-MIT.txt) and
+Electron, which the build script obtains from the official Electron release.
+Electron and its bundled Chromium/Node dependencies retain their own licenses
+and notices from the upstream distribution. The project does not relicense
+those components. Source-only checkout contains no Electron distribution.
+
+Screenshots are supplied by the project's author and depict earlier versions
+of the interface, using German localization. They are illustrative only.

@@ -1,0 +1,109 @@
+namespace dotty
+
+// Stable integer ABI for the desktop shell: closed, opening, ready, error.
+pub fn transition(state: u32, event: u32) -> u32 {
+    match event {
+        1 => 1
+        2 => if state == 0 { 0 } else { 2 }
+        3 => 0
+        4 => if state == 0 { 0 } else { 3 }
+        _ => state
+    }
+}
+
+// Avatar poses: idle, blink, wave, thinking, attentive, concerned.
+pub fn pose(state: u32, millis: u32, unread: u32) -> u32 {
+    if unread > 0 { return 2 }
+    if state == 1 { return 3 }
+    if state == 2 { return 4 }
+    if state == 3 { return 5 }
+    let t = millis % 5400
+    if t >= 5100 { 1 } else { 0 }
+}
+
+pub fn unread_count(current: u32, arrived: u32, opened: u32) -> u32 {
+    if opened != 0 { return 0 }
+    if current >= 99 { return 99 }
+    if arrived >= 99 - current { 99 } else { current + arrived }
+}
+
+pub fn clamp_axis(value: i32, minimum: i32, maximum: i32) -> i32 {
+    if maximum < minimum { return minimum }
+    if value < minimum { return minimum }
+    if value > maximum { return maximum }
+    value
+}
+
+@export("dotty_transition") pub fn transition_export(state: u32, event: u32) -> u32 { transition(state, event) }
+@export("dotty_pose") pub fn pose_export(state: u32, millis: u32, unread: u32) -> u32 { pose(state, millis, unread) }
+@export("dotty_unread") pub fn unread_export(current: u32, arrived: u32, opened: u32) -> u32 { unread_count(current, arrived, opened) }
+@export("dotty_clamp") pub fn clamp_export(value: i32, minimum: i32, maximum: i32) -> i32 { clamp_axis(value, minimum, maximum) }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Dotty core ready\n")?
+}
+
+test "open load close" {
+    assert transition(0, 1) == 1
+    assert transition(1, 2) == 2
+    assert transition(2, 3) == 0
+    assert transition(0, 2) == 0
+}
+
+test "error and retry" {
+    assert transition(1, 4) == 3
+    assert transition(3, 1) == 1
+}
+
+test "poses and blinking" {
+    assert pose(0, 0, 0) == 0
+    assert pose(0, 5200, 0) == 1
+    assert pose(0, 5400, 0) == 0
+    assert pose(1, 0, 0) == 3
+    assert pose(2, 0, 0) == 4
+    assert pose(3, 0, 0) == 5
+    assert pose(0, 0, 1) == 2
+}
+
+test "badge saturates and clears" {
+    assert unread_count(9, 3, 0) == 12
+    assert unread_count(98, 100, 0) == 99
+    assert unread_count(99, 2, 1) == 0
+}
+
+test "placement respects monitor bounds" {
+    assert clamp_axis(-2000, -1920, -90) == -1920
+    assert clamp_axis(100, 0, 1000) == 100
+    assert clamp_axis(2000, 0, 1000) == 1000
+    assert clamp_axis(50, 100, 0) == 100
+}
+
+pub fn show_reply(enabled: u32, chat_open: u32, while_open: u32, is_new: u32) -> u32 {
+    if enabled != 0 && is_new != 0 && (chat_open == 0 || while_open != 0) { 1 } else { 0 }
+}
+
+@export("dotty_show_reply") pub fn show_reply_export(enabled: u32, chat_open: u32, while_open: u32, is_new: u32) -> u32 { show_reply(enabled, chat_open, while_open, is_new) }
+
+test "reply popup policy" {
+    assert show_reply(1, 0, 0, 1) == 1
+    assert show_reply(1, 1, 0, 1) == 0
+    assert show_reply(1, 1, 1, 1) == 1
+    assert show_reply(0, 0, 1, 1) == 0
+    assert show_reply(1, 0, 1, 0) == 0
+}
+
+pub fn allow_capture(enabled: u32, local: u32, selected: u32, gesture: u32, video: u32, audio: u32) -> u32 {
+    if enabled != 0 && local != 0 && selected != 0 && gesture != 0 && video != 0 && audio == 0 { 1 } else { 0 }
+}
+
+@export("dotty_allow_capture") pub fn allow_capture_export(enabled: u32, local: u32, selected: u32, gesture: u32, video: u32, audio: u32) -> u32 { allow_capture(enabled, local, selected, gesture, video, audio) }
+
+test "one-shot vision is local only with user gesture and video selection" {
+    assert allow_capture(1, 1, 1, 1, 1, 0) == 1
+    assert allow_capture(0, 1, 1, 1, 1, 0) == 0
+    assert allow_capture(1, 0, 1, 1, 1, 0) == 0
+    assert allow_capture(1, 1, 0, 1, 1, 0) == 0
+    assert allow_capture(1, 1, 1, 0, 1, 0) == 0
+    assert allow_capture(1, 1, 1, 1, 0, 0) == 0
+    assert allow_capture(1, 1, 1, 1, 1, 1) == 0
+}

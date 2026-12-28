@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {samples,presets}=require('../sound-presets.js'),{clean}=require('../preferences.cjs');
+test('all original soft notification sounds are short, low-level and fade smoothly',()=>{for(const style of Object.keys(presets)){const a=samples(style,24000);assert.ok(a.length<=3600);assert.equal(Math.abs(a[0]),0);assert.ok(Math.abs(a.at(-1))<.00001);assert.ok(Math.max(...a.map(Math.abs))<=.24);assert.ok(Math.max(...a.map(Math.abs))>.04);}assert.notDeepEqual(samples('bubble'),samples('pop'));assert.deepEqual(samples('bad'),samples('pop'));});
+test('soft pop is default and sound choice is validated',()=>{assert.equal(clean({}).soundStyle,'pop');assert.equal(clean({soundStyle:'tap'}).soundStyle,'tap');assert.equal(clean({soundStyle:'bad'}).soundStyle,'pop');});
