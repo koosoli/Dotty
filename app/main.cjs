@@ -20,7 +20,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function debounceSave(){clearTimeout(saveTimer);saveTimer=setTimeout(trySave,350);}
  let languageCard=null,chosenCard=null;
  function snapshot(full=true){return{languageCard:connected&&!busy&&!voiceActive&&!sending&&prefs.showText&&!replyHint&&!replyDemo&&languageCard&&languageCard.id===lastSeen?
-   {...languageCard,selected:languageCard.selected||(chosenCard?.id===lastSeen?chosenCard.label:null)}:null,history:full&&panel==='history'?historyRows:[],historyStatus:full&&panel==='history'?historyStatus:'',appVersion:APP_VERSION,systemDark:nativeTheme.shouldUseDarkColors,calling:voiceActive,shortcutStatus,replySequence,readAloudStatus,localSpeaking,fading,state,unread,newReplyPending,seeing,panel,connected,busy:busy||sending||requestedReply,sleeping,pose:core.dotty_pose(state,Math.max(0,Date.now()-start)>>>0,unread),preferences:Object.fromEntries(Object.entries(prefs).filter(([k])=>k!=='brainText'&&k!=='url')),reply:full&&prefs.showText?replyText:(replyText?tr('New response from your Dot.','Neue Antwort von deinem Dot.'):''),replyDemo,replyHint,attachments:attachments.map(({id,name,size})=>({id,name,size})),folder,codingStatus,codingLog:full?codingLog.slice(-12):[],canStartup:process.platform==='win32',startup:process.platform==='win32'&&app.getLoginItemSettings().openAtLogin};}
+   {...languageCard,selected:languageCard.selected||(chosenCard?.id===lastSeen?chosenCard.label:null)}:null,history:full&&panel==='history'?historyRows:[],historyStatus:full&&panel==='history'?historyStatus:'',appVersion:APP_VERSION,systemDark:nativeTheme.shouldUseDarkColors,calling:voiceActive,shortcutStatus,replySequence,readAloudStatus,localSpeaking,lastVoice,fading,state,unread,newReplyPending,seeing,panel,connected,busy:busy||sending||requestedReply,sleeping,pose:core.dotty_pose(state,Math.max(0,Date.now()-start)>>>0,unread),preferences:Object.fromEntries(Object.entries(prefs).filter(([k])=>k!=='brainText'&&k!=='url')),reply:full&&prefs.showText?replyText:(replyText?tr('New response from your Dot.','Neue Antwort von deinem Dot.'):''),replyDemo,replyHint,attachments:attachments.map(({id,name,size})=>({id,name,size})),folder,codingStatus,codingLog:full?codingLog.slice(-12):[],canStartup:process.platform==='win32',startup:process.platform==='win32'&&app.getLoginItemSettings().openAtLogin};}
  function publish(){if(alive(avatar))avatar.webContents.send('dotty:state',snapshot());}
  function change(event){state=core.dotty_transition(state,event)>>>0;publish();}
  function clearBadge(){newReplyPending=false;unread=core.dotty_unread(unread,0,1)>>>0;publish();}
@@ -74,10 +74,23 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function toggle(){setPanel(panel==='peek'?'reply':panel==='chat'||panel==='reply'?'none':(replyText&&(newReplyPending||unread)?'reply':'chat'));}
  function armReplyTimeout(){const epoch=++fadeEpoch;clearTimeout(hideTimer);clearTimeout(fadeTimer);if(fading){fading=false;publish();}const duration=timeouts.seconds(panel,prefs);if(!duration||!alive(avatar))return;const target=panel;hideTimer=setTimeout(async()=>{if(panel!==target||!alive(avatar))return;let observed={editing:true,hovered:true};try{observed=await avatar.webContents.executeJavaScript("({editing:[...document.querySelectorAll('textarea,input[type=text]')].some(e=>e.getClientRects().length&&e.value.trim()),hovered:!!document.querySelector('.panel:hover')})",false);}catch{}if(panel!==target||epoch!==fadeEpoch)return;if(!timeouts.canFade({...observed,attachments:attachments.length,sending:sending||modalDepth||voiceActive||voicePending||attachmentReview,dictating:Date.now()<dictationUntil})){armReplyTimeout();return;}if(!prefs.animations){setPanel('none',false);return;}fading=true;publish();fadeTimer=setTimeout(()=>{if(fading&&panel===target&&epoch===fadeEpoch){if(modalDepth||voiceActive||voicePending||sending||attachmentReview||attachments.length||Date.now()<dictationUntil)armReplyTimeout();else setPanel('none',false);}},240);},duration*1000);}
  async function localDraftPresent(){if(!alive(avatar))return false;try{return await avatar.webContents.executeJavaScript("[...document.querySelectorAll('textarea')].some(e=>e.getClientRects().length&&e.value.trim())",false);}catch{return true;}}
- function showBubble(text,{demo=false,hint=false,id=null,force=false}={}){if(id!==activeBubbleId){manualBubble=false;measuredBubbleHeight=null;}replyText=String(text).slice(0,12000);replyDemo=demo;replyHint=hint;if(demo||hint)readAloudStatus='';activeBubbleId=id;clearTimeout(hideTimer);const shouldOpen=force||prefs.replyBubbles&&(prefs.autoPopup||requestedReply);if(shouldOpen&&(panel==='none'||force)){setPanel(force||requestedReply?'reply':'peek',false);}else if(shouldOpen&&panel==='chat'){localDraftPresent().then(draft=>{if(!draft&&panel==='chat'&&activeBubbleId===id){setPanel('reply',false);if(!force)armReplyTimeout();}}).catch(()=>{});}if(['reply','peek'].includes(panel)&&prefs.adaptiveBubbles&&!manualBubble)layout();publish();if(['reply','peek'].includes(panel)&&!force)armReplyTimeout();}
+ function showBubble(text,{demo=false,hint=false,id=null,force=false}={}){if(id!==activeBubbleId){manualBubble=false;measuredBubbleHeight=null;}replyText=String(text).slice(0,12000);replyDemo=demo;replyHint=hint;if(demo||hint)readAloudStatus='';activeBubbleId=id;clearTimeout(hideTimer);const shouldOpen=force||prefs.replyBubbles&&(prefs.autoPopup||requestedReply);if(shouldOpen&&(panel==='none'||force)){setPanel(force||requestedReply?'reply':'peek',false);}else if(shouldOpen&&panel==='chat'&&Date.now()>=dictationUntil&&!modalDepth){localDraftPresent().then(draft=>{if(!draft&&panel==='chat'&&activeBubbleId===id&&Date.now()>=dictationUntil&&!modalDepth){setPanel('reply',false);if(!force)armReplyTimeout();}}).catch(()=>{});}if(['reply','peek'].includes(panel)&&prefs.adaptiveBubbles&&!manualBubble)layout();publish();if(['reply','peek'].includes(panel)&&!force)armReplyTimeout();}
  function dismissBubble(){clearTimeout(hideTimer);activeBubbleId=null;clearBadge();setPanel('none',false);}
  function preview(){showBubble(tr('Hi! I’m Dotty. This is a local preview, not an actual AI reply.','Hallo! Ich bin Dotty. Das ist nur eine lokale Vorschau, keine echte KI-Antwort.'),{demo:true,force:true});}
  function addCodeLog(text){codingLog.push({time:new Date().toLocaleTimeString(prefs.language==='de'?'de-DE':'en-GB',{hour:'2-digit',minute:'2-digit'}),text:String(text).slice(0,1600)});if(codingLog.length>20)codingLog.shift();}
+ ipcMain.handle('dotty:local-check',async e=>{
+   if(!own(e,avatar)||panel!=='coding'||!folder||sending)return null;
+   const project=folder;
+   const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
+     title:tr('Local syntax check only','Nur lokale Syntaxprüfung'),defaultPath:project,
+     properties:['openFile'],filters:[{name:'JS / CommonJS',extensions:['js','cjs']}]
+   });
+   if(pick.canceled||pick.filePaths.length!==1||folder!==project)return null;
+   try{
+     const ok=await require('./project-check.cjs').check(project,pick.filePaths[0]);
+     return {message:ok?tr('Local syntax OK.','Syntax lokal geprüft.'):tr('Syntax error.','Syntaxfehler.')};
+   }catch{return {message:tr('Choose a project JS file up to 256 KB.','JS-Datei im Projekt bis 256 KB wählen.')};}
+ });
  async function chooseFolder(){const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose project folder','Projektordner auswählen'),properties:['openDirectory']});if(r.canceled||r.filePaths.length!==1)return null;folder=r.filePaths[0];publish();return folder;}
  function attachmentList(){return attachments.map(({id,name,size})=>({id,name,size}));}
  async function chooseAttachments(){if(sending)return attachmentList();const r=await protectedDialog(dialog.showOpenDialog,avatar,{title:tr('Choose files to attach','Dateien anhängen'),properties:['openFile','multiSelections']});if(r.canceled)return attachmentList();const next=[...attachments],existing=new Set(next.map(f=>f.name.toLowerCase()));for(const file of r.filePaths){const stat=fs.statSync(file);if(!stat.isFile())throw Error(tr('Only normal files can be attached.','Nur normale Dateien können angehängt werden.'));const name=path.basename(file);if(next.some(f=>f.path===file))continue;if(existing.has(name.toLowerCase()))throw Error(tr('Duplicate filenames are not supported in mini upload.','Doppelte Dateinamen werden im Mini-Upload nicht unterstützt.'));const image=/\.(png|jpe?g|gif|webp|bmp|tiff?)$/i.test(name),max=(image?20:512)*1024*1024;if(stat.size>max)throw Error(tr('File too large for this attachment type: ','Datei zu groß für diesen Anhangstyp: ')+name);if(next.length>=20)throw Error(tr('Maximum 20 files.','Maximal 20 Dateien.'));next.push({id:crypto.randomBytes(12).toString('hex'),path:file,name,size:stat.size,mtime:stat.mtimeMs});existing.add(name.toLowerCase());}attachments=next;publish();return attachmentList();}
@@ -85,18 +98,19 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  async function uploadSelected(list){const {prepareAttachmentScript,attachmentStatusScript,clearAttachmentMarkerScript}=require('./attachment-bridge.cjs');const meta=list.map(({name,size})=>({name,size})),marker=crypto.randomBytes(12).toString('hex');let touched=false,debugAttached=false,verified=false;const wc=chat.webContents;try{for(const f of list){const stat=fs.statSync(f.path);if(!stat.isFile()||stat.size!==f.size||stat.mtimeMs!==f.mtime)throw Error(tr('A selected file changed; choose it again.','Eine Datei wurde verändert; bitte erneut auswählen.'));}if(!sameTarget()||wc.isLoading())throw Error(tr('Personal Dot not ready.','Persönlicher Dot nicht bereit.'));const prep=await wc.executeJavaScript(prepareAttachmentScript(prefs.url,meta,marker),true);if(!prep?.ok||typeof prep.selector!=='string')return{ok:false,touched:false,reason:prep?.reason||'attachment-input-unavailable'};if(wc.debugger.isAttached())return{ok:false,touched:false,reason:'debugger-in-use'};wc.debugger.attach('1.3');debugAttached=true;const doc=await wc.debugger.sendCommand('DOM.getDocument',{depth:1});const result=await wc.debugger.sendCommand('DOM.querySelectorAll',{nodeId:doc.root.nodeId,selector:prep.selector});if(result.nodeIds?.length!==1||!sameTarget())return{ok:false,touched:false,reason:'attachment-input-ambiguous'};touched=true;await wc.debugger.sendCommand('DOM.setFileInputFiles',{nodeId:result.nodeIds[0],files:list.map(f=>f.path)});wc.debugger.detach();debugAttached=false;const until=Date.now()+45000;for(;;){if(!sameTarget())return{ok:false,touched:true,reason:'target-changed'};const status=await wc.executeJavaScript(attachmentStatusScript(prefs.url,meta,marker),false);if(status?.ready){verified=true;return{ok:true,touched:true,meta,marker};}if(['not-attachment-target','attachment-target-changed','unexpected-attachments','attachment-upload-error','response-in-progress'].includes(status?.reason)||Date.now()>until)return{ok:false,touched:true,reason:status?.reason||'attachment-unconfirmed'};await new Promise(r=>setTimeout(r,700));}}catch(e){return{ok:false,touched,reason:e?.message||'attachment-failed'};}finally{if(debugAttached&&wc.debugger.isAttached())wc.debugger.detach();if(!verified&&!wc.isDestroyed()&&sameTarget()){try{await wc.executeJavaScript(clearAttachmentMarkerScript(prefs.url,marker),false);}catch{}}}}
  async function sendText(raw,mode='chat'){const text=typeof raw==='string'?raw.trim().slice(0,8000):'',selected=mode==='chat'?[...attachments]:[];if(attachmentReview)return{ok:false,message:tr('Review or discard the unfinished attachments in the full chat first.','Bitte prüfe oder verwerfe die offenen Anhänge im ganzen Chat.')};if((!text&&!selected.length)||sending)return{ok:false,message:tr('Enter a message or attach a file first.','Schreibe zuerst eine Nachricht oder hänge eine Datei an.')};if(mode==='coding'&&!folder)return{ok:false,message:tr('Choose a project folder first.','Wähle zuerst einen Projektordner.')};if(!isPersonalDotUrl(prefs.url))return{ok:false,message:tr('Connect your personal Dot via Open full chat first.','Verbinde zuerst deinen Dot über „Ganzer Chat“.')};if(!alive(chat)){createChat();return{ok:false,message:tr('Connecting. Try again when ready.','Verbindung wird aufgebaut. Versuche es gleich erneut.')};}if(!sameTarget()||chat.webContents.isLoading())return{ok:false,message:tr('Your personal Dot is not ready. Open full chat to verify the connection.','Der persönliche Dot ist noch nicht bereit. Öffne den ganzen Chat zur Prüfung.')};
   sending=true;lastActivity=Date.now();clearTimeout(hideTimer);clearTimeout(fadeTimer);fadeEpoch++;fading=false;publish();let outgoing=text;const isCode=mode==='coding';let options;if(isCode){outgoing=`${prefs.language==='de'?'Bearbeite diese Programmieraufgabe auf meinem verbundenen Windows-PC im ausgewählten Projektordner. Verwende nur die nötigen Dateien, vermeide destruktive Änderungen ohne Zustimmung und melde echte Fortschritts-, Build- und Testergebnisse.':'Work on this coding task on my connected Windows PC in the selected project folder. Use only necessary files, avoid destructive changes without approval, and report real progress, build and test results.'}\nFolder: ${folder}\nTask: ${text}`;}
-  try{const before=await chat.webContents.executeJavaScript(dotStatusScriptFor(prefs.url),false);if(before?.latestAssistant){lastSeen=before.latestAssistant.id;lastReply=before.latestAssistant.text;}baseline=true;
+  try{const before=await chat.webContents.executeJavaScript(dotStatusScriptFor(prefs.url),false);if(before?.draftPresent||before?.attachmentsPresent)return{ok:false,message:tr('Finish the draft in Full chat first.','Erst den Entwurf im ganzen Chat abschließen.')};
+   if(before?.latestAssistant){lastSeen=before.latestAssistant.id;lastReply=before.latestAssistant.text;}baseline=true;
     if(selected.length){const upload=await uploadSelected(selected);if(upload.touched){attachments=attachments.filter(f=>!selected.some(s=>s.id===f.id));publish();}if(!upload.ok){if(upload.touched){attachmentReview=true;reviewOpened=false;}return{ok:false,message:upload.touched?tr('The files may be in the official composer. Open full chat to review; no message was sent and no retry is automatic.','Die Dateien könnten im Original-Chat bereitliegen. Öffne ihn zur Kontrolle; keine Nachricht wurde gesendet und es gibt keine automatische Wiederholung.'):tr('The official attachment input could not be verified. No file was uploaded. Open full chat to attach manually.','Das originale Anhangsfeld war nicht eindeutig. Keine Datei wurde hochgeladen. Nutze den ganzen Chat.')};}options={attachments:upload.meta,marker:upload.marker};}
     if(!sameTarget())return{ok:false,message:tr('Target changed; nothing was sent.','Ziel gewechselt; nichts gesendet.')};const res=await chat.webContents.executeJavaScript(sendMessageScript(outgoing,prefs.url,options),true);if(res?.submitted){requestedReply=true;busy=true;change(1);lastUserId=res.userId||res.priorUserId||lastUserId;if(isCode){codingSession=true;codingStatus=tr('Task sent to Dot','Auftrag an Dot übergeben');addCodeLog(codingStatus+' · '+folder);}}
     if(options&&!res?.ok){attachmentReview=true;reviewOpened=false;}if(res?.ok){attachmentReview=false;reviewOpened=false;setPanel('none',false);schedulePoll(500);return{ok:true,submitted:true,message:tr('Sent to your Dot.','Gesendet.')};}
     if(res?.submitted)return{ok:false,submitted:true,message:tr('The send was attempted once but not confirmed. Check the full chat before retrying.','Einmal gesendet, aber nicht bestätigt. Bitte vor einem erneuten Senden im ganzen Chat prüfen.')};
-    const reason=res?.reason==='existing-draft'?tr('There is already a draft in the full chat.','Im ganzen Chat liegt bereits ein Entwurf.'):tr('The official send control could not be verified. No message was sent; open full chat.','Der originale Sendeknopf war nicht eindeutig. Nichts gesendet; öffne den ganzen Chat.');return{ok:false,message:reason};
+    const reason=res?.reason==='existing-draft'?tr('There is already a draft in the full chat.','Erst den Entwurf im ganzen Chat abschließen.'):tr('The official send control could not be verified. No message was sent; open full chat.','Der originale Sendeknopf war nicht eindeutig. Nichts gesendet; öffne den ganzen Chat.');return{ok:false,message:reason};
   }catch{if(options){attachmentReview=true;reviewOpened=false;}return{ok:false,message:tr('The connection could not be verified. No automatic retry.','Verbindung konnte nicht bestätigt werden. Keine automatische Wiederholung.')};}finally{if(options?.marker&&sameTarget()){try{const {clearAttachmentMarkerScript}=require('./attachment-bridge.cjs');await chat.webContents.executeJavaScript(clearAttachmentMarkerScript(prefs.url,options.marker),false);}catch{}}sending=false;publish();armReplyTimeout();schedulePoll(400);}}
  function saveBrain(value){prefs.brainText=instruction(value);savePrefs();return true;}
  async function handoffBrain(value){const text=instruction(value);if(!text)return{ok:false,message:tr('Enter your instructions.','Gib deine Arbeitsanweisung ein.')};return sendText((prefs.language==='de'?'Meine Arbeitsanweisung für unsere Zusammenarbeit:\n\n':'My instructions for our work together:\n\n')+text,'chat');}
  async function tryVoice(){if(!voicePending||!alive(chat)||chat.webContents.isLoading())return;voicePending=false;let ok=false;try{if(sameTarget()){micUntil=Date.now()+30000;ok=await chat.webContents.executeJavaScript(callScript,true);}}catch{}if(ok){voiceActive=true;lastActivity=Date.now();publish();schedulePoll(700);}else{showChat();showBubble(tr('Use the official call button in your Dot chat.','Nutze das originale Anrufsymbol im Dot-Chat.'),{hint:true,force:true});}}
  const speech=require('./local-speech.cjs');
- let speechEpoch=0,localSpeaking=false;
+ let speechEpoch=0,localSpeaking=false,lastVoice='';
  function stopSpeech(){
    speechEpoch++;localSpeaking=false;
    speech.stop();
@@ -106,9 +120,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    const epoch=++speechEpoch;localSpeaking=true;
    readAloudStatus=tr('Reading locally...','Lokale Wiedergabe...');
    publish();
-   speech.speak(text,settings).catch(()=>false).then(ok=>{
+   speech.speak(text,settings,false,voice=>{
+     if(epoch===speechEpoch){lastVoice=voice;readAloudStatus=voice;publish();}
+   }).catch(()=>false).then(ok=>{
      if(epoch!==speechEpoch||isQuitting)return;
-     localSpeaking=false;readAloudStatus=ok?'':tr('No compatible Windows voice available.','Keine passende Windows-Stimme verfuegbar.');
+     localSpeaking=false;
+     if(!ok)lastVoice=settings.speechEngine==='nano'?tr('Nano unavailable. Select Auto.','Nano nicht verfügbar. Auto wählen.'):tr('Voice unavailable.','Stimme nicht verfügbar.');
+     readAloudStatus=ok?'':lastVoice;
      publish();
    });
  }
@@ -199,7 +217,22 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
   }catch{if(connected){connected=false;ready=false;publish();}}finally{polling=false;}}
  function menu(){return Menu.buildFromTemplate([{label:'Dotty '+APP_VERSION,enabled:false},{type:'separator'},{label:tr('Mini chat','Mini-Chat'),click:()=>setPanel('chat')},{label:tr('Last reply','Letzte Antwort'),enabled:!!replyText,click:()=>setPanel('reply')},{label:tr('Talk','Reden'),click:openVoice},{label:tr('Coding studio','Coding-Studio'),click:()=>setPanel('coding')},{label:tr('Brain','Gehirn'),click:()=>setPanel('brain')},{label:tr('Share a still image…','Einzelbild teilen…'),enabled:prefs.enableVision,click:openVision},{label:tr('Full official chat','Ganzer Original-Chat'),click:showChat},{label:tr('Choose personal Dot','Persönlichen Dot auswählen'),click:()=>{if(showChat())chat.loadURL(policy.DOT_HOME).catch(()=>{});}},{label:tr('Preferences…','Einstellungen…'),click:()=>setPanel('settings')},{label:tr('Preview speech bubble','Sprechblase testen'),click:preview},{label:tr('Sleep now (save memory)','Jetzt schlafen (RAM sparen)'),click:()=>sleepNow().then(r=>{if(!r.ok)showBubble(r.message,{hint:true,force:true});})},{type:'separator'},{label:tr('Hide','Ausblenden'),click:()=>avatar.hide()},{label:tr('Quit Dotty','Dotty beenden'),click:()=>{isQuitting=true;app.quit();}}]);}
  async function dictate(){++modalDepth;++dismissEpoch;try{return await startDictation();}finally{--modalDepth;}}
- async function startDictation(){if(process.platform!=='win32'||!alive(avatar)||!avatar.isFocused()||!['chat','reply'].includes(panel)||voiceActive)return{ok:false,message:tr('Focus the input and press Windows + H to dictate.','Fokussiere das Eingabefeld und drücke Windows + H zum Diktieren.')};let focused=false;try{focused=await avatar.webContents.executeJavaScript("document.activeElement?.tagName==='TEXTAREA'&&['chat-input','reply-input'].includes(document.activeElement.id)",false);}catch{}if(!focused)return{ok:false,message:tr('Select the input field first.','Wähle zuerst das Eingabefeld.')};let r;try{r=await launchDictation(nativeHandle(avatar.getNativeWindowHandle()));}catch{}if(r?.ok){dictationUntil=Date.now()+120000;armReplyTimeout();}return r?.ok?{ok:true,message:tr('Windows voice typing opened. Speech is processed by Windows; review your draft before sending.','Windows-Spracheingabe geöffnet. Windows verarbeitet das Diktat; prüfe den Entwurf vor dem Senden.')}:{ok:false,message:tr('Windows voice typing could not be opened automatically. Press Windows + H in the input field.','Spracheingabe konnte nicht automatisch geöffnet werden. Drücke Windows + H im Eingabefeld.')};}
+ async function startDictation(){
+   const failed={ok:false};
+   const target=panel;
+   if(process.platform!=='win32'||!alive(avatar)||!avatar.isFocused()||!['chat','reply'].includes(target)||voiceActive||voicePending||sending)return failed;
+   const check=async()=>alive(avatar)&&avatar.isFocused()&&panel===target&&
+      avatar.webContents.executeJavaScript("document.hasFocus() && document.activeElement===document.getElementById('"+target+"-input')",false);
+   try{
+     if(!await check())return failed;
+     const result=await launchDictation(nativeHandle(avatar.getNativeWindowHandle()),process.platform,undefined,check);
+     if(!result.ok)return failed;
+     dictationUntil=Date.now()+120000;
+     armReplyTimeout();
+     return {ok:true};
+   }catch{return failed;}
+ }
+
  function fitBubble(v){if(!v||!prefs.adaptiveBubbles||manualBubble||fading||!alive(avatar)||!['reply','peek'].includes(panel)||v.panel!==panel||v.replySequence!==replySequence||!Number.isFinite(v.viewport)||!Number.isFinite(v.content))return;const area=screen.getDisplayMatching(avatar.getBounds()).workArea;const [w,h]=effectivePanelDimensions();const screenLimit=geometry.maxPanelHeight(prefs.size,Math.floor(area.height*.88));const next=fittedHeight(panel,h,v.viewport,Math.min(12000,v.content),screenLimit);if(Math.abs(next-h)<8)return;measuredBubbleHeight=next;layout();}
  async function refreshHistory(){if(panel!=='history'||historyReading)return;const epoch=historyEpoch,route=prefs.url;if(!sameTarget()||chat.webContents.isLoading()){historyStatus=tr('Connecting…','Verbinde…');publish();return;}historyReading=true;try{const result=await chat.webContents.executeJavaScript(historyScript(route),false);if(epoch!==historyEpoch||panel!=='history'||route!==prefs.url)return;const next=result?.ok&&Array.isArray(result.messages)?result.messages.filter(v=>['user','assistant'].includes(v.role)&&typeof v.text==='string').slice(-60).map(v=>({role:v.role,text:v.text.slice(0,12001)})):[];const status=result?.ok?tr('Recently loaded messages · open full chat for older history','Zuletzt geladene Nachrichten · ältere im Original-Chat'):tr('History unavailable','Verlauf nicht verfügbar');if(JSON.stringify(next)!==JSON.stringify(historyRows)||status!==historyStatus){historyRows=next;historyStatus=status;publish();}}catch{if(epoch===historyEpoch&&panel==='history'){historyStatus=tr('History unavailable','Verlauf nicht verfügbar');publish();}}finally{historyReading=false;}}
  function own(e,...windows){return windows.some(w=>alive(w)&&e.sender===w.webContents);}
@@ -218,11 +251,11 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    if(!clicked&&chosenCard?.id===id)chosenCard.label=null;
    publish();schedulePoll(500);return clicked;
  });
- ipcMain.on('dotty:sample',(e,engine,voice)=>{
-   if(!own(e,avatar)||panel!=='settings'||voiceActive||voicePending||!['windows','auto'].includes(engine))return;
+ ipcMain.on('dotty:sample',(e,engine,voice,language)=>{
+   if(!own(e,avatar)||panel!=='settings'||voiceActive||voicePending||!['windows','auto','nano'].includes(engine))return;
    if(localSpeaking){stopSpeech();publish();return;}
-   const settings=clean({...prefs,speechEngine:engine,localVoice:voice});
-   localRead(tr('Hello. This is test number 42.','Hallo. Dies ist Test Nummer 42.'),settings);
+   const settings=clean({...prefs,speechEngine:engine,localVoice:voice,language});
+   localRead(settings.language==='de'?'Hallo. Dies ist Test Nummer 42.':'Hello. This is test number 42.',settings);
  });
  ipcMain.handle('dotty:voices',e=>own(e,avatar)?speech.list():[]);
  ipcMain.on('dotty:toggle-auto',e=>{
@@ -250,6 +283,17 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      if(!await avatar.webContents.executeJavaScript(expression))throw Error('Panel check failed: '+name);
    };
    await check('settings',"document.getElementById('speech-test').offsetWidth>0 && document.querySelector('[name=speechEngine]').value==='auto'");
+   await check('coding',"document.getElementById('local-check').offsetWidth>0 && document.getElementById('send-code').offsetWidth>0");
+   if(process.argv.includes('--check-nano')){
+     await check('settings',`(()=>{
+       const fields=document.getElementById('settings-form').elements;
+       fields.language.value='de';fields.speechEngine.value='nano';
+       document.getElementById('speech-test').click();return true;
+     })()`);
+     for(let i=0;i<45&&(!lastVoice||localSpeaking);i++)await new Promise(resolve=>setTimeout(resolve,150));
+     if(localSpeaking||lastVoice!=='Nano DE · Anna')throw Error('Nano playback failed');
+     console.log('DOTTY_SMOKE Nano DE sample completed');
+   }
    await check('chat',`(()=>{
      const input=document.getElementById('chat-input');
      input.value='local fixture';
@@ -260,7 +304,20 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      input.value='';
      return ok;
    })()`);
-   console.log('DOTTY_SMOKE settings and language buttons OK');
+   for(const mode of ['chat','reply']){
+     await check(mode,`(()=>{
+       const input=document.getElementById('${mode}-input');
+       input.value='draft ';input.focus();input.setSelectionRange(6,6);
+       return document.activeElement===input;
+     })()`);
+     await avatar.webContents.insertText('test');
+     if(!await avatar.webContents.executeJavaScript(`(()=>{
+       const input=document.getElementById('${mode}-input');
+       const ok=input.value==='draft test'&&!document.getElementById('send-${mode}').disabled;
+       input.value='';return ok;
+     })()`))throw Error('Composition failed: '+mode);
+   }
+   console.log('DOTTY_SMOKE coding, text insertion, settings and language buttons OK');
  }
  console.log('DOTTY_SMOKE avatar & isolated preload OK',core.dotty_pose(0,5200,0));isQuitting=true;app.quit();}catch(e){console.error(e);app.exit(1);}});setTimeout(()=>{console.error('DOTTY_SMOKE timeout');app.exit(1);},12000).unref();}
   else if(isPersonalDotUrl(prefs.url))createChat();

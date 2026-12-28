@@ -34,7 +34,7 @@
     <div class="panel-body" id="coding" hidden>
 
       <label class="stack"><span data-i18n="projectFolder">Project folder</span><button id="choose-folder" class="folder" type="button"><span class="folder-icon">▰</span><span id="folder-label" data-i18n="chooseFolder">Choose a folder…</span><span>↗</span></button></label>
-      <form id="code-form" class="compose"><textarea id="code-input" rows="3" data-placeholder="codePlaceholder" placeholder="Describe the change or bug to fix."></textarea><div class="row end"><button class="primary" type="submit" id="send-code" data-i18n="startWork">Start task ↗</button></div></form>
+      <form id="code-form" class="compose"><textarea id="code-input" rows="3" data-placeholder="codePlaceholder" placeholder="Describe the change or bug to fix."></textarea><div class="row end"><button type="button" id="local-check" data-i18n="localCheck">Local JS check</button><button class="primary" type="submit" id="send-code" data-i18n="startWork">Start task ↗</button></div></form>
       <div class="code-note" data-i18n="quota">Coding tasks may use your ChatGPT Work or Codex allowance.</div>
       <div class="code-history"><div class="row"><span class="reply-label" data-i18n="progress">DOT UPDATES</span><span id="coding-status"></span></div><ol id="coding-log" aria-live="polite"></ol><div class="small" id="coding-empty" data-i18n="noUpdates">Progress will appear here when the Dot replies.</div></div>
       <p id="coding-feedback" class="feedback" role="status"></p>
@@ -55,8 +55,8 @@
       <label><span data-i18n="showVoice">Show mic button</span><input name="showVoice" type="checkbox"></label>
       <label><span data-i18n="showBrain">Show brain button</span><input name="showBrain" type="checkbox"></label><label><span data-i18n="showCoding">Show coding button</span><input name="showCoding" type="checkbox"></label>
       <label><span data-i18n="readAloudButton">Read aloud button</span><input name="readAloudButton" type="checkbox"></label><label><span data-i18n="rememberMic">Remember microphone</span><input name="rememberMic" type="checkbox"></label>
-      <label><span data-i18n="speechEngine">Speech</span><select name="speechEngine"><option value="auto">Auto (Nano DE / Windows)</option><option value="windows">Windows</option><option value="official">OpenAI</option></select></label>
-      <button type="button" id="speech-test" data-i18n="speechTest">Voice sample</button>
+      <label><span data-i18n="speechEngine">Speech</span><select name="speechEngine"><option value="auto">Auto</option><option value="nano">Nano DE · Anna</option><option value="windows">Windows</option><option value="official">OpenAI</option></select></label>
+      <output id="voice-used" class="small" aria-live="polite"></output><button type="button" id="speech-test" data-i18n="speechTest">Voice sample</button>
       <label><span data-i18n="localVoice">Windows voice</span><select name="localVoice"><option value="">Auto</option></select></label>
       <label><span data-i18n="autoReadAloud">Read every reply aloud</span><input name="autoReadAloud" type="checkbox"></label><p class="small" data-i18n="autoReadNote">Uses the official OpenAI Read Aloud action when available.</p>
       <button type="button" class="outline full" id="change-voice" data-i18n="changeVoice">Change OpenAI voice ↗</button>

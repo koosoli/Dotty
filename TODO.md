@@ -3,17 +3,25 @@
 The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.
 
 - [x] Confirm original runtime and isolated avatar smoke, 63 baseline tests.
-- [x] Windows 0.12.2 development build passed 68 tests including in-memory German WAV rendering and isolated Electron control smoke. Three accessible desktop voices here. Speaker playback remains unverified.
+- [x] Windows 0.12.2 development build passed 68 tests including in-memory German WAV rendering and isolated Electron control smoke. Three accessible desktop voices here. The separate German neural output was verified on a Windows audio session.
 - [x] Local German Nano pack rendered and played a spoken sentence including 42. Process meter registered 82 samples. No English neural pack verified.
 - [ ] Provide a reproducible licensed optional pack and test longer text.
 - [ ] Local speech and explicit voice selection, original voice support, stop and opt-in automatic reading.
 - [x] Unit-tested permission scope, rejection of OS denial, saved consent and revoke. 70 tests passed. Live microphone, call and OS dialogs untested.
 - [ ] Verify profile continuity, scoped microphone consent and safe resource savings.
 - [x] Reopened the existing Electron chat partition twice on the saved personal route. The original composer and a prior assistant reply were present both times without sign-in. No message sent.
-- [x] Language picker fixtures and isolated Electron panel checks passed. The official page had no current language card. Live selection, historical cards, general choices and an end-to-end reply remain open.
+- [x] Language picker fixtures and isolated Electron panel checks passed. The official page had no current language card. A live mini-chat reply and rendered history were subsequently verified in RC1. Live selection and general cards remain open.
 - [ ] Official choices and authorized inline images. Continue B through E in order with F for each release.
 - [x] 0.13.0-rc.1 published as a Windows prerelease: 75 tests, two portable starts, real mini-chat send/reply and history after a restart. Keep 0.12.2 as rollback; live calling and real choice cards still need tests.
 - [ ] Verify on Windows with rollback before updating any installation.
+
+## Windows development checks after RC1
+
+- [x] Verified the RC1 personal mini-chat test reply and its matching history entry after restart. Installed RC1 with a 0.12.2 rollback copy.
+- [x] Auto used Anna on a formatted German sample. Four segments rendered from a 505-character fixture. Settings played explicit Nano DE. Windows fallback remains available.
+- [x] Confirmed cancellation before key injection when composer focus changed. Electron text insertion preserved existing input in chat and reply. Physical speech still needs a person.
+- [x] Local JavaScript syntax check in a temporary project rejected outside paths, links and oversize input. No project code executed. Preserve unrelated full-chat drafts before online submission.
+- [x] Authenticated stdio tools for version, local voice integrity, offline fixture and optional fixed tests. No live remote access or send capability.
 
 ## Immediate user-reported regressions (28 December 2026)
 

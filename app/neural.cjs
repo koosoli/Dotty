@@ -11,8 +11,26 @@ const hashes={
   'kitten_tts_2_nano_de_int4.onnx':'74597d6263a5643563fcedbba72b718935524905926cf265d7763746b4799c87',
   'onnxruntime.dll':'b7d046825412fe3d6c582145f527a197817b2ed717a3a3f21c6e81896f5fce48'
 };
+function segments(text){
+  const spoken=text.replace(/\*\*([^*\n]+)\*\*/g,'$1')
+    .replace(/^#{1,6}\s+/gm,'').replace(/^\s*[-*]\s+/gm,'')
+    .replace(/(\p{L})-(?=\p{L})/gu,'$1 ')
+    .replace(/\s+[–—]\s+/gu,', ').replace(/…/g,'...')
+    .replace(/[„“”«»"]/g,'').replace(/\s+/g,' ').trim();
+  const parts=[];
+  let part='';
+  for(const word of spoken.split(' ')){
+    if(part&&part.length+word.length+1>205){
+      parts.push(part);part='';
+    }
+    part+=(part?' ':'')+word;
+    if(part.length>=100&&/[.!?]$/.test(part)){parts.push(part);part='';}
+  }
+  if(part)parts.push(part);
+  return parts.length?parts:[text];
+}
 function eligible(text,p){
-  return p.speechEngine==='auto'&&p.language==='de'&&text.length<=350&&
+  return ['auto','nano'].includes(p.speechEngine)&&p.language==='de'&&text.length<=350&&
     /^[A-Za-z\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df0-9?!.,:;\s-]+$/u.test(text);
 }
 async function verified(){
@@ -29,11 +47,12 @@ async function verified(){
     return path.join(dir,'player.exe');
   }catch{return null;}
 }
-async function play(text,prefs,signal){
+async function play(text,prefs,signal,onVoice){
   if(!eligible(text,prefs))return false;
   const exe=await verified();
   if(!exe||signal.aborted)return false;
   return new Promise((resolve,reject)=>{
+    onVoice?.('Nano DE · Anna');
     const p=spawn(exe,[],{windowsHide:true,signal,timeout:90000,stdio:['pipe','ignore','ignore']});
     p.on('error',reject);
     p.stdin.on('error',reject);
@@ -45,4 +64,4 @@ async function play(text,prefs,signal){
     p.stdin.end(Buffer.from(text,'utf16le'));
   });
 }
-module.exports={eligible,verified,play};
+module.exports={eligible,verified,play,segments};

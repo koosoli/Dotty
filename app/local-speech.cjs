@@ -52,16 +52,25 @@ async function list(){
 }
 let active;
 function stop(){active?.abort();active=null;}
-async function speak(text,prefs,test=false){
+async function speak(text,prefs,test=false,onVoice){
   stop();
   const session=active=new AbortController();
+  const neural=require('./neural.cjs');
+  const local=!test&&prefs.language==='de'&&['auto','nano'].includes(prefs.speechEngine);
   try{
-    if(!test&&await require('./neural.cjs').play(text,prefs,session.signal))return true;
-    if(session.signal.aborted)return false;
-    const voice=selectVoice(await list(),prefs.language,prefs.localVoice);
-    if(!voice||session.signal.aborted)return false;
-    const result=await run({name:voice.name,text:text.slice(0,12000),test},session.signal);
-    return test?Number(result):true;
+    const parts=local?neural.segments(text.slice(0,12000)):[text.slice(0,12000)];
+    let voice;
+    for(const part of parts){
+      if(session.signal.aborted)return false;
+      if(local&&await neural.play(part,prefs,session.signal,onVoice))continue;
+      if(session.signal.aborted||prefs.speechEngine==='nano')return false;
+      voice??=selectVoice(await list(),prefs.language,prefs.localVoice);
+      if(!voice||session.signal.aborted)return false;
+      onVoice?.('Windows · '+voice.name);
+      const result=await run({name:voice.name,text:part,test},session.signal);
+      if(test)return Number(result);
+    }
+    return true;
   }finally{if(active===session)active=null;}
 }
 module.exports={list,speak,stop,selectVoice};

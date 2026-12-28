@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0-dev.2 (local testing)
+
+- Split long German replies for Nano, show the selected playback voice and provide explicit Anna selection.
+- Recheck text focus before Windows voice typing and remove verbose success messages. Physical transcription remains under test.
+- Keep existing full-chat drafts intact and offer an independent local JavaScript syntax check.
+- Provide opt-in developer diagnostics over authenticated stdio with fixed offline checks.
+
 ## 0.13.0-rc.1 - 2026-12-28
 
 - Keep the original Electron desktop, pixel art, themes and personal Dot profile.

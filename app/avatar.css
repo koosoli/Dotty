@@ -330,6 +330,7 @@ body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-g
 body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-resize-grip),body[data-hover-tools=on] .mascot-wrap:has(:focus-visible) :is(.toolbelt,.nameplate,.avatar-resize-grip){opacity:1;pointer-events:auto;}
 @media(prefers-reduced-motion:reduce){body[data-hover-tools=on] .mascot-wrap :is(.toolbelt,.nameplate,.avatar-resize-grip){transition:none!important}}
 
+.mini-icon[aria-busy=true]{color:var(--accent);outline:1px solid currentColor}
 #reply-auto[aria-pressed=true],#peek-auto[aria-pressed=true]{background:var(--accent);color:var(--panel)}
 
 .language-options:not([hidden]){display:flex;gap:4px;overflow:auto;flex:none;max-width:100%}
