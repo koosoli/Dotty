@@ -116,7 +116,7 @@ function updateUI(data){
  }
  if(panel!=='brain')brainLoaded=false;
  $('connected-light').className='status-dot'+(data.busy?' busy':data.connected?' online':'');
- $('connection-text').textContent=data.busy?t('busy'):data.connected?t('connected'):data.state===1?t('connecting'):t('notConnected');
+ $('connection-text').textContent=data.isolated?(lang==='de'?'Separates Profil':'Separate profile'):data.busy?t('busy'):data.connected?t('connected'):data.state===1?t('connecting'):t('notConnected');
  for(const kind of ['chat','reply'])renderLanguages(kind,data.languageCard);
  const reply=(typeof data.reply==='string'?data.reply:'').trim();
  const key=JSON.stringify([data.replySequence,lang,reply]);

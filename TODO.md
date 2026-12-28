@@ -1,5 +1,10 @@
 # Stable roadmap
 
+## dev.6 profile recovery
+- [x] Separate profile indicator, normal startup using the saved personal route, stale status rejection and draft/attachment guard tests.
+- [ ] Confirm physical Windows dictation insertion and manual mini-chat resend after the user resolves any full-chat draft.
+
+
 The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 (1736dec). Preserve the released shell, sprites, fonts, interaction and profile. The Blood/WebView2 experiment remains paused on lightweight-webview2. Scope every verification to its branch.
 
 - [x] Confirm original runtime and isolated avatar smoke, 63 baseline tests.

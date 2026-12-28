@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0-dev.6 (local testing)
+
+- Distinguish an isolated test profile from first-time Dot setup. Keep the normal persistent partition and saved route.
+- Reject stale connection results and guard sending on target, editor readiness, drafts, attachments and active calls.
+
+
 ## 0.13.0-dev.5 (local testing)
 
 - Preview bounded 2D motion tracks with pause, scrubbing and explicit PNG frame export.

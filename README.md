@@ -1,5 +1,10 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
+
+### Local dev.6 connection checks
+
+Launch Dotty normally to reuse the saved personal Dot and authenticated partition. A separate data directory (including the dictation fixture) has independent settings and sign-in. If you see **Separate profile**, save any test draft yourself, quit that copy and launch Dotty from Start for the installed build or run the extracted dev.6 Dotty.exe without arguments for local QA. Run only one copy. A full-chat draft or pending attachment blocks sending until you review it yourself. Never copy profiles. Sign in only if the official site requests it.
+
 <p align="center">
   <img src="app/icon.png" width="100" alt="Dotty icon">
 </p>
