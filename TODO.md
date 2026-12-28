@@ -15,6 +15,14 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] 0.13.0-rc.1 published as a Windows prerelease: 75 tests, two portable starts, real mini-chat send/reply and history after a restart. Keep 0.12.2 as rollback; live calling and real choice cards still need tests.
 - [ ] Verify on Windows with rollback before updating any installation.
 
+## 0.13.0-dev.3 scope
+
+- [x] Local syntax command with confirmation, output bounds, timeout and cancellation. The isolated Electron runner checked input without executing it.
+- [x] Manual single-file v1 patch parsing, native review prompt and in-memory last-change undo. Filesystem fixtures exercised conflicts, unique lines, links, BOM and CRLF. A real user-confirmed edit in the app is still pending.
+- [x] Offline authenticated MCP fixture and opt-in test run, bounded line handling. Live diagnostics remain pending.
+- [x] Version 1 bar chart validation and local rendering in the isolated reply panel.
+- [ ] User verification of physical dictation and patch review. General build/test profiles, private live diagnostics, 3D, images and later milestones remain open.
+
 ## Windows development checks after RC1
 
 - [x] Verified the RC1 personal mini-chat test reply and its matching history entry after restart. Installed RC1 with a 0.12.2 rollback copy.

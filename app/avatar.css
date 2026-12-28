@@ -336,3 +336,9 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 .language-options:not([hidden]){display:flex;gap:4px;overflow:auto;flex:none;max-width:100%}
 .language-options button{flex:none;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--edge);padding:3px 6px}
 .language-options button[aria-pressed=true]{background:var(--accent);color:var(--panel)}
+
+.local-chart{margin:4px 0;white-space:normal}
+.local-chart figcaption{font-weight:bold}
+.local-chart>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(36px,1fr) auto;align-items:center;gap:4px}
+.local-chart meter{width:100%;min-width:0}
+.local-chart meter::-webkit-meter-optimum-value{background:var(--accent)}

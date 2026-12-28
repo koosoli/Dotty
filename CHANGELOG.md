@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0-dev.3 (local testing)
+
+- Add explicit review and undo for a single selected JS file. Require approval before sending a coding request and make path sharing opt-in.
+- Show the exact local syntax command and require confirmation. Capture bounded output and support cancellation.
+- Render a validated version 1 bar chart in the existing bubble. Other input stays text.
+- Restrict local IPC to the main frame, limit stdio framing and pin the verified Electron archive hash.
+
 ## 0.13.0-dev.2 (local testing)
 
 - Split long German replies for Nano, show the selected playback voice and provide explicit Anna selection.

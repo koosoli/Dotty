@@ -14,7 +14,9 @@ for filename in ('SHASUMS256.txt', name):
         urllib.request.urlretrieve(f'{base}/{filename}', p)
 expected = next(line.split()[0] for line in (cache/'SHASUMS256.txt').read_text().splitlines() if line.split()[-1].lstrip('*') == name)
 with (cache/name).open('rb') as f: actual = hashlib.file_digest(f,'sha256').hexdigest()
-assert expected == actual, 'Official Electron checksum differs'
+pinned = '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3'
+if expected != pinned or actual != pinned:
+    raise ValueError('Electron 45.8.2 archive or checksum differs from the verified Windows build')
 out = root/'dist'
 out.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as directory:

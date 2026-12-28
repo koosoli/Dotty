@@ -1,6 +1,5 @@
 'use strict';
 // The parent owns the private stdio pipes. No listener, network, console logging or file arguments.
-const {createInterface}=require('node:readline');
 const {timingSafeEqual}=require('node:crypto');
 const {spawn}=require('node:child_process');
 const path=require('node:path');
@@ -47,7 +46,8 @@ function server(secret,allowTests=false){
     }
     if(job)return error(-32002,'Busy');
     const start=Date.now();
-    const child=spawn(process.execPath,['--test','app/tests/dot-bridge.test.cjs','app/tests/project-check.test.cjs'],{
+    const isolation=process.allowedNodeEnvironmentFlags.has('--test-isolation')?'--test-isolation=none':'--experimental-test-isolation=none';
+    const child=spawn(process.execPath,['--test',isolation,'app/tests/dot-bridge.test.cjs','app/tests/project-check.test.cjs','app/tests/protocol.test.cjs'],{
       cwd:root,stdio:'ignore',shell:false,windowsHide:true,timeout:15000,
       env:{SystemRoot:process.env.SystemRoot||'',TEMP:require('node:os').tmpdir(),TMP:require('node:os').tmpdir()}});
     job={id,child};
@@ -64,11 +64,22 @@ if(require.main===module){
  delete process.env.DOTTY_MCP_SECRET;
  if(!valid(secret,secret))process.exit(2);
  const api=server(secret,process.argv.length===3&&process.argv[2]==='--allow-offline-tests');
- const input=createInterface({input:process.stdin,terminal:false});
- input.on('line',async line=>{
-   if(line.length>8192)return;
-   try{const response=await api.dispatch(JSON.parse(line));if(response)process.stdout.write(JSON.stringify(response)+'\n');}
-   catch{process.stdout.write('{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}\n');}
+ let line='',oversize=false;
+ async function receive(raw){
+   try{
+     const response=await api.dispatch(JSON.parse(raw));
+     if(response)process.stdout.write(JSON.stringify(response)+'\n');
+   }catch{process.stdout.write('{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}\n');}
+ }
+ process.stdin.setEncoding('utf8');
+ process.stdin.on('data',data=>{
+   for(const c of data){
+     if(c==='\n'){
+       if(!oversize&&line.trim())void receive(line);
+       line='';oversize=false;
+     }else if(line.length>=8192)oversize=true;
+     else if(!oversize)line+=c;
+   }
  });
- input.on('close',api.stop);
+ process.stdin.on('end',api.stop);
 }

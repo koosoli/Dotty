@@ -130,7 +130,9 @@ Run node --test app/tests/*.test.cjs from the repository root. For the panel smo
 
 ### Local tools and speech checks
 
-Select a project in Coding, then use Local JS check to choose one ordinary .js or .cjs file under that project (maximum 256 KiB). Dotty parses it as a script without running it or loading dependencies. ES module syntax is outside this check. Send to Dot is a separate online action and includes the project path and task text. A draft in the full chat prevents submission. It remains untouched. Local syntax checking works independently. General build, patch, Hybrid and Codex controls remain pending.
+In Coding select the project, then use Local JS check to choose a single .js or .cjs file up to 256 KiB. Confirm the exact executable, arguments, project folder and input file. The bundled runtime runs Node in syntax-check mode with the selected source on stdin, a 64 MiB old-space limit and 12-second timeout. Stop cancels it. Output is limited to 2 KiB per stream. This check does not run the project or resolve its imports. General build commands and Hybrid/Codex routing remain open.
+
+Send to Dot is a separate online action requiring confirmation of the message. Sharing the folder path is optional and off by default. A full-chat draft blocks sending. Local operations continue without a model request.
 
 On Windows, compare physical Win+H in a fresh Notepad file and in an empty Dotty mini chat, then try the microphone button. Use a short harmless phrase. Check insertion and stop Windows dictation before sending anything. The button checks the selected field again after the Windows helper starts. There is no automatic send. A key sequence alone does not prove that speech was transcribed. The optional --check-nano smoke flag plays a German test phrase when combined with --smoke and --check-panels on a fresh isolated profile.
 
@@ -138,4 +140,26 @@ On Windows, compare physical Win+H in a fresh Notepad file and in an empty Dotty
 
 A compatible trusted local launcher can start node tools/diagnostics.cjs in this checkout using private stdin/stdout pipes. Generate a fresh 32-byte random value for each process and supply its lowercase hexadecimal encoding in the child environment as DOTTY_MCP_SECRET and in initialize params._meta.dottyToken. Never put it in a shell command, log, shared configuration or chat. The client must support this custom authentication step and send notifications/initialized. Protocol version is 2025-06-18. No listening socket or remote Dot connection is provided.
 
-dotty_info reports checkout version, platform and voice pack integrity. dotty_fixture runs a synthetic segmentation check. Neither accesses conversations, account state or microphone. No arbitrary arguments, paths or send tools are accepted. To approve the specific test suite in a trusted checkout, launch with --allow-offline-tests. This enables dotty_tests for that process only. Its fixed invocation is the current Node executable with --test app/tests/dot-bridge.test.cjs app/tests/project-check.test.cjs in the checkout root. It returns duration and exit status, discards raw output, supports notifications/cancelled and times out after 15 seconds. Review test sources before granting this scope. Live connection, panel, settings and diagnostic feeds remain unsupported.
+dotty_info reports checkout version, platform and voice pack integrity. dotty_fixture runs a synthetic segmentation check. Neither accesses conversations, account state or microphone. No arbitrary arguments, paths or send tools are accepted. To approve the specific test suite in a trusted checkout, launch with --allow-offline-tests. This enables dotty_tests for that process only. Its fixed invocation is the current Node executable with --test --experimental-test-isolation=none app/tests/dot-bridge.test.cjs app/tests/project-check.test.cjs app/tests/protocol.test.cjs (Node 22.17, newer versions may use --test-isolation=none) in the checkout root. It returns duration and exit status, discards raw output, supports notifications/cancelled and times out after 15 seconds. Review test sources before granting this scope. Live connection, panel, settings and diagnostic feeds remain unsupported.
+
+### Review one change in Coding
+
+Ask your Dot for exactly one fenced block using this example. The file must be relative to your selected project. Supply only text you choose to share. The app does not send local file contents.
+
+```dotty-patch
+{"v":1,"file":"demo.js","before":"let a=1;","after":"let a=2;"}
+```
+
+Use **Diff** to read the latest completed response. Choose the existing file yourself. Review the name, line number and removed and added text before applying. Cancel is the default. The match must be unique and cover complete lines. This first version supports UTF-8 JS/CommonJS, LF or CRLF, up to 900 characters per side. Hidden paths, links, node_modules, new files and multi-file operations are excluded. **Undo** is available for the last patch until another patch, changing projects or quitting. Dotty checks file contents again before each replacement. Avoid concurrent editors during replacement. A filesystem race is still possible. Use version control for lasting rollback. Replacing a file can change filesystem metadata.
+
+### Local charts
+
+If desired, paste this instruction into your normal Dot conversation. Nothing is added to your Dot automatically.
+
+> For a bar chart, reply with a single dotty-visual fenced JSON block using version 1, type bar, title up to 80 characters and 1 to 12 [label,value] pairs. Use labels up to 40 characters and numeric values from 0 to 1000000000. Add any explanation outside the fence.
+
+```dotty-visual
+{"v":1,"type":"bar","title":"Hours","bars":[["Reading",3],["Practice",5]]}
+```
+
+The reply and peek panels render validated data with native HTML meters. Unsupported blocks stay readable as text. There is no extra model call, script execution, file access or network fetch by the renderer. 3D, inline media and general card rendering remain planned.
