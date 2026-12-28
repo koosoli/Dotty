@@ -356,40 +356,51 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        if(typeof png!=='string'||!png.startsWith('data:image/png;base64,')||png.length>1500000)return;
        frame=Buffer.from(png.slice(22),'base64');
      }
-     let file='';
-     if(kind==='png'){
+     const images=require('./image-copy.cjs');
+     let file='',data,mode,description='',format=kind;
+     if(kind==='png'||kind==='image'){
        const pick=await protectedDialog(dialog.showOpenDialog,avatar,{
-         title:tr('Resize PNG copy','PNG-Kopie verkleinern'),properties:['openFile'],
-         filters:[{name:'PNG',extensions:['png']}]});
+         title:tr('Choose an image copy source','Original für Bildkopie wählen'),properties:['openFile'],
+         filters:[{name:'Image',extensions:kind==='png'?['png']:['png','jpg','jpeg']}]});
        if(pick.canceled||pick.filePaths.length!==1)return;
        file=pick.filePaths[0];
+       data=await images.readImage(file);
+       if(kind==='image'){
+         const size=images.dimensions(data);
+         const choice=await protectedDialog(dialog.showMessageBox,avatar,{
+           type:'question',title:'Dotty',message:tr('Centered crop','Mittiger Zuschnitt'),
+           detail:file+' · '+size.width+' × '+size.height,
+           buttons:[tr('Full image','Ganzes Bild'),'1:1','16:9',tr('Cancel','Abbrechen')],defaultId:3,cancelId:3});
+         mode=['full','square','wide'][choice.response];
+         if(!mode)return;
+         const area=images.bounds(size,mode);
+         description=' · '+area.width+' × '+area.height+' · '+['Original','1:1','16:9'][choice.response];
+         const encoding=await protectedDialog(dialog.showMessageBox,avatar,{
+           type:'question',title:'Dotty',message:tr('Copy format','Kopie speichern als'),
+           detail:tr('JPEG loses transparency.','JPEG entfernt Transparenz.'),
+           buttons:['PNG','JPEG',tr('Cancel','Abbrechen')],defaultId:2,cancelId:2});
+         format=['png','jpg'][encoding.response];
+         if(!format)return;
+       }
      }else if(!raw||!prefs.showText||replyDemo||replyHint)return;
      const target=outputs.destination(downloads,root);
      const source=frame?tr('Current frame','Aktuelles Bild'):file||outputs.documentText(raw).slice(0,180).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu,' ');
      const answer=await protectedDialog(dialog.showMessageBox,avatar,{
        type:'question',title:'Dotty',message:tr('Save a local copy?','Lokale Kopie speichern?'),
-       detail:source+'\n\n'+(frame?'PNG':kind.toUpperCase())+' → '+target,
+       detail:source+description+'\n\n'+(frame?'PNG':format.toUpperCase())+' → '+target,
        buttons:[tr('Save','Speichern'),tr('Cancel','Abbrechen')],defaultId:1,cancelId:1});
      if(answer.response!==0)return;
      if(!file&&(raw!==replyText||!prefs.showText||replyHint||replyDemo))throw Error('changed');
      let bytes;
      if(frame)bytes=outputs.pngCopy(nativeImage,frame);
      else if(file){
-       if(!/\.png$/i.test(file)||/^[/\\]{2}/.test(file)||file.slice(2).includes(':'))throw Error('path');
-       const stat=await fs.promises.lstat(file);
-       if(!stat.isFile()||stat.size>12000000||await fs.promises.realpath(file)!==file)throw Error('size');
-       const handle=await fs.promises.open(file,'r');
-       try{
-         const data=Buffer.alloc(stat.size);
-         if((await handle.read(data,0,data.length,0)).bytesRead!==data.length)throw Error('read');
-         bytes=outputs.pngCopy(nativeImage,data);
-       }finally{await handle.close();}
+       bytes=kind==='image'?images.convert(nativeImage,data,mode,format):outputs.pngCopy(nativeImage,data);
      }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
      else if(kind==='pptx')bytes=require('./pptx.cjs').pptx(raw);
      else if(kind==='xlsx')bytes=outputs.xlsx(raw);
      else if(kind==='csv')bytes=outputs.csv(raw);
      else bytes=Buffer.from(outputs.documentText(raw));
-     const saved=await outputs.store(downloads,root,frame?'png':kind,bytes);
+     const saved=await outputs.store(downloads,root,frame?'png':format,bytes);
      shell.showItemInFolder(saved);
    }catch{
      await protectedDialog(dialog.showMessageBox,avatar,{type:'warning',title:'Dotty',
@@ -452,6 +463,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      {label:tr('Preview reply image','Antwortbild anzeigen'),enabled:available&&!!lastSeen&&activeBubbleId===lastSeen&&['reply','peek'].includes(panel),click:viewReplyImage},
      entry('frame','Film frame as PNG','Filmbild als PNG',available&&['peek','reply'].includes(panel)&&
        require('./film.js').valid(require('./protocol.js').parse(replyText,'film')?.item)),
+     entry('image','Crop or convert image','Bild zuschneiden oder umwandeln'),
      entry('png','PNG copy · max 1280 px wide','PNG-Kopie · max. 1280 px breit'),
      {type:'separator'},entry('choose','Choose workspace…','Arbeitsordner wählen…'),
      entry('reset','Use Downloads/Dotty','Downloads/Dotty verwenden',!!prefs.outputRoot)
@@ -562,6 +574,41 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    })()`);
    console.log('DOTTY_SMOKE local chart OK');
    if(process.argv.includes('--check-outputs')){
+     if(process.argv.includes('--check-image-copy')){
+       const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottyImage-'));
+       const file=path.join(root,'source.png'),pixels=Buffer.alloc(64*32*4);
+       for(let i=0;i<pixels.length;i+=4){
+         const x=(i/4)%64;
+         pixels[i+(x>=16&&x<48?2:0)]=255;pixels[i+3]=255;
+       }
+       const source=nativeImage.createFromBitmap(pixels,{width:64,height:32}).toPNG();
+       fs.writeFileSync(file,source);
+       const original={root:prefs.outputRoot,open:dialog.showOpenDialog,show:dialog.showMessageBox,reveal:shell.showItemInFolder};
+       try{
+         prefs.outputRoot=root;
+         let saved='',responses=[],input=file;
+         dialog.showOpenDialog=async()=>({filePaths:[input]});
+         dialog.showMessageBox=async()=>({response:responses.shift()});
+         shell.showItemInFolder=name=>{saved=name;};
+         const entry=outputMenu().submenu.find(x=>/Crop or convert|Bild zuschneiden/.test(x.label));
+         responses=[1,0,1];await entry.click();
+         if(saved||fs.readdirSync(root).length!==1)throw Error('cancel');
+         for(const [crop,format,width,height] of [[1,0,32,32],[2,1,48,27],[0,0,48,27]]){
+           saved='';responses=[crop,format,0];await entry.click();
+           if(!saved.endsWith(format?'.jpg':'.png'))throw Error('image export');
+           const image=nativeImage.createFromBuffer(fs.readFileSync(saved));
+           const buf=image.toBitmap(),mid=4*(Math.floor(height/2)*width+Math.floor(width/2));
+           if(image.getSize().width!==width||image.getSize().height!==height||
+             buf[mid+2]<230||buf[mid]>25||buf[crop===1?2:0]<220)throw Error('pixels');
+           if(format)input=saved;
+         }
+         if(!fs.readFileSync(file).equals(source)||fs.readdirSync(path.join(root,'outputs')).length!==3)throw Error('original');
+         console.log('DOTTY_SMOKE image crop, pixels, PNG/JPEG roundtrip and cancel OK');
+       }finally{
+         prefs.outputRoot=original.root;dialog.showOpenDialog=original.open;
+         dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
+       }
+     }
      if(process.argv.includes('--check-xlsx')){
        const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottySheet-'));
        const original={replyText,root:prefs.outputRoot,show:dialog.showMessageBox,reveal:shell.showItemInFolder};

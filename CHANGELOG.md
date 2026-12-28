@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.10 (local testing)
+
+- Save centered crops or convert selected PNG/JPEG images through Local files with explicit confirmation.
+
 ## 0.13.0-dev.9 (local testing)
 
 - Export bounded dotty-slides v1 decks as editable widescreen PPTX via Local files.

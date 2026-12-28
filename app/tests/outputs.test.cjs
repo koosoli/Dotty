@@ -34,9 +34,11 @@ test('default localized and custom output paths, atomic non-overwriting copies',
  for(let i=0;i<2;i++)saved.push(await store(downloads,custom,'pptx',pptx(deck)));
  assert.notEqual(saved.at(-1),saved.at(-2));
  assert.deepEqual(await fs.readFile(saved.at(-2)),pptx(deck));
+ for(let i=0;i<2;i++)saved.push(await store(downloads,custom,'jpg',Buffer.from('fixture')));
+ assert.notEqual(saved.at(-1),saved.at(-2));
  const junction=path.join(downloads,'redirect');
  await fs.symlink(custom,junction,'junction');
- try{await assert.rejects(store(downloads,junction,'pptx',pptx(deck)));await assert.rejects(store(downloads,junction,'xlsx',bytes));}
+ try{await assert.rejects(store(downloads,junction,'jpg',bytes));await assert.rejects(store(downloads,junction,'pptx',pptx(deck)));await assert.rejects(store(downloads,junction,'xlsx',bytes));}
  finally{await fs.unlink(junction);}
 });
 test('reject invalid and oversized PNG before decoding',()=>{
@@ -70,4 +72,15 @@ test('PPTX bounds, escaped text and no external relationships',()=>{
  for(const slides of [[],Array(9).fill(slide),[{...slide,path:'../a'}],[{...slide,points:Array(5).fill('x')}],
    ...['https://example.org','file:///test','<script>','x'.repeat(43),'\u0000'].map(title=>[{...slide,title}])])
    assert.throws(()=>pptx(makeDeck(slides)));
+});
+
+test('centered image bounds and invalid headers',async()=>{
+ const {bounds,dimensions,readImage}=require('../image-copy.cjs');
+ assert.deepEqual(bounds({width:64,height:32},'wide'),{x:8,y:2,width:48,height:27});
+ for(const width of [0,-1,1,1.5,8193,NaN])assert.throws(()=>bounds({width,height:32},'wide'));
+ assert.throws(()=>bounds({width:32,height:32},'unknown'));
+ const b=Buffer.alloc(40);b.write('ffd8ffc0001108ffffffff','hex');
+ assert.throws(()=>dimensions(b));
+ b.writeUInt16BE(65535,4);assert.throws(()=>dimensions(b));
+ await assert.rejects(readImage('//server/share/a.jpg'),/path/);
 });

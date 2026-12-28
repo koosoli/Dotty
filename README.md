@@ -1,6 +1,10 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Local image copies in dev.10
+
+Choose **Local files → Crop or convert image**. Select a PNG or common baseline/progressive JPEG, choose full size or a centered square or 16:9 crop, then PNG or JPEG (quality 90, no transparency). Confirm the destination and dimensions to save a separate copy. No upload. Inputs are limited to 12,000,000 bytes, 8,192 pixels per side and 12 megapixels. Output limit is 16 MiB. No freehand selection or metadata preservation.
+
 ### Local presentation export in dev.9
 
 Ask your Dot for one fenced dotty-slides block like this, then choose **Local files → Slides as PPTX** and confirm the destination.

@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.10
+- [x] Centered square and 16:9 crops and PNG/JPEG copies. Freehand cropping remains out of scope.
+
 ## dev.9
 - [x] Local text-only PPTX export from validated slides with explicit confirmation. PowerPoint desktop visual review pending.
 
