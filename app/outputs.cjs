@@ -17,7 +17,14 @@ async function directory(dir,create=false){
 }
 async function store(downloads,custom,ext,bytes){
   if(!['pdf','txt','csv','xlsx','pptx','png','jpg'].includes(ext)||!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>16*1024*1024)throw Error('output');
-  const dir=destination(downloads,custom);
+  return publish(downloads,custom,'outputs',ext,bytes);
+}
+async function saveRecipe(downloads,custom,recipe){
+  const bytes=Buffer.from(JSON.stringify(require('./recipe.cjs').validate(recipe)));
+  return publish(downloads,custom,'workflows','json',bytes);
+}
+async function publish(downloads,custom,folder,ext,bytes){
+  const dir=path.join(path.dirname(destination(downloads,custom)),folder);
   if(!custom)await directory(downloads);
   await directory(path.dirname(dir),!custom);
   await directory(dir,true);
@@ -73,4 +80,4 @@ function pngCopy(nativeImage,bytes){
   if(image.isEmpty()||image.getSize().width!==width||image.getSize().height!==height)throw Error('decode');
   return (width>1280?image.resize({width:1280,quality:'best'}):image).toPNG();
 }
-module.exports={xlsx:require('./xlsx.cjs').xlsx,destination,directory,store,csv,documentText,pdf,pngCopy};
+module.exports={saveRecipe,xlsx:require('./xlsx.cjs').xlsx,destination,directory,store,csv,documentText,pdf,pngCopy};

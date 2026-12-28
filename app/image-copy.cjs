@@ -50,12 +50,20 @@ async function readImage(file){
   }finally{await handle.close();}
 }
 
-function convert(nativeImage,data,mode,format){
+function convert(nativeImage,data,mode,format,maxEdge){
   const size=dimensions(data),area=bounds(size,mode);
   const image=nativeImage.createFromBuffer(data);
   if(image.isEmpty()||image.getSize().width!==size.width||image.getSize().height!==size.height)throw Error('decode');
-  const result=mode==='full'?image:image.crop(area);
+  let result=mode==='full'?image:image.crop(area);
   if(result.isEmpty()||result.getSize().width!==area.width||result.getSize().height!==area.height)throw Error('crop');
+  if(maxEdge!==undefined){
+    if(![256,640,1280].includes(maxEdge))throw Error('edge');
+    if(Math.max(area.width,area.height)>maxEdge){
+      const scale=maxEdge/Math.max(area.width,area.height);
+      result=result.resize({width:Math.max(1,Math.round(area.width*scale)),
+        height:Math.max(1,Math.round(area.height*scale)),quality:'best'});
+    }
+  }
   if(format==='png')return result.toPNG();
   if(format==='jpg')return result.toJPEG(90);
   throw Error('format');

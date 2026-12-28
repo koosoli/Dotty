@@ -1,6 +1,12 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Reusable image recipes in dev.11
+
+Choose **Local files → Image recipes → Create**. Choose full image, centered square or centered 16:9, then a longest edge of 256, 640 or 1280 pixels and PNG or JPEG. Smaller images keep their size. Confirm to save a versioned JSON recipe in the workspace workflows folder. Only settings are saved.
+
+Choose **Reuse**, select a saved recipe in that folder, then select 1–4 PNG/JPEG files. Review the source list, settings and output folder. Cancel before saving or confirm to create new copies. Each copy is published separately, so a disk error can leave completed copies. No upload, watched folders, model requests or script execution.
+
 ### Local image copies in dev.10
 
 Choose **Local files → Crop or convert image**. Select a PNG or common baseline/progressive JPEG, choose full size or a centered square or 16:9 crop, then PNG or JPEG (quality 90, no transparency). Confirm the destination and dimensions to save a separate copy. No upload. Inputs are limited to 12,000,000 bytes, 8,192 pixels per side and 12 megapixels. Output limit is 16 MiB. No freehand selection or metadata preservation.

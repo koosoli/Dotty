@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.11
+- [x] Save and reuse validated image recipes for up to four explicitly selected files. Additional workflow types remain open.
+
 ## dev.10
 - [x] Centered square and 16:9 crops and PNG/JPEG copies. Freehand cropping remains out of scope.
 
@@ -50,7 +53,7 @@ The main development line (`main` and `stable-roadmap`) extends Electron 0.12.2 
 - [x] Discover the Downloads workspace, support a user-selected directory and test atomic export in a temporary folder. Reject redirected destinations.
 - [x] Test plain-text formatting, CSV escaping, A4 PDF generation and resizing a selected PNG copy. Actual user-selected destinations and native confirmation dialogs still need manual QA.
 - [x] Add parser-only TypeScript, module and JSON checks, plus a five-change undo stack and conflict checks.
-- [ ] Advanced spreadsheet and presentation layouts, inline authorized images, pinboard, workflows, scratch cleanup on crash, full builds and manual OS dictation remain pending.
+- [ ] Advanced spreadsheet and presentation layouts, inline authorized images, pinboard, additional workflow types, scratch cleanup on crash, full builds and manual OS dictation remain pending.
 
 ## 0.13.0-dev.3 scope
 

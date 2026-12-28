@@ -332,6 +332,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    exporting=true;
    try{
      const downloads=app.getPath('downloads'),root=prefs.outputRoot;
+     if(kind==='recipe'){
+       await require('./recipe.cjs').workflow({downloads,root,nativeImage,tr,
+         ask:options=>protectedDialog(dialog.showMessageBox,avatar,options),
+         pick:options=>protectedDialog(dialog.showOpenDialog,avatar,options),
+         reveal:file=>shell.showItemInFolder(file)});
+       return;
+     }
      if(kind==='choose'||kind==='reset'){
        let next='';
        if(kind==='choose'){
@@ -463,6 +470,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      {label:tr('Preview reply image','Antwortbild anzeigen'),enabled:available&&!!lastSeen&&activeBubbleId===lastSeen&&['reply','peek'].includes(panel),click:viewReplyImage},
      entry('frame','Film frame as PNG','Filmbild als PNG',available&&['peek','reply'].includes(panel)&&
        require('./film.js').valid(require('./protocol.js').parse(replyText,'film')?.item)),
+     entry('recipe','Image recipes','Bildrezepte'),
      entry('image','Crop or convert image','Bild zuschneiden oder umwandeln'),
      entry('png','PNG copy · max 1280 px wide','PNG-Kopie · max. 1280 px breit'),
      {type:'separator'},entry('choose','Choose workspace…','Arbeitsordner wählen…'),
@@ -603,6 +611,38 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
            if(format)input=saved;
          }
          if(!fs.readFileSync(file).equals(source)||fs.readdirSync(path.join(root,'outputs')).length!==3)throw Error('original');
+         if(process.argv.includes('--check-recipes')){
+           const recipe=outputMenu().submenu.find(x=>/Image recipes|Bildrezepte/.test(x.label));
+           responses=[0,1,0,1,0];saved='';
+           await recipe.click();
+           const preset=saved;
+           if(!preset.endsWith('.json'))throw Error('recipe save');
+           const wide=path.join(root,'wide.png');
+           fs.writeFileSync(wide,nativeImage.createFromBuffer(source).resize({width:1024,height:512}).toPNG());
+           const results=[],beforeRecipes=fs.readdirSync(path.join(root,'outputs'));
+           for(const decision of [1,0,0]){
+             const picks=[[preset],[wide,file]];
+             dialog.showOpenDialog=async()=>({filePaths:picks.shift()});
+             saved='';responses=[1,decision];
+             await recipe.click();
+             if(decision===1&&saved)throw Error('recipe cancelled');
+             const folder=path.join(root,'outputs');
+             const names=fs.readdirSync(folder);
+             if(names.length!==3+results.length+(decision===1?0:2))throw Error('recipe count');
+             if(decision===1)continue;
+             if(!saved.endsWith('.jpg'))throw Error('recipe result');
+             const sizes=[];
+             for(const name of names.filter(n=>!beforeRecipes.includes(n)&&!results.includes(n))){
+               const img=nativeImage.createFromPath(path.join(folder,name));
+               const {width,height}=img.getSize();
+               const pixel=img.toBitmap().subarray((width*height/2+width/2)*4);
+               if(width!==height||pixel[2]<225||pixel[0]>30)throw Error('recipe pixels');
+               sizes.push(width);results.push(name);
+             }
+             if(sizes.sort((a,b)=>a-b).join()!=='32,256')throw Error('recipe resize');
+           }
+           console.log('DOTTY_SMOKE recipe save, reload, cancel, pixels and repeat OK');
+         }
          console.log('DOTTY_SMOKE image crop, pixels, PNG/JPEG roundtrip and cancel OK');
        }finally{
          prefs.outputRoot=original.root;dialog.showOpenDialog=original.open;

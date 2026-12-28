@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.11 (local testing)
+
+- Save and reuse bounded local crop, resize and conversion recipes with a fresh input review on every run.
+
 ## 0.13.0-dev.10 (local testing)
 
 - Save centered crops or convert selected PNG/JPEG images through Local files with explicit confirmation.
