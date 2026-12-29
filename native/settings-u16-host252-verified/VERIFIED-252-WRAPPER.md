@@ -1,0 +1,17 @@
+# Verified exact252/runtime117 local settings host wrapper
+Source base current verified252 dist/agent-preview252-native-quit-source: main1f4ec0795150f0498a6e4ae01c877894e7e5304da9d33608a5712c538b9b8bba; bootstrap67e776e1e25f1b4954cc7e3c676d80a9282b3fdd5a03ca461e7f88c41d6cbe66; hidden proof3eb304eb89caf6dd522ffe9a402565fcaf2ea68d80f2016300aa64c7dd3f38f5. Exact native-settings.hpp49fbddd3279651414e6c5286d2937f4c14c3292e988201bdb7e1f027c1ff0110 identical250/251/original settings-host. Parent separately verified actual 252 native quit and 4.08MiB cold one process; this donor does not change installed app.
+
+Exact runtime117 scratch dist/native-runtime-core-639013d2c43d4e1e80f0ba12480b81d8 DLL1c11809bb893ece82631ee65fdfc333e56511f7439e228cf4914bb40cea13212, header44f9872a877d9fc46494055c161ac3ead6c17bcfc473e987ee3472ea97e1b260, import lib7c82a2146773671cd2f42f24711d31accb09d8293bb7062b249a02b9d81980bd, verified-runtime.json31087336cc2ba92ba1ed4ad69c287cc1d40bf62a1d8df629d411874b283efcad. Only synthetic oracle 2ffd6e51ca061bc103ba7dd2a8e65f72d0d4bc6e62d5973d6a81d608900eb0b0. Initial isolated build1 failed on Windows RPC macro small; correct variable to inlineInput, fresh isolated build2 compile and run exit0. No user settings, profile, account, devices or UI. Source header pins below supersede previous pending note.
+- native-settings.hpp 8dcea509985a21f3d536a3e4a8e311487aa2578ae22c1e9fdbbc803d0ddf8e29.
+- settings-u16-abi.hpp AD1FCAC03D0F6263C5B8098AF0CDC19CFC6F0678D172D28A85C4E9A31CD2A28F.
+- macro GLOBAL /DDOTTY_SETTINGS_U16_VERIFIED117=1 across every host C++ TU and fixture. Existing C++ pure reference remains build-time macro-off only; runtime traps or invalid bound fail closed.
+- Integration only into new frozen candidate then separate fresh visual proof. Do not patch runtime hash/token into old quiet loader.
+
+Actual isolated proof:
+PASS 4180 native C++ WinRT normalization exact DPS1 and JSON bytes vs original offline JS oracle, protected route/grant/form gates unchanged.
+PASS 115213 exact deterministic local settings host conversion incl lone surrogate units, shortcut aliases and invalid syntax, exact bounds/oversize refusal. Checksum3015416049 equal. Five alternating warm matched runs (ns/case):
+- C++ 227.034,222.817,217.423,216.256,216.259; median217.423.
+- Blood wrapper incl explicit input code-unit conversion and returned wstring allocation 95.3942,104.931,95.9303,96.1793,94.9765; median95.9303, ~2.27x.
+Microbenchmark excludes WinRT full DTO/persistence, actual app RAM, owner UI or visual behavior, not a whole-app speed claim. Host actual save/readback/Brain/timing/shortcut lifecycle and exact visual 16-key independent source captures under117 require full new host proof before install. No mode or new authority enabled just because wrapper passes; old route/root/mic/Brain consent remains unchanged.
+
+For reproduction approved slot: run-tests.ps1 -Execute -Runtime exact117 scratch -Oracle dist/root-settings-host-622373f90c77462cae4e07bf6224f43a/oracle.json -BuildDirectory fresh dist/agent-docs-u16-host250-build*. Bounded source closure contains synthetic fixtures only, no DLL/EXE/OBJ/profile or oracle case data. Global host flag only after exact freeze; root/bridge/UI coordinate.
