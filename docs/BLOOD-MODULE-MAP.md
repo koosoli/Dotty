@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.31-blood.13 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.32-blood.14 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates thirteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates fourteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -17,6 +17,7 @@ flowchart TB
     C --> C3["Blood: bubble metrics"]
     C --> C4["Blood: numeric settings & panel timing"]
     C --> C5["Mixed: full preferences / session state"]
+    C --> C6["Blood: host status / diagnostic categories"]
     D --> D1["Blood: image headers & crop"]
     D --> D2["Blood: Office ZIP + CRC32"]
     D --> D3["Blood: XLSX worksheet XML"]
@@ -40,7 +41,7 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D3,D4,D6,D7,D8,U2,P1,P5 blood;
+    class C1,C2,C3,C4,C6,D1,D2,D3,D4,D6,D7,D8,U2,P1,P5 blood;
     class C5 mixed;
     class D5,U1,U3,P4,P2,P3 pending;
     class W1,W2,D9 boundary;
@@ -54,6 +55,7 @@ flowchart TB
 | Window sizing, placement and clamping | 🟢 Blood.1 | [geometry.cjs](../app/geometry.cjs); native numeric calculations. Screen/DPI queries and movement remain host APIs. |
 | Adaptive speech-bubble metrics | 🟢 Blood.2 | [bubble-size.cjs](../app/bubble-size.cjs); dimensions, line counts and fit. JS prepares Unicode text. |
 | Numeric preferences, fade and dismissal | 🟢 Blood.3 | [preferences.cjs](../app/preferences.cjs), [panel-timeout.cjs](../app/panel-timeout.cjs); pure numeric rules and blocker flags. |
+| Pure host state and redacted diagnostic labels | 🟢 Blood.14 | [session.cjs](../app/session.cjs), [live.cjs](../app/live.cjs); native classification, existing JS route/readiness guards and IO unchanged. |
 | Complete preferences, profile and app session | 🟡 Hybrid | [preferences.cjs](../app/preferences.cjs), [session.cjs](../app/session.cjs), [main.cjs](../app/main.cjs); enum/string rules, persistence, route/lifecycle still host. |
 | Image headers and centred crop geometry | 🟢 Blood.4 | [image-copy.cjs](../app/image-copy.cjs); PNG/JPEG header validation and crop coordinates. |
 | Image decode, resize, encode and file I/O | 🔵 Pending | [image-copy.cjs](../app/image-copy.cjs), [outputs.cjs](../app/outputs.cjs); Electron nativeImage and confined file access. Pinned Blood image library was tested: 25/46 pixels-identical outputs, alpha/resize/JPEG differences remain. Keep established codec until equivalence is proven. |

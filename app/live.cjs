@@ -5,15 +5,20 @@ const routes = ['unselected','closed','other','exact'];
 const reasons = ['choose-dot','sleeping','route-mismatch','loading','call','busy','draft','ready','waiting-for-editor'];
 const location = root => path.join(root,'dotty-live-v1.json');
 
+const reference=require('./live-reference.cjs');
+let native;
 function classify({selected,open,exact,loading,call,busy,draft,ready}) {
-  if (!selected) return {route:'unselected',reason:'choose-dot'};
-  if (!open) return {route:'closed',reason:'sleeping'};
-  if (!exact) return {route:'other',reason:'route-mismatch'};
-  const reason = loading ? 'loading' : call ? 'call' : busy ? 'busy' :
-    draft ? 'draft' : ready ? 'ready' : 'waiting-for-editor';
-  return {route:'exact',reason};
+  if(native===undefined){try{const e=require('./core.cjs').loadCore();native=typeof e.dotty_live_classify==='function'?e.dotty_live_classify:null;}catch{native=null;}}
+  const status={selected,open,exact,loading,call,busy,draft,ready};
+  if(!native)return reference.classify(status);
+  const flags=Number(!!selected)|Number(!!open)<<1|Number(!!exact)<<2|Number(!!loading)<<3|Number(!!call)<<4|Number(!!busy)<<5|Number(!!draft)<<6|Number(!!ready)<<7;
+  try{
+    const code=native(flags);
+    if(Number.isInteger(code)&&code>=0&&code<reasons.length)
+      return {route:code<3?routes[code]:'exact',reason:reasons[code]};
+  }catch{}
+  return reference.classify(status);
 }
-
 function read(root) {
   let fd;
   try {

@@ -132,3 +132,11 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Meaningful repeated voice-list latency improvement, not voice quality or whole-app RAM claim. Native SAPI synthesis and hidden WebView2 host/alpha UI experiments continue before changing any actual speech/mic/browser path.
 
 - Packaged hidden Electron actual SAPI label smoke: native parity, no playback. All 12 visual comparisons exact and all export/scene/preview/speech fixtures passed. Foreground changed during overall baseline/candidate hidden runs (inconclusive global comparison, local window guard never visible/focused); installed restart kept foreground handle unchanged. Blood.12 rollback preserved.
+
+
+## Checkpoint 14: portable host-state classification
+
+- Pure session readiness/active/draft/offline and redacted diagnostic category are now Blood exports. JS computes exact authoritative route/connectivity/active/draft/ready conditions; native cannot return ready unless the host already established readiness. No changes to URLs, official selectors, account, profile, browser, permissions, heartbeat storage or timing.
+- Independent >32,000 truthiness/category parity cases, exhaustive ABI flags and malformed native fallback; root desktop suite 165 passed, three optional skips, 23 Blood tests/check/lint/build passed. Native typed classifications can be reused by native-host adapters; nanosecond-scale call overhead is not a speed/RAM benefit.
+
+- Packaged synthetic host status, voice label parity, local exports and 12 exact RGBA snapshots matched. Foreground handle changed during overall hidden runs/restart (inconclusive global comparison); fixture local windows remained hidden/unfocused and installed Dotty did not own the foreground at follow-up. One responding installed main process and Blood.13 rollback confirmed.

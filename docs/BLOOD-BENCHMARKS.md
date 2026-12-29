@@ -169,3 +169,13 @@ WASM: 56,812 bytes (+26,654). Fresh/warm build 1.856/0.290 s (previous 1.597/0.3
 | Guarded repeat after proof | 45.77 ms sample |
 
 Raw enumeration 91.3% lower elapsed time in root's five paired runs (11.5x), exact three installed label/language pairs/order. Independent hardened result 408.65/44.04 ms. Cold guard requires reference, not a cold speed claim; changed/expired/mismatching list also invokes reference. No speech or microphone measurement. Helper starts on demand and exits, 113,664 bytes plus manifest; no resident worker. WASM unchanged (56,812 B). Independent fresh pinned native builds 6.109/6.179 s and byte-identical helper. Reproduce: node tools/benchmark-sapi.cjs PATH_TO_EXTRACTED_PACKAGED_APP.
+
+
+## Checkpoint 14 (session/diagnostic classification, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Session assess | 50,000 | 0.311 | 0.794 | 2.555 |
+| Redacted diagnostic classify | 50,000 | 0.494 | 0.736 | 1.489 |
+
+Added 9.7 ns per session classification and 4.8 ns per diagnostic category; portable typed host readiness and private category state, not a speed claim. Same output categories. Core WASM 57,040 B (+228). Fresh/warm build 1.810/0.298 s, total check/test/lint/build 6.528/0.511 s (23 tests); cold timings affected by parallel agent activity.

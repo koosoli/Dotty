@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.32-blood.14 (experimental)
+
+- Port pure session status and redacted diagnostic categories to Blood to prepare a portable native host. Existing route/profile/permission checks remain authoritative; native cannot authorize readiness inconsistent with JS guards.
+
 ## 0.13.0-dev.31-blood.13 (experimental)
 
 - Add an optional native Blood/Win32 SAPI installed-voice enumeration helper with reproducible pinned offline build, bounded binary protocol and package-specific integrity checks. System.Speech remains authoritative on cold start, changed lists, expired parity, or failures.

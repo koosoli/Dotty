@@ -1007,3 +1007,49 @@ test "plain document formatting preserves UTF-16LE code units including unpaired
     assert out[13] == 216
     assert document_text(input, mut out.items.slice_mut(0, 5)) == 0
 }
+// Host-state classification only; platform route validation remains in JavaScript.
+// flags: route=1, connected=2, active=4, previouslyConnected=8, draft=16, ready=32.
+@export("dotty_session_assess")
+pub fn session_assess_export(flags: u32) -> u32 {
+    if (flags & 3) != 3 { return 0 }
+    if (flags & 4) != 0 { return if (flags & 8) != 0 { 3 } else { 0 } }
+    if (flags & 16) != 0 { return 2 }
+    if (flags & 32) != 0 { return 1 }
+    0
+}
+
+// Diagnostic heartbeat category only; never returns URLs, message or account data.
+// flags: selected=1, open=2, exact=4, loading=8, call=16, busy=32, draft=64, ready=128.
+@export("dotty_live_classify")
+pub fn live_classify_export(flags: u32) -> u32 {
+    if (flags & 1) == 0 { return 0 }
+    if (flags & 2) == 0 { return 1 }
+    if (flags & 4) == 0 { return 2 }
+    if (flags & 8) != 0 { return 3 }
+    if (flags & 16) != 0 { return 4 }
+    if (flags & 32) != 0 { return 5 }
+    if (flags & 64) != 0 { return 6 }
+    if (flags & 128) != 0 { return 7 }
+    8
+}
+
+test "session host status uses exact existing precedence" {
+    assert session_assess_export(0) == 0
+    assert session_assess_export(35) == 1
+    assert session_assess_export(51) == 2
+    assert session_assess_export(39) == 0
+    assert session_assess_export(47) == 3
+    assert session_assess_export(63) == 3
+}
+
+test "diagnostic status never reveals other route details" {
+    assert live_classify_export(254) == 0
+    assert live_classify_export(253) == 1
+    assert live_classify_export(251) == 2
+    assert live_classify_export(255) == 3
+    assert live_classify_export(247) == 4
+    assert live_classify_export(231) == 5
+    assert live_classify_export(199) == 6
+    assert live_classify_export(135) == 7
+    assert live_classify_export(7) == 8
+}

@@ -689,6 +689,16 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
+   if(process.argv.includes('--check-host-state')){
+     const session=require('./session.cjs'),ref=require('./session-reference.cjs'),live=require('./live.cjs'),lr=require('./live-reference.cjs');
+     for(const status of [{connected:true,ready:true},{connected:true,draftPresent:true},{connected:true,busy:true},{connected:false}]){
+       if(session.assess(status,true,true)!==ref.assess(status,true,true)||session.assess(status,false,true)!==ref.assess(status,false,true))throw Error('Host state parity');
+     }
+     for(const status of [{selected:true,open:true,exact:true,ready:true},{selected:true,open:true,exact:false},{selected:false}]){
+       if(JSON.stringify(live.classify(status))!==JSON.stringify(lr.classify(status)))throw Error('Diagnostic category parity');
+     }
+     console.log('DOTTY_SMOKE host state OK (synthetic)');
+   }
    if(process.argv.includes('--check-sapi-list')){
      const native=require('./sapi-list.cjs'),ref=await speech.listSystem(),candidate=await native.listNative();
      const asKey=list=>JSON.stringify(list?.map(v=>[v.name,v.lang]));
