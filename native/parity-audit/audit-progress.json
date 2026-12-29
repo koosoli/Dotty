@@ -1,18 +1,19 @@
 {
   "total_inventory_rows": 1784,
-  "reviewed_rows": 879,
+  "reviewed_rows": 1005,
   "status_counts": {
-    "partial": 501,
+    "partial": 626,
     "exact": 75,
     "regressed": 219,
-    "missing": 84,
-    "unreviewed": 905
+    "missing": 85,
+    "unreviewed": 779
   },
   "review_files": [
     "docs-inventory-reviewed.csv",
     "docs-shared-reviewed.csv",
     "host-inventory-reviewed.csv",
     "media-inventory-reviewed.csv",
+    "root-inventory-reviewed.csv",
     "scene-inventory-reviewed.csv",
     "scene-shared-chat-reviewed.csv",
     "ui-inventory-reviewed.csv"
