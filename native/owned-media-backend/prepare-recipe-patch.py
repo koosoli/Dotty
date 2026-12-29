@@ -1,9 +1,20 @@
-import pathlib,difflib,sys
+import pathlib,difflib,sys,hashlib
 p=pathlib.Path(__file__).parent;repo=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else p.parents[1]
+PINS={
+ 'native-export-service.hpp':('4212c6221c2a8fd32fe288096ca5afd2c40ab4afdb3772e044d6d12c48f6f262','6da5de950e313f2cca0d873094d21f5893183a9ac739d1f2818f110863d08f90'),
+ 'typed-export-host.hpp':('881aec9bbce36efe2a9c3a903e9214b6f68d1f8bae033449cacb5d55cf3927ef','9413b6fb1637d4fe46f739472d4b1b7e2594767e099bf001012f9951b85b8505')
+}
 def patch(src,name,changes):
- orig=(repo/src).read_text(encoding='utf-8-sig');s=orig
+ raw=(repo/src).read_bytes();digest=hashlib.sha256(raw).hexdigest();before,after=PINS[name]
+ if digest==after:
+  # Staged canonical source is already the exact tested final version.
+  # Do not double-apply or touch the reviewed patch/manifests.
+  (p/name).write_bytes(raw);print('verified canonical',name,after);return
+ if digest!=before:raise ValueError('Canonical source changed since reviewed recipe patch: '+src)
+ orig=raw.decode('utf-8-sig').replace('\r\n','\n');s=orig
  for old,new in changes:
   assert s.count(old)==1,(name,old,s.count(old));s=s.replace(old,new)
+ if hashlib.sha256(s.encode('utf-8')).hexdigest()!=after:raise ValueError('Recipe patch result hash mismatch '+src)
  (p/name).write_text(s,encoding='utf-8',newline='\n');(p/(name+'.recipe.patch')).write_text(''.join(difflib.unified_diff(orig.splitlines(True),s.splitlines(True),fromfile='a/'+src,tofile='b/'+src)),encoding='utf-8',newline='\n')
 patch('native/export-service/native-export-service.hpp','native-export-service.hpp',[
  ('inline bool app_filename(','''// Legacy recipe.cjs validate() canonical output property order, data only.
