@@ -6,7 +6,7 @@ using namespace dotty_controller;
 using namespace dotty_shell;
 constexpr wchar_t LocalOrigin[]=L"https://dotty-ui.invalid/avatar.html";
 constexpr uint32_t WireVersion=1;
-enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud,reply_image};
+enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud,reply_image,close_native,unsupported_attachment};
 enum class Permit {none,send,choice,history,save,project,vision,reply_capture,dictate,call};
 struct LocalRequest{uint32_t id;LocalOp op;JsonObject args;};
 struct LocalSource{uint64_t controller;wstring actual_url,event_url;bool top_frame;};
@@ -51,10 +51,10 @@ class LocalBoundary{
    else if(op==L"project-folder")type=LocalOp::project_folder;else if(op==L"local-check")type=LocalOp::local_check;else if(op==L"cancel-local")type=LocalOp::cancel_local;
    else if(op==L"coding-send")type=LocalOp::coding_send;else if(op==L"vision")type=LocalOp::vision;else if(op==L"voices")type=LocalOp::voices;
    else if(op==L"voice")type=LocalOp::voice;else if(op==L"voice-settings")type=LocalOp::voice_settings;else if(op==L"dictate")type=LocalOp::dictate;
-   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else if(op==L"reply_image")type=LocalOp::reply_image;else return false;
+   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else if(op==L"reply_image")type=LocalOp::reply_image;else if(op==L"close-native")type=LocalOp::close_native;else if(op==L"unsupported-file")type=LocalOp::unsupported_attachment;else return false;
    auto args=o.GetNamedObject(L"args");
    switch(type){
-    case LocalOp::state:case LocalOp::official:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
+    case LocalOp::state:case LocalOp::official:case LocalOp::close_native:case LocalOp::unsupported_attachment:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
     case LocalOp::vision:case LocalOp::voices:case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::dictate:case LocalOp::auto_read:case LocalOp::read_aloud:
      if(args.Size()!=0)return false;break;
     case LocalOp::reply_image:if(args.Size()!=1||args.GetNamedValue(L"capture").ValueType()!=JsonValueType::Boolean)return false;break;

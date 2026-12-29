@@ -41,6 +41,13 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  core=native_pe(item(runtime,'runtime-core.dll',8*1024*1024));p=manifest['artifacts']['runtime-core.dll']
  if hashbytes(core)!=p['sha256'] or len(core)!=p['bytes']:raise ValueError('runtime hash mismatch')
  result={'DottyNativePreview.exe':executable,'runtime-core.dll':core}
+ for name in ('preview-state.json','synthetic-presets.json'):
+  data=item(host.parent,name,100000)
+  if hashbytes(data)!=proof.get('app_asset_sha256',{}).get(name):raise ValueError('unverified source-defined preview asset')
+  result[name]=data
+ defaults=json.loads(result['preview-state.json'])
+ if defaults.get('connected') or defaults.get('ready') or defaults.get('reply') or defaults.get('history') or defaults.get('preferences',{}).get('micApproved'):raise ValueError('preview state must not contain connection/grant/data')
+ result['Start-Native-Preview.cmd']=b'@echo off\r\nstart "" "%~dp0DottyNativePreview.exe" --preview\r\n'
  for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
  atlas=json.loads(regular(asset_manifest,1024*1024))
  if not isinstance(atlas,dict) or len(atlas)>1024:raise ValueError('atlas manifest limit')
@@ -52,7 +59,8 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
   if size>96*1024*1024 or hashbytes(data)!=sha:raise ValueError('atlas budget or digest mismatch')
   result['atlas/'+n]=data
  for n in ('LICENSE','NOTICE','CHANGELOG.md'):result[n]=item(ROOT,n,1024*1024)
- result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Explicit launch only, separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
+ result['NATIVE-PREVIEW-CHANGELOG.md']=item(ROOT/'native/preview','CHANGELOG.md',1024*1024)
+ result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Double-click Start-Native-Preview.cmd for explicit launch; separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
  contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}
  result['manifest.json']=json.dumps({'channel':'native-preview','production':False,'runtime':'system WebView2','contents':contents},indent=2).encode()
  assert set(n for n in result if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'})=={'DottyNativePreview.exe','runtime-core.dll'}

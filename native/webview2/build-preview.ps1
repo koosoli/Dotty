@@ -1,0 +1,44 @@
+param(
+ [Parameter(Mandatory=$true)][string]$WebViewSdkDirectory,
+ [Parameter(Mandatory=$true)][string]$WebViewSdkArchive,
+ [Parameter(Mandatory=$true)][string]$VCToolsDirectory,
+ [Parameter(Mandatory=$true)][string]$WindowsSdkDirectory,
+ [Parameter(Mandatory=$true)][string]$RuntimeCoreDirectory,
+ [string]$WindowsSdkVersion='10.0.26100.0',
+ [string]$AppSource,
+ [string]$AtlasSource,
+ [string]$OutputDirectory
+)
+$ErrorActionPreference='Stop';$source=$PSScriptRoot;$repo=Split-Path (Split-Path $source -Parent) -Parent
+if(!$AppSource){$AppSource=Join-Path $repo 'app'}
+if(!$OutputDirectory){$OutputDirectory=Join-Path $repo ('dist\native-preview-'+[Guid]::NewGuid().ToString('N'))}
+$base=@{WebViewSdkDirectory=$WebViewSdkDirectory;WebViewSdkArchive=$WebViewSdkArchive;VCToolsDirectory=$VCToolsDirectory;WindowsSdkDirectory=$WindowsSdkDirectory;WindowsSdkVersion=$WindowsSdkVersion;RuntimeCoreDirectory=$RuntimeCoreDirectory;AppSource=$AppSource;OutputDirectory=$OutputDirectory}
+# Build source-verified separate hidden fixture and unified-runtime tests.
+& (Join-Path $source 'build-local-panel.ps1') @base
+if($LASTEXITCODE -ne 0){throw 'Base fixture build/test failed'}
+if(!$AtlasSource){$AtlasSource=Join-Path $repo 'native\preview\atlas'}
+$out=(Resolve-Path -LiteralPath $OutputDirectory).Path
+# Preserve exact original assets copied by base build, separate copy for actual
+# production-shaped local hidden fixture. No user folders/profile are mapped.
+Copy-Item -LiteralPath (Join-Path $source 'preview-state.json') -Destination $out
+$localFixture=Join-Path $out 'preview-ui-assets';New-Item -ItemType Directory -Path (Join-Path $localFixture 'fonts') -Force|Out-Null
+foreach($file in @('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts\DottyPixels.ttf')){Copy-Item -LiteralPath (Join-Path $out ('ui-assets\'+$file)) -Destination (Join-Path $localFixture $file)}
+# Runtime C++ atlas reader checks pinned source asset whitelist and hashes.
+$atlas=Join-Path $out 'atlas';New-Item -ItemType Directory -Path $atlas -Force|Out-Null
+Get-ChildItem -LiteralPath $AtlasSource -File | Where-Object Name -ne '.gitattributes' | ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $atlas $_.Name)}
+New-Item -ItemType Directory -Path (Join-Path $out 'build') -Force|Out-Null
+Copy-Item -LiteralPath (Join-Path $out 'runtime-core.h') -Destination (Join-Path $out 'build\hit.h')
+$vc=$VCToolsDirectory;$sdk=$WindowsSdkDirectory;$ver=$WindowsSdkVersion;$wv=Join-Path $WebViewSdkDirectory 'build\native';$cl=Join-Path $vc 'bin\Hostx64\x64\cl.exe'
+$env:PATH="$vc\bin\Hostx64\x64;"+$env:PATH;$env:INCLUDE="$vc\include;$sdk\Include\$ver\ucrt;$sdk\Include\$ver\shared;$sdk\Include\$ver\um;$sdk\Include\$ver\winrt;$sdk\Include\$ver\cppwinrt;$wv\include";$env:LIB="$vc\lib\x64;$sdk\Lib\$ver\ucrt\x64;$sdk\Lib\$ver\um\x64"
+Push-Location $out
+try{
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-main.cpp') (Join-Path $source 'preview_visual.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\DottyNativePreview.exe" /link /SUBSYSTEM:WINDOWS windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ if($LASTEXITCODE -ne 0){throw 'Native preview compilation failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-policy-fixture.cpp') "/Fo$out\preview-policy-fixture.obj" "/Fe$out\preview-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ if($LASTEXITCODE -ne 0){throw 'Preview policy compilation failed'}
+ & (Join-Path $out 'preview-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Preview route policy failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-local-port-fixture.cpp') "/Fo$out\preview-local-port-fixture.obj" "/Fe$out\preview-local-port-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ if($LASTEXITCODE -ne 0){throw 'Local preview port compilation failed'}
+ # NEVER launch preview from build; explicit --fixture is available separately.
+ Write-Output "Built native preview (not launched): $out\DottyNativePreview.exe"
+}finally{Pop-Location}
