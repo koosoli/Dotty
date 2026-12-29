@@ -1,5 +1,11 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.6 (experimental)
+
+- Blood runtime118 adds portable typed DPS1 settings snapshot encoding while preserving existing DTO and protected owner gates. 72 Blood tests and all prior runtime tests, 11,447 new low-level parity checks, 4,180 full original DTO and 3,660 frame cases plus maximum/invalid inputs exact. Actual host conversion ordinary 2.17× faster than old C++, 1.20× vs reserve-optimised C++; maximum-size slightly slower than reserve. Not a whole-app speed claim.
+- Fresh exact runtime118 16-key source visual proof with both global settings-wrapper flags; full hidden lifecycle and sign-in refusal recovery tests pass. Staged only; no live native account claim.
+
+
 ## 0.14.0-preview.2.5.5 (experimental)
 
 - On confirmed current Google refusal, bounded single reset of the official sign-in page after exact canceled navigation or retired popup, only in current visible explicit setup and without protected work. Warning stays explicit, no automatic Google retry, scope renewal, credential transfer or native connection claim. Manual Other Method remains available.

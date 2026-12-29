@@ -1,0 +1,18 @@
+{
+  "base": "verified-source-255",
+  "files": {
+    "build-256.ps1": {
+      "sha256": "9e8b298c4051c1749e74653cda9a6a5213e75692a1eb734141779770a41a4d1a",
+      "bytes": 17294
+    },
+    "native-settings.hpp": {
+      "sha256": "4aa8c34d6870bd3173ef6548bc9cfca50264f086ee903c19f0cc1dc3a24d9f54",
+      "bytes": 22398
+    },
+    "quiet-source-binding.generated.hpp": {
+      "sha256": "0e0a785938b331c0e1d326ba551f30c588f4347230c4099013758d4b263dbaa9",
+      "bytes": 11672
+    }
+  },
+  "version": "0.14.0-preview.2.5.6"
+}

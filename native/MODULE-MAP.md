@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.5.6 / Blood118 staged only:** [verification](preview/PREVIEW256-VERIFICATION.md). Portable DPS1 encoding verified, exact runtime118 fresh visual and full hidden host pass. No actual 256 RAM or authentication claim.
+
 **2.5.5 / Blood117 staged only:** [verification](preview/PREVIEW255-VERIFICATION.md). Actual 253 Google refusal reproduced; bounded recovery and clearer labels tested in new hidden host,65 lease checks and617 setup checks. No account bypass or browser session transfer. 253 actual kept running during sign-in, no new live benchmark. Runtime118 frame wrapper independently verified, rebind next.
 
 **2.5.4 / Blood117 staged only:** [verification](preview/PREVIEW254-VERIFICATION.md). Own read-only layout diagnostics and fake platform drain/terminal allocation proof, full hidden31.17s. No additional idle timer, device factories remain off. 253 actual kept running during user's sign-in test; no resource claim for 254 yet.
