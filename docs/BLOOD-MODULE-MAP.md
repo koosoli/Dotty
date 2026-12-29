@@ -1,5 +1,7 @@
 # Dotty Blood migration map
 
+**18:17 CET unified 100-export core verified, not yet installed:** [exact benchmark/proof](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/runtime-100-verified/VERIFIED.md). 54/54 tests, +7,680 bytes, 7.367s build; image median 40.81→37.88ns, receiver slower but negligible at status cadence, actual hidden unified receiver passes. Current running/staged versions still use 97; next combined host verification underway.
+
 **18:04 CET checkpoint: Preview 2.3.4 staged and Start Menu updated; 2.3.2 remains running until possible unsent draft/pending action is safely closed.** [Exact combined hop/connection/Send verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW234-VERIFICATION.md). Isolated actual native 3D and Blood image lifecycle passed differential tests (180,026 cases; 45.04 ns C++ vs 42.84 ns Blood), not yet shipped. 97 runtime exports still active; no claim complete user parity.
 
 **Current native continuation: 2026-12-29.** This branch is the last verified working Electron-based Blood.16 reference (`e43a28d`), not the active native implementation. Work continues on [`experimental/native-host-v2`](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2). The native port is not a downgrade or rewrite of this baseline branch.
