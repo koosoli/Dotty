@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.4.8 / Blood116 actually running:** [verification](preview/PREVIEW248-VERIFICATION.md). Dark setup actual screenshot/Back verified, native disconnected. Current exact quiet source four keys tested, native cold and lazy handoff not yet enabled.
+
 **Controlled partial idle benchmark:** [two exact matched animation-off local-renderer pairs](paired-local-renderer-246-partial/PARTIAL-RESULTS.md): Electron149.09MiB vs native WebView148.76MiB private, startup1.386s vs0.589s; no idle RAM advantage, third native helper drain guard stopped, no animation-on. Prior static native dormant proof not equivalent. Prioritize native mascot with lazy WebView, exact current source asset and warm handoff gates.
 
 **2.4.7 / Blood116 actually running:** [verification](preview/PREVIEW247-VERIFICATION.md). Actual compact/Back verified, current status disconnected generation0. No direct account or resource improvement assertion; comparison paired benchmark pending.
@@ -8,11 +10,11 @@
 
 **2.4.4 / Blood116 staged:** [verification](preview/PREVIEW244-VERIFICATION.md). 22-source delta and 22 paired visual controllers, full hidden 18.473s. Active 243 login refusal/recovery tested; actual account remains pending. Browser handoff and explicit disconnected resource release in progress.
 
-## Current feature gates (2.4.7 / Blood116)
+## Current feature gates (2.4.8 / Blood116)
 
 | Area | Verified / shipped | Remaining real gate |
 |---|---|---|
-| Native host and original avatar | 2.4.7 active; no Electron, original UI plus shortcut/timing and compact browser-first setup | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
+| Native host and original avatar | 2.4.8 active; no Electron, original UI plus shortcut/timing and compact dark browser-first setup | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
 | Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
 | Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
 | Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK, drag geometry, [exact244 reply focus synthetic](reply-focus244-synthetic-verified/README.md) | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |

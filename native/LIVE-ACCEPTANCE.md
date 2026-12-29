@@ -1,5 +1,8 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.4.8 / Blood116 actually running:** [exact verification](preview/PREVIEW248-VERIFICATION.md). Actual dark setup/Back verified; full hidden19.064s, native auth unresolved. Partial benchmark shows equal private memory with local WebView; native-only exact passive route next.
+
+
 **2.4.7 / Blood116 actually running:** [exact verification](preview/PREVIEW247-VERIFICATION.md). Actual compact setup and Back verified. Full hidden 18.98s, no native account. Comparable resource benchmark pending.
 
 

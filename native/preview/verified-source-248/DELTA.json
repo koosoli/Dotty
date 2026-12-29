@@ -1,0 +1,18 @@
+{
+  "base": "verified-source-247",
+  "files": {
+    "build-248.ps1": {
+      "sha256": "c02f9c1cded8bc34ed63f0ad6efafdbd516b809ea6b8497a9c4e83d74a9deb89",
+      "bytes": 10202
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "393fba83eb52d9eb9072e22e0ae644ccc76219cbfd85f5939e5e493708e7b010",
+      "bytes": 277680
+    },
+    "preview-main.cpp": {
+      "sha256": "77af45cb5df6f3ea9ecf2fedec8256b5f5d6d8e6d1c9723e5d23cc80c36ab469",
+      "bytes": 220632
+    }
+  },
+  "version": "0.14.0-preview.2.4.8"
+}

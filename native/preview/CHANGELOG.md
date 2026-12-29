@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.8 (experimental)
+
+- Correct native compact setup dark status/warning palette and duplicate copy; actual visual/Back confirmed. Native idle resource route remains gated.
+
+
 ## 0.14.0-preview.2.4.7 (experimental)
 
 - Compact native browser-first setup, corrected header, hidden redundant Remember, restore advanced internal layout. Actual compact/Back verified; native chat still disconnected.
