@@ -1,0 +1,182 @@
+{
+  "base": "verified-source-236",
+  "files": {
+    "audio-settings.hpp": {
+      "sha256": "c11274464ee62dd82b60707cf8bb91e02748879135b205a4c4a5c829d4f02520",
+      "bytes": 869
+    },
+    "build-237-login.ps1": {
+      "sha256": "c92ab753a2cac632a5aa032c3c05297633aa14cfbaf1819320625c27b5bd6992",
+      "bytes": 5493
+    },
+    "build-237-pending.ps1": {
+      "sha256": "35cba3980984a602d4c86a12de8f1c6e4cc5cc25dd5fc4edc06b2dbd46f40fad",
+      "bytes": 5367
+    },
+    "build-237-visibility-corrective.ps1": {
+      "sha256": "6c0657f9a57c88246e28ad89e47d2357457e1b64201bf754a06ef101c542b17b",
+      "bytes": 4391
+    },
+    "connection-guidance.hpp": {
+      "sha256": "3800f7d2bddafd9b5b38f774d9d77f3f2053e6e52a229a805e408ccc83caac0f",
+      "bytes": 2763
+    },
+    "heartbeat-auth-projection-fixture.cpp": {
+      "sha256": "7ad4caffce019612153ad701a239bb70843e091013f862a1b73de6e1b3ee0d55",
+      "bytes": 2108
+    },
+    "heartbeat-fixture.cpp": {
+      "sha256": "b247bb309dcdc2a65e34920bff790b48bd22ceccb4fe8c92592ad5afe09b7ced",
+      "bytes": 3453
+    },
+    "heartbeat-publication.hpp": {
+      "sha256": "f9368d9a7f307b679169a430e5fedb0ee13165c373c0cfd4b87bec6ec6b7c259",
+      "bytes": 2215
+    },
+    "heartbeat-status.hpp": {
+      "sha256": "c116eaa4940fb63f47a4346fd2973fe36d99e3dab8483e8720dca5c08cf9ea66",
+      "bytes": 1725
+    },
+    "hidden-audio-fixture.inc": {
+      "sha256": "1df423eef39df42604c9f56f1a156341234c7898ff813279eb8249e27367da0b",
+      "bytes": 6424
+    },
+    "local-panel.cpp": {
+      "sha256": "e3d52ca4044a5ee17a01f42e45c35b60d3d5279e2811f602cb22b7775efc6a09",
+      "bytes": 28966
+    },
+    "local-ui-bridge.js": {
+      "sha256": "d99d1924009cdbace352e9e9a6497c05aa49b8e6f17afac739874e1d2f416d58",
+      "bytes": 24836
+    },
+    "local-ui-script.h": {
+      "sha256": "bdc067b84e7ef7443d5730eff329e5d24f8c0d447fd4be639ea668c1d0d840b2",
+      "bytes": 25085
+    },
+    "merge-setup-chrome.py": {
+      "sha256": "285b47f8da4106c0b145b66c7714b5497557ed451af4f411ee06c6e221bb110e",
+      "bytes": 407
+    },
+    "native-audio-backend.hpp": {
+      "sha256": "5f16918cb2fc5f4a70ec69d58b8a3e5e4cf37a713b3481f41e4c7950f976c383",
+      "bytes": 6000
+    },
+    "native-capability-form-fixture.cpp": {
+      "sha256": "cd88323dc8abaf342e009c6b3d9e9b2ef6b742b36782bb5088442f59e41c7cec",
+      "bytes": 3639
+    },
+    "native-speech-port.hpp": {
+      "sha256": "224e9c6033262fcf24532696d31c1a26b63ca090bed51420ef4e637dd03f125e",
+      "bytes": 3415
+    },
+    "navigation-diagnostic-fixture.cpp": {
+      "sha256": "7a04570b467760ebe3d36cb0d116f146f534c4fe3968aa3e6cd1ee77d1cb9e43",
+      "bytes": 3998
+    },
+    "navigation-diagnostic.hpp": {
+      "sha256": "65a866d1546a66183d3c1d5dcfb00d0edc1234d0b1f0a0241fbc218341f6a866",
+      "bytes": 3023
+    },
+    "navigation-status.hpp": {
+      "sha256": "b1fd99b629ad8b52de19c35bfc0b88f7255a18536ec378659e1412986cbb94fd",
+      "bytes": 3779
+    },
+    "official-auth-popup.hpp": {
+      "sha256": "a472b78db2fe14619d1c4ddcd352c85df2ab188ae5b200c8e9fc2bb70cb7cc63",
+      "bytes": 14436
+    },
+    "prepare-combined-237.py": {
+      "sha256": "202eab709111231b861b7d351c570b6476520a3ba82c7157712d9d4ed7f32ec2",
+      "bytes": 1762
+    },
+    "prepare-google-diagnostics.py": {
+      "sha256": "61e1c4c89dc46902061b5c946d7d2fc22dfd3e04ecbec10a6651f2362a2e21cc",
+      "bytes": 11427
+    },
+    "preview-audio-binding.hpp": {
+      "sha256": "0d09d28d90028c88c17831c2f05ebad886a8995880bf8bf60166736f828f9f59",
+      "bytes": 4239
+    },
+    "preview-audio-fixture-fake.hpp": {
+      "sha256": "41e6e88a2eddf8be2fbd0baee83135ca452a2b73f9f6423b764bf98617da078c",
+      "bytes": 3876
+    },
+    "preview-audio-fixture.cpp": {
+      "sha256": "567770b1b927c7f09979998a54e9235a74ec9831a55cc4fe876d7ec5077b1324",
+      "bytes": 2058
+    },
+    "preview-audio-owner.hpp": {
+      "sha256": "1b7425273dca9969f6c44c6c2028989a8e23cce0f342ce1a7b18cb5fdc35b129",
+      "bytes": 5493
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "d14edf0702aec34bf3bb2cf07f249ab0ff138c5576813ebbc03e35a0cf87195c",
+      "bytes": 224639
+    },
+    "preview-main.cpp": {
+      "sha256": "9390f87dbd191098a21046a5275eeeb539831a0d156c430b8990ce50ab618cbc",
+      "bytes": 185122
+    },
+    "preview-setup-chrome-fixture.cpp": {
+      "sha256": "8e0e7b13b91409caa854231143d4c9a89849e6f503708c41b93efafbde857cb9",
+      "bytes": 354
+    },
+    "protect-actual-auth-visibility.py": {
+      "sha256": "1596b952e8ae543bfd5fd17f78ac80bfcd845b7c72f5cc254c91400db666b379",
+      "bytes": 5174
+    },
+    "protect-setup-dpi.py": {
+      "sha256": "a4a7482019201966e392a3f96a224d7e860016ec3421d912e96f74a02bf91295",
+      "bytes": 3096
+    },
+    "protect-signin-in-progress.py": {
+      "sha256": "16ca0486862fa906e1c4a7eb3680a2b21bb63f17adfcf48ee1314ad55f3b1bd8",
+      "bytes": 2158
+    },
+    "redacted-heartbeat.hpp": {
+      "sha256": "b88fce7d85901edd459d9d227005041111a2d932c1a971826df1a4cebbfc7332",
+      "bytes": 7541
+    },
+    "reply-audio-actor.hpp": {
+      "sha256": "6f05d00a247c2df8852160e7d760659960d59964142095a5d19c6061ffc42833",
+      "bytes": 12257
+    },
+    "reply-audio.hpp": {
+      "sha256": "d7aba291785aba480bd931936a9e865b95694a66f488ca1f65fb45428dd57f06",
+      "bytes": 8902
+    },
+    "resolve-setup-merge.py": {
+      "sha256": "3dae1f7550e3a9eb8de904b0d63d99563c6cbf43c5a8d00f3bd086d564951a84",
+      "bytes": 3045
+    },
+    "settings-panel-capabilities.hpp": {
+      "sha256": "2a44e16bad47bf77078f109bebab38648410c07620bfe9f924a1822e8c410b7d",
+      "bytes": 2686
+    },
+    "setup-chrome.hpp": {
+      "sha256": "f0a57e37055c8ba83950bcbecf53f3a4b36ef63f38c50549042c6820d907cf26",
+      "bytes": 5569
+    },
+    "tts-session.hpp": {
+      "sha256": "589ba07d13af6ae6e389246e6511b65b40d2575c1f96ff603eeaf02459159b69",
+      "bytes": 11661
+    },
+    "visible-auth-return-fixture.cpp": {
+      "sha256": "06a3506604f03eadb1af1195431beab36bf96f3318dc938c63455a41c5a42227",
+      "bytes": 3344
+    },
+    "visible-auth-return.hpp": {
+      "sha256": "3faedf85ca2695f7282856a1699f42fd0a63c32b2c0097c689bfdf24e095679d",
+      "bytes": 2804
+    },
+    "voice-host.hpp": {
+      "sha256": "36ede9cf2266a6578b24c1b985df4854afacc980f708d0e0999497baec1774d8",
+      "bytes": 13889
+    },
+    "voice-sample-port.hpp": {
+      "sha256": "c8c5240480c905dbb1e3ce9a1b71a1e791423446940435bc984f14137d1d2a08",
+      "bytes": 3469
+    }
+  },
+  "version": "0.14.0-preview.2.3.7"
+}

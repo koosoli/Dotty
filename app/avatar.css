@@ -393,3 +393,8 @@ body[data-activity=working][data-animation=on] .typing-cursor{animation:typingCu
 @keyframes typingPaw{from{transform:translateY(-3px)}to{transform:translateY(0)}}
 @keyframes typingLine{0%{opacity:.3}100%{opacity:1}}
 @keyframes typingCursor{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Native-only capability marking; retain original settings row geometry. */
+#settings-form [data-native-settings-unavailable=true]{opacity:.64;cursor:not-allowed;}
+#settings-form label[data-native-settings-unavailable=true]>span:first-child{opacity:.8;}
+#settings-form label[data-native-settings-partial=true]>span:first-child::after{content:" *";}

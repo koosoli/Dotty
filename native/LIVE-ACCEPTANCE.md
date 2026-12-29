@@ -1,5 +1,7 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**19:03 CET actual 2.3.7 / Blood109 running:** new native pixel setup verified hidden and actually visible. Email submission routes to Google for current account; alternate sign-in action returns official login. [Exact verification](preview/PREVIEW237-VERIFICATION.md). User needs existing eligible password/passkey, no credentials copied. Separate unified113 verified (66/66 tests, 9.926s, +7,168 bytes), actual host integration pending.
+
 **18:47 CET:** live Google sign-in stuck, native top-level policy1/cancel14; exact refused destination unknown. Independently Google OAuth is officially unsupported in WebView2. [Evidence, supported same-account alternatives](preview/PREVIEW236-VERIFICATION.md). 237 clean setup design and narrow diagnostic/visible auth return work underway; do not broaden provider allowlist or copy credentials. Running 236/Blood100, unified109 independently verified (61/61, 6.29s, +1,536 bytes), 113 source queued.
 
 **18:38 CET actual 2.3.6 / Blood100 running:** deliberate official setup now visible, genuine ChatGPT sign-in form reached; next UI click blocked by separate Windows PickerHost overlay despite approvals. User informed to complete official login manually. [Exact verification](preview/PREVIEW236-VERIFICATION.md). Actual response/working/hop and sign-in persistence still not live accepted.

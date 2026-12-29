@@ -1,3 +1,10 @@
+# Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
+
+- Lavender pixel-style native setup header, localized steps/status, deliberate alternative sign-in, Connect/Back/Remember/Advanced; raw URL and technical controls hidden by default, legacy composer only emergency fallback, no overlay over actual official WebView. DPI-scaled default client size and actual current non-minimized owned visible controller/valid exact bounds required for auth scope; invalid body hidden safely. Hidden actual 78 layout/visibility/tab checks pass at 96/144dpi with explicit no hidden auth authority.
+- Google provider limitation documented in native guidance: existing-account email/password or passkey if available; Password Add in normal browser only if offered. No Google policy bypass, account creation, token transfer or credential capture. Known auth versus route mismatch and bounded blocked category diagnostic v2. Repeat Connect preserves actual in-progress official sign-in, one deliberate visible remembered-route return after official auth. Real account acceptance remains pending.
+- Settings compact capability presentation preserves original row order and inactive saved values, 22 actual-effect writable controls and 23 unavailable; exact paired hidden visual idle/hit masks and unchanged outside panel pass, 48 native form checks pass. Audio still disabled, no new device grants.
+- Unified Blood109 runtime (61/61 unit tests, 6.29s complete build, DLL265,728 B; +1,536 vs108), previous full proof and 51,680 transfer comparisons pass. Current native idle route remains disabled pending current raster proof. Final combined hidden actual suite exit0 17.281s, six pure tests, original receive, X, hover, motion, Send/Save and diagnostic paths preserved. No stable/main promotion.
+
 # Dotty Native Preview 0.14.0-preview.2.3.6 (actual login timeout recovery)
 
 - Fixes source causes of observed 235 live route mismatch (HTTP200 then 90s waiting): exact same-document mismatch/auth immediately fails hidden startup, exact duplicate bound route stays idempotent, creation/permission failures end pending startup and retain honest typed reason.

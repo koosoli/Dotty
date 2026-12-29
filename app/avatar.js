@@ -19,20 +19,57 @@ function status(node,text){node.textContent=text||'';}
 let historyReturn='chat';function openHistory(){historyReturn=panel==='reply'?'reply':'chat';switchPanel('history');}function openFromMascot(){const target=window.DottyNavigation.targetForClick(panel,!!(s?.newReplyPending||s?.unread),!!s?.reply);switchPanel(target);}function switchPanel(name){if(!['none','chat','reply','peek','history','brain','settings','coding'].includes(name))return;api.panel(name);}
 function loadBrain(){brainLoaded=true;const target=lang;api.brainState().then(b=>{if(panel!=='brain'||lang!==target)return;presets=b?.presets||{};$('brain-preset').replaceChildren();const custom=document.createElement('option');custom.value='';custom.textContent=t('custom');$('brain-preset').append(custom);for(const[id,p]of Object.entries(presets)){const option=document.createElement('option');option.value=id;option.textContent=p.name;$('brain-preset').append(option);}$('brain-text').value=b?.text||'';status($('brain-feedback'),'');}).catch(()=>status($('brain-feedback'),t('failed')));}
 Object.assign(words.en,{selectionHelp:'Explain selected reply text',shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoice:'Start/end call',shortcutNote:'Use two or more modifiers plus a key; on Windows, Ctrl+Alt+Shift alone opens chat on release. Clear to disable.',shortcutConflict:'Unavailable shortcut: ',shortcutOK:'Shortcuts ready.'});Object.assign(words.de,{selectionHelp:'Markierten Antworttext erklären',shortcutTitle:'Tastenkürzel',shortcutChat:'Chat öffnen',shortcutVoice:'Anruf starten/beenden',shortcutNote:'Mindestens zwei Modifikatortasten plus Taste. Unter Windows öffnet Strg+Alt+Shift allein den Chat beim Loslassen. Leer = aus.',shortcutConflict:'Kürzel nicht verfügbar: ',shortcutOK:'Tastenkürzel aktiv.'});
-function showShortcutStatus(){const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));$('shortcut-status').textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');}
+
+Object.assign(words.en,{nativeSettingsNotice:'Grey controls are unavailable; saved values retained. * Limited function.',nativeUnavailableLegend:'grey = unavailable',nativeSettingUnavailable:'Not available yet',nativeChatTopPartial:'Compact chat only',nativeVoiceButtonPartial:'Button display only; calling not available yet',nativeCodingButtonPartial:'Button display only; local coding not available yet',nativeShortcutUnavailable:'Native keyboard shortcuts are not available yet.',nativeVoiceUnavailable:'Native speech is not available yet.'});
+Object.assign(words.de,{nativeSettingsNotice:'Graue Felder nicht verf\u00fcgbar; Werte bleiben erhalten. * Eingeschr\u00e4nkte Funktion.',nativeUnavailableLegend:'grau = nicht verf\u00fcgbar',nativeSettingUnavailable:'Noch nicht verf\u00fcgbar',nativeChatTopPartial:'Nur Mini-Chat',nativeVoiceButtonPartial:'Nur Knopf-Anzeige; Anrufe noch nicht verf\u00fcgbar',nativeCodingButtonPartial:'Nur Knopf-Anzeige; lokales Coding noch nicht verf\u00fcgbar',nativeShortcutUnavailable:'Native Tastenk\u00fcrzel sind noch nicht verf\u00fcgbar.',nativeVoiceUnavailable:'Native Sprachausgabe ist noch nicht verf\u00fcgbar.'});
+function nativeSettings(){
+ const c=s?.nativeSettingsCapabilities;
+ if(!c||c.version!==1||!Array.isArray(c.writable)||!Array.isArray(c.partial)||!Array.isArray(c.unavailableActions))return null;
+ return c;
+}
+function nativeSettingUnavailable(name){const c=nativeSettings();return !!c&&!c.writable.includes(name);}
+function applyNativeSettings(){
+ const c=nativeSettings();if(!c)return;
+ const legend=$('settings-form').querySelector('fieldset:first-child legend');
+ if(legend){legend.textContent=t('appearance')+' · '+t('nativeUnavailableLegend');legend.title=t('nativeSettingsNotice');}
+ const feedback=$('settings-feedback');if(feedback&&!feedback.textContent)status(feedback,t('nativeSettingsNotice'));
+ const partialText={chatTop:'nativeChatTopPartial',showVoice:'nativeVoiceButtonPartial',showCoding:'nativeCodingButtonPartial'};
+ for(const el of $('settings-form').elements){
+  if(!el.name)continue;
+  const unavailable=!c.writable.includes(el.name),partial=c.partial.includes(el.name),label=el.closest('label');
+  if(unavailable){el.disabled=true;el.dataset.nativeSettingsUnavailable='true';}
+  else if(el.dataset.nativeSettingsUnavailable==='true'){delete el.dataset.nativeSettingsUnavailable;el.disabled=false;}
+  if(!label)continue;
+  if(unavailable||partial){
+   const text=t(unavailable?'nativeSettingUnavailable':partialText[el.name]||'nativeSettingUnavailable');
+   el.title=text;label.title=text;
+   if(unavailable)label.dataset.nativeSettingsUnavailable='true';else delete label.dataset.nativeSettingsUnavailable;
+   if(partial)label.dataset.nativeSettingsPartial='true';else delete label.dataset.nativeSettingsPartial;
+  }else{
+   if(label.dataset.nativeSettingsUnavailable||label.dataset.nativeSettingsPartial){el.removeAttribute('title');label.removeAttribute('title');}
+   delete label.dataset.nativeSettingsUnavailable;delete label.dataset.nativeSettingsPartial;
+  }
+
+ }
+ for(const id of ['speech-test','change-voice','sleep-now']){const el=$(id);if(!el)continue;const denied=c.unavailableActions.includes(id);
+  if(denied){el.disabled=true;el.dataset.nativeSettingsUnavailable='true';el.title=t('nativeSettingUnavailable');}
+  else if(el.dataset.nativeSettingsUnavailable==='true'){delete el.dataset.nativeSettingsUnavailable;el.disabled=false;el.removeAttribute('title');}}
+}
+
+function showShortcutStatus(){if(nativeSettingUnavailable("shortcutChat")&&nativeSettingUnavailable("shortcutVoice")){$("shortcut-status").textContent=t("nativeShortcutUnavailable");return;}const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));$('shortcut-status').textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');}
 function updateAvatarGallery(){const choice=$('settings-form').elements.avatarStyle.value;document.querySelectorAll('[data-avatar-choice]').forEach(card=>{card.setAttribute('aria-pressed',String(card.dataset.avatarChoice===choice));});}
 const voiceFields=$('settings-form').elements;
 function sampleState(){
- $('voice-used').textContent=s?.lastVoice||'';
- voiceFields.localVoice.disabled=['nano','official'].includes(voiceFields.speechEngine.value);
- $('speech-test').disabled=voiceFields.speechEngine.value==='official'||!!s?.calling;
+ $('voice-used').textContent=nativeSettingUnavailable('speechEngine')?t('nativeVoiceUnavailable'):s?.lastVoice||'';
+ voiceFields.localVoice.disabled=nativeSettingUnavailable('localVoice')||['nano','official'].includes(voiceFields.speechEngine.value);
+ $('speech-test').disabled=!!nativeSettings()?.unavailableActions.includes('speech-test')||voiceFields.speechEngine.value==='official'||!!s?.calling;
  $('speech-test').textContent=t(s?.localSpeaking?'stopTest':'speechTest');
 }
 voiceFields.speechEngine.addEventListener('change',sampleState);
 $('speech-test').onclick=()=>api.sampleSpeech(voiceFields.speechEngine.value,voiceFields.localVoice.value,voiceFields.language.value);
 let voicesLoaded=false;
 function loadVoices(){
- if(voicesLoaded)return;
+ if(voicesLoaded||nativeSettingUnavailable("localVoice"))return;
  voicesLoaded=true;
  const field=$('settings-form').elements.localVoice;
  api.voices().then(voices=>{
@@ -42,7 +79,7 @@ function loadVoices(){
    if(!field.value&&saved&&voices.some(v=>v.name===saved))field.value=saved;
  }).catch(()=>{voicesLoaded=false;});
 }
-function populateSettings(){if(panel==='settings')loadVoices();let pref=s?.preferences||{};for(const e of $('settings-form').elements){if(!e.name)continue;const value=e.name==='startup'?s?.startup:pref[e.name];if(e.type==='checkbox')e.checked=value===true||(['showCoding','clippySound','adaptiveBubbles','hideToolsOnIdle'].includes(e.name)&&value!==false);else if(value!==undefined&&value!==null)e.value=value;}$('settings-form').elements.startup.disabled=!s?.canStartup;$('size-value').textContent=$('settings-form').elements.size.value+' %';$('volume-value').textContent=$('settings-form').elements.replyVolume.value+' %';status($('settings-feedback'),'');showShortcutStatus();updateAvatarGallery();}
+function populateSettings(){if(panel==='settings')loadVoices();let pref=s?.preferences||{};for(const e of $('settings-form').elements){if(!e.name)continue;const value=e.name==='startup'?s?.startup:pref[e.name];if(e.type==='checkbox')e.checked=value===true||(['showCoding','clippySound','adaptiveBubbles','hideToolsOnIdle'].includes(e.name)&&value!==false);else if(value!==undefined&&value!==null)e.value=value;}$('settings-form').elements.startup.disabled=!s?.canStartup;$('size-value').textContent=$('settings-form').elements.size.value+' %';$('volume-value').textContent=$('settings-form').elements.replyVolume.value+' %';status($('settings-feedback'),'');showShortcutStatus();updateAvatarGallery();applyNativeSettings();}
 let activeSound=null,suspendSound=null;
 async function playReplySound(volume,style='pop'){if(!volume)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!window.DottySoundPresets)return;if(!soundContext)soundContext=new AC();clearTimeout(suspendSound);if(soundContext.state!=='running')await soundContext.resume();if(soundContext.state!=='running')return;if(activeSound){try{activeSound.stop();}catch{}activeSound=null;}const samples=window.DottySoundPresets.samples(style,soundContext.sampleRate),buffer=soundContext.createBuffer(1,samples.length,soundContext.sampleRate);const data=buffer.getChannelData(0),scale=Math.max(0,Math.min(100,Number(volume)||0))/100;for(let i=0;i<samples.length;i++)data[i]=samples[i]*scale;const source=soundContext.createBufferSource();source.buffer=buffer;source.connect(soundContext.destination);activeSound=source;source.onended=()=>{source.disconnect();if(activeSound===source){activeSound=null;suspendSound=setTimeout(()=>{if(!activeSound&&soundContext?.state==='running')soundContext.suspend().catch(()=>{});},400);}};source.start();}catch{}}
 function replyAudio(data){const seq=Number(data.replySequence);if(!Number.isFinite(seq))return;const isNew=lastReplySequence!==null&&seq>lastReplySequence;lastReplySequence=seq;if(!isNew||data.replyDemo||data.replyHint||data.sleeping)return;const p=data.preferences||{},clippy=p.avatarStyle==='clippy';if(clippy?p.clippySound!==false:p.sound===true)playReplySound(Number.isFinite(p.replyVolume)?p.replyVolume:30,p.soundStyle||'pop');}
@@ -164,7 +201,7 @@ function updateUI(data){
  for(const n of ['chat','reply','peek','history','brain','settings','coding']){$(['reply','peek','history'].includes(n)?n+'-panel':n).hidden=panel!==n;}for(const n of ['chat','brain','settings','coding']){$(n==='chat'?'write-btn':n==='coding'?'code-btn':n+'-btn').classList.toggle('active',panel===n||(n==='chat'&&['reply','peek','history'].includes(panel)));}
  header();updateHistory(data,oldPanel,oldLang);
  if(panel!==oldPanel||lang!==oldLang){
-  if(panel==='settings'){populateSettings();sampleState();}
+  if(panel==='settings'){populateSettings();sampleState();applyNativeSettings();}
   if(panel==='brain')loadBrain();
   if(panel==='reply'&&focusReply){focusReply=false;setTimeout(()=>{if(panel==='reply')$('reply-input').focus({preventScroll:true});},40);}
  }
@@ -340,7 +377,7 @@ for(const action of projectButtons)$('local-'+action).onclick=async()=>{
 };
 $('choose-folder').onclick=async()=>{try{const r=await api.chooseFolder();if(typeof r==='string'&&r){folderPath=r;$('folder-label').textContent=r;$('folder-label').title=r;$('send-code').disabled=pending||!$('code-input').value.trim();}}catch(e){status($('coding-feedback'),e?.message||t('failed'));}};
 const settings=$('settings-form');$('sound-preview').onclick=()=>playReplySound(Number(settings.elements.replyVolume.value),settings.elements.soundStyle.value);settings.elements.avatarStyle.onchange=()=>{document.body.dataset.avatar=settings.elements.avatarStyle.value;updateAvatarGallery();};document.querySelectorAll('[data-avatar-choice]').forEach(card=>{card.onclick=()=>{settings.elements.avatarStyle.value=card.dataset.avatarChoice;settings.elements.avatarStyle.onchange();};});settings.elements.uiStyle.onchange=()=>{document.body.dataset.skin=settings.elements.uiStyle.value;document.body.dataset.ui=settings.elements.uiStyle.value==='soft'?'soft':'pixel';};settings.elements.replyVolume.oninput=()=>{$('volume-value').textContent=settings.elements.replyVolume.value+' %';};settings.elements.size.oninput=()=>{$('size-value').textContent=settings.elements.size.value+' %';};
-settings.onsubmit=async e=>{e.preventDefault();const p={};for(const el of settings.elements){if(!el.name)continue;p[el.name]=el.type==='checkbox'?el.checked:['range','number'].includes(el.type)||el.name==='captureMax'?Number(el.value):el.value;}try{const result=await api.save(p);if(result?.ok===false||!result?.preferences){status($('settings-feedback'),result?.message||t('failed'));return;}updateUI(result);populateSettings();const conflicts=Object.entries(result.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));if(conflicts.length){status($('settings-feedback'),t('shortcutConflict')+conflicts.join(', '));return;}status($('settings-feedback'),t('saved'));switchPanel('none');}catch(err){status($('settings-feedback'),err?.message||t('failed'));}};
+settings.onsubmit=async e=>{e.preventDefault();const p={};for(const el of settings.elements){if(!el.name||el.dataset.nativeSettingsUnavailable==='true')continue;p[el.name]=el.type==='checkbox'?el.checked:['range','number'].includes(el.type)||el.name==='captureMax'?Number(el.value):el.value;}try{const result=await api.save(p);if(result?.ok===false||!result?.preferences){status($('settings-feedback'),result?.message||t('failed'));return;}updateUI(result);populateSettings();const conflicts=Object.entries(result.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));if(conflicts.length){status($('settings-feedback'),t('shortcutConflict')+conflicts.join(', '));return;}status($('settings-feedback'),t('saved'));switchPanel('none');}catch(err){status($('settings-feedback'),err?.message||t('failed'));}};
 function dragHandler(node,click){let last=null,moved=false,origin=null;
  node.addEventListener('pointerdown',e=>{if(e.button!==0)return;last={x:e.screenX,y:e.screenY};origin={...last};moved=false;node.setPointerCapture(e.pointerId);e.preventDefault();});
  node.addEventListener('pointermove',e=>{if(!last)return;const x=e.screenX,y=e.screenY;if(!moved&&Math.hypot(x-origin.x,y-origin.y)<4)return;moved=true;const dx=Math.round(x-last.x),dy=Math.round(y-last.y);last={x,y};if(dx||dy)api.drag({x:dx,y:dy});});
