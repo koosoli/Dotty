@@ -4,7 +4,7 @@ Goal: the original transparent pixel-manga companion, complete behaviour, no bun
 
 | Module | Current engine | Verification / remaining gate |
 |---|---|---|
-| Pure app logic, geometry, protocol validation, document transforms | Blood (one native DLL) | 92 app exports, 225,280 B; 46 unit tests and 1,139 shared ABI parity calls; browser/WASM oracle only in tests. |
+| Pure app logic, geometry, protocol validation, document transforms | Blood (one native DLL) | 97 app exports, 230,400 B; 49 unit tests and 1,139 shared ABI parity calls; browser/WASM oracle only in tests. |
 | Avatar raster, alpha, phase, hit policy | Blood + native OS rendering | Exact source-derived 135% idle and sampled hover DE at 96/144dpi: 164,706 pixels per phase, six typed hover controls. Active motion currently needs exact transparent fallback. |
 | Original chat/reply/history/choice panels | original UI assets + system WebView2 + Blood state | Compact original hidden layouts verified; plain-parent preview visibly rejected. Combined DirectComposition popup/controller/source geometry, input and owner fixture independently passed; user-visible preview2.2 now running, actual desktop acceptance pending. |
 | Window anchoring, drag, DPI, owner, focus | native Windows + Blood hit/gesture policy | Exact synthetic ownership, hit geometry, compact placement; actual multi-monitor, zoom, hover controls and transparency acceptance outstanding. |
@@ -25,7 +25,7 @@ Goal: the original transparent pixel-manga companion, complete behaviour, no bun
 - Original Electron package baseline ~167 MB; experimental native Preview2 local ZIP 567,458 bytes with only a native executable and one runtime DLL. Both live visual attempts were rejected; do **not** treat package difference as a full replacement claim.
 - Pure runtime 85 exports / 216,064 B → 90 / 223,232 B, 7,168 bytes larger (~3.3%), adding WIC policy and native voice selection/provider logic.
 - Prior exact collapsed hidden layered native fixture 2.96–2.98 MiB private vs Electron 143.79–144.23 MiB; 135% native idle/hover 3.30/3.32 MiB at 96dpi, 4.34/4.35 MiB at 144dpi (hidden fixture), actual native preview process ~3.64 MiB unconnected; source static only, no account, not full app. Prior separate dual WebView fixture 281.63 MiB private active; shared named profiles with remote observer ~148.68 MiB when local closed, ~186.86 MiB reopened, isolated synthetic profiles only.
-- Canonical 92 runtime source assembly/check/test/lint/build/proof total 19.91s (single Blood job). Full-product build timing and working set still require comparable actual user-accepted release measurements. A concurrent Windows C++ source rebuild hit MSVC C1060 heap pressure; stagger heavy compiles rather than increase resource load.
+- Canonical 92 runtime source assembly/check/test/lint/build/proof total 19.91s; canonical 97 total 7.26s (single Blood job, warm/cold differences not controlled). Full-product build timing and working set still require comparable actual user-accepted release measurements. A concurrent Windows C++ source rebuild hit MSVC C1060 heap pressure; stagger heavy compiles rather than increase resource load.
 
 ## Ship gate
 
