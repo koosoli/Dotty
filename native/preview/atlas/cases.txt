@@ -42,3 +42,36 @@ idle-hal-0-144-75-lilac-tile-0.pbgra 24 156 108 12
 idle-hal-0-144-75-lilac-tile-1.pbgra 36 168 84 12
 idle-bunny-0-96-135-lilac source-idle 0 0 135 96 0 0 0 194 261 17249245195359535899 0
 idle-bunny-0-144-135-lilac source-idle 0 0 135 144 0 0 0 291 392 17249245195359535899 0
+hover-bunny-300-96-135-lilac source-hover 0 0 135 96 1 0 300 194 261 17249245195359535899 0
+hover-bunny-300-144-135-lilac source-hover 0 0 135 144 1 0 300 291 392 17249245195359535899 31
+hover-bunny-300-144-135-lilac-tile-0.pbgra 36 0 192 12
+hover-bunny-300-144-135-lilac-tile-1.pbgra 24 12 216 12
+hover-bunny-300-144-135-lilac-tile-2.pbgra 12 24 228 12
+hover-bunny-300-144-135-lilac-tile-3.pbgra 12 36 240 12
+hover-bunny-300-144-135-lilac-tile-4.pbgra 24 48 240 12
+hover-bunny-300-144-135-lilac-tile-5.pbgra 12 60 120 12
+hover-bunny-300-144-135-lilac-tile-6.pbgra 156 60 108 12
+hover-bunny-300-144-135-lilac-tile-7.pbgra 12 72 48 12
+hover-bunny-300-144-135-lilac-tile-8.pbgra 72 72 120 12
+hover-bunny-300-144-135-lilac-tile-9.pbgra 204 72 72 24
+hover-bunny-300-144-135-lilac-tile-10.pbgra 96 84 96 24
+hover-bunny-300-144-135-lilac-tile-11.pbgra 204 96 24 12
+hover-bunny-300-144-135-lilac-tile-12.pbgra 12 84 60 36
+hover-bunny-300-144-135-lilac-tile-13.pbgra 240 96 36 24
+hover-bunny-300-144-135-lilac-tile-14.pbgra 12 120 72 24
+hover-bunny-300-144-135-lilac-tile-15.pbgra 228 120 48 24
+hover-bunny-300-144-135-lilac-tile-16.pbgra 228 144 36 72
+hover-bunny-300-144-135-lilac-tile-17.pbgra 24 144 36 84
+hover-bunny-300-144-135-lilac-tile-18.pbgra 216 216 48 12
+hover-bunny-300-144-135-lilac-tile-19.pbgra 24 228 60 24
+hover-bunny-300-144-135-lilac-tile-20.pbgra 204 228 60 24
+hover-bunny-300-144-135-lilac-tile-21.pbgra 36 252 72 12
+hover-bunny-300-144-135-lilac-tile-22.pbgra 192 252 60 12
+hover-bunny-300-144-135-lilac-tile-23.pbgra 48 264 60 12
+hover-bunny-300-144-135-lilac-tile-24.pbgra 120 252 48 24
+hover-bunny-300-144-135-lilac-tile-25.pbgra 192 264 48 12
+hover-bunny-300-144-135-lilac-tile-26.pbgra 60 276 180 12
+hover-bunny-300-144-135-lilac-tile-27.pbgra 48 288 192 12
+hover-bunny-300-144-135-lilac-tile-28.pbgra 12 300 276 48
+hover-bunny-300-144-135-lilac-tile-29.pbgra 0 348 288 12
+hover-bunny-300-144-135-lilac-tile-30.pbgra 0 360 252 32

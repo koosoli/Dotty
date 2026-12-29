@@ -73,7 +73,7 @@ public:
    r.tiles.clear();for(std::size_t i=0;i<count;++i){Tile t;if(!(in>>t.file>>t.x>>t.y>>t.w>>t.h)||fileHash(t.file).empty())throw std::runtime_error("atlas tile");r.tiles.push_back(t);}
    records_.push_back(r);
   }
-  if(records_.size()!=11)throw std::runtime_error("unexpected atlas keys");
+  if(records_.size()!=13)throw std::runtime_error("unexpected atlas keys");
  }
  const Record* find(PreviewKey k)const{for(auto const& r:records_)if(r.key==k)return &r;return nullptr;}
  std::vector<PreviewKey> keys()const{std::vector<PreviewKey> out;for(auto const& r:records_)out.push_back(r.key);return out;}
@@ -90,10 +90,10 @@ public:
     if(rgba.size()!=n||dotty_avatar_idle_raster(k.avatar,k.theme,k.size,body.data(),n)!=n)return {};
     for(std::size_t j=0;j<n;j+=4){if(body[j+3]==0)continue;if(body[j+3]!=255)return {};for(unsigned ch=0;ch<4;++ch)rgba[j+ch]=body[j+ch];}
     if(!premultiplyRGBA(rgba,f->prem))return {};
-   }else if(c->kind=="dynamic"||c->kind=="source-idle"){
+   }else if(c->kind=="dynamic"||c->kind=="source-idle"||c->kind=="source-hover"){
     // The exported fixture-only phase table is an exact asset key verifier.
     // Preview never promotes unsupported phases or guesses missing art.
-    if(c->kind=="source-idle"){if(k.avatar!=0||k.theme!=0||k.size!=135||(k.dpi!=96&&k.dpi!=144)||k.phase||k.flags||k.elapsed||!c->tiles.empty())return {};}else if(!dotty_exact_phase_key(true,k.source,k.phase,k.avatar,k.theme,k.size,k.dpi,k.flags,k.elapsed))return {};
+    if(c->kind=="source-idle"){if(k.avatar!=0||k.theme!=0||k.size!=135||(k.dpi!=96&&k.dpi!=144)||k.phase||k.flags||k.elapsed||!c->tiles.empty())return {};}else if(c->kind=="source-hover"){if(k.avatar||k.theme||k.size!=135||(k.dpi!=96&&k.dpi!=144)||k.phase!=1||k.flags||k.elapsed!=300)return {};}else if(!dotty_exact_phase_key(true,k.source,k.phase,k.avatar,k.theme,k.size,k.dpi,k.flags,k.elapsed))return {};
     auto scene=readAsset(dir_,c->id+".scene.pbgra"),hud=readAsset(dir_,c->id+".hud.pbgra");
     if(scene.size()!=n||hud.size()!=n||dotty_dynamic_compose(scene.data(),n,hud.data(),n,f->prem.data(),n)!=n)return {};
     std::vector<std::uint8_t> occupancy(n/4);
@@ -124,22 +124,25 @@ static bool clampToWork(POINT& p,Size dim) noexcept{
  p.y=static_cast<LONG>(std::clamp(std::int64_t(p.y),std::int64_t(w.top),std::int64_t(w.bottom)-dim.h));
  return true;
 }
-// The two source-idle 135 keys have no proven transparent native hover/control
-// frame yet. Keep the exact idle mascot on passive hover, rather than silently
-// substituting a visible rectangular child WebView. Explicit native click/drag
-// intents remain separate. Expanded transparent DComp remains an acceptance gate.
-static bool keep_exact_idle_on_passive_hover(PreviewKey const& key)noexcept{
+// Exact source-derived idle and 300ms hover snapshots only; this is not
+// continuous animation parity. Never substitute arbitrary angle/phase/profile.
+static bool is_exact_source135(PreviewKey const& key)noexcept{
  return key.source==dotty_preview_assets::sourceToken&&key.avatar==0&&key.theme==0&&key.size==135&&
-  (key.dpi==96||key.dpi==144)&&key.phase==0&&key.flags==0&&key.elapsed==0;
+  (key.dpi==96||key.dpi==144)&&key.flags==0&&((key.phase==0&&key.elapsed==0)||(key.phase==1&&key.elapsed==300));
+}
+static bool keep_exact_idle_on_passive_hover(PreviewKey const& key)noexcept{return is_exact_source135(key)&&key.phase==0;}
+static std::optional<PreviewKey> exact_hover_target(PreviewKey key,bool hover)noexcept{
+ if(!is_exact_source135(key))return {};key.phase=hover?1u:0u;key.elapsed=hover?300u:0u;return key;
 }
 struct PreviewVisualHost::Impl {
  struct WindowCtx{Impl* self{};bool visual{};};
  HINSTANCE module{};HWND visual{},interactive{};WindowCtx visualCtx{this,true},inputCtx{this,false};
  std::unique_ptr<Store> store;std::unique_ptr<Frame> frame;HiddenFixtureHost input;
- Callback callback;PreviewKey key{};RECT bounds{};bool shown{},updating{},registered{};DWORD ownerThread{};
+ Callback callback;PreviewKey key{};RECT bounds{};bool shown{},updating{},registered{};DWORD ownerThread{};uint64_t hover_leave_deadline=0;
+ static constexpr UINT HoverLeaveTimer=0x44a1;
  static constexpr wchar_t className[]=L"DottyNativePreviewVisualV1";
  void hide()noexcept{
-  shown=false;input.mapReady=false;input.cancel();input.lastTap=false;input.hovered=false;input.events.clear();
+  if(interactive)KillTimer(interactive,HoverLeaveTimer);hover_leave_deadline=0;shown=false;input.mapReady=false;input.cancel();input.lastTap=false;input.hovered=false;input.events.clear();
   if(interactive&&GetCapture()==interactive)ReleaseCapture();
   if(interactive)ShowWindow(interactive,SW_HIDE);
   if(visual)ShowWindow(visual,SW_HIDE);
@@ -149,6 +152,26 @@ struct PreviewVisualHost::Impl {
   hide();if(interactive){DestroyWindow(interactive);interactive=nullptr;}if(visual){DestroyWindow(visual);visual=nullptr;}
   if(registered){UnregisterClassW(className,module);registered=false;}store.reset();callback={};ownerThread=0;
 
+ }
+ bool swap_exact_hover(bool hover){
+  if(!shown||updating||input.pressed||!frame||!store||!visual||!interactive)return false;
+  auto wanted=exact_hover_target(key,hover);if(!wanted)return false;if(*wanted==key)return true;
+  auto r=store->find(*wanted);if(!r||r->dim.w!=bounds.right-bounds.left||r->dim.h!=bounds.bottom-bounds.top||GetDpiForWindow(visual)!=wanted->dpi||GetDpiForWindow(interactive)!=wanted->dpi)return false;
+  auto next=store->render(*wanted);if(!next)return false;
+  // Same owner HWNDs, pixel bounds and noactivate; no hide/show/focus or
+  // pointer capture on passive transition. Commit both DIBs then hit map.
+  updating=true;const Point xy{bounds.left,bounds.top};bool ok=next->visualDib.present(visual,xy)&&next->inputDib.present(interactive,xy);
+  if(ok){key=*wanted;frame=std::move(next);input.mask=frame->mask;input.interactive=frame->interactive;}
+  else {const bool restored=frame->visualDib.present(visual,xy)&&frame->inputDib.present(interactive,xy);if(!restored)hide();}
+  updating=false;return ok;
+ }
+ void defer_hover_leave(){
+  if(!is_exact_source135(key)||key.phase==0)return;POINT p{};
+  // Own-window hover grace across transparent gaps between body and tools.
+  // Native input hit testing remains click-through there; no global hook or
+  // ongoing idle tracking. Restore idle once cursor leaves this owned extent.
+  if(input.pressed||(GetCursorPos(&p)&&PtInRect(&bounds,p))){hover_leave_deadline=GetTickCount64()+800;if(SetTimer(interactive,HoverLeaveTimer,100,nullptr))return;}
+  KillTimer(interactive,HoverLeaveTimer);hover_leave_deadline=0;swap_exact_hover(false);
  }
  void emit(PreviewIntent intent,bool handoff){
   // Copy callback: owner may synchronously destroy this visual host.
@@ -166,6 +189,7 @@ struct PreviewVisualHost::Impl {
   }
   if(msg==WM_NCHITTEST)return self->updating?HTTRANSPARENT:self->input.dispatch(msg,wp,lp);
   if(!self->shown||self->updating)return DefWindowProcW(w,msg,wp,lp);
+  if(msg==WM_TIMER&&wp==HoverLeaveTimer){if(self->input.pressed)return 0;POINT p{};if(!GetCursorPos(&p)||!PtInRect(&self->bounds,p)||GetTickCount64()>=self->hover_leave_deadline){KillTimer(w,HoverLeaveTimer);self->hover_leave_deadline=0;self->swap_exact_hover(false);}return 0;}
   switch(msg){
    case WM_MOUSEMOVE:{
     TRACKMOUSEEVENT tr{sizeof(tr),TME_LEAVE,w,0};TrackMouseEvent(&tr);break;
@@ -198,7 +222,10 @@ struct PreviewVisualHost::Impl {
     default:break;
    }
   }
-  for(auto e:events)if(e.type==Intent::HoverEnter&&!self->input.pressed){if(!keep_exact_idle_on_passive_hover(self->key))self->emit({PreviewIntentKind::HoverFallback},true);return 0;}
+  for(auto e:events){
+   if(e.type==Intent::HoverEnter&&!self->input.pressed){if(is_exact_source135(self->key)){KillTimer(w,HoverLeaveTimer);self->hover_leave_deadline=0;self->swap_exact_hover(true);}else self->emit({PreviewIntentKind::HoverFallback},true);return 0;}
+   if(e.type==Intent::HoverLeave&&is_exact_source135(self->key)){self->defer_hover_leave();return 0;}
+  }
   return 0;
  }
 };

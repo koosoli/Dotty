@@ -1,0 +1,5 @@
+# Exact 135% native hover source phase
+
+One source-derived 300ms hover frame at DPI96/144, matching the original German 135% bunny with six controls, independently captured twice and composed through native Store.render. All 164,706 whole-frame pixels are exact, including 31 source-derived seam tiles at 144 DPI. Source-derived hit maps preserve Chat, Voice, Vision, Brain, Coding and Settings intents; non-matching keys refused; reversible idle key verified. Native same owned HWND swap and bounded hover-leave timer, no global hooks. Not a continuous animation proof. Unsupported active states use source-compatible transparent composition (integration pending).
+
+Root ran the exact compiled fixture independently in a new scratch directory: both DPI proofs passed, no HWND presentation. Atlas 112 source assets plus manifest SHA256 ea1b34c5b7abe2f099c1e39d53d597f41ed58874651c08c78f658f2276f66240. No personal profile or screenshots, no runtime binary committed, no new user installation. Combined DirectComposition expanded panel build and visible acceptance are next.
