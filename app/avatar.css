@@ -380,3 +380,16 @@ body[data-unread=true][data-unread-label=off][data-busy=false][data-calling=fals
 #peek-panel:has(.reply-media:not([hidden])) .peek-text{min-height:44px;flex-shrink:0}
 #reply-panel:has(.reply-media:not([hidden])) .reply-text{min-height:44px}
 .reply-media{overflow:hidden}
+
+/* Small laptop on genuine work; CSS-only, no idle timers. */
+.laptop-prop{display:none;pointer-events:none}
+body[data-activity=working]:not([data-calling=true]):not([data-panel=brain]) .laptop-prop{display:inline}
+body[data-activity=working] .working-indicator{display:none!important}
+body[data-activity=thinking] .working-indicator{display:flex}
+body[data-activity=working][data-animation=on] .typing-paw{animation:typingPaw .5s steps(2) infinite alternate}
+body[data-activity=working][data-animation=on] .right-paw{animation-delay:-.25s}
+body[data-activity=working][data-animation=on] .typing-line{animation:typingLine 1.4s steps(4) infinite}
+body[data-activity=working][data-animation=on] .typing-cursor{animation:typingCursor .8s steps(1) infinite}
+@keyframes typingPaw{from{transform:translateY(-3px)}to{transform:translateY(0)}}
+@keyframes typingLine{0%{opacity:.3}100%{opacity:1}}
+@keyframes typingCursor{0%,100%{opacity:1}50%{opacity:0}}

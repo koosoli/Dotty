@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.19 (local testing)
+
+- Focus the mini-chat input every time the chat shortcut is invoked, even when the chat is already open.
+- Show a tiny typing laptop during work and a brief hop when an expanding speech bubble moves Dotty; respect animation settings.
+
 ## 0.13.0-dev.18 (local testing)
 
 - Reserve vertical space in image replies so the caption and reply controls remain visible, rather than letting text-only adaptive sizing collapse the panel.

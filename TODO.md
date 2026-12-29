@@ -1,5 +1,9 @@
 # Stable roadmap
 
+## dev.19
+- [x] Repeated shortcut focus, typing laptop and clamped bubble hop.
+- [ ] Verify physical shortcut and live working animation on installed app.
+
 ## dev.18
 - [x] Verified actual Dot image and zoom in installed Dev.17; reserve space for the caption and controls.
 - [ ] Verify image bubble height in installed Dev.18.
