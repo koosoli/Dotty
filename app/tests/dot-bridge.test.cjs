@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const {isPersonalDotUrl,personalDotId,sendMessageScript,dotStatusScript,dotStatusScriptFor}=require('../dot-bridge.cjs');
 
 const good='https://chatgpt.com/dots/0123456789abcdef~abcdef01234567';
-function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,stop=false,conditionalSend=false,confirm=true,contenteditable=false,visibleRoot=true,scrollUp=false,ambiguousScroll=false}={}){
+function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,stop=false,conditionalSend=false,confirm=true,contenteditable=false,visibleRoot=true,scrollUp=false,ambiguousScroll=false,pending=false,workingStatus=false}={}){
   const events=[];
   class El {
     constructor(tag,attrs={},text=''){this.tagName=tag.toUpperCase();this.attrs=attrs;this.textContent=text;this.innerText=text;this.parentElement=null;this.children=[];this.hidden=false;this.disabled=false;this.readOnly=false;this.classList={contains:name=>(attrs.class||'').split(' ').includes(name)};}
@@ -26,6 +26,7 @@ function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,
       if(selector==='button,[role=button]')return this.tagName==='BUTTON'||this.attrs.role==='button';
       if(selector==='article.message-row[data-message-id]')return this.tagName==='ARTICLE'&&this.classList.contains('message-row')&&!!this.attrs['data-message-id'];
       if(selector==='.message-text')return this.classList.contains('message-text');
+      if(selector.startsWith('[role=status]'))return this.attrs.role==='status';
       return false;
     }
     querySelectorAll(selector){
@@ -57,6 +58,8 @@ function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,
   }
   row('old-user','self message-row','Private previous request');
   row('old-assistant','message-row','Visible answer');
+  if(pending)row('new-user','self message-row','Pending request');
+  if(workingStatus)root.append(new El('span',{role:'status'},'Working…'));
   if(scrollUp){
     const jump=root.append(new El('button',{'aria-label':'Nach unten scrollen'}));
     jump.click=()=>{events.push('jump');jump.hidden=true;row('latest-assistant','message-row','Latest answer');};
@@ -122,3 +125,5 @@ test('ambiguous jump controls are not clicked',async()=>{
  const f=fixture({scrollUp:true,ambiguousScroll:true});const status=await f.evaluate(dotStatusScriptFor(good,true));
  assert.equal(status.atLatest,false);assert.equal(status.latestAssistant,null);assert.deepEqual(f.events,[]);
 });
+
+test('new pending user and visible working statuses are cosmetic and do not claim a stop control',async()=>{const idle=await fixture().evaluate(dotStatusScript);assert.equal(idle.pendingUser,false);assert.equal(idle.workingIndicator,false);const pending=await fixture({pending:true}).evaluate(dotStatusScript);assert.equal(pending.pendingUser,true);assert.equal(pending.latestUser.id,'new-user');assert.equal(pending.busy,false);const working=await fixture({workingStatus:true}).evaluate(dotStatusScript);assert.equal(working.workingIndicator,true);assert.equal(working.busy,false);const old=await fixture({pending:true,scrollUp:true}).evaluate(dotStatusScriptFor(good));assert.equal(old.pendingUser,false);});

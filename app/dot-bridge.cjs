@@ -125,7 +125,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null, imageCandidate=nu
   }
   function isEnabled(el) { return !!el && !el.disabled && el.getAttribute('aria-disabled') !== 'true'; }
   function assistantAndUser() {
-    let assistant = null, user = null;
+    let assistant = null, user = null, assistantIndex=-1, userIndex=-1;
     const rows = root.querySelectorAll('article.message-row[data-message-id]');
     // Walk backward and stop when both latest relevant rows have been found.
     // Avoid reading historical message text, which can trigger layout on long threads.
@@ -138,10 +138,10 @@ async function uiBridge(idFromUrl, request, attachmentUi=null, imageCandidate=nu
       if((self&&user)||(!self&&assistant))continue;
       const t=row.querySelector('.message-text');
       const value=normal(t?.innerText??t?.textContent??'');
-      if(self)user={id,value,row};
-      else if(value)assistant={id,text:value.slice(0,12000)};
+      if(self){user={id,value,row};userIndex=i;}
+      else if(value){assistant={id,text:value.slice(0,12000)};assistantIndex=i;}
     }
-    return {assistant,user};
+    return {assistant,user,pendingUser:userIndex>assistantIndex};
   }
   function hasAttachmentDraft(editor) {
     if (!editor) return false;
@@ -157,6 +157,18 @@ async function uiBridge(idFromUrl, request, attachmentUi=null, imageCandidate=nu
   function activeStop() {
     return [...root.querySelectorAll('button,[role=button]')].some(el => stopLabels.has(name(el)) && isEnabled(el) &&
       !el.closest(excluded) && isVisible(el));
+  }
+  function workingIndicator() {
+    // Read only explicitly labelled, visible activity indicators in the verified conversation.
+    // This is cosmetic status, never a permission or send-control decision.
+    const labels=/^(thinking|working|processing|dot is working|dot is thinking|ich arbeite|ich denke nach|denkt nach|arbeitet|wird verarbeitet)[.!… ]*$/iu;
+    return [...root.querySelectorAll('[role=status],[data-testid="typing-indicator"],[data-testid="assistant-thinking"],[data-testid="dot-working"],[aria-busy=true]')].some(el=>{
+      if(!isVisible(el)||el.closest('article.message-row.self'))return false;
+      const test=el.getAttribute('data-testid');
+      if(['typing-indicator','assistant-thinking','dot-working'].includes(test))return true;
+      const label=normal(el.getAttribute('aria-label')||el.getAttribute('title')||(el.getAttribute('role')==='status'?el.textContent:'' )).slice(0,100);
+      return labels.test(label);
+    });
   }
   function callActive() {
     // The official call controls may be in an overlay outside the message timeline.
@@ -256,14 +268,14 @@ async function uiBridge(idFromUrl, request, attachmentUi=null, imageCandidate=nu
     const atLatest=bottomButtons.length===0;
     if(request.followLatest===true&&bottomButtons.length===1)bottomButtons[0].click();
     const editor = findEditor(), send = findSend(editor);
-    const {assistant,user} = assistantAndUser();
+    const {assistant,user,pendingUser} = assistantAndUser();
     const card=atLatest?languagePicker()?.card??null:null;
     const latestRow=[...root.querySelectorAll('article.message-row[data-message-id]')].at(-1);
     const imageId=atLatest&&imageCandidate?.(latestRow)?latestRow.getAttribute('data-message-id'):null;
     const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.prompt||card.labels.join(' / ')}:imageId&&imageId!==assistant?.id?{id:imageId,text:'Image'}:assistant;
     return {
       connected:true, ready:!!editor && !!send,
-      busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
+      busy:activeStop(), workingIndicator:workingIndicator(), pendingUser:atLatest&&pendingUser&&!card&&!imageId, callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
       reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',
       latestAssistant: atLatest?latest:null, languageCard:card, imageId, atLatest,
       latestUser:user ? {id:user.id} : null,
