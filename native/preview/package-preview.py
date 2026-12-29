@@ -12,6 +12,7 @@ version_proof=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(ve
 UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf')
 # These source assets are intentionally outside the strictly mapped local UI.
 NONMAPPED={'fonts/LICENSE.txt':'licenses/DottyPixels-LICENSE.txt','icon.png':'resources/icon.png','print.html':'resources/print.html'}
+LICENSE_FILES=('licenses/Blood-MIT.txt','licenses/Blood-THIRD-PARTY-NOTICES.md','licenses/Blood-UNICODE-LICENSE.txt')
 def hashbytes(b):return hashlib.sha256(b).hexdigest()
 def regular(path,maximum):
  info=path.lstat()
@@ -75,7 +76,7 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
   data=item(asset_root,n,16*1024*1024);size+=len(data)
   if size>96*1024*1024 or hashbytes(data)!=sha:raise ValueError('atlas budget or digest mismatch')
   result['atlas/'+n]=data
- for n in ('LICENSE','NOTICE','CHANGELOG.md'):result[n]=item(ROOT,n,1024*1024)
+ for n in ('LICENSE','NOTICE','CHANGELOG.md',*LICENSE_FILES):result[n]=item(ROOT,n,1024*1024)
  result['NATIVE-PREVIEW-CHANGELOG.md']=item(ROOT/'native/preview','CHANGELOG.md',1024*1024)
  result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Double-click Start-Native-Preview.cmd for explicit launch; separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
  contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}

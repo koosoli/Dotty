@@ -103,7 +103,8 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
     repo=root/'repo';(repo/'dist').mkdir(parents=True);(repo/'app').mkdir()
     for n in (*m.UI,*m.NONMAPPED):
         f=repo/'app'/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b'synthetic asset')
-    for n in ('LICENSE','NOTICE','CHANGELOG.md'):(repo/n).write_bytes(b'synthetic')
+    for n in ('LICENSE','NOTICE','CHANGELOG.md',*m.LICENSE_FILES):
+        f=repo/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b'synthetic')
     (repo/'native/preview').mkdir(parents=True);(repo/'native/preview/CHANGELOG.md').write_bytes(b'synthetic')
     hostdir=root/'host';hostdir.mkdir();hostpath=hostdir/'DottyNativePreview.exe';hostpath.write_bytes(host)
     (hostdir/'host-build-receipt.json').write_bytes(receipt_raw)
@@ -120,6 +121,7 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
         assert outer['runtime_binding']==binding and outer['host_build_receipt_sha256']==v.sha(receipt_raw)
         assert {n.removeprefix('ui-assets/') for n in z.namelist() if n.startswith('ui-assets/')}==native_ui
         assert set(m.NONMAPPED.values())<=set(z.namelist())
+        assert set(m.LICENSE_FILES)<=set(z.namelist())
         assert set(n for n in z.namelist() if n.endswith(('.dll','.exe')))=={'DottyNativePreview.exe','runtime-core.dll'}
     bad=copy.deepcopy(proof);bad['runtime_binding']['export_count']+=1;write_json(proofpath,bad)
     faildest=repo/'dist'/'bad.zip'
