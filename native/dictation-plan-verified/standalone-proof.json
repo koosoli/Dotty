@@ -1,0 +1,16 @@
+{
+  "schema": "dotty-dictation-plan-standalone-proof-v1",
+  "standalone_verified": true,
+  "synthetic_only": true,
+  "exact_native_trim_cases": 161106,
+  "exact_native_insert_cases": 292900,
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "source_sha256": "8b0a3fb70418e815d17d22473afaafb9dc9665c1eb1371fffd499066db63369c",
+  "fixture_sha256": "ba8307a523db1f1019002be86de202cdc19bfbbd7225f0e6bf18428e87bcfcdb",
+  "library_sha256": "225a1d36d6b02d040a25121f6c44cfbad13c1940b80bdc11d4abde397f07cf79",
+  "executable_sha256": "2d38bef276fb7f37ba5b6a91702d35aa2a789d8db19e90b8a19d68559eb20d83",
+  "exit": 0,
+  "elapsed_ms": 146.24,
+  "stdout": "OK: exact native C transcript trim 161106 and C++ insert-plan 292900 synthetic comparisons; no device\n",
+  "stderr": ""
+}
