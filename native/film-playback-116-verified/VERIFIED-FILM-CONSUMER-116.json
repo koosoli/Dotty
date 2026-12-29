@@ -1,0 +1,68 @@
+{
+  "schema": "dotty-native-film-consumer-proof-v1",
+  "source_only_receipt": true,
+  "runtime_binding": {
+    "abi_version": 1,
+    "build_info_sha256": "a65946b9d1b8ff065424eb48014da904bbfb85b10577e4b8aa979170d2f88d14",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 116,
+    "export_inventory_sha256": "3fe60b915da01b8332354b49b65504082a2b3181cc5d5a5f7f188c4d23f88970",
+    "header_bytes": 19006,
+    "header_sha256": "ef301adc80ce5df102b9a205ecc0b74dabcdca195febdd28d73e35b579f424e1",
+    "import_lib_bytes": 28396,
+    "import_lib_sha256": "81bb191eedeae69b4418955ddb72fb04814de3cbb33946c2105e0af75ce11722",
+    "runtime_bytes": 276480,
+    "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "f131784a8c717c4764a312caf14b9766075b11755bfb372e87e8406b31de4f06"
+  },
+  "runtime_receipt": {
+    "path": "native-runtime-core-2aca4747d9c14aed999b3a55cb61e140/verified-runtime.json",
+    "bytes": 1682,
+    "sha256": "cd2622302598b7e1a747a60ef2d9cf1cdc4246601e6e1403dcb7571bff71a091"
+  },
+  "fixture_source": {
+    "path": "agent-film-playback-native-consumer-fixture/SOURCE-MANIFEST.sha256",
+    "bytes": 445,
+    "sha256": "6bfbf69b7002a61c1d22430d695eaf93fca9b0c3ceb50c4a8a0bcf75062d2906"
+  },
+  "artifact": {
+    "path": "agent-film-playback-native-116-build-2b345d7298e3403d8914ee597e172972/film-playback-native-fixture.exe",
+    "bytes": 33280,
+    "sha256": "39b4fadb259c1d4a7e5315b847542295238702621c5f66400ab3fc82319adb5d"
+  },
+  "stdout": {
+    "path": "agent-film-playback-native-116-build-2b345d7298e3403d8914ee597e172972/fixture.stdout.log",
+    "bytes": 658,
+    "sha256": "09bf9db929578ebd321a7487ab1fea09d0104ad36661634f1556d7aa780d3c86"
+  },
+  "stderr": {
+    "path": "agent-film-playback-native-116-build-2b345d7298e3403d8914ee597e172972/fixture.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "checks": 166694,
+  "exact_trace_events": 50000,
+  "tracks": 4,
+  "keys_per_track": 24,
+  "checksum": "5103694594978537809",
+  "benchmark_cpp_ms": [
+    1.1228,
+    0.4411,
+    0.4671,
+    0.4454,
+    0.441
+  ],
+  "benchmark_blood_ms": [
+    6.282,
+    5.2608,
+    5.2277,
+    5.3781,
+    5.205
+  ],
+  "cpp_median_ms": 0.4454,
+  "blood_median_ms": 5.2608,
+  "additional_ns_per_event": 96.30799999999998,
+  "scope": "pure bounded direct native preparation comparison; no browser/pixels/IPC/user media/account/OS timer; not app FPS or actual native renderer route",
+  "decision": "retain original Canvas/JS, no per-frame IPC; native route portability only, measured slower than C++ reference; no speed claim"
+}

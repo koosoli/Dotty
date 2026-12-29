@@ -1,0 +1,2 @@
+namespace dotty_office_templates_native
+pub fn main() {}

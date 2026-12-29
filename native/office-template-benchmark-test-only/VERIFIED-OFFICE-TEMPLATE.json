@@ -1,0 +1,19 @@
+{
+  "promotion": "requires root review of measured resource tradeoff and actual future owner-gated export path",
+  "original_js_exact_frames": 801,
+  "benchmark_stdout": "kind 1 parts 1 bytes 128 C++ 16.6977ms Blood 8.5554ms checksum 16150449\r\nkind 1 parts 1 bytes 6000 C++ 22.1584ms Blood 9.0253ms checksum 75094603\r\nkind 2 parts 1 bytes 128 C++ 98.0628ms Blood 31.5449ms checksum 62706029\r\nkind 2 parts 8 bytes 128 C++ 206.577ms Blood 58.5691ms checksum 112588153\r\nPASS 1875 exact C++ opaque native frame parity, 125 bounded refusals; no real documents or app\r\n",
+  "cpp_stdout_sha256": "051c0436206a2f08ed07e080d3240f2609b1156981cf79c5720f97cd28c89eef",
+  "dll_sha256": "affc5306439857545a2dd0a8b544557d98223f921a4ea3490a52e3ffd967513e",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "oracle_sha256": "9a13eb10a30ecc76635cb034e67bd5996f26fc00247d5d9d14e0f261a8cef7aa",
+  "full_check_test_lint_build_seconds": 4.8275943,
+  "header_sha256": "b4505bf3213e7374dd571a7bb91ea202125c495888dd4d2af7c39dcf9f1a8517",
+  "cpp_fixture_sha256": "3e96629bdb1d924a678486d8e68edda71b9c8ceb8f10d685a3cac3e351dac576",
+  "source_sha256": "9b7852d2d75c11dfe834baab90681418ef9fe89f40429307ed07f9a238850722",
+  "standalone_verified": true,
+  "schema": "dotty-office-template-standalone-proof-v1",
+  "bound_refusals": 9,
+  "source_manifest_sha256": "f851628b9514eb7f335f54a86e9812b2dc8d07258def765399709f72ec791905",
+  "synthetic_only": true,
+  "no_partial_write_guards": 809
+}

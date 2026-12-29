@@ -1,0 +1,6 @@
+Package {
+ name: "office_template_probe"
+ version: "0.1.0"
+ entry: "dotty_office_templates_native.main"
+ ffi: Ffi { symbols: ["dotty_office_template_frame"] }
+}
