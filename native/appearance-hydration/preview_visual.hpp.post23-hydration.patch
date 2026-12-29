@@ -1,0 +1,9 @@
+--- a/preview_visual.hpp
++++ b/preview_visual.hpp
+@@ -46,5 +46,6 @@
+  bool fixtureHover(PreviewKey key);
+ #endif
+  RECT physicalBounds()const noexcept;
++ std::optional<PreviewKey> presentedKey()const noexcept;
+ };
+ }

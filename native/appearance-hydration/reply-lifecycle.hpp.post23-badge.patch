@@ -1,0 +1,11 @@
+--- a/reply-lifecycle.hpp
++++ b/reply-lifecycle.hpp
+@@ -54,6 +54,8 @@
+  bool working()const{return working_;}
+  bool new_pending()const{return fresh()&&pending_;}
+  uint32_t unread()const{return fresh()?unread_:0;}
++ // Old applyPrefs badge-off clears count, not new-response pending/content.
++ void apply_badge_preference(bool enabled){if(!enabled)unread_=0;}
+  std::wstring_view id()const{return has_reply()?std::wstring_view(id_):std::wstring_view{};}
+  std::wstring_view text(bool show)const{return has_reply()&&show?std::wstring_view(text_):std::wstring_view{};}
+  std::wstring_view image(Panel p,bool show)const{return has_reply()&&show&&readable_panel(p)?std::wstring_view(image_):std::wstring_view{};}

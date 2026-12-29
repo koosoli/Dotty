@@ -1,0 +1,11 @@
+--- a/local-panel.cpp
++++ b/local-panel.cpp
+@@ -269,7 +269,7 @@
+  // fields from the dedicated settings adapter, never directly from IPC.
+  void set_preview_cosmetics(JsonObject const& values){auto next=JsonObject::Parse(state_.GetNamedObject(L"preferences").Stringify());for(auto kv:values)next.Insert(kv.Key(),kv.Value());
+   for(auto k:{L"micApproved",L"rememberMic",L"autoReadAloud",L"sound",L"clippySound",L"attachScreenshot"})next.Insert(k,JsonValue::CreateBooleanValue(false));
+-  state_.Insert(L"preferences",next);refresh_reply();
++  state_.Insert(L"preferences",next);reply_lifecycle_.apply_badge_preference(next.GetNamedBoolean(L"badge",true));refresh_reply();
+  }
+  bool save_cosmetic(JsonObject const& input){
+   // Exact original form sends all fields. Validate entire object and refuse

@@ -1,0 +1,109 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -6,6 +6,7 @@
+ #include "preview-placement.hpp"
+ #include "preview-policy.hpp"
+ #include "preview-settings-binding.hpp"
++#include "native-idle-readback.hpp"
+ #include "local-reply-image.hpp"
+ #include "private-local-services.hpp"
+ #include "reply-fit.hpp"
+@@ -67,7 +68,7 @@
+  uint64_t next_status_=0,controller_id_=0;
+  std::shared_ptr<LocalPreviewPort> local_;std::unique_ptr<PanelState> panel_;JsonObject presets_;PreviewVisualHost visual_;
+  bool local_visible_=false,local_creating_=false,visual_ok_=false,initial_local_=false,confirming_=false;
+- std::unique_ptr<CosmeticSettings> cosmetic_;ApprovalStripGate approval_gate_;std::optional<LocalRequest> approval_request_;Permit approval_permit_=Permit::none;uint64_t settings_revision_=1;SettingsBinding settings_;uint64_t resize_save_due_=0;LocalImageDelivery image_delivery_;
++ std::unique_ptr<CosmeticSettings> cosmetic_;ApprovalStripGate approval_gate_;std::optional<LocalRequest> approval_request_;Permit approval_permit_=Permit::none;uint64_t settings_revision_=1;SettingsBinding settings_;std::unique_ptr<dotty_appearance::Hydration> appearanceEvidence_;uint64_t resize_save_due_=0;LocalImageDelivery image_delivery_;
+  std::unique_ptr<dotty_private_services::Binding> private_binding_;std::unique_ptr<dotty_private_services::Dispatcher> private_services_;uint64_t local_session_=0,local_focus_epoch_=0;
+  dotty_reply::BubbleFit bubble_fit_;dotty_reply::PanelTimeout panel_timeout_;std::optional<dotty_reply::HistoryStamp> history_stamp_,history_refresh_stamp_;bool history_refresh_due_=false;uint64_t history_refresh_request_=0;
+  bool fit_notice_=false,source_measure_pending_=false,blur_notice_=false;uint64_t last_measure_=0,last_activity_notice_=0,measure_token_=0,measure_deadline_=0;
+@@ -129,7 +130,7 @@
+  void hide_local(){layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
+   if(panel_){panel_->invalidate_history();if(local_&&local_->ready())local_->publish(panel_->snapshot());}deferred_brain_state_.reset();brain_local_generation_=0;fit_notice_=source_measure_pending_=blur_notice_=false;measure_deadline_=0;placed_reply_dimensions_.reset();++measure_token_;motion_probe_pending_=false;++motion_probe_token_;++layout_epoch_;layout_dirty_=layout_pending_=false;layout_deadline_=0;popup_.hide();if(local_){local_->show(false);local_->discard();}local_visible_=false;}
+  void setup_surface(bool showOfficial=false){
+-  cancel_approval();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
++  cancel_approval();invalidate_appearance_evidence();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+   ownership_.change(showOfficial&&controller_?dotty_preview::launch::Surface::official:dotty_preview::launch::Surface::setup);
+   SetWindowLongPtrW(window_,GWL_STYLE,setup_style_);SetWindowLongPtrW(window_,GWL_EXSTYLE,setup_ex_);
+   if(have_setup_bounds_)SetWindowPos(window_,HWND_NOTOPMOST,setup_bounds_.left,setup_bounds_.top,setup_bounds_.right-setup_bounds_.left,setup_bounds_.bottom-setup_bounds_.top,SWP_NOACTIVATE|SWP_FRAMECHANGED);
+@@ -191,7 +192,7 @@
+     RECT localBounds{};if(!GetWindowRect(self->popup_.hwnd(),&localBounds)||!EqualRect(&localBounds,&self->pet_native_bounds_)){self->cancel_pet(false);return;}
+     auto t=*self->pet_ticket_;pet=self->petting_.take(t.epoch,self->visual_.visualEpoch(),self->monitor(self->collapsed_pos_).dpi,self->avatar_size(),true,!self->visual_.ownedPress(),self->ownership_.nativeRequests());
+     if(!pet){self->cancel_pet(false);return;}
+-    self->pet_preparing_=false;self->pet_ticket_.reset();self->visual_.hideAndRelease();self->ownership_.change(dotty_preview::launch::Surface::pending_local);
++    self->pet_preparing_=false;self->pet_ticket_.reset();self->invalidate_appearance_evidence();self->visual_.hideAndRelease();self->ownership_.change(dotty_preview::launch::Surface::pending_local);
+    }
+    bool otherReleased=!self->visual_.presented()&&!self->official_visible_&&!self->approval_gate_.pending();
+    bool already=IsWindowVisible(self->popup_.hwnd())!=FALSE;
+@@ -252,7 +253,7 @@
+   if(settings_.uncertain()){notice(L"Appearance storage needs reconciliation before another size change.");return;}
+   auto old=avatar_size(),next=dotty_avatar_resize(old,dx,dy);if(old==next)return;
+   auto m=monitor(collapsed_pos_);auto pos=resizeTopRight({collapsed_pos_.x,collapsed_pos_.y},base(old,m.dpi),base(next,m.dpi),m.work);
+-  JsonObject update;update.Insert(L"size",JsonValue::CreateNumberValue(next));if(!cosmetic_||settings_revision_==UINT64_MAX||!cosmetic_->apply(update,panel_->snapshot().GetNamedObject(L"preferences")))return;settings_revision_++;resize_save_due_=GetTickCount64()+900;panel_->set_preview_cosmetics(cosmetic_->exposed());
++  JsonObject update;update.Insert(L"size",JsonValue::CreateNumberValue(next));if(!cosmetic_||settings_revision_==UINT64_MAX||!cosmetic_->apply(update,panel_->snapshot().GetNamedObject(L"preferences")))return;settings_revision_++;invalidate_appearance_evidence();resize_save_due_=GetTickCount64()+900;panel_->set_preview_cosmetics(cosmetic_->exposed());
+   collapsed_pos_={pos.x,pos.y};synchronize_local();
+   if(ownership_.nativeRequests())collapse();else if(ownership_.localRequests())place_local(L"none");
+  }
+@@ -286,6 +287,16 @@
+  }
+  void native_controls(bool visible){for(auto h:{route_,connect_,official_,refresh_,status_,draft_,send_,reply_,local_button_,remember_})if(h)ShowWindow(h,visible?SW_SHOW:SW_HIDE);}
+  static std::wstring read_known(std::filesystem::path const& p,size_t cap){if(!no_link_file(p,false)||std::filesystem::file_size(p)>cap)return{};std::ifstream in(p,std::ios::binary);if(!in)return{};std::string bytes((std::istreambuf_iterator<char>(in)),{});return std::wstring(to_hstring(bytes));}
++ void invalidate_appearance_evidence(){if(appearanceEvidence_)appearanceEvidence_->invalidate(GetCurrentProcessId());}
++ void record_native_appearance_evidence(){
++  if(hidden_test_mode()||closing_||!ownership_.nativeRequests()||!visual_.presented()||!cosmetic_){invalidate_appearance_evidence();return;}
++  try{auto saved=settings_.verified_appearance();if(!saved||saved->Stringify()!=cosmetic_->exposed().Stringify()){invalidate_appearance_evidence();return;}
++   if(!appearanceEvidence_)appearanceEvidence_=std::make_unique<dotty_appearance::Hydration>(GetCurrentProcessId());
++   dotty_appearance::Scope scope{GetCurrentProcessId(),visual_.visualEpoch(),settings_revision_,coordinator_.snapshot().generation};
++   if(appearanceEvidence_->begin(scope,*saved,true))dotty_appearance::observe_native_idle(*appearanceEvidence_,scope,visual_);
++   else invalidate_appearance_evidence();
++  }catch(...){invalidate_appearance_evidence();}
++ }
+  void load_appearance(){
+   PWSTR p=nullptr;if(FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData,0,nullptr,&p))||!p)return;
+   std::wstring anchor(p);CoTaskMemFree(p);auto recovered=settings_.initialize(std::move(anchor),GetCurrentProcessId(),GetTickCount64(),cosmetic_->exposed());
+@@ -296,12 +307,12 @@
+   if(!cosmetic_||settings_revision_==UINT64_MAX||settings_.uncertain())return false;try{auto next=std::make_unique<CosmeticSettings>(cosmetic_->exposed());if(!next->apply(request,displayed))return false;
+    if(settings_.ready()&&!settings_.save(next->exposed(),GetTickCount64()))return false;
+    // Explicit owner prompt distinguishes a session-only change if storage unavailable.
+-   cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());return true;
++   cosmetic_=std::move(next);++settings_revision_;invalidate_appearance_evidence();resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());return true;
+   }catch(...){return false;}
+  }
+  void save_resize(uint64_t now){if(!resize_save_due_||now<resize_save_due_||approval_request_)return;resize_save_due_=0;
+   if(settings_.uncertain()){notice(L"Appearance save is uncertain; reopen and verify local settings before further changes.");return;}
+-  if(settings_.ready()&&cosmetic_&&!settings_.resize(cosmetic_->exposed().GetNamedNumber(L"size"),now))notice(L"Avatar size changed for this session; local save could not be verified.");}
++  if(settings_.ready()&&cosmetic_){if(!settings_.resize(cosmetic_->exposed().GetNamedNumber(L"size"),now)){invalidate_appearance_evidence();notice(L"Avatar size changed for this session; local save could not be verified.");}else record_native_appearance_evidence();}}
+  void remember_checkbox(){if(!IsWindowVisible(window_)||!IsWindowVisible(remember_)||!IsWindowEnabled(remember_))return;settings_.checkbox(SendMessageW(remember_,BM_GETCHECK,0,0)==BST_CHECKED,exact()&&coordinator_.snapshot().connected,GetTickCount64());if(settings_.warning())notice(L"Remembered Dot setting could not be saved; connection unaffected.");}
+  void verified_route_memory(){if(!selected_||!exact()||coordinator_.snapshot().link!=Link::verified||!coordinator_.snapshot().connected)return;auto actual=selected_route(view_source(web_.Get()));if(actual&&actual->id==selected_->id)settings_.verified(actual->id,actual->url,true,true,GetTickCount64());}
+  bool initialize_local(){try{
+@@ -457,7 +468,7 @@
+   if(!panel_||closing_)return;if(!prewarm)cancel_pet(true);warm_release_at_=0;
+   capture_layout_hop(name,!prewarm&&panel_->panel()!=name);
+   panel_stage_=L"intent";cancel_approval();remember_setup();pending_panel_=std::move(name);focus_until_=explicitFocus?GetTickCount64()+600:0;
+-  revoke_auth_scope();if(!prewarm)visual_.hideAndRelease();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
++  revoke_auth_scope();if(!prewarm){invalidate_appearance_evidence();visual_.hideAndRelease();}if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+   if(local_&&local_->ready()){if(!IsWindowVisible(popup_.hwnd())){if(!prewarm)ownership_.change(dotty_preview::launch::Surface::pending_local);local_visible_=false;}show_ready_local();return;}
+   // Keep the setup window hidden while local source assets/controller initialize;
+   // no large blank plain parent in the desktop companion workflow.
+@@ -490,10 +501,10 @@
+  }
+  void collapse(bool allowLocal=true){
+   if(!panel_||closing_)return;cancel_approval();remember_setup();panel_opened(L"none",false);synchronize_local();hide_local();
+-  if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;visual_.hideAndRelease();
++  if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;invalidate_appearance_evidence();visual_.hideAndRelease();
+   auto key=native_idle_key();bool top=panel_->snapshot().GetNamedObject(L"preferences").GetNamedBoolean(L"avatarTop",true);
+   ShowWindow(window_,SW_HIDE);
+-  if(!hidden_test_mode()&&key){if(visual_.presentCollapsed(*key,collapsed_pos_,top)){auto r=visual_.physicalBounds();collapsed_pos_={r.left,r.top};ownership_.change(dotty_preview::launch::Surface::native);return;}native_route_failed_=true;}
++  if(!hidden_test_mode()&&key){if(visual_.presentCollapsed(*key,collapsed_pos_,top)){auto r=visual_.physicalBounds();collapsed_pos_={r.left,r.top};ownership_.change(dotty_preview::launch::Surface::native);record_native_appearance_evidence();return;}native_route_failed_=true;}
+   if(allowLocal)local_panel(L"none");else ownership_.change(dotty_preview::launch::Surface::setup);
+  }
+  void visual_intent(PreviewIntent intent){
+@@ -663,7 +674,7 @@
+   case WM_COMMAND:if(HIWORD(w)==BN_CLICKED){auto child=reinterpret_cast<HWND>(l);int id=LOWORD(w);
+    if(id==APPROVE_YES&&child==approve_yes_)accept_approval(child,HIWORD(w));else if(id==APPROVE_NO&&child==approve_no_)cancel_approval();else if(id==CONNECT&&child==connect_)connect();else if(id==REMEMBER&&child==remember_)remember_checkbox();else if(id==OFFICIAL&&child==official_)show_official(!official_visible_);else if(id==REFRESH&&child==refresh_)start({Op::status});else if(id==LOCAL&&child==local_button_)local_panel(L"chat");
+    else if(id==SEND&&child==send_&&IsWindowEnabled(send_)){auto text=get_text(draft_,8000);if(!text.empty()){Action a{Op::send,true,!official_visible_};a.text=std::move(text);start(std::move(a));}}}return 0;
+-  case WM_CLOSE:if(closing_)return 0;if((active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;closing_=true;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;
++  case WM_CLOSE:if(closing_)return 0;if((active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;closing_=true;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);invalidate_appearance_evidence();visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;
+   case WM_DESTROY:PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}}
+  public:
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE

@@ -1,0 +1,10 @@
+--- a/reply-lifecycle-fixture.cpp
++++ b/reply-lifecycle-fixture.cpp
+@@ -25,6 +25,7 @@
+  pref.showWhileOpen=true;owner.officialVisible=false;owner.panel=Panel::chat;
+  for(int i=0;i<110;++i){auto id=L"msg"+std::to_wstring(i);o.id=id;state.observe(o,pref,owner,14+i);}
+  assert(state.unread()==99);
++ auto pending=state.new_pending();auto sequence=state.sequence();state.apply_badge_preference(false);assert(state.unread()==0&&state.new_pending()==pending&&state.sequence()==sequence);state.apply_badge_preference(true);assert(state.unread()==0&&state.new_pending()==pending&&state.sequence()==sequence);
+  pref.badge=false;o.id=L"current";state.observe(o,pref,owner,125);assert(state.unread()==0);
+  HistoryScope h;assert(h.transition(1,Panel::chat,true));auto approval=h.approve(1,1,true);assert(approval&&h.accept_open(*approval,true)&&h.visible(1,Panel::history,true));
+  auto refresh=h.refresh(2,true);assert(refresh&&h.accept_refresh(*refresh,true));

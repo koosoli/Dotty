@@ -1,0 +1,13 @@
+--- a/preview_visual.cpp
++++ b/preview_visual.cpp
+@@ -333,6 +333,10 @@
+ HWND PreviewVisualHost::visualHwnd()const noexcept{return impl_->visual;}
+ bool PreviewVisualHost::presented()const noexcept{return impl_->shown;}
+ RECT PreviewVisualHost::physicalBounds()const noexcept{return impl_->bounds;}
++std::optional<PreviewKey> PreviewVisualHost::presentedKey()const noexcept{
++ if(!impl_||GetCurrentThreadId()!=impl_->ownerThread||!impl_->shown||!impl_->frame)return std::nullopt;
++ return impl_->key;
++}
+ #ifdef DOTTY_VISUAL_TAP_FIXTURE
+ bool PreviewVisualHost::fixtureTap(PreviewKey key,unsigned hitCode,bool leaveBeforeUp){
+  if(!impl_->store||!impl_->interactive||!impl_->visual||IsWindowVisible(impl_->interactive)||IsWindowVisible(impl_->visual)||GetCurrentThreadId()!=impl_->ownerThread)return false;
