@@ -1,0 +1,106 @@
+{
+  "base": "verified-source-237",
+  "files": {
+    "appearance-capacity.hpp": {
+      "sha256": "c51efd0fb53cb1dc9103b77cff87c3d8a782d41e856788624c5f148b3f6767a2",
+      "bytes": 1566
+    },
+    "apply-settings-capacity-fixture.py": {
+      "sha256": "5b68486e4bae433cbb52468a5ca65af55e91e1dcf96cb292f5f1dc90b5796815",
+      "bytes": 837
+    },
+    "apply-settings-capacity.py": {
+      "sha256": "c3b8e32b58d1d26b596c0e8217904b13f55f5266afd1945127ec8d8b2d7ee033",
+      "bytes": 748
+    },
+    "build-238.ps1": {
+      "sha256": "faf5de443a4f4b4bcf171ba8a31cf6b3a0e9a0e7329a244f24b3462397acd5f5",
+      "bytes": 5567
+    },
+    "card-frame-cache.hpp": {
+      "sha256": "b6563c08f4b6e4a4b26be975075fac2ced39ab887e10171f24d6f5dcc34cda91",
+      "bytes": 5524
+    },
+    "card-frame-script.h": {
+      "sha256": "281f59684faf28afaf3887605bf817335ae177c12600e6ddcb9e389c9759ee30",
+      "bytes": 7182
+    },
+    "local-panel.cpp": {
+      "sha256": "b9e9b6244f156e32e3bfdd2de89f89b6c49f3ccf1d42ba21a17689060e261fe5",
+      "bytes": 28873
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "4225d911db9c9888be16ae8eb4db63b2d53c6b9b8ffa483e931a455329acc123",
+      "bytes": 51977
+    },
+    "local-preview-port.hpp": {
+      "sha256": "9a0cda98795639359e8ebd48682635cf3f6d2d2b7b613f19e125feee24ac5214",
+      "bytes": 43479
+    },
+    "local-scene-frame.hpp": {
+      "sha256": "ee9473cdf4b4618c206fafbbee7a38a60ae07ba775ecf027fb066a2065d18662",
+      "bytes": 1921
+    },
+    "local-ui-bridge.js": {
+      "sha256": "823baaa0c86eaac7874ba56f8a5723bdadbdf43a090277b5052e8d4f5f4da759",
+      "bytes": 26266
+    },
+    "local-ui-script.h": {
+      "sha256": "9d17217cf40d31b0326f6d97734c5a05a51c64c78dac12ff7bf23bf07282f524",
+      "bytes": 26515
+    },
+    "merge-remember-feedback.py": {
+      "sha256": "cdfa163c0c6617053477937ffd2802d9a7e3b632ea2c5f90a97d6fd966cf8812",
+      "bytes": 618
+    },
+    "prepare-combined113-source.py": {
+      "sha256": "85cfd4971e4cf02420cacfc5378473563b18179011006a1955471f8a55f13a35",
+      "bytes": 2064
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "41338b76d6ca5ed3b736a3be516c588d3021a7325e59fc8ae54abc86c3f3a84b",
+      "bytes": 231846
+    },
+    "preview-main.cpp": {
+      "sha256": "62667938faf36759e2ba96bfa3827b49df606e5567b6c40d00cf5196b35105f5",
+      "bytes": 188658
+    },
+    "preview-settings-binding.hpp": {
+      "sha256": "37300141d197826a3503a128c5c5f20d56d036b4c859c6c2b1f790255ad42e29",
+      "bytes": 5583
+    },
+    "preview-settings-service.hpp": {
+      "sha256": "a12a414cdc379bf4a9ad1ca6e74175311d6cef4c5e837a18f42a431e84a9c10a",
+      "bytes": 12745
+    },
+    "preview-settings-store.hpp": {
+      "sha256": "285ea29f28ed333f85c11e7fb497e6a917ccb0dc47046c4f31ac9ecca0af7d63",
+      "bytes": 14491
+    },
+    "reply-fit.hpp": {
+      "sha256": "6ed4b42c6e10154d25a6a021bfe861257b339a593c416b6ec24a101db8859997",
+      "bytes": 5648
+    },
+    "reply-lifecycle-fixture.cpp": {
+      "sha256": "ddc02e4d80268118e39f6724ba2c43e5fbd94f5af816a64c30c58dc7d41f55bf",
+      "bytes": 6333
+    },
+    "route-feedback-fixture.cpp": {
+      "sha256": "ec67ed18d7a67ac713ec8fb57d3525ee4d6a149884409199a7a460f86c0fdef6",
+      "bytes": 1106
+    },
+    "route-feedback.hpp": {
+      "sha256": "449dae615305706dfc9ac279a8a7b1b962b0ad796e92035e54e5dace74b88868",
+      "bytes": 2485
+    },
+    "settings-lifecycle.hpp": {
+      "sha256": "ed5cb22efa95bc4eff2b117c8663d8c481d0802eef3fa22a0d8267f5b8dd24a5",
+      "bytes": 17295
+    },
+    "setup-chrome.hpp": {
+      "sha256": "9e9b4aa83f8aa842f8435051e03606b450ca30c563079434637700788c312905",
+      "bytes": 5870
+    }
+  },
+  "version": "0.14.0-preview.2.3.8"
+}

@@ -1,0 +1,5 @@
+#include "route-feedback.hpp"
+#include <cassert>
+#include <iostream>
+using namespace dotty_route_feedback;
+int main(){Feedback f;int n=0;auto v=[&](bool x){assert(x);++n;};v(f.state()==State::none&&f.text(false).empty());f.loaded(false,true);v(f.state()==State::none);f.loaded(true,true);v(f.state()==State::saved_on&&f.text(false).find(L"Official sign-in is separate")!=std::wstring_view::npos);f.pending(false);v(f.state()==State::checking_off&&!f.needs_attention());f.settled(false,false);v(f.needs_attention()&&f.text(false).find(L"may reopen")!=std::wstring_view::npos);f.settled(false,true);v(f.state()==State::saved_off&&!f.needs_attention());f.awaiting_selection();v(!f.needs_attention()&&f.state()==State::awaiting_selection);f.pending(true);v(f.state()==State::checking_on);f.settled(true,false);v(f.state()==State::failed_on&&f.needs_attention());f.settled(true,true);v(f.state()==State::saved_on&&!f.needs_attention());for(unsigned bits=0;bits<16;++bits)v(return_after_setup((bits&1)!=0,(bits&2)!=0,(bits&4)!=0,(bits&8)!=0)==(bits==1));std::cout<<"PASS "<<n<<" route feedback transitions\n";}
