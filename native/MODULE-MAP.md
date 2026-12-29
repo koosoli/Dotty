@@ -1,5 +1,19 @@
 # Dotty native migration map (experimental)
 
+## Current feature gates (2.4.3 / Blood116)
+
+| Area | Verified / shipped | Remaining real gate |
+|---|---|---|
+| Native host and original avatar | 2.4.3 next-launch package, no Electron, original UI plus corrected explicit shortcut row | Live 2.3.9 still at official login; actual personal Dot connection requires eligible same-account alternative to embedded Google |
+| Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
+| Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
+| Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK and drag geometry | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |
+| Local document generation | [Actual synthetic five-format atomic output](document-publication-synthetic-verified/agent-document-owner-publication-verified/VERIFIED-ATOMIC-DOCUMENT-OWNER-116.json), no replacement or outside-root write | Genuine explicit selected workspace/current native owner and shown immutable proposal; actual production publication off |
+| Voice/dictation | Pure Blood trim/insert/stream and fake native actor plus [Windows SDK link-only](win-dictation-link-only-verified/VERIFIED-LINK-ONLY.json) proof | Verified local provider/language, visible owner opt-in and actual OS permission/physical acceptance; no actual mic or TTS activation |
+| Settings/timing | Separate DTM1 116 store and [pointer transaction](timing-pointer243-synthetic-verified/VERIFIED-PROOF.md) synthetic proof | Explicit current native owner Save, actual durable receipt/effect and one post-domain publish; actual capability disabled until integrated |
+| Film and Office | Pure timeline/model verified; [film consumer](film-playback-116-verified/VERIFIED-FILM-CONSUMER-116.json) slower than C++ reference; [OOXML template](office-template-benchmark-test-only/VERIFIED-OFFICE-TEMPLATE.json) faster isolated but inactive backend | Retain current JS renderer and no per-frame IPC. Do not add OOXML export until actual safe endpoint and measured integrated cost justify it |
+
+
 **2.4.3 / Blood116 installed for next start:** [exact verification](preview/PREVIEW243-VERIFICATION.md). Optional explicit saved Ctrl+Alt+Shift toggle, disabled default; 300000 exact chord and 54 native capability checks, actual hidden draft/input focus; corrected 22-controller paired visual zero outside changed shortcut row. Full hidden18.277s. No real hook or physical test. Live 239 official login preserved.
 
 **2.4.2 / Blood116 installed for next start:** [exact verification](preview/PREVIEW242-VERIFICATION.md). 16,712 synthetic owner/cadence cases, six anchor handoff cases, full hidden 18.379s, actual hidden failed-read gate denies. Preserve 239 open official login; no actual connected or physical acceptance.
