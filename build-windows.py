@@ -1,5 +1,6 @@
 from pathlib import Path
 import hashlib, shutil, tempfile, zipfile, urllib.request, json, subprocess, sys
+from runpy import run_path
 
 root = Path(__file__).resolve().parent
 version = '45.8.2'
@@ -19,6 +20,8 @@ if expected != pinned or actual != pinned:
     raise ValueError('Electron 45.8.2 archive or checksum differs from the verified Windows build')
 subprocess.run([sys.executable,str(root/'build-hotkey.py')],check=True)
 chord_exe=root/'toolchain'/'hotkey'/'dotty-chord.exe'
+sapi_artifacts=run_path(str(root/'build-sapi.py'))['build_sapi'](root)
+sapi_names={'dotty-sapi-list.exe','dotty-sapi-list.integrity.json'}
 out = root/'dist'
 out.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as directory:
@@ -31,8 +34,10 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
         z.extractall(package)
     (package/'electron.exe').rename(package/'Dotty.exe')
     (package/'resources'/'default_app.asar').unlink(missing_ok=True)
-    shutil.copytree(root/'app', package/'resources'/'app', ignore=shutil.ignore_patterns('tests','node_modules', '*.log'))
+    shutil.copytree(root/'app', package/'resources'/'app', ignore=shutil.ignore_patterns('tests','node_modules','*.log',*sapi_names))
     shutil.copy2(chord_exe,package/'resources'/'app'/'dotty-chord.exe')
+    for artifact in sapi_artifacts:
+        shutil.copy2(artifact,package/'resources'/'app'/artifact.name)
     shutil.copy2(root/'README.md', package/'README.txt')
     for notice in ('LICENSE','NOTICE','CHANGELOG.md'):
         shutil.copy2(root/notice,package/notice)
@@ -44,14 +49,15 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
     with zipfile.ZipFile(output) as z:
         assert 'Dotty/Dotty.exe' in z.namelist()
         assert 'Dotty/resources/app/dotty-core.wasm' in z.namelist()
+        assert all(('Dotty/resources/app/'+n in z.namelist()) == bool(sapi_artifacts) for n in sapi_names)
         assert z.testzip() is None
     with output.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
     (out/f'Dotty-{appver}-SHA256SUMS.txt').write_text(f'{digest}  {output.name}\n')
     print(output.name,output.stat().st_size,digest)
 source=out/f'Dotty-{appver}-source.zip'
 with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
-    for p in [root/'TODO.md',root/'speech/player.cpp',root/'tools/diagnostics.cjs',root/'tools/benchmark-core.cjs',root/'tools/benchmark-xlsx.cjs',root/'tools/benchmark-pptx.cjs',root/'tools/benchmark-document-text.cjs',root/'tools/benchmark-patch-preview.cjs',root/'tools/benchmark-scene.cjs',root/'tools/benchmark-speech.cjs',root/'tools/install-tested.ps1',root/'tools/benchmark-build.ps1',root/'tools/visual-parity.py',root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-windows.py',root/'build-update.py',root/'build-hotkey.py',root/'hotkey/chord.cpp',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
-        if p.is_file() and 'node_modules' not in p.parts: z.write(p, 'dotty/'+str(p.relative_to(root)))
+    for p in [root/'TODO.md',root/'speech/player.cpp',root/'tools/diagnostics.cjs',root/'tools/benchmark-core.cjs',root/'tools/benchmark-xlsx.cjs',root/'tools/benchmark-pptx.cjs',root/'tools/benchmark-document-text.cjs',root/'tools/benchmark-patch-preview.cjs',root/'tools/benchmark-scene.cjs',root/'tools/benchmark-speech.cjs',root/'tools/install-tested.ps1',root/'tools/benchmark-build.ps1',root/'tools/visual-parity.py',root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-windows.py',root/'build-update.py',root/'build-hotkey.py',root/'hotkey/chord.cpp',root/'build-sapi.py',root/'speech/sapi/package.blood',root/'speech/sapi/main.blood',root/'speech/sapi/sapi_list.c',root/'tools/benchmark-sapi.cjs',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
+        if p.is_file() and 'node_modules' not in p.parts and p.name not in sapi_names: z.write(p, 'dotty/'+str(p.relative_to(root)))
 with zipfile.ZipFile(source) as z: assert z.testzip() is None
 print(source.name,source.stat().st_size)
 
@@ -59,12 +65,15 @@ print(source.name,source.stat().st_size)
 patch=out/f'Dotty-{appver}-update.zip'
 with zipfile.ZipFile(patch,'w',zipfile.ZIP_DEFLATED) as z:
     for p in (root/'app').rglob('*'):
-        if p.is_file() and 'tests' not in p.parts: z.write(p,'resources/app/'+str(p.relative_to(root/'app')))
+        if p.is_file() and 'tests' not in p.parts and p.name not in sapi_names: z.write(p,'resources/app/'+str(p.relative_to(root/'app')))
     z.write(chord_exe,'resources/app/dotty-chord.exe')
+    for artifact in sapi_artifacts: z.write(artifact,'resources/app/'+artifact.name)
     z.write(root/'README.md','README.txt')
     for f in ('LICENSE','NOTICE','CHANGELOG.md'): z.write(root/f,f)
     for f in (root/'licenses').glob('*'): z.write(f,'licenses/'+f.name)
-with zipfile.ZipFile(patch) as z: assert z.testzip() is None
+with zipfile.ZipFile(patch) as z:
+    assert z.testzip() is None
+    assert all(('resources/app/'+n in z.namelist()) == bool(sapi_artifacts) for n in sapi_names)
 print(patch.name,patch.stat().st_size)
 
 # SHA-256 for all release archives, not just the portable runtime.

@@ -1,0 +1,12 @@
+Package {
+ name: "dotty_sapi"
+ version: "0.1.0"
+ entry: "dotty_sapi.main"
+ ffi: Ffi {
+   symbols: ["dotty_sapi_list"]
+   windows: Link {
+      c_sources: ["sapi_list.c"]
+      libs: ["ole32", "sapi", "uuid"]
+   }
+ }
+}

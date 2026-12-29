@@ -47,9 +47,10 @@ function run(request,signal){
     p.stdin.end(JSON.stringify(request));
   });
 }
-async function list(){
-  try{return JSON.parse(await run({list:true}));}catch{return [];}
+async function listSystem(){
+  try{return JSON.parse(await run({list:true}));}catch{return null;}
 }
+const list=require('./sapi-list.cjs').createParityList({reference:listSystem});
 let active;
 function stop(){active?.abort();active=null;}
 async function speak(text,prefs,test=false,onVoice){
@@ -71,6 +72,7 @@ async function speak(text,prefs,test=false,onVoice){
       if(test)return Number(result);
     }
     return true;
-  }finally{if(active===session)active=null;}
+  }catch(error){list.invalidate();throw error;}
+  finally{if(active===session)active=null;}
 }
-module.exports={list,speak,stop,selectVoice};
+module.exports={list,speak,stop,selectVoice,listSystem};

@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.30-blood.12 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.31-blood.13 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates twelve incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates thirteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -30,6 +30,7 @@ flowchart TB
     U --> U2["Blood: 3D scene raster"]
     U --> U3["Pending: 2D motion / chart UI"]
     P --> P1["Blood: speech text"]
+    P --> P5["Native: Windows voice enumeration"]
     P --> P4["Pending: audio, voice providers, dictation"]
     P --> P2["Pending: shortcuts / window / MCP"]
     P --> P3["Pending: native shell replacing Electron"]
@@ -39,7 +40,7 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D3,D4,D6,D7,D8,U2,P1 blood;
+    class C1,C2,C3,C4,D1,D2,D3,D4,D6,D7,D8,U2,P1,P5 blood;
     class C5 mixed;
     class D5,U1,U3,P4,P2,P3 pending;
     class W1,W2,D9 boundary;
@@ -71,6 +72,7 @@ flowchart TB
 | 3D scene raster | 🟢 Blood.8 | [scene.blood](../prototype/scene.blood), [scene-raster.cjs](../app/scene-raster.cjs); native analytic ray intersections, shading and RGBA frame. Existing local canvas labels, controls and fallback remain JS. |
 | 2D motion and interactive chart UI | 🔵 Pending | [film.js](../app/film.js), [protocol.js](../app/protocol.js); native 2D interpolation candidate matched 4,169 frames but was slower even without IPC. Keep the current lightweight renderer until system host migration; never execute arbitrary generated code. |
 | Speech text segmentation and Nano eligibility | 🟢 Blood.9 | [speech-text.cjs](../app/speech-text.cjs); native UTF-16 segmentation and exact German character eligibility, host retains markdown normalization and selected provider. |
+| Windows installed-voice labels | 🟢 Blood.13 | [SAPI helper](../speech/sapi/main.blood), [sapi-list.cjs](../app/sapi-list.cjs); native optional executable, guarded against missing/stale/corrupt helper, same-account proof with System.Speech, no audio/mic access. |
 | Voice playback and effects | 🔵 Pending | [local-speech.cjs](../app/local-speech.cjs), [neural.cjs](../app/neural.cjs), [sound-presets.js](../app/sound-presets.js), [speech/player.cpp](../speech/player.cpp). Preserve HD/PC voices, stop and auto-read. |
 | Dictation and microphone consent | 🔵 Pending | [dictation.cjs](../app/dictation.cjs), [microphone.cjs](../app/microphone.cjs); actual hardware and persistent/revocable permissions need testing. |
 | Global shortcuts, monitor/window controls | 🔵 Pending | [shortcuts.cjs](../app/shortcuts.cjs), [chord-process.cjs](../app/chord-process.cjs), [hotkey/chord.cpp](../hotkey/chord.cpp), host; OS adapters remain necessary. |

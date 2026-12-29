@@ -689,6 +689,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
+   if(process.argv.includes('--check-sapi-list')){
+     const native=require('./sapi-list.cjs'),ref=await speech.listSystem(),candidate=await native.listNative();
+     const asKey=list=>JSON.stringify(list?.map(v=>[v.name,v.lang]));
+     if(candidate!==null&&asKey(candidate)!==asKey(ref))throw Error('Native voice list not equal in test account');
+     if(asKey(await speech.list())!==asKey(ref||[])||asKey(await speech.list())!==asKey(ref||[]))throw Error('Guarded voice list differs');
+     console.log('DOTTY_SMOKE SAPI labels OK '+(candidate===null?'reference fallback':'native parity')+' (no playback)');
+   }
    if(process.argv.includes('--check-project-preview')){
      const folder=fs.mkdtempSync(path.join(app.getPath('userData'),'patch-fixture-')),file=path.join(folder,'example.js');
      const source='let sample=1;\r\n';fs.writeFileSync(file,source);

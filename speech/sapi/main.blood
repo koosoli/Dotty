@@ -1,0 +1,18 @@
+namespace dotty_sapi
+
+// Bounded binary protocol: DSV1, little-endian u16 voice count, then pairs of
+// u16 UTF8 byte lengths + name/language payload. No audio or mic APIs exposed.
+extern service NativeSapi {
+    fn list(mut target: [u8]) -> i32 = "dotty_sapi_list"
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let output = Vec.filled<u8>(32768, 0)
+    let n: i32 = provide { NativeSapi } {
+        NativeSapi.list(mut output.items.slice_mut(0,32768))
+    }
+    if n < 6 || n > 32768 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    std.sys.Stdio.write_out(output.view_of()[0..n.to_u64()])?
+}

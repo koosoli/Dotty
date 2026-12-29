@@ -157,3 +157,15 @@ WASM: 30,158 bytes (+2,693). Fresh/warm build 1.597/0.311 s (previous 1.658/0.40
 Root benchmark uses actual wrapper with transient large core; independent agent confirmed larger-file benefits. Large CRLF 33% less time and repeated needle 50.5% less; tiny adds <1 microsecond, mid-case slower. Approved mutation independently verifies the same JS reference after user approval, not timed here. No idle CPU/RAM saving claimed. Reproduce node tools/benchmark-patch-preview.cjs.
 
 WASM: 56,812 bytes (+26,654). Fresh/warm build 1.856/0.290 s (previous 1.597/0.311); total check/test/lint/build 5.463/0.534 s (21 tests).
+
+
+## Checkpoint 13 (native Windows voice-label enumeration, 2026-12-29)
+
+| Actual same-account workload | Median elapsed |
+|---|---:|
+| Original System.Speech enumeration, hidden child process | 541.21 ms |
+| Native Blood/SAPI helper, including manifest/hash validation and hidden child | 46.99 ms |
+| Guarded first call (native and reference validation) | 488.55 ms sample |
+| Guarded repeat after proof | 45.77 ms sample |
+
+Raw enumeration 91.3% lower elapsed time in root's five paired runs (11.5x), exact three installed label/language pairs/order. Independent hardened result 408.65/44.04 ms. Cold guard requires reference, not a cold speed claim; changed/expired/mismatching list also invokes reference. No speech or microphone measurement. Helper starts on demand and exits, 113,664 bytes plus manifest; no resident worker. WASM unchanged (56,812 B). Independent fresh pinned native builds 6.109/6.179 s and byte-identical helper. Reproduce: node tools/benchmark-sapi.cjs PATH_TO_EXTRACTED_PACKAGED_APP.

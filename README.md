@@ -127,6 +127,10 @@ python3 build-windows.py
 
 The build script downloads the official Electron 45.8.2 Windows x64 distribution and verifies the published SHA-256. It produces a portable archive, source archive, and a small update archive in `dist/`. The update archive upgrades a previously extracted Dotty installation after closing it, without replacing the browser profile. The package is unsigned.
 
+### Optional native Windows voice enumeration
+
+If the verified Blood release archive is cached, the Windows build also compiles a small SAPI voice-label helper from source. It reads installed Desktop voice token labels/languages only, never speaks or records. It uses a version/checksum-checked packaged executable and requires initial same-account equality with the existing System.Speech voice list; changes or failures use the original path. With no cached compiler archive the helper is omitted automatically. Run python build-sapi.py --fetch only when you explicitly want to fetch the official pinned compiler. Voice playback and persistent microphone consent remain unchanged.
+
 Experimental Blood checkpoints currently include geometry, bubble layout, numeric preferences and timeouts, image header/crop metrics, and byte-identical XLSX/PPTX ZIP encoding CSV serialization dynamic XLSX worksheet and PPTX slide XML the 3D scene raster kernel Speech text segmentation document text formatting and guarded project patch previews. See the [live module map](docs/BLOOD-MODULE-MAP.md) and [measurements](docs/BLOOD-BENCHMARKS.md).
 
 This experimental branch pins [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and Clang/wasm-ld. On Windows, use the isolated verified compiler and `prototype/build-core.ps1` (see [migration checklist](docs/BLOOD-MIGRATION.md)); other platforms are not yet verified.

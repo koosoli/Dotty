@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.31-blood.13 (experimental)
+
+- Add an optional native Blood/Win32 SAPI installed-voice enumeration helper with reproducible pinned offline build, bounded binary protocol and package-specific integrity checks. System.Speech remains authoritative on cold start, changed lists, expired parity, or failures.
+- Faster repeated voice list and selected-voice lookups without changing playback, mic permission or voice quality; no helper is required for portable/source builds when the pinned compiler is unavailable.
+
 ## 0.13.0-dev.30-blood.12 (experimental)
 
 - Port bounded local patch diff preview to Blood with exact BOM/CRLF, UTF-8 validation, unique whole-line replacement, offset and error parity. Actual path, approval, reread, atomic write and undo remain protected by the established host.

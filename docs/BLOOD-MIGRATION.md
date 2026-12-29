@@ -123,3 +123,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - PDF renderer trial retained existing system printer: native Base-14 proof cannot preserve actual Segoe UI/multilingual Unicode shaping and pagination, despite size/time advantage from missing capabilities. Native host and image/platform prototypes remain in progress.
 
 - Packaged hidden project preview tests used synthetic input and verified no mutation; other output smoke and 12 exact RGBA snapshots matched. Foreground handles unchanged in both isolated runs and installed restart. Blood.11 rollback retained.
+
+
+## Checkpoint 13: optional native Windows SAPI enumeration (2026-12-29)
+
+- Separate Blood executable and narrow Win32 COM C adapter enumerate installed Desktop voice labels and language tags. No synthesis object, audio playback, microphone, registry edits or user chat content. Package helper only when the verified compiler archive is available, rebuilt from pinned official archive with offline dependency-free source, architecture and per-version manifest SHA checks. Initial and changed/expired lists must match existing System.Speech in the same account, otherwise reference path; invalidate proof on speech failure without retrying already played audio.
+- Agent independent archive reproducibility and exact same-account checks; root full desktop 159 passed, three skipped (optional speech/real voice test, unavailable symlink privilege). Explicit installed-voice test separately run: 6 passed, only symlink skipped; exact three voice names/order/languages and selectVoice results matched. No sound produced. Core remains 56,812 bytes; standalone native executable 113,664 B, verified deterministic hash and source archive only sources.
+- Meaningful repeated voice-list latency improvement, not voice quality or whole-app RAM claim. Native SAPI synthesis and hidden WebView2 host/alpha UI experiments continue before changing any actual speech/mic/browser path.
+
+- Packaged hidden Electron actual SAPI label smoke: native parity, no playback. All 12 visual comparisons exact and all export/scene/preview/speech fixtures passed. Foreground changed during overall baseline/candidate hidden runs (inconclusive global comparison, local window guard never visible/focused); installed restart kept foreground handle unchanged. Blood.12 rollback preserved.
