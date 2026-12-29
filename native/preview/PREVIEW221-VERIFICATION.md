@@ -1,0 +1,8 @@
+# Dotty Native Preview 0.14.0-preview.2.2.1: actual panel-opening hotfix
+
+User reported that installed Preview2.2 could not open any windows and hearts were absent. This hotfix addresses the panel opening regressions, not the remaining motion/heart or other functions. The old working Blood.16 e43a28d reference remains immutable; complete parity audit tracked in ../parity-audit.
+
+- Production host executable SHA256 6a315cc7fe4d638388ffa53fd44291459bc779c0ac61fd3c0052b552eaddfdea, 1,048,576 bytes. Exact verified 91-export unified runtime SHA6450a7a734b61b09b6b8cad4e72cb8938d3873e14b91f6abe4f219b80713d75d, 224,256 bytes.
+- Independently ran actual native WndProc hidden tap fixture (14 original body/tool taps and 2 leave cancels) and actual host hidden lifecycle fixture through Chat→collapse→Settings→Brain→Coding→Chat on one DComp controller. Original source local/remote choice/send/history/cosmetic/bilingual controls and allowed/denied IPC, source geometry and Connect remained verified. No real account/device, no foreground change in root fixture.
+- Root packaged exact verified host/receipt. ZIP SHA d77fbb3ca2ce5e2e215c710be111754692689c8f2e46bacf34bea6d4de11e04f, 753,441 bytes, two native runtime files only. Actual archive has precisely 9 mapped UI files, all reference SHA checked, seven source panel routes validated, 16 malformed layout mutations rejected. Font and Blood licence notices outside mapped UI.
+- Restarted only previous native preview into this new version (no Electron process), actual native process responding after startup ~3.67 MiB private unconnected. User has been asked to test Chat and Settings. Real visible acceptance and actual login/call/IO/coding/animation behavior remain pending. No stable release or public binary promotion.
