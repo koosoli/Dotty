@@ -71,3 +71,15 @@ See [live acceptance and regression test matrix](LIVE-ACCEPTANCE.md) for user-ob
 ## Ship gate
 
 Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The installed test app is the standalone native Preview2.3.2; the old Electron reference is preserved but not running. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
+### 18:09 CET isolated progress (not yet in staged 2.3.4)
+
+| Candidate | Verified evidence | Integration gate |
+|---|---|---|
+| [Blood image request lifecycle](image-delivery-verified/INTEGRATION.md) | 180,026 exact C++ differential cases, ~4.9% lower median ns/op, standalone check/test/lint/build 6.51s | unified runtime and actual owner/receive image tests |
+| [Blood receive reducer](receive-reducer-verified/VERIFIED-RECEIVE-REDUCER.json) | 24/24 unit tests, 100,000 exact transitions, 5.19s standalone build; 1.60× slower at tiny pure reducer (+22.5ns/observation) | unified proof; worthwhile for code ownership, not performance |
+| [Native 3D local UI](scene-port-verified/VERIFICATION.md) | hidden actual original canvas frame/orbit/stale rejection/fallback | exact 2.3.4 host rebase, user acceptance |
+| [Receive/choice/history](receive-intent-234-verified/VERIFIED-234-RECEIVE-INTENT.json) | exact 234 hidden source geometry, guarded ordinary choice/history, malformed status clears stale trust; no hidden authority | combined production host compile and real click |
+| [Audio owner](preview-audio-owner-verified/VERIFIED.md) and [shared voice sample](shared-sample-actor-verified/VERIFIED.md) | actual host-to-Blood worker with fake device, exact arrival/stop and shared sample ownership | exact 234 rebase, explicit device opt-in, actual playback |
+| [Redacted diagnostic heartbeat](heartbeat-verified/VERIFIED.md) | actual isolated Win32 DACL/read-only/expiry tests | production redacted writer/read-only CLI proof; no live endpoint yet |
+
+Next runtime target 100 exports: schedule, image delivery and receive reducer; connected-idle transfer separate pending exact differential and source raster renewal. No bundled Electron; existing official named WebView2 session and local source fallback remain required. Actual startup/physical input and full device/file behavior not accepted.
