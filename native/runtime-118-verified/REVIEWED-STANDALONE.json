@@ -1,0 +1,18 @@
+{
+  "files": {
+    "STANDALONE-PROOF.json": "d4ceae443c2f42efc72cb5c3c648bf9b64fcc3cf329cd3fff8b9c6f7fe34615b",
+    "host-benchmark.cpp": "cd0404399746f64243bc87ec2b719013386d2f28526840cab1b483fc2d5fd6ae",
+    "local-settings-text-fixture.cpp": "d81197f07f05a74af1f11f8fe8d71e4a71c7656d157f738f13cb5dbe574b7c7f",
+    "verify-dps1.py": "d25a6a2c29934f11b121d164fb9fa93a4110a5a86f26d1f8e937acd5f3313ace",
+    "oracle.hpp": "b908d7f8d709b1012f9cc0c5f1057d83762991c988da3034c72acd62189a7815",
+    "VERIFIED-PROOF.md": "15f6e9f81ad5517ab5c12c2ec06bb7ab4ec7920222bbcfb3477fe032a4d9fffc",
+    "settings-encode.fragment.blood": "9cfdb829a3d3dc58e3d5dbd9461e8567a33bcaf04fa473b5cea1b2be9fadd212"
+  },
+  "synthetic_only": true,
+  "base_source_build_id": "90d9c0652c4d35e84bdb30ff32795de664448da1510503baf6b31a489eb13bed",
+  "standalone_verified": true,
+  "schema": "dotty-dps1-standalone-review-v1",
+  "approved_integrated_build": true,
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "exact_cases": 11447
+}

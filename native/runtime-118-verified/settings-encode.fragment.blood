@@ -1,0 +1,76 @@
+// Append to exact settingsprobe namespace (existing integer_double helper).
+// Native typed DPS1 serialization. Inputs are already normalized local DTO,
+// not authorization. Exact fixed descriptor shape; no OS/profile access.
+priv fn encode_u16(mut out:[u8],at:u64,n:u16) {
+ out[at]=(n&255).to_u8()
+ out[at+1]=(n>>8).to_u8()
+}
+priv fn encode_u64(mut out:[u8],at:u64,n:u64) {
+ for i in 0..8 {out[at+i]=((n>>(i*8))&255).to_u8()}
+}
+@export("dotty_settings_snapshot_encode") pub fn snapshot_encode(flags:[u8],numbers:[u16],enums:[u8],panels:[u16],coords:[u64],lengths:[u16],text:[u16],mut out:[u8])->u32 {
+ // panels: seven [tag,w,h]; coords: two [tag,IEEE754 bits]; lengths:
+ // seven field code-unit counts, ordered concatenated text. No pointer alias.
+ if flags.len()!=25||numbers.len()!=7||enums.len()!=9||panels.len()!=21||coords.len()!=4||lengths.len()!=7||text.len()>42052{return 0}
+ for i in 0..25 {if flags[i]>1{return 0}}
+ if flags[21]==1&&flags[22]==0{return 0}
+ let lows:[u16;6]=[50,0,0,0,0,2]
+ let highs:[u16;6]=[150,100,180,180,180,5]
+ for i in 0..6 {if numbers[i]<lows[i]||numbers[i]>highs[i]{return 0}}
+ let capture=numbers[6]
+ if capture!=720&&capture!=1080&&capture!=1440&&capture!=2160{return 0}
+ let choices:[u8;9]=[2,5,7,6,3,3,3,3,4]
+ for i in 0..9 {if enums[i]>=choices[i]{return 0}}
+ let widths:[u16;7]=[320,350,280,340,350,350,360]
+ let heights:[u16;7]=[350,420,300,420,430,400,470]
+ for i in 0..7 {
+  let tag=panels[i*3];let w=panels[i*3+1];let h=panels[i*3+2]
+  if tag==0{if w!=0||h!=0{return 0}}
+  else {if tag!=1||w<widths[i]||w>1100||h<heights[i]||h>1100{return 0}}
+ }
+ for i in 0..2 {
+  let tag=coords[i*2];let bits=coords[i*2+1]
+  if tag==0{if bits!=0{return 0}}
+  else {if tag!=1||!integer_double(bits){return 0}}
+ }
+ let max:[u16;7]=[40,40,32768,20,8000,160,1024]
+ let units:u64=0
+ for i in 0..7 {
+  let count=lengths[i]
+  if count>max[i]||((i==2||i==3)&&count==0){return 0}
+  units+=count.to_u64()
+ }
+ if units!=text.len(){return 0}
+ let needed=119+units*2
+ if out.len()<needed{return 0}
+ // All checks complete: no partial writes on refusal, deterministic exact bytes.
+ out[0]=68;out[1]=80;out[2]=83;out[3]=49
+ let at:u64=4
+ for i in 0..25{out[at]=flags[i];at+=1}
+ for i in 0..7{encode_u16(mut out,at,numbers[i]);at+=2}
+ for i in 0..9{out[at]=enums[i];at+=1}
+ for i in 0..7{
+  out[at]=panels[i*3].to_u8();encode_u16(mut out,at+1,panels[i*3+1]);encode_u16(mut out,at+3,panels[i*3+2]);at+=5
+ }
+ for i in 0..2{out[at]=coords[i*2].to_u8();encode_u64(mut out,at+1,coords[i*2+1]);at+=9}
+ let pos:u64=0
+ for i in 0..7{
+  let count=lengths[i];encode_u16(mut out,at,count);at+=2
+  for _ in 0..count.to_u64(){encode_u16(mut out,at,text[pos]);at+=2;pos+=1}
+ }
+ needed.to_u32()
+}
+test "typed DPS1 encode exact header and no partial write" {
+ let flags:[u8;25]=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+ let nums:[u16;7]=[50,0,0,0,0,2,720]
+ let enums:[u8;9]=[0,0,0,0,0,0,0,0,0]
+ let panels:[u16;21]=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+ let coords:[u64;4]=[1,0x8000000000000000,0,0]
+ let lengths:[u16;7]=[0,0,1,1,0,0,0]
+ let text:[u16;2]=[0xd800,0xdc00]
+ let out=Vec.filled<u8>(123,170)
+ assert snapshot_encode(flags,nums,enums,panels,coords,lengths,text,mut out.items.slice_mut(0,122))==0
+ assert out[0]==170
+ assert snapshot_encode(flags,nums,enums,panels,coords,lengths,text,mut out.items.slice_mut(0,123))==123
+ assert snapshot_valid(out.items.slice(0,123))==1
+}

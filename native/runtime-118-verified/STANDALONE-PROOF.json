@@ -1,0 +1,81 @@
+{
+  "standalone_verified": true,
+  "test_pass": 2,
+  "test_fail": 0,
+  "host_max_cases": 1,
+  "benchmark": {
+    "corpus": {
+      "blood": [
+        372.847,
+        368.038,
+        371.189,
+        369.522,
+        366.041,
+        392.604
+      ],
+      "checksum": 9481620,
+      "current": [
+        850.074,
+        834.167,
+        826.574,
+        826.689,
+        827.951,
+        831.221
+      ],
+      "reserved": [
+        468.609,
+        469.801,
+        466.041,
+        462.811,
+        465.705,
+        466.658
+      ]
+    },
+    "whole_app_measurement": false,
+    "max": {
+      "blood": [
+        98747.7,
+        102108,
+        85952.7,
+        83855.7,
+        85365,
+        85882.7
+      ],
+      "checksum": 25331700,
+      "current": [
+        91795,
+        76852.7,
+        74256.7,
+        75636.7,
+        76072,
+        74902.3
+      ],
+      "reserved": [
+        60010.7,
+        60911.7,
+        58975,
+        58864.3,
+        59399.3,
+        55305
+      ]
+    },
+    "host_packing_included": true,
+    "unit": "ns/frame"
+  },
+  "installed": false,
+  "source_sha256": "9cfdb829a3d3dc58e3d5dbd9461e8567a33bcaf04fa473b5cea1b2be9fadd212",
+  "compiler_version": "0.0.26",
+  "benchmark_source_sha256": "cd0404399746f64243bc87ec2b719013386d2f28526840cab1b483fc2d5fd6ae",
+  "lint_findings": 0,
+  "integrated_verified": false,
+  "fixture_sha256": "d25a6a2c29934f11b121d164fb9fa93a4110a5a86f26d1f8e937acd5f3313ace",
+  "compiler_jobs": 1,
+  "direct_cases": 11447,
+  "host_invalid_cases": 3,
+  "check": true,
+  "schema": "dotty-dps1-encode-standalone-proof-v1",
+  "exit": 0,
+  "host_corpus_cases": 3660,
+  "synthetic_only": true,
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb"
+}

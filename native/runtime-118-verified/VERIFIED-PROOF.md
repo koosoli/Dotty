@@ -1,0 +1,16 @@
+# Verified typed DPS1 encoding standalone candidate
+Pinned Blood0.0.26 archive 99CE754484151E748BB0A02D67C5E2889C25BA56F1B1A805A28BC4D96D3F3CBB, BLOOD_JOBS=1, synthetic original JS generated frames hash 8FF980DF17B349B5694ABE58A9A88F26E5DA48BBE83C796BCB33C1B794683F1E. Initial fresh build1 compiled check/test/lint/build PASS; Python fixture assertion incorrectly expected full-capacity sentinel suffix even on successful output, corrected fixture only (subtract result length), unchanged Blood source. Fresh build2 check PASS, 2/2 Blood tests PASS, lint0, compile PASS, Python differential exit0. Direct typed encode/invalid capacity/no partial write guards PASS11447; original exact 3660 frames plus maximum/signed-zero/large finite coordinate/lone surrogate/malformed shapes/tags/mic implication/nonfinite/fractional and 4000 deterministic old validator mutation cases. Same-runtime host benchmark all3660 old DTO + max84223 +3 guarded invalid cases exact. No actual user settings, file/profile, UI, microphone, or storage operation.
+
+Exact scratch DLL73728 bytes SHA FC73C6DEB114F7C84752C17EB3C908BF3C748A7377AF51BC33001C72B8185C37, generated H DA127076E0E898F289F7E1EE131DC4B3198C3874E65B15C2A77EB068895C5323, LIB5995A8BC9E0B061415F35CC2995F706C75FBBF32B7B403FDA4A13D391263D692. No binary archive; rebuild from source.
+
+Six rotated matched warm rounds, same native library old validator vs new encoder. Includes host DTO packing, explicit UTF16 code-unit conversion and output allocation; not JSON/persistence/full-app memory. Corpus 3660 ordinary synthetic host DTO frames, ns/frame (matching checksum9481620):
+- Existing exact C++ encoder + Blood validator: 850.074,834.167,826.574,826.689,827.951,831.221, median829.586.
+- Alternative simple C++ reserve exact capacity + validator: 468.609,469.801,466.041,462.811,465.705,466.658, median466.3495.
+- New Blood typed encoder with host packing: 372.847,368.038,371.189,369.522,366.041,392.604, median370.3555.
+Ordinary corpus ~2.24x vs current, ~1.26x vs reserved C++. Not a whole-app speed claim.
+
+Max synthetic frame84223 bytes, ns/frame (checksum25331700):
+- Current C++ 91795,76852.7,74256.7,75636.7,76072,74902.3, median75854.35.
+- Reserved C++60010.7,60911.7,58975,58864.3,59399.3,55305, median59187.15.
+- Blood98747.7,102108,85952.7,83855.7,85365,85882.7, median85917.7.
+Max Blood ~1.13x slower than current, ~1.45x slower than reserved (~27us absolute vs reserved). Real settings maximum is unusual; no production timing measured. No threshold fallback without measured justification. A portable typed encode+validate boundary is a concrete benefit for future Linux/macOS, though runtime support not established. Consider integrating pure export if ordinary corpus advantage and portability justify max tradeoff; otherwise reserve-once native C++ is a simpler meaningful optimisation. Preserve exact existing validator/host permissions, separate user/profile storage; neither candidate changes authority. Full owner/DTO/immutable readback + runtime ABI/visual resource proof needed before actual app. Installed117 unaffected.
