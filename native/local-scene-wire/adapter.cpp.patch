@@ -1,0 +1,27 @@
+--- a/adapter.cpp
++++ b/adapter.cpp
+@@ -158,6 +158,7 @@
+  vector<FileMeta> files;
+  bool gesture=false,hidden=false,attachment_bound=false,attachment_ready=false,attempted=false;
+  Status status;
++ bool display_read_authorized=false; // Host-only current-reply direct PNG display; never rectangle/capture/mutation.
+ };
+ enum class Disposition{reject,execute,official};
+ struct ScriptResult{Disposition disposition=Disposition::reject;wstring script;};
+@@ -165,6 +166,7 @@
+  using namespace templates;
+  try{
+   if(!exact_route(r.current_url,r.expected_id))return {};
++  if(r.display_read_authorized&&(r.op!=Op::image_data||r.gesture||r.status.attachments||r.row!=r.status.assistant_id||r.row.empty()))return {};
+   const auto id=Slot{slot_id,quote(r.expected_id)};
+   const auto nonce=Slot{slot_nonce,quote(r.nonce)};
+   const auto text=Slot{slot_text,quote(r.text)};
+@@ -202,7 +204,7 @@
+     if(!r.gesture||!r.status.connected||r.row.empty()||r.row!=r.status.assistant_id||!r.status.latest)return {};
+     code=js_read;slots={id,row};break;
+   case Op::image_rect:case Op::image_data:
+-    if(!r.gesture||!r.status.connected||r.row.empty()||r.row!=r.status.image_id||!r.status.latest)return {};
++    if((!r.gesture&&!(r.op==Op::image_data&&r.display_read_authorized))||!r.status.connected||r.row.empty()||r.row!=r.status.image_id||!r.status.latest)return {};
+     code=r.op==Op::image_rect?js_image_rect:js_image_data;slots={id,row};break;
+   default:return {};
+   }

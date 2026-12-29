@@ -1,0 +1,26 @@
+--- a/coordinator.cpp
++++ b/coordinator.cpp
+@@ -22,6 +22,7 @@
+  bool user_gesture=false; // only a trusted local app event sets this bit
+  bool hidden=false;
+  wstring text,label,row,nonce;
++ bool display_read_authorized=false; // Host-owned, not a WebMessage argument or user gesture.
+ };
+ struct Command {
+  Stamp stamp{};
+@@ -154,13 +155,14 @@
+  Begin begin(Action const& action,Source const& source,uint64_t now){
+   if(!source_matches(source)||pending_)return {};
+   const auto op=action.op;
++  if(action.display_read_authorized&&(op!=Op::image_data||action.user_gesture||!trusted_status()||transfer_active()||selection_||status_->attachments||action.row!=status_->image_id||action.row!=status_->assistant_id||action.row.empty()||!status_->latest))return {};
+   // Read status while a review is pending; all mutations require official review.
+   const bool safe_read=op==Op::status||op==Op::follow||op==Op::history||op==Op::observe||op==Op::observe_clear;
+   if(review_.reason!=Review::none&&!safe_read)return {Disposition::official,{}};
+   if(cleanup_&&op!=Op::attachment_clear&&!safe_read)return {};
+   if(op!=Op::status&&op!=Op::follow&&op!=Op::observe&&op!=Op::observe_clear&&!trusted_status())return {};
+   if((op==Op::send||op==Op::choice)&&transfer_active())return {};
+-  Request req{op,selected_,bound_url_};req.status=status_.value_or(Status{});req.gesture=action.user_gesture;req.hidden=action.hidden;
++  Request req{op,selected_,bound_url_};req.status=status_.value_or(Status{});req.gesture=action.user_gesture;req.hidden=action.hidden;req.display_read_authorized=action.display_read_authorized;
+   req.text=action.text;req.label=action.label;req.row=action.row;req.nonce=action.nonce;
+   if(op==Op::send&&(!action.user_gesture||!req.status.ready||req.status.call==Call::unknown||selection_))return {};
+   if(op==Op::choice){

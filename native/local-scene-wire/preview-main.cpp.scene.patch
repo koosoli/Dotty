@@ -1,0 +1,18 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -7,6 +7,7 @@
+ #include "preview-policy.hpp"
+ #include "preview-settings-binding.hpp"
+ #include "local-reply-image.hpp"
++#include "local-scene-frame.hpp"
+ #include "private-local-services.hpp"
+ #include <map>
+ #include <wrl.h>
+@@ -389,6 +390,7 @@
+    case LocalOp::brain_state:local_reply(*req,panel_->brain(presets_));break;
+    case LocalOp::voices:local_reply(*req,JsonArray{});break;
+    case LocalOp::dictate:{JsonObject a;a.Insert(L"ok",JsonValue::CreateBooleanValue(false));a.Insert(L"reason",JsonValue::CreateStringValue(L"engine"));local_reply(*req,a);break;}
++   case LocalOp::scene_raster:{auto input=dotty_local::SceneFrameRequest::parse(req->args);if((panel_->panel()==L"reply"||panel_->panel()==L"peek")&&input){try{local_reply(*req,input->render());}catch(...){local_reply(*req,JsonValue::CreateNullValue());}}else local_reply(*req,JsonValue::CreateNullValue());break;}
+    case LocalOp::reply_image:{
+     if(req->args.GetNamedBoolean(L"capture")||active_||!exact()||!coordinator_.snapshot().connected||!image_delivery_.begin(local_->boundary(),local_->source(),*panel_,*req,GetTickCount64(),true)){local_reply(*req,JsonValue::CreateNullValue());break;}
+     local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action a{Op::image_data,true};a.row=panel_->current_image();start(a);
