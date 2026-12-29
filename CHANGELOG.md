@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.20 (local testing)
+
+- Ctrl+Alt+Shift toggles the mini chat without losing the draft; reopen focuses the input.
+- Bubble displacement hops across the full distance, remaining visible above the expanding bubble.
+
 ## 0.13.0-dev.19 (local testing)
 
 - Focus the mini-chat input every time the chat shortcut is invoked, even when the chat is already open.

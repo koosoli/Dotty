@@ -12,7 +12,7 @@ function maxPanelHeight(size,workHeight){return Math.floor(workHeight-footprint(
 function hopOffset(before,after){
  const dx=before.x+before.width-after.x-after.width,dy=before.y+before.height-after.y-after.height;
  if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)+Math.abs(dy)<4)return null;
- const limit=(v,space)=>Math.max(-Math.min(160,Math.max(0,space)),Math.min(0,v));
+ const limit=(v,space)=>Math.max(-Math.max(0,space),Math.min(0,v));
  const x=limit(dx,after.width-before.width),y=limit(dy,after.height-before.height);
  return{x,y};
 }
