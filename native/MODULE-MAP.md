@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**18:17 CET: unified Blood 100-export core VERIFIED** [exact source and benchmark](runtime-100-verified/VERIFIED.md). +3 pure modules; 54/54 Blood tests, 7.367s build, 238,080 B (+7,680). The exact unified receiver host also passes hidden tests. Combined host (choice/history, trust, guidance, diagnostic, image) is still being built; staged 2.3.4 and running 2.3.2 use 97, not yet deployed 100. Connected idle native remains gated on current-source visual parity.
+
 **18:04 CET update:** 2.3.4 verified and permanently staged, Start Menu points to new version; 2.3.2 remains running because its quit warning indicated possible unsent draft or pending action. Full hidden hop/connection/Send regression passed, actual user acceptance remains. [Exact verification](preview/PREVIEW234-VERIFICATION.md). Further actual native 3D and pure Blood image lifecycle passed isolated tests; not integrated yet.
 
 **Latest installed 2.3.2 (17:44 CET):** independently verified hidden navigation/receive fixtures; actual user reports repeated login, persistent redundant Approve, white bubble and hop glitch. These are blocking regressions; no full live parity or persistent reconnect claim. See [exact verification](preview/PREVIEW232-VERIFICATION.md). Parallel source-only fixes and Blood migration continue.
