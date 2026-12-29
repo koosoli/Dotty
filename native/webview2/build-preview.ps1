@@ -52,6 +52,17 @@ try{
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview135-hover-fixture.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\preview135-hover-fixture.exe" /link user32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib')
  if($LASTEXITCODE -ne 0){throw 'Exact German 135 hover raster proof compile failed'}
  & (Join-Path $out 'preview135-hover-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Exact German 135 hover raster proof failed'}
+ # Preserve exact runtime binding and host SHA from this actual compile. This
+ # is a compiled-only receipt, NOT reviewed hidden fixture acceptance.
+ $runtimeProofTool=Join-Path $repo 'native/runtime-core/version_proof.py'
+ $runtimeBinding=python $runtimeProofTool verify-copy $RuntimeCoreDirectory $out
+ if($LASTEXITCODE -ne 0){throw 'Final preview runtime copy/binding failed'}
+ $runtimeBinding=($runtimeBinding -join "`n").Trim()
+ $staged=(Get-Content -LiteralPath (Join-Path $out 'runtime-binding.json') -Raw).Trim()
+ if($runtimeBinding -cne $staged){throw 'Runtime changed since fixture/build staging'}
+ $hostHash=(Get-FileHash -LiteralPath (Join-Path $out 'DottyNativePreview.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+ @{schema='dotty-native-preview-build-v1';status='compiled-only';host_sha256=$hostHash;runtime_binding=($runtimeBinding | ConvertFrom-Json)} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'host-build-receipt.json') -Encoding UTF8
+
  # NEVER launch preview from build; explicit --fixture is available separately.
  Write-Output "Built native preview (not launched): $out\DottyNativePreview.exe"
 }finally{Pop-Location}

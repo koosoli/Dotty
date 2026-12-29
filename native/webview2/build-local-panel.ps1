@@ -32,6 +32,11 @@ foreach($file in @('avatar.html','avatar.css','avatar.js','sound-presets.js','na
 }
 Copy-Item -LiteralPath (Join-Path $source 'synthetic-state.json') -Destination $out
 # Generated from the source-only unified runtime core including reply-media policy; never an installed app DLL.
+# Validate reviewed runtime proof before any compiled fixture loads this DLL.
+$runtimeProofTool=Join-Path $repo 'native/runtime-core/version_proof.py'
+$runtimeBindingBefore=python $runtimeProofTool binding $RuntimeCoreDirectory
+if($LASTEXITCODE -ne 0){throw 'Unverified runtime source/ABI binding'}
+$runtimeBindingBefore=($runtimeBindingBefore -join "`n").Trim()
 $runtimeManifest=Get-Content -LiteralPath (Join-Path $RuntimeCoreDirectory 'verified-runtime.json') -Raw | ConvertFrom-Json
 if($runtimeManifest.compiler_archive_sha256 -ne '99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'){throw 'Unverified runtime compiler archive'}
 foreach($file in @('runtime-core.h','runtime-core.lib','runtime-core.dll')){
@@ -41,6 +46,11 @@ foreach($file in @('runtime-core.h','runtime-core.lib','runtime-core.dll')){
  Copy-Item -LiteralPath $from -Destination (Join-Path $out $file)
  if((Get-FileHash -LiteralPath (Join-Path $out $file) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256){throw 'Runtime copy mismatch'}
 }
+# Verify the exact copied header/import library/DLL before compiling/running
+# fixtures. Keep canonical binding of the actual staged inputs as a build receipt.
+$runtimeBindingAfter=python $runtimeProofTool verify-copy $RuntimeCoreDirectory $out
+if($LASTEXITCODE -ne 0 -or ($runtimeBindingAfter -join "`n").Trim() -cne $runtimeBindingBefore){throw 'Runtime binding/copy changed'}
+Set-Content -LiteralPath (Join-Path $out 'runtime-binding.json') -Value $runtimeBindingBefore -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path $source 'synthetic-png-url.txt') -Destination $out
 # Read source-defined presets only; no user preferences or profile.
 node -e "const fs=require('node:fs');const p=require(process.argv[1]);fs.writeFileSync(process.argv[2],JSON.stringify({en:p.englishPresets,de:p.presets}))" (Join-Path $AppSource 'presets.cjs') (Join-Path $out 'synthetic-presets.json')

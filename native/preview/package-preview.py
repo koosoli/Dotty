@@ -5,9 +5,10 @@ separate verified runtime manifest. All paths are fixed assets; never use a
 profile directory, arbitrary folder or previously installed app as input.
 """
 from pathlib import Path,PurePosixPath
-import argparse,hashlib,json,struct,zipfile,stat
+import argparse,hashlib,json,struct,zipfile,stat,importlib.util
 ROOT=Path(__file__).resolve().parents[2]
-PIN='99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
+_spec=importlib.util.spec_from_file_location('dotty_runtime_version_proof',ROOT/'native/runtime-core/version_proof.py')
+version_proof=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(version_proof)
 UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf','fonts/LICENSE.txt','icon.png','print.html')
 def hashbytes(b):return hashlib.sha256(b).hexdigest()
 def regular(path,maximum):
@@ -31,15 +32,28 @@ def item(root,name,limit):
  p=safe_relative(name);f=root.joinpath(*p.parts)
  if not f.resolve().is_relative_to(root.resolve()) or f.resolve()!=f.absolute():raise ValueError('asset path redirect')
  return regular(f,limit)
+def bound_runtime(executable,proof,receipt_raw,runtime):
+ # Host fixture acceptance is separate from build receipt. Exact hash and
+ # reviewed runtime binding must agree across the actual host compile, reviewed
+ # fixture proof and packaged runtime; two individually valid builds cannot mix.
+ if type(proof) is not dict or proof.get('channel')!='native-preview' or proof.get('synthetic_fixture_passed') is not True:raise ValueError('reviewed native preview proof required')
+ host_sha=hashbytes(executable)
+ if host_sha!=proof.get('sha256'):raise ValueError('host hash mismatch')
+ binding=version_proof.validated_runtime(runtime)
+ if version_proof.canonical(proof.get('runtime_binding'))!=version_proof.canonical(binding):raise ValueError('reviewed host runtime binding mismatch')
+ receipt_sha=hashbytes(receipt_raw)
+ if proof.get('host_build_receipt_sha256')!=receipt_sha:raise ValueError('host build receipt hash mismatch')
+ receipt=version_proof.json_unique(receipt_raw)
+ if type(receipt) is not dict or receipt.get('schema')!='dotty-native-preview-build-v1' or receipt.get('status')!='compiled-only' or receipt.get('host_sha256')!=host_sha:raise ValueError('host build receipt mismatch')
+ if version_proof.canonical(receipt.get('runtime_binding'))!=version_proof.canonical(binding):raise ValueError('compiled host runtime binding mismatch')
+ core=native_pe(item(runtime,'runtime-core.dll',8*1024*1024))
+ if hashbytes(core)!=binding['runtime_sha256'] or len(core)!=binding['runtime_bytes']:raise ValueError('packaged runtime changed')
+ return core,binding,receipt_sha
 def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
- proof=json.loads(regular(host_proof,65536))
- if proof.get('channel')!='native-preview' or proof.get('synthetic_fixture_passed') is not True:raise ValueError('reviewed native preview proof required')
+ proof=version_proof.json_unique(regular(host_proof,65536))
  executable=native_pe(regular(host,12*1024*1024))
- if hashbytes(executable)!=proof.get('sha256'):raise ValueError('host hash mismatch')
- manifest=json.loads(regular(runtime/'verified-runtime.json',65536))
- if manifest.get('compiler_archive_sha256')!=PIN:raise ValueError('unverified runtime compiler')
- core=native_pe(item(runtime,'runtime-core.dll',8*1024*1024));p=manifest['artifacts']['runtime-core.dll']
- if hashbytes(core)!=p['sha256'] or len(core)!=p['bytes']:raise ValueError('runtime hash mismatch')
+ receipt_raw=item(host.parent,'host-build-receipt.json',65536)
+ core,binding,receipt_sha=bound_runtime(executable,proof,receipt_raw,runtime)
  result={'DottyNativePreview.exe':executable,'runtime-core.dll':core}
  for name in ('preview-state.json','synthetic-presets.json'):
   data=item(host.parent,name,100000)
@@ -62,7 +76,7 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  result['NATIVE-PREVIEW-CHANGELOG.md']=item(ROOT/'native/preview','CHANGELOG.md',1024*1024)
  result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Double-click Start-Native-Preview.cmd for explicit launch; separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
  contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}
- result['manifest.json']=json.dumps({'channel':'native-preview','production':False,'runtime':'system WebView2','contents':contents},indent=2).encode()
+ result['manifest.json']=json.dumps({'channel':'native-preview','production':False,'runtime':'system WebView2','runtime_binding':binding,'host_build_receipt_sha256':receipt_sha,'contents':contents},indent=2).encode()
  assert set(n for n in result if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'})=={'DottyNativePreview.exe','runtime-core.dll'}
  if dest.exists():raise ValueError('refusing overwrite')
  if not dest.resolve().is_relative_to((ROOT/'dist').resolve()):raise ValueError('preview package must be under ignored dist')
