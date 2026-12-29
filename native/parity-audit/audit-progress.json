@@ -1,18 +1,21 @@
 {
   "total_inventory_rows": 1784,
-  "reviewed_rows": 581,
+  "reviewed_rows": 879,
   "status_counts": {
-    "partial": 312,
-    "exact": 69,
-    "unreviewed": 1203,
-    "missing": 65,
-    "regressed": 135
+    "partial": 501,
+    "exact": 75,
+    "regressed": 219,
+    "missing": 84,
+    "unreviewed": 905
   },
   "review_files": [
+    "docs-inventory-reviewed.csv",
+    "docs-shared-reviewed.csv",
     "host-inventory-reviewed.csv",
     "media-inventory-reviewed.csv",
     "scene-inventory-reviewed.csv",
-    "scene-shared-chat-reviewed.csv"
+    "scene-shared-chat-reviewed.csv",
+    "ui-inventory-reviewed.csv"
   ],
   "note": "Reviewed is not functional parity. Shared overlap conservatively takes strictest status; exact pure/source is not live app acceptance."
 }
