@@ -1,0 +1,20 @@
+{
+  "schema": "dotty-legacy-handoff-policy-synthetic-v1",
+  "sourceSha256": {
+    "legacy-handoff-policy.hpp": "a2d4f7c5549bec5320fe09ae3db18387934d29dc9638ab1564df372111ac5d13",
+    "legacy-handoff-policy-fixture.cpp": "fd86e9fe4869b289825d7f954859fed7fcfa50adf687cccc960ab00a6f143009",
+    "legacy-handoff-compile.log": "3975d663fcb5d474513a09bcdbf50d98b763026d3cba6cea3164de674b8c4ce2",
+    "legacy-handoff-synthetic.out": "0a1551ef2401ae92bb0d32848cabcd4ac799dcabe21b92d4c87d088e9814e24f",
+    "LEGACY-HANDOFF-DESIGN.md": "9ebe60fb550fb394d070a11bd0ac4b61fef701aecb7123a6d9368dab390683de"
+  },
+  "compiler": "MSVC 14.44 /std:c++20 /EHsc /utf-8 /O1 /MD /W4 /WX",
+  "compileMs": 874.5891,
+  "runMs": 66.1216,
+  "exit": 0,
+  "checks": 4670,
+  "fixtureExecutableSha256": "a0d09a8c5aa472444113f4c41f21c418686c27e20ed2476e996bb9a2e1cf7c82",
+  "defaultEnabled": false,
+  "actualLauncherImplemented": false,
+  "actualCrossAppLeaseProven": false,
+  "scope": "Pure synthetic only; no OS/process/profile/account/launch, no installed app access. Legacy binary unmodified and cannot share lease. No actual handoff endpoint."
+}
