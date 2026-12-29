@@ -1,0 +1,30 @@
+{
+  "base": "verified-source-254",
+  "files": {
+    "build-255.ps1": {
+      "sha256": "736769ce1ee7607e961c03233dd5680fab0992605765476f2c7f5ff8bf82c4b1",
+      "bytes": 17256
+    },
+    "google-refusal-reset-fixture.cpp": {
+      "sha256": "24479df9fde41d92f31b817ba603c6731e912cb91ffe82c1d14f68d911401aff",
+      "bytes": 1959
+    },
+    "google-refusal-reset.hpp": {
+      "sha256": "ea5c8bfb67e33a280a4c1991aea5bde0613d5a05d1af28b17d5057ce40b0e06c",
+      "bytes": 3318
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "11deabee9329117ffb1187cbabece00095b0e2dfffcbea73dfa56173e6263c5a",
+      "bytes": 314675
+    },
+    "preview-main.cpp": {
+      "sha256": "176bfefc670ed16ec4a2ad7171aa57d62101aad1f396f61c832c2c15fb29888e",
+      "bytes": 245744
+    },
+    "setup-fit-diagnostic.cpp": {
+      "sha256": "b7f622345992b755200705f3dbfc3c6020cb8b5b494a70b16a09954becf0c3a1",
+      "bytes": 2643
+    }
+  },
+  "version": "0.14.0-preview.2.5.5"
+}

@@ -1,5 +1,11 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.5 (experimental)
+
+- On confirmed current Google refusal, bounded single reset of the official sign-in page after exact canceled navigation or retired popup, only in current visible explicit setup and without protected work. Warning stays explicit, no automatic Google retry, scope renewal, credential transfer or native connection claim. Manual Other Method remains available.
+- Clearly separate ChatGPT in browser from Dot connection; German/English labels and 617 setup-control checks pass across tested sizes/DPI. Full hidden prior regression and 65 one-shot recovery checks pass. Actual Google reset acceptance pending.
+
+
 ## 0.14.0-preview.2.5.4 (experimental)
 
 - Fixed read-only own-window layout diagnostics at four-second existing heartbeat cadence: scope, bounds, DPI, owner and visibility only; no generic action or MCP endpoint. No new timer or renderer.
