@@ -1,7 +1,7 @@
 {
   "tracked_files": 192,
   "text_lines": 12886,
-  "within_reviewed_function_or_explicit_line_ranges": 6720,
-  "outside_reviewed_function_or_explicit_line_ranges": 6166,
+  "within_reviewed_function_or_explicit_line_ranges": 11876,
+  "outside_reviewed_function_or_explicit_line_ranges": 1010,
   "note": "Outside function ranges include source-identical assets/docs, global initializers, CSS/HTML, non-JS declaration hints and lines manually covered in audit Markdown. This does not substitute for module-level line review."
 }
