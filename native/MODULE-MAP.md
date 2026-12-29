@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**Native cold normal quit:** [exact251 independent hidden proof](native-quit251-synthetic-verified/README.md) passed, prior actual249 partial WM_CLOSE regression fixed source-only, integrated252 pending.
+
 **2.5.1 / Blood116 actually running:** [verification](preview/PREVIEW251-VERIFICATION.md). Actual cold4.10MiB private,1 process, visible. Full hidden warm native retirement/helper natural drain/reopen/draft denial passed. Real physical user collapse unverified; native account open. Cold graceful quit fix separate.
 
 **2.5.0 / Blood116 actually running:** [verification](preview/PREVIEW250-VERIFICATION.md). Expanded atlas selected-key-only cold4.17MiB, one process visible. Real supported 249 wake opened local panel (163.70MiB, 7 processes, disconnected); warm retirement and cold native normal quit pending.

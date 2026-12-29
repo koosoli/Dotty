@@ -1,0 +1,2 @@
+# Exact251 native quit synthetic proof
+Both own native visual/input WM_CLOSE coalesced into exact current host quit, no pre-hide or force. Refused synthetic pending-draft confirmation preserves both windows and data; clean retry graceful owner destroys both. Full hidden24.817s incl warm retirement/helper natural drain/old roles. Actual installed cold native graceful quit unverified until combined252; no user account or real input.

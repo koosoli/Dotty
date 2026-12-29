@@ -1,0 +1,49 @@
+{
+  "scope": "verified251 warm retirement exact source + native graceful quit donor; synthetic hidden only",
+  "baseHostSha256": "16a668b240a249292b8d9d2104ab9631995a7a5f5ab5f3262f8833577a7a5bb8",
+  "baseSourceManifestSha256": "da08e4fb73907d5eacc9797d57a2756066007186b7773e29f402147b8013ecdf",
+  "patchSha256": "fee19d93df209455ce4c8f0d07c10052bbe33f0147d9226cd542276f063b674d",
+  "sourceManifestSha256": "a3b227e31e291eee39525196a24e49f43ba628545904cc05dcbff578a2945576",
+  "stagedSourceSha256": "70ea798debb9a29f90bf1853062453cd80c7874ab6ddc8b8415c575747b63973",
+  "sourceCorrectionSha256": "f03b3ee78eeeab5477a67b2f7235824631254b9758048e1b8b7e62108aa02a33",
+  "compile_ms": {
+    "visual": 2289.6633,
+    "visualFixture": 2355.826,
+    "hostFixture": 18888.4861,
+    "productionCompileOnly": 12216.1655
+  },
+  "fullHidden": {
+    "exit": 0,
+    "elapsed_ms": 24817.421,
+    "nativeCloseCoalesced": true,
+    "draftConfirmationRefusedRetained": true,
+    "gracefulOwnerDestroyedBoth": true,
+    "naturalFixtureHelperDrainObserved": true,
+    "warmFreshReopen": true,
+    "warmGraceSameOwnerReopen": true,
+    "warmNonemptyDraftDenied": true,
+    "olderRegressionPassed": true
+  },
+  "no_actual_user_account": true,
+  "no_visible_or_focused_window": true,
+  "no_force_kill": true,
+  "production_executable_launched": false,
+  "actual_user_quit_tested": false,
+  "hashes": {
+    "STAGED-SOURCE.json": "70ea798debb9a29f90bf1853062453cd80c7874ab6ddc8b8415c575747b63973",
+    "STAGED-SOURCE-CORRECTION.json": "f03b3ee78eeeab5477a67b2f7235824631254b9758048e1b8b7e62108aa02a33",
+    "run-quit251.ps1": "17fa0d465ecce47fb3fe83ac90b4658d56fcf632a29bfe2e6789c8786ea2c1a4",
+    "runtime-core.dll": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+    "preview-main.cpp": "1f4ec0795150f0498a6e4ae01c877894e7e5304da9d33608a5712c538b9b8bba",
+    "preview-main-revision-fixture.cpp": "82ff6573662a96070506994e90b550daa271730d3ffcf2648706a3e51d021145",
+    "preview_visual.cpp": "0a63b19b2480521c2d51d99494cb1ee4824ed1a3f990bd8c6f9e84c8bfba367c",
+    "preview_visual.hpp": "8989dd4994d00d3340c9582d0a7a4d699dd69dd569b5a1f0bce78e61532e9c80",
+    "preview-host-lifecycle-fixture.cpp": "90214ed795d7431931beab154de77e59ddf5ff3b4c87d24894f542ae144f556d",
+    "preview_visual.obj": "c93e525b40f1aada59cd85201c47b786e3aadd166d459b28969c51d1045ce6e1",
+    "preview-visual-fixture.obj": "f92eadac6ead6eac63c4faab6d71cfad45d57b99d5c413704ef8aa2e0e4de514",
+    "preview-host-lifecycle-fixture.exe": "a648610127d6227b56c54b4a85f306304ee0dcc9e17d458e354809ac789b0f4f",
+    "DottyNativePreview.exe": "7d4abfd7c5e735c0b4d9a9d442c51db7e20124922f160cfa000ebb6883aa42b4",
+    "preview-host-lifecycle-fixture.out": "530c660ec90344f377b5ab3e3e0dcb783d8b97163fb4a48447fa5535245b41e6",
+    "preview-host-lifecycle-fixture.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
