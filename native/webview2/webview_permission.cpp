@@ -45,7 +45,7 @@ class PermissionEvents : public std::enable_shared_from_this<PermissionEvents> {
  };
  ComPtr<ICoreWebView2> web_;ComPtr<ICoreWebView2_4> frames_;ComPtr<ICoreWebView2_27> screens_;
  Role role_;std::filesystem::path udf_;wstring expected_profile_;Hooks hooks_;
- std::unique_ptr<Policy> policy_;std::optional<Pending> pending_;std::vector<Frame> guarded_;
+ std::shared_ptr<Policy> policy_;std::optional<Pending> pending_;std::vector<Frame> guarded_;
  EventRegistrationToken permission_token_{},frame_token_{},screen_token_{},nav_token_{},source_token_{};
  bool permission_added_=false,frame_added_=false,screen_added_=false,nav_added_=false,source_added_=false;
  bool attached_=false,profile_audit_ok_=false,frame_coverage_=false,faulted_=false,trial_enabled_=false;
@@ -199,12 +199,12 @@ public:
   self->fail_closed();return self; // caller MUST NOT navigate failed attachment; close exact controller
  }
  bool ready_for_navigation()const{return on_thread()&&attached_&&frame_coverage_&&profile_audit_ok_&&!faulted_;}
- bool bind_verified_route(Binding binding,std::optional<ConsentRecord> stored={}){
-  if(!ready_for_navigation()||role_!=Role::official_remote||!trial_enabled_||(policy_&&policy_->owner()))return false;
+ bool bind_verified_route(Binding binding,std::shared_ptr<Policy> combined_policy){
+  if(!ready_for_navigation()||role_!=Role::official_remote||!trial_enabled_||(policy_&&policy_->owner())||!combined_policy||combined_policy->owner()||!combined_policy->matches_binding(binding))return false;
   auto c=context();if(!c.enabled||!c.route_verified||!c.profile_verified||c.source!=binding.route||c.controller!=binding.controller||
      c.generation!=binding.generation||c.scope!=binding.scope||c.principal!=binding.principal||c.profile!=binding.profile||c.selected_id!=binding.selected_id||
      !valid_binding(binding))return false;
-  policy_=std::make_unique<Policy>(std::move(binding),std::move(stored),hooks_.persist);return true;
+  policy_=std::move(combined_policy);return true;
  }
  bool trusted_arm_call(uint64_t gesture,bool verified_desktop_gesture){
   return policy_&&policy_->arm(context(),gesture,verified_desktop_gesture);

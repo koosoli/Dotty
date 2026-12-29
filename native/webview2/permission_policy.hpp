@@ -17,6 +17,7 @@ uint32_t mic_begin(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint64_t,uint32_t
 uint32_t mic_request(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
 uint32_t mic_resolve(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint32_t,uint64_t,uint64_t);
 uint32_t mic_closed(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
+uint32_t mic_poll(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
 }
 namespace dotty_official_permission {
 using std::wstring;using std::wstring_view;
@@ -73,9 +74,11 @@ class Policy {
  bool initialized_=false,storage_fault_=false,invalidated_=false;
  uint64_t last_request_=0;
  std::optional<Event> pending_;
- Persist persist_;
+ Persist persist_;std::function<bool()> available_,remember_allowed_;
+ bool adapter_available()const{try{return !available_||available_();}catch(...){return false;}}
+ bool may_remember()const{try{return !remember_allowed_||remember_allowed_();}catch(...){return false;}}
  bool valid(Context const& c)const{
-  return initialized_&&!storage_fault_&&!invalidated_&&c.enabled&&c.controller==binding_.controller&&c.generation==binding_.generation&&c.scope==binding_.scope&&
+  return initialized_&&!storage_fault_&&!invalidated_&&adapter_available()&&c.enabled&&c.controller==binding_.controller&&c.generation==binding_.generation&&c.scope==binding_.scope&&
    c.principal==binding_.principal&&c.profile==binding_.profile&&c.selected_id==binding_.selected_id&&c.source==binding_.route&&exact_route(c.source,c.selected_id)&&
    c.route_verified&&c.profile_verified&&c.no_saved_permissions&&c.frame_coverage&&c.os<=2&&c.now<=9007199254740991ULL;
  }
@@ -85,7 +88,7 @@ class Policy {
  }
  ConsentRecord record(bool remembered)const{return ConsentRecord{1,1,binding_.principal,binding_.profile,remembered,remembered};}
 public:
- explicit Policy(Binding binding,std::optional<ConsentRecord> stored={},Persist persist={}):binding_(std::move(binding)),persist_(std::move(persist)){
+ explicit Policy(Binding binding,std::optional<ConsentRecord> stored={},Persist persist={},std::function<bool()> available={},std::function<bool()> remember_allowed={}):binding_(std::move(binding)),persist_(std::move(persist)),available_(std::move(available)),remember_allowed_(std::move(remember_allowed)){
   if(!valid_binding(binding_))return;
   bool r=false,a=false;
   if(stored&&stored->schema==1&&stored->purpose==1&&stored->principal==binding_.principal&&stored->profile==binding_.profile){r=stored->remember;a=r&&stored->approved;}
@@ -93,6 +96,9 @@ public:
  }
  Policy(Policy const&)=delete;Policy& operator=(Policy const&)=delete;
  uint64_t owner()const{return s_[7];}
+ bool matches_binding(Binding const& b)const{return initialized_&&valid_binding(b)&&binding_.controller==b.controller&&binding_.generation==b.generation&&binding_.scope==b.scope&&binding_.principal==b.principal&&binding_.profile==b.profile&&binding_.selected_id==b.selected_id&&binding_.route==b.route;}
+ bool poll(Context const& c){if(!owner())return valid(c);if(!valid(c)){stop();return false;}if(mic_poll(s_.data(),s_.size(),binding_.scope,owner(),0,15,c.os,c.now)!=10){pending_.reset();return false;}return true;}
+ bool set_remember(bool enabled){if(!initialized_)return false;if(!enabled)return revoke();if(!may_remember())return false;return mic_remember(s_.data(),s_.size(),1)==10;}
  bool remembered()const{return s_[3]==1&&s_[4]==1;}
  bool storage_fault()const{return storage_fault_;}
  bool has_pending()const{return bool(pending_);}
@@ -111,7 +117,7 @@ public:
  }
  Decision resolve(Context const& c,uint64_t request,bool accepted,bool remember,bool trusted_prompt_result){
   if(!pending_||pending_->request!=request)return Decision::deny;
-  Event e=std::move(*pending_);pending_.reset();
+  Event e=std::move(*pending_);pending_.reset();remember=remember&&may_remember();
   if(!trusted_prompt_result||!event_valid(c,e)){
    mic_stop(s_.data(),s_.size());return Decision::deny;
   }
