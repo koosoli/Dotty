@@ -132,7 +132,7 @@ function updateUnreadLabel(data){
 }
 let lastChatFocus=0,lastHop=0,activeHop=null;
 function animateHop(hop,p){
- if(p.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches||!['peek','reply'].includes(panel)){activeHop?.cancel();activeHop=null;document.querySelector('.mascot-wrap').style.zIndex='';if(hop)lastHop=hop.epoch;return;}
+ if(p.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches||panel==='none'){activeHop?.cancel();activeHop=null;document.querySelector('.mascot-wrap').style.zIndex='';if(hop)lastHop=hop.epoch;return;}
  if(!hop||hop.epoch===lastHop)return;lastHop=hop.epoch;
  activeHop?.cancel();activeHop=null;document.querySelector('.mascot-wrap').style.zIndex='';
  const scale=Math.max(.5,Math.min(1.5,(Number(p.size)||75)/100)),x=hop.x/scale,y=hop.y/scale;

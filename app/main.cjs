@@ -34,7 +34,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function avatarBounds(){const base=baseSize(),a=anchor(),work=screen.getDisplayNearestPoint(a).workArea;const {width,height}=geometry.windowDimensions(panel,prefs.size,effectivePanelDimensions(),work);return{width,height,...clamp(a.x+base.width-width,a.y+base.height-height,width,height)};}
  let layoutEpoch=0;
  function layout(animate=false,openingBubble=false){if(!alive(avatar))return;const before=avatar.getBounds(),next=avatarBounds(),epoch=++layoutEpoch;layouting=true;avatar.setBounds(next);avatar.webContents.setZoomFactor(panelZoom());setTimeout(()=>{if(epoch===layoutEpoch)layouting=false;},100);
-   if(animate&&prefs.animations!==false&&visible(avatar)&&['reply','peek'].includes(panel)){const offset=geometry.hopOffset(before,avatar.getBounds());if(offset||openingBubble){hop={...(offset||{x:0,y:0}),epoch:++hopEpoch};publish();}}
+   if(animate&&prefs.animations!==false&&visible(avatar)&&panel!=='none'){const offset=geometry.hopOffset(before,avatar.getBounds());if(offset||openingBubble){hop={...(offset||{x:0,y:0}),epoch:++hopEpoch};publish();}}
  }
  function rememberAnchor(){if(!alive(avatar)||layouting)return;const b=avatar.getBounds(),base=baseSize();prefs.x=b.x+b.width-base.width;prefs.y=b.y+b.height-base.height;debounceSave();}
  function drag(delta){if(!delta||!Number.isFinite(delta.x)||!Number.isFinite(delta.y)||!alive(avatar))return;const b=avatar.getBounds(),pos=clamp(b.x+Math.max(-1000,Math.min(1000,Math.round(delta.x))),b.y+Math.max(-1000,Math.min(1000,Math.round(delta.y))),b.width,b.height);avatar.setPosition(pos.x,pos.y);layouting=false;rememberAnchor();}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.22 (local testing)
+
+- Animate the full viewport-clamped avatar displacement when any panel, including mini-chat, opens at the screen edge.
+
 ## 0.13.0-dev.21 (local testing)
 
 - Show a visible work laptop while a new user turn awaits the official reply or an explicit working indicator is present, even when no stop button is shown.
