@@ -120,3 +120,15 @@ test "reset failure after stop retains exact owner without double stop" {
 test "drain-close failure never reports completed" {
  assert provide {FakeSink} {drain_failure()}
 }
+
+test "24 kHz Nano fixed mono profile drains exactly and rejects wrong profile" {
+ assert provide {FakeSink} {
+  if FakeSink.clear()!=0 || FakeSink.open(1,1,24000,2,16)!=-1 || FakeSink.open(1,0,24000,1,16)!=-1 {false}
+  else {
+   let s=Vec.filled<u64>(6,0)
+   let ticket=authorize(mut s.items.slice_mut(0,6),1)
+   let pcm=Vec.filled<u8>(32,0)
+   ticket!=0 && FakeSink.open(ticket,1,24000,1,16)==1 && FakeSink.write(ticket,0,pcm.view_of())==16 && FakeSink.tick(ticket,16)==16 && FakeSink.end(ticket)==0 && FakeSink.poll(ticket)==2 && FakeSink.owned()==0 && FakeSink.stat(0)==16 && FakeSink.stat(1)==16 && dotty_audio_gate.finish(mut s.items.slice_mut(0,6),ticket)
+  }
+ }
+}

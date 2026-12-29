@@ -17,7 +17,7 @@ typedef struct WasapiSink {
     IAudioClient *client;
     IAudioRenderClient *render;
     uint64_t owner, submitted;
-    UINT32 buffer_frames; DWORD owner_thread;
+    UINT32 buffer_frames,max_frames; DWORD owner_thread;
     BOOL com, initialized, started, draining, quarantine;
 } WasapiSink;
 static WasapiSink sink;
@@ -52,8 +52,8 @@ static int fail_exact(void){
 int dotty_sink_open(uint64_t owner,unsigned authorization,unsigned rate,unsigned channels,unsigned bits){
     // No endpoint enumeration/COM before exact trusted owner authorization
     // and supported descriptor, and only if old stream fully released.
-    if(!owner||authorization!=1||sink.owner||rate!=22050||channels!=1||bits!=16)return DOTTY_SINK_ERROR;
-    sink.owner=owner;sink.owner_thread=GetCurrentThreadId();
+    if(!owner||authorization!=1||sink.owner||(rate!=22050&&rate!=24000)||channels!=1||bits!=16)return DOTTY_SINK_ERROR;
+    sink.owner=owner;sink.owner_thread=GetCurrentThreadId();sink.max_frames=rate==24000?DOTTY_NANO_MAX_FRAMES:DOTTY_MAX_FRAMES;
     HRESULT hr=CoInitializeEx(0,COINIT_MULTITHREADED);
     if(FAILED(hr))goto fail;
     sink.com=TRUE;
@@ -66,7 +66,7 @@ int dotty_sink_open(uint64_t owner,unsigned authorization,unsigned rate,unsigned
     hr=IMMDevice_Activate(sink.device,&IID_IAudioClient,CLSCTX_INPROC_SERVER,0,(void**)&sink.client);
     if(FAILED(hr)||!sink.client)goto fail;
     WAVEFORMATEX fmt={0};fmt.wFormatTag=WAVE_FORMAT_PCM;fmt.nChannels=1;
-    fmt.nSamplesPerSec=22050;fmt.nAvgBytesPerSec=44100;fmt.nBlockAlign=2;fmt.wBitsPerSample=16;
+    fmt.nSamplesPerSec=rate;fmt.nAvgBytesPerSec=rate*2u;fmt.nBlockAlign=2;fmt.wBitsPerSample=16;
     // Explicit fixed source profile; shared engine may auto-convert to mix
     // format. Unsupported configuration fails closed, no silent fallback.
     hr=IAudioClient_Initialize(sink.client,AUDCLNT_SHAREMODE_SHARED,
@@ -75,7 +75,7 @@ int dotty_sink_open(uint64_t owner,unsigned authorization,unsigned rate,unsigned
     if(FAILED(hr))goto fail;
     sink.initialized=TRUE;
     hr=IAudioClient_GetBufferSize(sink.client,&sink.buffer_frames);
-    if(FAILED(hr)||!sink.buffer_frames||sink.buffer_frames>DOTTY_MAX_FRAMES)goto fail;
+    if(FAILED(hr)||!sink.buffer_frames||sink.buffer_frames>sink.max_frames)goto fail;
     hr=IAudioClient_GetService(sink.client,&IID_IAudioRenderClient,(void**)&sink.render);
     if(FAILED(hr)||!sink.render)goto fail;
     return DOTTY_SINK_OPEN;
@@ -84,8 +84,8 @@ fail:
     release_all();return DOTTY_SINK_ERROR;
 }
 int dotty_sink_write(uint64_t owner,uint64_t offset_frames,const uint8_t *pcm,size_t nbytes){
-    if(!matching(owner)||sink.quarantine||sink.draining||!pcm||!nbytes||nbytes>DOTTY_MAX_PCM||(nbytes&1)||
-       offset_frames!=sink.submitted||sink.submitted>DOTTY_MAX_FRAMES||nbytes/2>DOTTY_MAX_FRAMES-sink.submitted)
+    if(!matching(owner)||sink.quarantine||sink.draining||!pcm||!nbytes||nbytes>(size_t)sink.max_frames*2u||(nbytes&1)||
+       offset_frames!=sink.submitted||sink.submitted>sink.max_frames||nbytes/2>sink.max_frames-sink.submitted)
         return DOTTY_SINK_ERROR;
     UINT32 padding=0;
     HRESULT hr=IAudioClient_GetCurrentPadding(sink.client,&padding);

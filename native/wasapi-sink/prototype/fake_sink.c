@@ -4,20 +4,20 @@
  * counts only; PCM is synthetic and discarded, never played or persisted. */
 typedef struct Fake {
  uint64_t owner,submitted,consumed,dropped;
- unsigned pending,opened,starts,stops,resets;
+ unsigned pending,opened,starts,stops,resets,max_frames;
  unsigned started,draining,quarantine,fail_stop,fail_reset;
 } Fake;
 static Fake f;
 uint64_t dotty_sink_owned(void){return f.owner;}
 static int matching(uint64_t owner){return owner&&owner==f.owner;}
 int dotty_sink_open(uint64_t owner,unsigned authorization,unsigned rate,unsigned channels,unsigned bits){
- if(!owner||authorization!=1||f.owner||rate!=22050||channels!=1||bits!=16)return DOTTY_SINK_ERROR;
- f.owner=owner;f.submitted=f.consumed=f.dropped=f.pending=0;f.started=f.draining=f.quarantine=0;f.opened++;
+ if(!owner||authorization!=1||f.owner||(rate!=22050&&rate!=24000)||channels!=1||bits!=16)return DOTTY_SINK_ERROR;
+ f.owner=owner;f.max_frames=rate==24000?DOTTY_NANO_MAX_FRAMES:DOTTY_MAX_FRAMES;f.submitted=f.consumed=f.dropped=f.pending=0;f.started=f.draining=f.quarantine=0;f.opened++;
  return DOTTY_SINK_OPEN;
 }
 int dotty_sink_write(uint64_t owner,uint64_t offset_frames,const uint8_t*pcm,size_t nbytes){
- if(!matching(owner)||f.quarantine||f.draining||!pcm||!nbytes||nbytes>DOTTY_MAX_PCM||(nbytes&1)||offset_frames!=f.submitted||
-    f.submitted>DOTTY_MAX_FRAMES||nbytes/2>DOTTY_MAX_FRAMES-f.submitted)return DOTTY_SINK_ERROR;
+ if(!matching(owner)||f.quarantine||f.draining||!pcm||!nbytes||nbytes>(size_t)f.max_frames*2u||(nbytes&1)||offset_frames!=f.submitted||
+    f.submitted>f.max_frames||nbytes/2>f.max_frames-f.submitted)return DOTTY_SINK_ERROR;
  unsigned room=16-f.pending,frames=(unsigned)(nbytes/2);if(frames>room)frames=room;
  if(!frames)return 0;
  f.pending+=frames;f.submitted+=frames;

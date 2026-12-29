@@ -12,6 +12,8 @@
 #define DOTTY_SINK_CANCELLED 3
 #define DOTTY_MAX_PCM 2097152u
 #define DOTTY_MAX_FRAMES (DOTTY_MAX_PCM/2u)
+#define DOTTY_NANO_MAX_PCM 2880000u
+#define DOTTY_NANO_MAX_FRAMES (DOTTY_NANO_MAX_PCM/2u)
 int dotty_sink_open(uint64_t owner,unsigned authorization,unsigned rate,unsigned channels,unsigned bits);
 int dotty_sink_write(uint64_t owner,uint64_t offset_frames,const uint8_t *pcm,size_t nbytes);
 int dotty_sink_end(uint64_t owner);
