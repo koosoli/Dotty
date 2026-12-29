@@ -33,7 +33,7 @@ function applyNativeSettings(){
  const legend=$('settings-form').querySelector('fieldset:first-child legend');
  if(legend){legend.textContent=t('appearance')+' · '+t('nativeUnavailableLegend');legend.title=t('nativeSettingsNotice');}
  const feedback=$('settings-feedback');if(feedback&&!feedback.textContent)status(feedback,t('nativeSettingsNotice'));
- const partialText={chatTop:'nativeChatTopPartial',showVoice:'nativeVoiceButtonPartial',showCoding:'nativeCodingButtonPartial'};
+ const partialText={chatTop:'nativeChatTopPartial',showVoice:'nativeVoiceButtonPartial',showCoding:'nativeCodingButtonPartial',shortcutChat:'nativeShortcutNote'};
  for(const el of $('settings-form').elements){
   if(!el.name)continue;
   const unavailable=!c.writable.includes(el.name),partial=c.partial.includes(el.name),label=el.closest('label');
@@ -56,7 +56,35 @@ function applyNativeSettings(){
   else if(el.dataset.nativeSettingsUnavailable==='true'){delete el.dataset.nativeSettingsUnavailable;el.disabled=false;el.removeAttribute('title');}}
 }
 
-function showShortcutStatus(){if(nativeSettingUnavailable("shortcutChat")&&nativeSettingUnavailable("shortcutVoice")){$("shortcut-status").textContent=t("nativeShortcutUnavailable");return;}const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));$('shortcut-status').textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');}
+Object.assign(words.en,{nativeShortcutNote:'Only Ctrl+Alt+Shift on release. Blank disables; save to apply.',nativeShortcutRegistered:'Saved chat shortcut active.',nativeShortcutDisabled:'Chat shortcut disabled.',nativeShortcutConflict:'Chat shortcut unavailable.',nativeShortcutUnknown:'Chat shortcut registration not confirmed.'});
+Object.assign(words.de,{nativeShortcutNote:'Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.',nativeShortcutRegistered:'Gespeichertes Chat-K\u00fcrzel aktiv.',nativeShortcutDisabled:'Chat-K\u00fcrzel deaktiviert.',nativeShortcutConflict:'Chat-K\u00fcrzel nicht verf\u00fcgbar.',nativeShortcutUnknown:'Chat-K\u00fcrzel noch nicht best\u00e4tigt.'});
+// Preserve the original responsive shortcut hint line box. The legacy
+// text is layout-only and aria-hidden; only the actual native hint is visible.
+function showNativeShortcutHint(note){
+ if(!note)return;
+ let reserve=note.querySelector('[data-native-shortcut-reserve]'),visible=note.querySelector('[data-native-shortcut-visible]');
+ if(!reserve||!visible){
+  reserve=document.createElement('span');reserve.dataset.nativeShortcutReserve='true';reserve.setAttribute('aria-hidden','true');reserve.style.visibility='hidden';
+  visible=document.createElement('span');visible.dataset.nativeShortcutVisible='true';visible.style.position='absolute';visible.style.inset='0';visible.style.display='block';
+  note.style.position='relative';note.replaceChildren(reserve,visible);
+ }
+ const previous=t('shortcutNote'),current=t('nativeShortcutNote');
+ if(reserve.textContent!==previous)reserve.textContent=previous;
+ if(visible.textContent!==current)visible.textContent=current;
+}
+function showShortcutStatus(){
+ const c=nativeSettings(),field=$('settings-form').elements.shortcutChat,note=document.querySelector('[data-i18n="shortcutNote"]'),target=$('shortcut-status');
+ if(c&&!nativeSettingUnavailable('shortcutChat')){
+  field.placeholder='Control+Alt+Shift';field.dataset.nativeChordHint='true';showNativeShortcutHint(note);
+  const saved=s?.preferences?.shortcutChat,registered=s?.shortcutStatus?.shortcutChat;
+  const blank=typeof saved==='string'&&!saved.trim(),valid=typeof saved==='string'&&saved.trim()==='Control+Alt+Shift';
+  const key=blank?(registered==='registered'||registered==='conflict'?'nativeShortcutUnknown':'nativeShortcutDisabled'):registered==='disabled'?'nativeShortcutDisabled':valid&&registered==='registered'?'nativeShortcutRegistered':valid&&registered==='conflict'?'nativeShortcutConflict':'nativeShortcutUnknown';
+  const value=t(key);if(target.textContent!==value)target.textContent=value;return;
+ }
+ if(field.dataset.nativeChordHint==='true'){delete field.dataset.nativeChordHint;field.placeholder='Control+Alt+Shift+D';if(note){note.style.removeProperty('position');note.textContent=t('shortcutNote');}}
+ if(nativeSettingUnavailable("shortcutChat")&&nativeSettingUnavailable("shortcutVoice")){target.textContent=t("nativeShortcutUnavailable");return;}
+ const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));target.textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');
+}
 function updateAvatarGallery(){const choice=$('settings-form').elements.avatarStyle.value;document.querySelectorAll('[data-avatar-choice]').forEach(card=>{card.setAttribute('aria-pressed',String(card.dataset.avatarChoice===choice));});}
 const voiceFields=$('settings-form').elements;
 function sampleState(){
@@ -205,6 +233,7 @@ function updateUI(data){
   if(panel==='brain')loadBrain();
   if(panel==='reply'&&focusReply){focusReply=false;setTimeout(()=>{if(panel==='reply')$('reply-input').focus({preventScroll:true});},40);}
  }
+ if(panel==='settings'&&nativeSettings())showShortcutStatus();
  const focusEpoch=Number(data.chatFocusEpoch)||0;
  if(panel==='chat'&&(oldPanel!=='chat'||focusEpoch!==lastChatFocus)){$('chat-input').focus({preventScroll:true});}
  lastChatFocus=focusEpoch;animateHop(data.hop,p);

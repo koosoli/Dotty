@@ -1,0 +1,50 @@
+{
+  "base": "verified-source-242",
+  "files": {
+    "build-243.ps1": {
+      "sha256": "3233a41ea517eef6c4a4218b19f7ea1fb9a4b358fd337f68b753c38bb11ee6fc",
+      "bytes": 6516
+    },
+    "local-panel.cpp": {
+      "sha256": "4e52100b7fdaff05ed39946a6989a8885aa161ec023db42047622f9307267417",
+      "bytes": 30044
+    },
+    "modifier-chord-fixture.cpp": {
+      "sha256": "c7c7a6f056423ca150dcd0527fc8d228c9acec0f7d1731e4ea1cffaadc82dfc7",
+      "bytes": 1689
+    },
+    "modifier-chord.hpp": {
+      "sha256": "5db794d9976b85f005385bcb1c336da2c5b079c99782d52bd003f2ded49d399d",
+      "bytes": 4158
+    },
+    "native-capability-form-fixture.cpp": {
+      "sha256": "7053699322b3348e821f7a18d400b061a341c9ff7d5d7eeea9b467626357e04b",
+      "bytes": 4457
+    },
+    "preview-cosmetic.hpp": {
+      "sha256": "490e68d05f57e8fe1b2ee9e1ebe58b56b3a9d94c304f473424ca96392815c8e8",
+      "bytes": 4975
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "992602955c4a3cc1cc7413bdb05ac8a81aeb348129e8871dec15b168d063b40c",
+      "bytes": 251578
+    },
+    "preview-main.cpp": {
+      "sha256": "63fc1886315a4524b857f8719843e750cb6fddfd0bb8913c525cac6c39f060c6",
+      "bytes": 201761
+    },
+    "preview-settings-binding-fixture.cpp": {
+      "sha256": "a1534376f672d87c4d3446cbbb5a5e2a565b78aacf6348ef55b06b1233dc6c2c",
+      "bytes": 3158
+    },
+    "preview-settings-binding.hpp": {
+      "sha256": "ec648150907731314f916599a1400cfbb0280965781a7d595bfee393b5027b1e",
+      "bytes": 6551
+    },
+    "settings-panel-capabilities.hpp": {
+      "sha256": "749705f57f3eb40b4b72005df5d8611d39947777e33b124b4f59b76837120ba4",
+      "bytes": 2718
+    }
+  },
+  "version": "0.14.0-preview.2.4.3"
+}

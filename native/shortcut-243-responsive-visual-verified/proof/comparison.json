@@ -1,0 +1,902 @@
+{
+  "schema": "dotty-243-shortcut-paired-visual-proof-v1",
+  "route_enabled": false,
+  "binding_sha256": "60ced1ee9efed4cf2929cbace1743fb71180b2bb133e5c5a6db7906a8acc0d32",
+  "runs": 22,
+  "exact_other_frames": [
+    {
+      "mode": "none",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "chat",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "reply",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "peek",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "history",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "brain",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "coding",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "legacy-de-top",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "legacy-de-bottom",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "legacy-en-top",
+      "different_pixels": 0,
+      "geometry_equal": true
+    },
+    {
+      "mode": "legacy-en-bottom",
+      "different_pixels": 0,
+      "geometry_equal": true
+    }
+  ],
+  "native_settings": [
+    {
+      "language": "de",
+      "stage": "top",
+      "inside_shortcut_pixels": 0,
+      "outside_shortcut_pixels": 0,
+      "outer_geometry_equal": true,
+      "outside_row_document_drift": [],
+      "scroll_old": [
+        0,
+        2296,
+        452
+      ],
+      "scroll_new": [
+        0,
+        2296,
+        452
+      ],
+      "shortcut_old": {
+        "disabled": true,
+        "field": [
+          283,
+          1924.96875,
+          120,
+          22
+        ],
+        "label": [
+          27,
+          1918.96875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          1987.96875,
+          376,
+          50.390625
+        ],
+        "noteText": "Mindestens zwei Modifikatortasten plus Taste. Unter Windows öffnet Strg+Alt+Shift allein den Chat beim Loslassen. Leer = aus.",
+        "placeholder": "Control+Alt+Shift+D",
+        "section": [
+          17,
+          1862.96875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          2038.359375,
+          376,
+          16.796875
+        ],
+        "statusText": "Native Tastenkürzel sind noch nicht verfügbar.",
+        "title": "Noch nicht verfügbar",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          1959.96875,
+          120,
+          22
+        ]
+      },
+      "shortcut_new": {
+        "disabled": false,
+        "field": [
+          283,
+          1924.96875,
+          120,
+          22
+        ],
+        "hintFits": true,
+        "label": [
+          27,
+          1918.96875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          1987.96875,
+          376,
+          50.390625
+        ],
+        "noteText": "Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.",
+        "placeholder": "Control+Alt+Shift",
+        "reserveHidden": true,
+        "section": [
+          17,
+          1862.96875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          2038.359375,
+          376,
+          16.796875
+        ],
+        "statusText": "Gespeichertes Chat-Kürzel aktiv.",
+        "title": "Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          1959.96875,
+          120,
+          22
+        ]
+      },
+      "actual_status_correct": true
+    },
+    {
+      "language": "de",
+      "stage": "bottom",
+      "inside_shortcut_pixels": 9597,
+      "outside_shortcut_pixels": 0,
+      "outer_geometry_equal": true,
+      "outside_row_document_drift": [],
+      "scroll_old": [
+        1844,
+        2296,
+        452
+      ],
+      "scroll_new": [
+        1844,
+        2296,
+        452
+      ],
+      "shortcut_old": {
+        "disabled": true,
+        "field": [
+          283,
+          80.96875,
+          120,
+          22
+        ],
+        "label": [
+          27,
+          74.96875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          143.96875,
+          376,
+          50.390625
+        ],
+        "noteText": "Mindestens zwei Modifikatortasten plus Taste. Unter Windows öffnet Strg+Alt+Shift allein den Chat beim Loslassen. Leer = aus.",
+        "placeholder": "Control+Alt+Shift+D",
+        "section": [
+          17,
+          18.96875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          194.359375,
+          376,
+          16.796875
+        ],
+        "statusText": "Native Tastenkürzel sind noch nicht verfügbar.",
+        "title": "Noch nicht verfügbar",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          115.96875,
+          120,
+          22
+        ]
+      },
+      "shortcut_new": {
+        "disabled": false,
+        "field": [
+          283,
+          80.96875,
+          120,
+          22
+        ],
+        "hintFits": true,
+        "label": [
+          27,
+          74.96875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          143.96875,
+          376,
+          50.390625
+        ],
+        "noteText": "Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.",
+        "placeholder": "Control+Alt+Shift",
+        "reserveHidden": true,
+        "section": [
+          17,
+          18.96875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          194.359375,
+          376,
+          16.796875
+        ],
+        "statusText": "Gespeichertes Chat-Kürzel aktiv.",
+        "title": "Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          115.96875,
+          120,
+          22
+        ]
+      },
+      "actual_status_correct": true
+    },
+    {
+      "language": "en",
+      "stage": "top",
+      "inside_shortcut_pixels": 0,
+      "outside_shortcut_pixels": 0,
+      "outer_geometry_equal": true,
+      "outside_row_document_drift": [],
+      "scroll_old": [
+        0,
+        2279,
+        452
+      ],
+      "scroll_new": [
+        0,
+        2279,
+        452
+      ],
+      "shortcut_old": {
+        "disabled": true,
+        "field": [
+          283,
+          1908.171875,
+          120,
+          22
+        ],
+        "label": [
+          27,
+          1902.171875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          1971.171875,
+          376,
+          50.390625
+        ],
+        "noteText": "Use two or more modifiers plus a key; on Windows, Ctrl+Alt+Shift alone opens chat on release. Clear to disable.",
+        "placeholder": "Control+Alt+Shift+D",
+        "section": [
+          17,
+          1846.171875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          2021.5625,
+          376,
+          16.796875
+        ],
+        "statusText": "Native keyboard shortcuts are not available yet.",
+        "title": "Not available yet",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          1943.171875,
+          120,
+          22
+        ]
+      },
+      "shortcut_new": {
+        "disabled": false,
+        "field": [
+          283,
+          1908.171875,
+          120,
+          22
+        ],
+        "hintFits": true,
+        "label": [
+          27,
+          1902.171875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          1971.171875,
+          376,
+          50.390625
+        ],
+        "noteText": "Only Ctrl+Alt+Shift on release. Blank disables; save to apply.",
+        "placeholder": "Control+Alt+Shift",
+        "reserveHidden": true,
+        "section": [
+          17,
+          1846.171875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          2021.5625,
+          376,
+          16.796875
+        ],
+        "statusText": "Saved chat shortcut active.",
+        "title": "Only Ctrl+Alt+Shift on release. Blank disables; save to apply.",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          1943.171875,
+          120,
+          22
+        ]
+      },
+      "actual_status_correct": true
+    },
+    {
+      "language": "en",
+      "stage": "bottom",
+      "inside_shortcut_pixels": 9052,
+      "outside_shortcut_pixels": 0,
+      "outer_geometry_equal": true,
+      "outside_row_document_drift": [],
+      "scroll_old": [
+        1827,
+        2279,
+        452
+      ],
+      "scroll_new": [
+        1827,
+        2279,
+        452
+      ],
+      "shortcut_old": {
+        "disabled": true,
+        "field": [
+          283,
+          81.171875,
+          120,
+          22
+        ],
+        "label": [
+          27,
+          75.171875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          144.171875,
+          376,
+          50.390625
+        ],
+        "noteText": "Use two or more modifiers plus a key; on Windows, Ctrl+Alt+Shift alone opens chat on release. Clear to disable.",
+        "placeholder": "Control+Alt+Shift+D",
+        "section": [
+          17,
+          19.171875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          194.5625,
+          376,
+          16.796875
+        ],
+        "statusText": "Native keyboard shortcuts are not available yet.",
+        "title": "Not available yet",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          116.171875,
+          120,
+          22
+        ]
+      },
+      "shortcut_new": {
+        "disabled": false,
+        "field": [
+          283,
+          81.171875,
+          120,
+          22
+        ],
+        "hintFits": true,
+        "label": [
+          27,
+          75.171875,
+          376,
+          35
+        ],
+        "note": [
+          27,
+          144.171875,
+          376,
+          50.390625
+        ],
+        "noteText": "Only Ctrl+Alt+Shift on release. Blank disables; save to apply.",
+        "placeholder": "Control+Alt+Shift",
+        "reserveHidden": true,
+        "section": [
+          17,
+          19.171875,
+          396,
+          201.1875
+        ],
+        "status": [
+          27,
+          194.5625,
+          376,
+          16.796875
+        ],
+        "statusText": "Saved chat shortcut active.",
+        "title": "Only Ctrl+Alt+Shift on release. Blank disables; save to apply.",
+        "value": "Control+Alt+Shift",
+        "voice": [
+          283,
+          116.171875,
+          120,
+          22
+        ]
+      },
+      "actual_status_correct": true
+    }
+  ],
+  "errors": [],
+  "run_provenance": [
+    {
+      "seconds": 1.6102167,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-e95ccdee092d40f0ba7b4a37c9237d56",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-e95ccdee092d40f0ba7b4a37c9237d56.stdout.log",
+      "exit": 0,
+      "mode": "settings",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-e95ccdee092d40f0ba7b4a37c9237d56.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "bottom.json": "e537d3250584d140dd7fab8bcaa36e52a39744aea2c0c9a6a679a0b2605bd6d6",
+        "bottom.png": "0521bb9a0a048605bfd51269e9a0fbf3d646cc3d0fad79746c81842a6243ad81",
+        "top.json": "ad9465eddfafbdd8ecfbf8334ba54bb7c326b4f65165a4534236ee0ee7c33118",
+        "top.png": "21b23a40fcd29fb8908ce0ec7aefacbf7a6de5a254f8c6ebe3ba736b36fdc5a4"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 1.5533422,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-ed3c4dcbfc714cb5a7f33da1fc0398fd",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-ed3c4dcbfc714cb5a7f33da1fc0398fd.stdout.log",
+      "exit": 0,
+      "mode": "legacy",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-ed3c4dcbfc714cb5a7f33da1fc0398fd.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "bottom.json": "630981bc035d753fc17de6d1c3de6b54ebba1e07c91d3453ec21a97c87b65c11",
+        "bottom.png": "b9b3a61b7a2ebd01542e9bc8053e1050d13738cb950b3e7dfa18bd72aa4dd18a",
+        "top.json": "c2ec8c60d68c693ddf45e0c168cfc306d42bc28c7c3deb8383826e4bfe80a73a",
+        "top.png": "da6a00099eccf1f3a87f4178e4cb9f45041fcfb9897b30bb4c7cf50b707741f6"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 1.6074683,
+      "language": "en",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-726b405eb4c643ceba418255fe28828d",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-726b405eb4c643ceba418255fe28828d.stdout.log",
+      "exit": 0,
+      "mode": "settings",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-726b405eb4c643ceba418255fe28828d.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "bottom.json": "ff10e1a5f17833cb3a98f655d03b0370c0c5817adef288a098651805807ae568",
+        "bottom.png": "d96aa516da225d6d71b53f76cd5edefcd7efe95f6422e61769ab1c4d24e3a379",
+        "top.json": "05726aeee3ecc2f89aa1d163079dab672b82510ba183adc8fa44ec87efd77fdd",
+        "top.png": "f35834ca4cce48de63ccb3b36fc7366d599271d4379f886bee2c6be34f9e97d1"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 1.5664256,
+      "language": "en",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-f07cef71ad114cc5abb14d32c3a248f6",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-f07cef71ad114cc5abb14d32c3a248f6.stdout.log",
+      "exit": 0,
+      "mode": "legacy",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-f07cef71ad114cc5abb14d32c3a248f6.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "bottom.json": "35d2994781564ab0ba7075e98c7c4b7ca36f3518aee733efbe6aa8db3752d357",
+        "bottom.png": "572302af7307cbe102dfe173af88bee4c0e7d1d468eef378b871bb06584cd560",
+        "top.json": "e4a7eb0259088a05e5bca3f2375be07b678759170bcbb45f0969c2ba8368d507",
+        "top.png": "974c167bb5bfac12f565d58aeb6a7441dbf1a7e7c2a8bf23fe15e7d8ca7dcc98"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.8340479,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-fe39ffcf88a24633917f3a8cdb90adb2",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-fe39ffcf88a24633917f3a8cdb90adb2.stdout.log",
+      "exit": 0,
+      "mode": "none",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-fe39ffcf88a24633917f3a8cdb90adb2.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "2da7792cf3003446c56138cb18d63e5f4431fb9932b4a33a8398ef7f5e0be461",
+        "frame.png": "8f7e3a036563498c8799a8b0942e09b8ed6d1523473b6b714115082f1eb98e71"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.9169383,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-d151273eb87c4bf7ae0840cda9e78c35",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-d151273eb87c4bf7ae0840cda9e78c35.stdout.log",
+      "exit": 0,
+      "mode": "chat",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-d151273eb87c4bf7ae0840cda9e78c35.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "70a7c080864c90b122a1285afd80e14dda0238ecc035c601fbfe056d53dd9908",
+        "frame.png": "2dfdb82054b47353433fd959dfd755c3cee11ad5b41027994c13cdcca69c6b40"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.9052462,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-d2ecc4b3125d40d5b01f0707d7ab326a",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-d2ecc4b3125d40d5b01f0707d7ab326a.stdout.log",
+      "exit": 0,
+      "mode": "reply",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-d2ecc4b3125d40d5b01f0707d7ab326a.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "c3d9736f2172b6e5f6a19211e9f3b191914c0c59cb19ab5afa663fdba80f3878",
+        "frame.png": "3ddf4398b20d97ace4c6cbf446fe4ebc7aaf9570f7d56e645af8942780c55890"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.8807488,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-dce20fcb6fc24080bf5dc0f15c3f9e53",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-dce20fcb6fc24080bf5dc0f15c3f9e53.stdout.log",
+      "exit": 0,
+      "mode": "peek",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-dce20fcb6fc24080bf5dc0f15c3f9e53.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "f05cb7dc936f8d0313452e309553c46c429e78c299fbdd21639b13b3c7970dc0",
+        "frame.png": "085c7880dffca6dfef0a5f4ae85499c188d057b02f44ee1b17b3a47113e8fb2e"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.9151544,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-9122e1b6631a4cbcbe97a567776a260a",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-9122e1b6631a4cbcbe97a567776a260a.stdout.log",
+      "exit": 0,
+      "mode": "history",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-9122e1b6631a4cbcbe97a567776a260a.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "a7840f861489b1ec1274023c3213a80705f6d772516e1bbe3726381755014eb8",
+        "frame.png": "07da1b27e823d3fead9e8f21705b99927f1279ba203a56c420c9d928c5bddb75"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.9162956,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-bc287d1e9bba44caa578dc7a9e221d8d",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-bc287d1e9bba44caa578dc7a9e221d8d.stdout.log",
+      "exit": 0,
+      "mode": "brain",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-bc287d1e9bba44caa578dc7a9e221d8d.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "0a1128f910e86d7d01cfe782aca93c43730c7e786a16a37cf1cfea356f38a4ce",
+        "frame.png": "fa9f00808b239cd1da27f210d978d2e47c51e7537390bfee089ef224e5eed26e"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seconds": 0.9249665,
+      "language": "de",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\capture-synthetic-shortcut-ac8316f909fa4ef7bd25ba378e660912",
+      "fixture_sha256": "61330f21a9cd82e670311a4eb1118545e5fae2aa287bc1d74e6bf632b108fe22",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-ac8316f909fa4ef7bd25ba378e660912.stdout.log",
+      "exit": 0,
+      "mode": "coding",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-old-f21c0602f18c\\synthetic-shortcut-ac8316f909fa4ef7bd25ba378e660912.stderr.log",
+      "role": "old",
+      "capture_sha256": {
+        "frame.json": "9ecde1a1ca3c1c29e694b5802e302f60c3f73a5b866a6d52a64cf3048063f946",
+        "frame.png": "ba14451eed766e5ee8fc37d8a375c2c074107bc702c35ee2359e20b90ad23d1b"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "settings",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-25532fb8dbba4051a67acca75e925c10",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-25532fb8dbba4051a67acca75e925c10.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-25532fb8dbba4051a67acca75e925c10.stderr.log",
+      "seconds": 2.8408493,
+      "capture_sha256": {
+        "blank.json": "bd9d55d9478a2c8dc2b58f500349d920b556953cefa6f97678f0a5e0cc087110",
+        "bottom.json": "d21b09ce7c68882cfc3c2d71d52ced3d3027e93c4be86fd9b4132e30e76bbc22",
+        "bottom.png": "f8cdc05ef31eeea4070d9f77b612ab4a77643b421359dd63962229046e8218f5",
+        "conflict.json": "7c8d223780ddff4c2806a925e4faec872ddbfd4ec0497d52c94257f26b98f50e",
+        "disabled.json": "bd9d55d9478a2c8dc2b58f500349d920b556953cefa6f97678f0a5e0cc087110",
+        "top.json": "16a6c13ff14aa2303f5be152dffb1bff68cc1fd7c3d4145397d21374c616e4fc",
+        "top.png": "21b23a40fcd29fb8908ce0ec7aefacbf7a6de5a254f8c6ebe3ba736b36fdc5a4",
+        "unknown.json": "44435aba60cd0bd205bd73f8212b320c2ed337d893bbc0be69f43047bda520c1"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "legacy",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-f2d4627a14db458c864d603f3f479a0f",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-f2d4627a14db458c864d603f3f479a0f.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-f2d4627a14db458c864d603f3f479a0f.stderr.log",
+      "seconds": 1.5491014,
+      "capture_sha256": {
+        "bottom.json": "1c35585dca2c0c0d935b432b936ca69a0bf3b2c0e1dcf0f71b39fc87917cf277",
+        "bottom.png": "b9b3a61b7a2ebd01542e9bc8053e1050d13738cb950b3e7dfa18bd72aa4dd18a",
+        "top.json": "855cfdb058841a3bd2d8b83b507edac92877842b4fce089f5efd8c49db5a4e82",
+        "top.png": "da6a00099eccf1f3a87f4178e4cb9f45041fcfb9897b30bb4c7cf50b707741f6"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "settings",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-9d48bcab1b8d4547a710bd57163c5274",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-9d48bcab1b8d4547a710bd57163c5274.stdout.log",
+      "exit": 0,
+      "language": "en",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-9d48bcab1b8d4547a710bd57163c5274.stderr.log",
+      "seconds": 2.6970426,
+      "capture_sha256": {
+        "blank.json": "bba382fddbde278ee137b622ac7e33d9842bdcf9b56fee46af9a4c93d93b644d",
+        "bottom.json": "917786c0d3e63dc41491f0d34b2b58ab8aa7fd691789e57a983262213162a61c",
+        "bottom.png": "6334b1433e25af2680400d8a457bf0f4698b55b9bed1766a68712d5ec16b457e",
+        "conflict.json": "9722e9a93178f8148bd72f180aba2e0cd9aa4897d5c5c9809a62e57068fd776e",
+        "disabled.json": "bba382fddbde278ee137b622ac7e33d9842bdcf9b56fee46af9a4c93d93b644d",
+        "top.json": "c3a625cbc7601c336716a0af26bb322fe1d3ec26db3dbbe20a80f1f9132af73f",
+        "top.png": "f35834ca4cce48de63ccb3b36fc7366d599271d4379f886bee2c6be34f9e97d1",
+        "unknown.json": "669db66db0aeb1e447006bd7ea4e2d5899ee193a5162bd8231888be2bdbc0cc8"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "legacy",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-b018d9bb8de048bab24abcc1dd006074",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-b018d9bb8de048bab24abcc1dd006074.stdout.log",
+      "exit": 0,
+      "language": "en",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-b018d9bb8de048bab24abcc1dd006074.stderr.log",
+      "seconds": 1.5730899,
+      "capture_sha256": {
+        "bottom.json": "33ff9ce534b4d5af96b86ea00bb3139961b832ece8c04bdb3a8e4b9f763d9f19",
+        "bottom.png": "572302af7307cbe102dfe173af88bee4c0e7d1d468eef378b871bb06584cd560",
+        "top.json": "7ca737badb11a77a850fe43e2ca1f7bd1e6a4f19e45471f7ded2f5d0e23b4235",
+        "top.png": "974c167bb5bfac12f565d58aeb6a7441dbf1a7e7c2a8bf23fe15e7d8ca7dcc98"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "none",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-fbc68190615e4faa8ec25ce9cace080d",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-fbc68190615e4faa8ec25ce9cace080d.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-fbc68190615e4faa8ec25ce9cace080d.stderr.log",
+      "seconds": 0.8673974,
+      "capture_sha256": {
+        "frame.json": "2da7792cf3003446c56138cb18d63e5f4431fb9932b4a33a8398ef7f5e0be461",
+        "frame.png": "8f7e3a036563498c8799a8b0942e09b8ed6d1523473b6b714115082f1eb98e71"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "chat",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-9a05d995fff446f88068a1d05709ddf4",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-9a05d995fff446f88068a1d05709ddf4.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-9a05d995fff446f88068a1d05709ddf4.stderr.log",
+      "seconds": 0.8974395,
+      "capture_sha256": {
+        "frame.json": "70a7c080864c90b122a1285afd80e14dda0238ecc035c601fbfe056d53dd9908",
+        "frame.png": "2dfdb82054b47353433fd959dfd755c3cee11ad5b41027994c13cdcca69c6b40"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "reply",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-d919125b5cef49a5b552cb06aa117d95",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-d919125b5cef49a5b552cb06aa117d95.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-d919125b5cef49a5b552cb06aa117d95.stderr.log",
+      "seconds": 0.898467,
+      "capture_sha256": {
+        "frame.json": "c3d9736f2172b6e5f6a19211e9f3b191914c0c59cb19ab5afa663fdba80f3878",
+        "frame.png": "3ddf4398b20d97ace4c6cbf446fe4ebc7aaf9570f7d56e645af8942780c55890"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "peek",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-c7b4ea58d535437e847058fbae269caf",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-c7b4ea58d535437e847058fbae269caf.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-c7b4ea58d535437e847058fbae269caf.stderr.log",
+      "seconds": 0.8987751,
+      "capture_sha256": {
+        "frame.json": "f05cb7dc936f8d0313452e309553c46c429e78c299fbdd21639b13b3c7970dc0",
+        "frame.png": "085c7880dffca6dfef0a5f4ae85499c188d057b02f44ee1b17b3a47113e8fb2e"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "history",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-cd3bfecbd9b44668bf62959745d43930",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-cd3bfecbd9b44668bf62959745d43930.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-cd3bfecbd9b44668bf62959745d43930.stderr.log",
+      "seconds": 0.9148025,
+      "capture_sha256": {
+        "frame.json": "a7840f861489b1ec1274023c3213a80705f6d772516e1bbe3726381755014eb8",
+        "frame.png": "07da1b27e823d3fead9e8f21705b99927f1279ba203a56c420c9d928c5bddb75"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "brain",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-a15794d3007f4d5f86e58cc3ab3ef0b4",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-a15794d3007f4d5f86e58cc3ab3ef0b4.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-a15794d3007f4d5f86e58cc3ab3ef0b4.stderr.log",
+      "seconds": 0.9072683,
+      "capture_sha256": {
+        "frame.json": "0a1128f910e86d7d01cfe782aca93c43730c7e786a16a37cf1cfea356f38a4ce",
+        "frame.png": "fa9f00808b239cd1da27f210d978d2e47c51e7537390bfee089ef224e5eed26e"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "role": "new",
+      "mode": "coding",
+      "capture": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\capture-synthetic-shortcut-6329c2766433421382140e5be3325705",
+      "stdout": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-6329c2766433421382140e5be3325705.stdout.log",
+      "exit": 0,
+      "language": "de",
+      "fixture_sha256": "956b5690a615e15f8a98d24f429759b6fefc4ae09b323fa6e6a52d722d02a00b",
+      "stderr": "C:\\Users\\mail\\OneDrive\\Documents\\Dotty-native-host-v2\\dist\\agent-sc243-new-e45f893bb1c9\\synthetic-shortcut-6329c2766433421382140e5be3325705.stderr.log",
+      "seconds": 0.8830097,
+      "capture_sha256": {
+        "frame.json": "9ecde1a1ca3c1c29e694b5802e302f60c3f73a5b866a6d52a64cf3048063f946",
+        "frame.png": "ba14451eed766e5ee8fc37d8a375c2c074107bc702c35ee2359e20b90ad23d1b"
+      },
+      "stdout_sha256": "10500ce934049307c678995de340d878ccedd05b7627b3425744f04aeb6478f3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

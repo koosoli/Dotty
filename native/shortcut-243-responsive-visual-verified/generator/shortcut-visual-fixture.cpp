@@ -1,0 +1,36 @@
+#define _WIN32_WINNT 0x0A00
+#define DOTTY_PREVIEW_FIXTURE 1
+#define DOTTY_SHORTCUT_NEW 0
+#include "local-preview-port.hpp"
+#include "preview-placement.hpp"
+#include "settings-panel-capabilities.hpp"
+#include <cassert>
+#include <iostream>
+using namespace dotty_preview;
+static bool wait(std::function<bool()> done,DWORD timeout=25000){auto end=GetTickCount64()+timeout;while(!done()&&GetTickCount64()<end){MSG m;while(PeekMessageW(&m,nullptr,0,0,PM_REMOVE)){if(m.message==WM_QUIT)return false;TranslateMessage(&m);DispatchMessageW(&m);}MsgWaitForMultipleObjectsEx(0,nullptr,20,QS_ALLINPUT,MWMO_INPUTAVAILABLE);}return done();}
+int wmain(int argc,wchar_t**argv){
+ if(argc!=4)return 2;const std::wstring mode=argv[2],language=argv[3];if((language!=L"de"&&language!=L"en")||(mode!=L"settings"&&mode!=L"legacy"&&mode!=L"none"&&mode!=L"chat"&&mode!=L"reply"&&mode!=L"peek"&&mode!=L"history"&&mode!=L"brain"&&mode!=L"coding"))return 2;
+ const auto root=std::filesystem::path(argv[0]).parent_path(),profile=std::filesystem::path(argv[1]);if(profile.parent_path()!=root||!profile.filename().wstring().starts_with(L"synthetic-shortcut-")||std::filesystem::exists(profile)||root.wstring().size()>110||profile.wstring().size()>150)return 2;
+ winrt::init_apartment(winrt::apartment_type::single_threaded);assert(blood_thread_enter()==0);auto assets=root/L"preview-ui-assets";assert(local_assets_ok(assets));const bool settings=mode==L"settings"||mode==L"legacy",native=mode!=L"legacy";const std::wstring panel=settings?L"settings":mode;
+ auto dimensions=launch::logicalPanel(panel,135);if(dimensions.w<194||dimensions.h<261)return 2;
+ HWND h=CreateWindowExW(WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW|WS_EX_NOREDIRECTIONBITMAP,L"STATIC",L"Hidden isolated shortcut source test",WS_POPUP,0,0,dimensions.w,dimensions.h,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);assert(h&&!IsWindowVisible(h));
+ auto safe=[&]{return !IsWindowVisible(h)&&GetFocus()!=h&&GetForegroundWindow()!=h&&!IsChild(h,GetForegroundWindow());};auto p=std::make_shared<LocalPreviewPort>();p->bounds({0,0,dimensions.w,dimensions.h});bool ready=false,done=false;
+ assert(p->open(h,assets,profile.wstring(),L"native_shortcut_visual_fixture_nonce_42",[&](bool ok){ready=ok;done=true;}));if(!wait([&]{p->poll();return done;},60000)||!ready||!safe()||!p->ready()||!p->hidden()||!p->compositionReady()){p->close();DestroyWindow(h);blood_thread_leave();return 3;}
+ std::optional<LocalRequest> initial;assert(wait([&]{if(!initial)initial=p->pop();return initial.has_value();}));assert(initial->op==LocalOp::state);
+ std::ifstream in(root/L"preview-state.json",std::ios::binary);assert(in);std::string bytes((std::istreambuf_iterator<char>(in)),{});auto state=JsonObject::Parse(to_hstring(bytes));auto prefs=state.GetNamedObject(L"preferences");prefs.Insert(L"language",JsonValue::CreateStringValue(language));prefs.Insert(L"size",JsonValue::CreateNumberValue(135));prefs.Insert(L"animations",JsonValue::CreateBooleanValue(false));prefs.Insert(L"hideToolsOnIdle",JsonValue::CreateBooleanValue(true));prefs.Insert(L"greeting",JsonValue::CreateBooleanValue(true));prefs.Insert(L"shortcutChat",JsonValue::CreateStringValue(L"Control+Alt+Shift"));state.Insert(L"preferences",prefs);state.Insert(L"panel",JsonValue::CreateStringValue(panel));state.Insert(L"connected",JsonValue::CreateBooleanValue(true));state.Insert(L"ready",JsonValue::CreateBooleanValue(true));state.Insert(L"state",JsonValue::CreateNumberValue(2));state.Insert(L"pose",JsonValue::CreateNumberValue(4));state.Insert(L"systemDark",JsonValue::CreateBooleanValue(false));state.Insert(L"busy",JsonValue::CreateBooleanValue(false));state.Insert(L"unread",JsonValue::CreateNumberValue(0));state.Insert(L"newReplyPending",JsonValue::CreateBooleanValue(false));state.Insert(L"hop",JsonValue::CreateNullValue());state.Insert(L"activityMode",JsonValue::CreateStringValue(L"idle"));state.Insert(L"reply",JsonValue::CreateStringValue(L"Synthetic reply only. No account."));state.Insert(L"replySequence",JsonValue::CreateNumberValue(1));state.Insert(L"replyRevision",JsonValue::CreateNumberValue(2));
+ if(native)state.Insert(L"nativeSettingsCapabilities",dotty_settings_capability::state());else if(state.HasKey(L"nativeSettingsCapabilities"))state.Remove(L"nativeSettingsCapabilities");auto shortcutStatus=JsonObject();shortcutStatus.Insert(L"shortcutChat",JsonValue::CreateStringValue(L"registered"));shortcutStatus.Insert(L"shortcutVoice",JsonValue::CreateStringValue(L"disabled"));state.Insert(L"shortcutStatus",shortcutStatus);
+ assert(p->respond(*initial,state,p->boundary().generation()));assert(p->publish(state)&&p->prearm()&&safe());
+ auto boolCall=[&](auto invoke){auto result=std::make_shared<std::optional<bool>>();if(!invoke([result](bool v){*result=v;}))return false;return wait([&]{return result->has_value();},4000)&&result->value()&&safe();};
+ if(!boolCall([&](auto cb){return p->fixtureIdleBackground(cb);})||!boolCall([&](auto cb){return p->fixtureShortcutMetrics(dimensions.w,dimensions.h,cb);}))return 4;
+ auto settle=[&]{auto tick=GetTickCount64();return wait([&]{return GetTickCount64()>=tick+220;},1000)&&safe();};if(!settle())return 5;
+ auto captureDir=root/(L"capture-"+profile.filename().wstring());assert(!std::filesystem::exists(captureDir));std::filesystem::create_directory(captureDir);
+ auto capture=[&](std::wstring const& name){auto result=std::make_shared<std::optional<std::optional<LocalPreviewPort::IdlePng>>>();if(!p->fixtureIdlePng([result](auto v){result->emplace(std::move(v));})||!wait([&]{return result->has_value();},4000)||!result->value()||!safe())return false;std::ofstream f(captureDir/(name+L".png"),std::ios::binary);auto const& png=result->value().value();f.write(reinterpret_cast<char const*>(png.data()),png.size());return f.good();};
+ auto meta=[&](std::wstring const& name){auto r=std::make_shared<std::optional<std::optional<std::wstring>>>();if(!p->fixtureShortcutGeometry([r](auto v){r->emplace(std::move(v));})||!wait([&]{return r->has_value();},4000)||!r->value()||!safe())return false;std::ofstream f(captureDir/(name+L".json"),std::ios::binary);f<<winrt::to_string(winrt::hstring(r->value().value()));return f.good();};
+ if(!settings){if(!capture(L"frame")||!meta(L"frame"))return 6;}
+ else {for(bool bottom:{false,true}){if(!boolCall([&](auto cb){return p->fixtureShortcutScroll(bottom,cb);})||!settle())return 7;std::wstring name=bottom?L"bottom":L"top";if(!capture(name)||!meta(name))return 8;}
+#if DOTTY_SHORTCUT_NEW
+ if(native){if(!boolCall([&](auto cb){return p->fixtureShortcutDraft(cb);}))return 9;for(auto status:{L"conflict",L"disabled",L"unknown"}){shortcutStatus.Insert(L"shortcutChat",JsonValue::CreateStringValue(status));state.Insert(L"shortcutStatus",shortcutStatus);if(!p->publish(state)||!settle()||!meta(status))return 10;}prefs.Insert(L"shortcutChat",JsonValue::CreateStringValue(L""));state.Insert(L"preferences",prefs);shortcutStatus.Insert(L"shortcutChat",JsonValue::CreateStringValue(L"disabled"));state.Insert(L"shortcutStatus",shortcutStatus);if(!p->publish(state)||!settle()||!meta(L"blank"))return 11;}
+#endif
+ }
+ assert(safe());p->show(false);p->close();DestroyWindow(h);assert(blood_last_trap_code()==0);blood_thread_leave();std::cout<<"PASS synthetic hidden local shortcut source only; no focus/visible/account/hook\n";return 0;
+}

@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.4.3 / Blood116 installed for next start:** [exact verification](preview/PREVIEW243-VERIFICATION.md). Optional explicit saved Ctrl+Alt+Shift toggle, disabled default; 300000 exact chord and 54 native capability checks, actual hidden draft/input focus; corrected 22-controller paired visual zero outside changed shortcut row. Full hidden18.277s. No real hook or physical test. Live 239 official login preserved.
+
 **2.4.2 / Blood116 installed for next start:** [exact verification](preview/PREVIEW242-VERIFICATION.md). 16,712 synthetic owner/cadence cases, six anchor handoff cases, full hidden 18.379s, actual hidden failed-read gate denies. Preserve 239 open official login; no actual connected or physical acceptance.
 
 **2.4.1 / Blood116 installed for next start:** [exact verification](preview/PREVIEW241-VERIFICATION.md). 2376 receive cadence/observer policy tests, actual hidden 750ms not-latest recovery then 5s idle, original collapsed owner eligibility and draft denial. Full hidden host 17.813s. Current 239 actual login left open; live chat latency/observer acceptance still pending.

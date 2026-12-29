@@ -1,5 +1,9 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.3 (experimental)
+
+- Opt-in one-hand Ctrl+Alt+Shift release-to-toggle shortcut with explicit saved preference, blank disables, no default global hook. Hidden toggle preserves unsent draft and input focus; corrected responsive settings hint preserves exact other panel and settings geometry. Real physical gesture acceptance pending. Current official login left open.
+
 ## 0.14.0-preview.2.4.2 (experimental)
 
 - Preserve drag anchor on synchronous native-to-local fallback and explicitly recheck trusted connected owner scope on observer start, timer and completion. Full hidden prior/new regression passes. Existing login kept open.

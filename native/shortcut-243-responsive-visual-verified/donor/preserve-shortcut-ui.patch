@@ -1,0 +1,35 @@
+--- a/ui-assets/avatar.js
++++ b/ui-assets/avatar.js
+@@ -58,16 +58,30 @@
+ 
+ Object.assign(words.en,{nativeShortcutNote:'Only Ctrl+Alt+Shift on release. Blank disables; save to apply.',nativeShortcutRegistered:'Saved chat shortcut active.',nativeShortcutDisabled:'Chat shortcut disabled.',nativeShortcutConflict:'Chat shortcut unavailable.',nativeShortcutUnknown:'Chat shortcut registration not confirmed.'});
+ Object.assign(words.de,{nativeShortcutNote:'Nur Strg+Alt+Shift beim Loslassen. Leer = aus; speichern.',nativeShortcutRegistered:'Gespeichertes Chat-K\u00fcrzel aktiv.',nativeShortcutDisabled:'Chat-K\u00fcrzel deaktiviert.',nativeShortcutConflict:'Chat-K\u00fcrzel nicht verf\u00fcgbar.',nativeShortcutUnknown:'Chat-K\u00fcrzel noch nicht best\u00e4tigt.'});
++// Preserve the original responsive shortcut hint line box. The legacy
++// text is layout-only and aria-hidden; only the actual native hint is visible.
++function showNativeShortcutHint(note){
++ if(!note)return;
++ let reserve=note.querySelector('[data-native-shortcut-reserve]'),visible=note.querySelector('[data-native-shortcut-visible]');
++ if(!reserve||!visible){
++  reserve=document.createElement('span');reserve.dataset.nativeShortcutReserve='true';reserve.setAttribute('aria-hidden','true');reserve.style.visibility='hidden';
++  visible=document.createElement('span');visible.dataset.nativeShortcutVisible='true';visible.style.position='absolute';visible.style.inset='0';visible.style.display='block';
++  note.style.position='relative';note.replaceChildren(reserve,visible);
++ }
++ const previous=t('shortcutNote'),current=t('nativeShortcutNote');
++ if(reserve.textContent!==previous)reserve.textContent=previous;
++ if(visible.textContent!==current)visible.textContent=current;
++}
+ function showShortcutStatus(){
+  const c=nativeSettings(),field=$('settings-form').elements.shortcutChat,note=document.querySelector('[data-i18n="shortcutNote"]'),target=$('shortcut-status');
+  if(c&&!nativeSettingUnavailable('shortcutChat')){
+-  field.placeholder='Control+Alt+Shift';field.dataset.nativeChordHint='true';if(note)note.textContent=t('nativeShortcutNote');
++  field.placeholder='Control+Alt+Shift';field.dataset.nativeChordHint='true';showNativeShortcutHint(note);
+   const saved=s?.preferences?.shortcutChat,registered=s?.shortcutStatus?.shortcutChat;
+   const blank=typeof saved==='string'&&!saved.trim(),valid=typeof saved==='string'&&saved.trim()==='Control+Alt+Shift';
+   const key=blank?(registered==='registered'||registered==='conflict'?'nativeShortcutUnknown':'nativeShortcutDisabled'):registered==='disabled'?'nativeShortcutDisabled':valid&&registered==='registered'?'nativeShortcutRegistered':valid&&registered==='conflict'?'nativeShortcutConflict':'nativeShortcutUnknown';
+   const value=t(key);if(target.textContent!==value)target.textContent=value;return;
+  }
+- if(field.dataset.nativeChordHint==='true'){delete field.dataset.nativeChordHint;field.placeholder='Control+Alt+Shift+D';if(note)note.textContent=t('shortcutNote');}
++ if(field.dataset.nativeChordHint==='true'){delete field.dataset.nativeChordHint;field.placeholder='Control+Alt+Shift+D';if(note){note.style.removeProperty('position');note.textContent=t('shortcutNote');}}
+  if(nativeSettingUnavailable("shortcutChat")&&nativeSettingUnavailable("shortcutVoice")){target.textContent=t("nativeShortcutUnavailable");return;}
+  const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));target.textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');
+ }

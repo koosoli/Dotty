@@ -1,0 +1,38 @@
+{
+  "schema": "dotty-243-shortcut-paired-binding-v1",
+  "runtime": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "roles": {
+    "old": {
+      "directory": "agent-sc243-old-f21c0602f18c",
+      "provenance_sha256": "cfc15f3e84a67ab14827cc6ed18542ccfdaac7e9f906c61696827a54b937aa93",
+      "assets": {
+        "avatar.css": "283ed7ddf8d2fdbbc240fab145f2fdc051650ef029346e66b27db26650841a46",
+        "avatar.html": "70295b268a0800e1e88a7266eb1f8f02901cd80251760a6a5d99ca2ddf96c0b0",
+        "avatar.js": "ca5c8ae1aaeb8d9628f301cb4e6c22c569579ecea257ae3b13a64cac7acd397c",
+        "film.js": "d0b6f520bb1f9d76d2f99f026e44eff7c9879ce60d1a9270d533a0e75ab683ac",
+        "navigation.js": "5ddbe24f3b4eb6727fb3c039a3287358e2bf2ef3024932974676d7b69c8b6f13",
+        "protocol.js": "b378c14ccb00ef8c26ee3bf672b4848176d294e39041d04bbcbe08d093de1a0b",
+        "scene.js": "67d9f43fa4981f4c9141bdf73ae684bb65f45eb932bfcab406f23940ed5d84f0",
+        "sound-presets.js": "8d7329b44a54c3eace5302d29ca42a35928842b7ff312682884c24192082529c",
+        "fonts/DottyPixels.ttf": "00f62f09f3f8e4b696a79b3c733e34785cd12abcb9ec889d50be75c247531f50"
+      }
+    },
+    "new": {
+      "directory": "agent-sc243-new-e45f893bb1c9",
+      "provenance_sha256": "0a264bddc936df0a7e7c6e6389ee98181a6de4062214ac385e7aff5f19a4f2bb",
+      "assets": {
+        "avatar.css": "283ed7ddf8d2fdbbc240fab145f2fdc051650ef029346e66b27db26650841a46",
+        "avatar.html": "70295b268a0800e1e88a7266eb1f8f02901cd80251760a6a5d99ca2ddf96c0b0",
+        "avatar.js": "b9421528336d1d9dc554c3349bc3ceb228791cb07c24c7a58ede18768bbd9b87",
+        "film.js": "d0b6f520bb1f9d76d2f99f026e44eff7c9879ce60d1a9270d533a0e75ab683ac",
+        "navigation.js": "5ddbe24f3b4eb6727fb3c039a3287358e2bf2ef3024932974676d7b69c8b6f13",
+        "protocol.js": "b378c14ccb00ef8c26ee3bf672b4848176d294e39041d04bbcbe08d093de1a0b",
+        "scene.js": "67d9f43fa4981f4c9141bdf73ae684bb65f45eb932bfcab406f23940ed5d84f0",
+        "sound-presets.js": "8d7329b44a54c3eace5302d29ca42a35928842b7ff312682884c24192082529c",
+        "fonts/DottyPixels.ttf": "00f62f09f3f8e4b696a79b3c733e34785cd12abcb9ec889d50be75c247531f50"
+      }
+    }
+  },
+  "route_enabled": false,
+  "prior_old_capture_only": true
+}
