@@ -1,0 +1,21 @@
+{
+  "status": "source-only, awaiting slot",
+  "export": "dotty_panel_timeout_step",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "compiler": "Blood 0.0.26 #2be6ca2d",
+  "jobs": 1,
+  "prototype_sha256": {
+    "main.blood": "4f269f7cffdcb61c29aab4b017f6600bd4b00ac0ef07bdf981831847349edb0e",
+    "package.blood": "27d4a8c87a61b69fb7996921c2f840686c81786786273bce35f80d0bfa176a56",
+    "panel-timeout.blood": "db143d7d83e12f655232fbb9973d1474955d1c893de2744faa67b014c43aabc2"
+  },
+  "reference_sha256": {
+    "reply-fit.hpp": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+    "reply-lifecycle.hpp": "8e97106189d0f5b17f7ebf08d2d2d9cf389d4308b4317b4259198bd88e8282d1",
+    "runtime-core.h": "327d5a83888b9c952ac1b415ebc9dc3fd0c0d4edce64ab1547640e3efba2a1c6",
+    "panel-timeout-fixture.cpp": "0e28d03f05ced58bd42a956c390aead08caab3d111f10903cbe82cccf61501d1",
+    "verify-standalone.ps1": "bea4a6fbdd825c6c45dfc69bcf652f9862b49232f68bff119c0a3215288706dd"
+  },
+  "planned_assertion_cases": 298304,
+  "fixture_description": "98,304 exhaustive all 1024 blocker masks \u00d7 three panels \u00d7 explicit focus/animations \u00d7 eight exact 140ms/240ms deadline probes, plus 200k randomized sequence transitions and 200k equal-checksum perf loop; malformed ABI state unchanged"
+}

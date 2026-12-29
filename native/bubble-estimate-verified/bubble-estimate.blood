@@ -1,0 +1,62 @@
+namespace dotty_bubble_estimate
+// Fixed pure layout estimate only; UTF-16 source is borrowed for this call,
+// never stored, logged or sent. Host owns trusted current scope and actual
+// visible DOM measurement. The old geometry-reference trim/surrogate rules
+// are reproduced exactly, including lone surrogates and CRLF.
+priv fn trim_space(c:u16)->bool {
+ c==9||c==10||c==11||c==12||c==13||c==32||c==160||c==0x1680||
+ (c>=0x2000&&c<=0x200a)||c==0x2028||c==0x2029||c==0x202f||c==0x205f||c==0x3000||c==0xfeff
+}
+priv fn codepoints(s:[u16],left:u64,right:u64)->i32 {
+ let n=0i32
+ let i=left
+ while i<right {
+  let c=s[i]
+  if c>=0xd800&&c<=0xdbff&&i+1<right&&s[i+1]>=0xdc00&&s[i+1]<=0xdfff{i+=1}
+  n+=1;i+=1
+ }
+ n
+}
+// panel values match dotty_reply::Panel peek2/reply3. Zero = invalid.
+// Input cap protects against accidental unbounded host use; actual host
+// reply text is validated <=12000 UTF-16 code units.
+@export("dotty_bubble_estimate") pub fn estimate(panel:u32,source:[u16],image:u32)->u64 {
+ if (panel!=2&&panel!=3)||image>1||source.len()>1000000{return 0}
+ let left=0u64
+ let right=source.len()
+ while left<right&&trim_space(source[left]){left+=1}
+ while right>left&&trim_space(source[right-1]){right-=1}
+ if right-left>12000{right=left+12000}
+ let peek=if panel==2{1}else{0}
+ let w=dotty.bubble_width(peek,codepoints(source,left,right))
+ let cols=dotty.bubble_columns(w)
+ let lines=0i32
+ let start=left
+ let pos=left
+ while pos<=right {
+  if pos==right||source[pos]==10 {
+   let end=pos
+   if pos<right&&end>start&&source[end-1]==13{end-=1}
+   lines+=dotty.bubble_lines(codepoints(source,start,end),cols)
+   start=pos+1
+  }
+  pos+=1
+ }
+ let h=dotty.bubble_height(peek,lines,image.to_i32())
+ (w.to_u64()<<32)|h.to_u64()
+}
+test "trim empty and exact surrogate boundaries" {
+ let x=Vec.filled<u16>(4,0)
+ x[0]=0xfeff;x[1]=0xd83d;x[2]=0xde80;x[3]=0x20
+ let y=Vec.filled<u16>(1,65)
+ assert estimate(2,x.view_of(),0)==estimate(2,y.view_of(),0)
+ assert estimate(0,x.view_of(),0)==0
+ assert estimate(2,x.view_of(),2)==0
+}
+test "CRLF equals LF and trailing trim" {
+ let x=Vec.filled<u16>(6,0)
+ x[0]=65;x[1]=13;x[2]=10;x[3]=66;x[4]=13;x[5]=10
+ let y=Vec.filled<u16>(3,0)
+ y[0]=65;y[1]=10;y[2]=66
+ assert estimate(3,x.view_of(),1)==estimate(3,y.view_of(),1)
+}

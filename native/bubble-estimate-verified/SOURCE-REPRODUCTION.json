@@ -1,0 +1,21 @@
+{
+  "status": "source-only, awaiting slot",
+  "export": "dotty_bubble_estimate",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "compiler": "Blood 0.0.26 #2be6ca2d",
+  "jobs": 1,
+  "prototype_sha256": {
+    "main.blood": "4f269f7cffdcb61c29aab4b017f6600bd4b00ac0ef07bdf981831847349edb0e",
+    "package.blood": "27d4a8c87a61b69fb7996921c2f840686c81786786273bce35f80d0bfa176a56",
+    "bubble-estimate.blood": "ce97f2f44fed73efc8ef1be4cb48de5c2f707ecf0f21bf82fd42c95067dfb2db"
+  },
+  "reference_sha256": {
+    "reply-fit.hpp": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+    "reply-lifecycle.hpp": "8e97106189d0f5b17f7ebf08d2d2d9cf389d4308b4317b4259198bd88e8282d1",
+    "runtime-core.h": "327d5a83888b9c952ac1b415ebc9dc3fd0c0d4edce64ab1547640e3efba2a1c6",
+    "bubble-estimate-fixture.cpp": "06e3035e64a008838c381117ceadd9ba96a38873088f5179506345137a36d04a",
+    "verify-standalone.ps1": "3797c7c82afec06ea46c1465d3d02e5c0e3888185245915843b52d9750c67be9"
+  },
+  "planned_assertion_cases": 564976,
+  "fixture_description": "565k geometry cases: every UTF16 unit at exact 75-codepoint threshold, surrogate/CRLF and 12000-cut boundary, random, valid panels & images; 3 short/medium/long same-checksum benchmarks; malformed panel/image/source cap separately"
+}

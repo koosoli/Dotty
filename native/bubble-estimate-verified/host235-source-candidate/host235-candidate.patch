@@ -1,0 +1,84 @@
+--- a/reply-fit.hpp
++++ b/reply-fit.hpp
+@@ -7,34 +7,13 @@
+ #include <optional>
+ #include <string_view>
+ namespace dotty_reply {
+-// Exact JS String.trim whitespace (ECMAScript, not locale iswspace).
+-inline bool trim_space(char16_t c) noexcept{
+- return c==0x0009||c==0x000a||c==0x000b||c==0x000c||c==0x000d||c==0x0020||c==0x00a0||c==0x1680||
+-  (c>=0x2000&&c<=0x200a)||c==0x2028||c==0x2029||c==0x202f||c==0x205f||c==0x3000||c==0xfeff;
+-}
+-inline std::u16string_view normalized(std::u16string_view s)noexcept{
+- while(!s.empty()&&trim_space(s.front()))s.remove_prefix(1);
+- while(!s.empty()&&trim_space(s.back()))s.remove_suffix(1);
+- return s.substr(0,12000);
+-}
+-inline int32_t codepoints(std::u16string_view s)noexcept{
+- int32_t n=0;
+- for(size_t i=0;i<s.size();++i){auto c=s[i];if(c>=0xd800&&c<=0xdbff&&i+1<s.size()&&s[i+1]>=0xdc00&&s[i+1]<=0xdfff)++i;++n;}
+- return n;
+-}
+ struct Size{int32_t w=0,h=0;friend bool operator==(Size const&,Size const&)=default;};
+ inline Size estimate(Panel p,std::u16string_view source,bool image){
+- if(!readable_panel(p))return{};
+- auto s=normalized(source);const int32_t peek=p==Panel::peek;
+- const auto w=dotty_bubble_width(peek,codepoints(s));const auto cols=dotty_bubble_columns(w);
+- int32_t lines=0;size_t start=0;
+- for(size_t pos=0;pos<=s.size();++pos){
+-  if(pos<s.size()&&s[pos]!=u'\n')continue;
+-  auto end=pos;if(pos<s.size()&&end>start&&s[end-1]==u'\r')--end;
+-  lines+=dotty_bubble_lines(codepoints(s.substr(start,end-start)),cols);
+-  start=pos+1;
+- }
+- return {w,dotty_bubble_height(peek,lines,image)};
++ if(!readable_panel(p)||source.size()>1000000)return{};
++ const uint64_t packed=dotty_bubble_estimate(uint32_t(p),reinterpret_cast<uint16_t const*>(source.data()),source.size(),uint32_t(image));
++ const auto w=int32_t(packed>>32),h=int32_t(packed);
++ if(w<1||w>1100||h<1||h>1100)return{};
++ return {w,h};
+ }
+ // A sourceLayout request stamps every field at dispatch. The host only accepts
+ // if source/controller local generation, panel, layout epoch and reply revision
+@@ -59,7 +38,7 @@
+  bool manual()const{return manual_;}
+  Size dimensions(Panel p,bool adaptive,std::u16string_view text,bool image,Size userOrDefault)const{
+   if(!readable_panel(p)||!adaptive||manual_)return userOrDefault;
+-  auto d=estimate(p,text,image);
++  auto d=estimate(p,text,image);if(d.w<1||d.h<1)return userOrDefault;
+   if(!image&&measured_)d.h=*measured_;
+   return d;
+  }
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -1294,6 +1294,16 @@
+   if(!status_fixture(L"arrival3",L"Confirmed same-row after malformed status",true,false)||
+      panel_->reply_sequence()!=pendingSequence+1||!panel_->snapshot().GetNamedBoolean(L"connected"))return 126;
+   std::cout<<"PASS confirmed-send bound waiting is retained until actual malformed read; no false green/laptop while untrusted; recovery same-row arrival exactly once\n";
++  // Actual adaptive reply placement through candidate Blood whole-text
++  // estimate (legacy width/height for this exact synthetic short text).
++  // No raw external screenshot or real account data.
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"adaptiveBubbles\":true}"));
++  local_panel(L"reply",false);
++  if(!spin([&]{return panel_->panel()==L"reply"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_;},10000))return 151;
++  auto adaptiveExpected=dotty_reply::Size{350,330};
++  if(reply_dimensions(L"reply")!=adaptiveExpected||!placed_reply_dimensions_||*placed_reply_dimensions_!=adaptiveExpected||!safe())return 152;
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"adaptiveBubbles\":false}"));
++  std::cout<<"PASS actual adaptive source reply geometry exact old 350x330 through native whole-text estimate\n";
+   local_panel(L"chat",true);
+   if(!spin([&]{return panel_->panel()==L"chat"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_&&receive_intent_plan().has_value();},10000))return 130;
+   auto verifiedHistory=receive_intent_plan();if(!verifiedHistory||verifiedHistory->count!=1||verifiedHistory->target[0].kind!=dotty_receive_intent::Kind::history)return 131;
+--- a/reply-lifecycle-fixture.cpp
++++ b/reply-lifecycle-fixture.cpp
+@@ -35,7 +35,10 @@
+  assert((estimate(Panel::reply,u"hello",false)==Size{350,330}));
+  assert((estimate(Panel::reply,u"hello",true)==Size{350,498}));
+  std::u16string many(75,u'A');assert(estimate(Panel::reply,many,false).w==380);
+- assert(codepoints(u"\U0001f600")==1&&normalized(u"\u00a0 hi \ufeff")==u"hi");
++ // Same Unicode rule now asserted through public native whole-text geometry
++ // rather than the removed production C++ trim/codepoint helper functions.
++ assert(estimate(Panel::reply,std::u16string(73,u'A')+u"\U0001f600",false).w==350);
++ assert(estimate(Panel::reply,u"\u00a0"+std::u16string(74,u'A')+u"\ufeff",false).w==350);
+  BubbleFit fit;assert(fit.reset(Panel::reply,3,L"reply"));FitStamp stamp{1,3,7,9,10,Panel::reply};
+  FitFacts facts{stamp,true,true,true,false,false,false,75,900};
+  auto next=fit.apply(stamp,facts,{100,900},650);assert(next&&*next>650&&*next<=800);

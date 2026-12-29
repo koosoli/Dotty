@@ -1,0 +1,14 @@
+{
+  "status": "source-only; isolated native parity and actual hidden host proof both pending",
+  "base": "exact verified 235 combined100",
+  "base_sha256": {
+    "reply-fit.hpp": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+    "preview-main-revision-fixture.cpp": "b0b27bd0a200c6fa627d550ff56a2a78b8ab209a710ddb59e2794a51b0d94cc6",
+    "reply-lifecycle.hpp": "48b018b9aab299f6022c8c4cd6404399ecc2f131cb3ee8a7320ecd832dc7f79a"
+  },
+  "candidate_sha256": {
+    "reply-fit.hpp": "39ebc1f9f60d264016d379b8101976c30cd8abe5ce0c9452da781e49f5eb2658",
+    "preview-main-revision-fixture.cpp": "cfc76d10c1d30b9d93cac710ab5bbd7cd5f0469a1c9ff8f8b28691116aea903c",
+    "host235-candidate.patch": "c4dd1de7f7b9f5f1bdb4bcffe075bde02cd59b59c891f11fb3e81e4998ab0dea"
+  }
+}

@@ -1,0 +1,106 @@
+--- a/reply-fit.hpp
++++ b/reply-fit.hpp
+@@ -1,6 +1,7 @@
+ #pragma once
+ #include "reply-lifecycle.hpp"
+ #include <algorithm>
++#include <array>
+ #include <cmath>
+ #include <cstdint>
+ #include <limits>
+@@ -94,47 +95,24 @@
+ };
+ enum class TimeoutAction:uint8_t{none,showFade,clearFade,collapse};
+ class PanelTimeout{
+- Panel panel_=Panel::none;uint64_t epoch_=1,deadline_=0,fadeDeadline_=0,blurDeadline_=0;
+- bool explicitReply_=false,fading_=false;
+- static uint64_t after(uint64_t now,uint64_t delta){return now>UINT64_MAX-delta?UINT64_MAX:now+delta;}
+- void advance(){if(epoch_!=UINT64_MAX)++epoch_;}
+- int32_t seconds(Preferences const& p)const{
+-  if(p.chatTimeout<0||p.chatTimeout>180||p.peekTimeout<0||p.peekTimeout>180||p.replyTimeout<0||p.replyTimeout>180)return 0;
+-  return dotty_panel_seconds(abi_panel(panel_),p.chatTimeout,p.peekTimeout,p.replyTimeout);
++ std::array<uint64_t,6>s_{6,1,0,0,0,0};
++ static uint32_t mask(Blockers b){
++  return uint32_t(b.trusted)|uint32_t(b.editing)<<1|uint32_t(b.hovered)<<2|uint32_t(b.attachments)<<3|uint32_t(b.sending)<<4|uint32_t(b.dictating)<<5|
++   uint32_t(b.focused)<<6|uint32_t(b.dialog)<<7|uint32_t(b.calling)<<8|uint32_t(b.review)<<9;
+  }
+- public:
+- uint64_t epoch()const{return epoch_;}bool fading()const{return fading_;} bool probe_due(uint64_t now)const{return (deadline_&&now>=deadline_)||(fadeDeadline_&&now>=fadeDeadline_)||(blurDeadline_&&now>=blurDeadline_); }
+- TimeoutAction activity(uint64_t now,Preferences const& p){
+-  bool had=fading_;advance();fadeDeadline_=blurDeadline_=0;fading_=false;
+-  auto s=seconds(p);deadline_=s&&epoch_!=UINT64_MAX?after(now,uint64_t(s)*1000):0;
+-  return had?TimeoutAction::clearFade:TimeoutAction::none;
++ TimeoutAction call(uint32_t event,Panel panel,bool focus,uint64_t now,Preferences p={},Blockers b={}){
++  auto out=dotty_panel_timeout_step(s_.data(),s_.size(),event,uint32_t(panel),focus,now,p.chatTimeout,p.peekTimeout,p.replyTimeout,p.animations,mask(b));
++  if(out>3){s_[1]=UINT64_MAX;s_[2]=s_[3]=s_[4]=s_[5]=0;return TimeoutAction::none;}return TimeoutAction(out);
+  }
+- TimeoutAction set_panel(Panel panel,bool explicitFocus,uint64_t now,Preferences const& p){
+-  panel_=panel;explicitReply_=panel==Panel::reply&&explicitFocus;return activity(now,p);
+- }
+- void focus(){blurDeadline_=0;}
+- void blur(uint64_t now,Blockers const& b){
+-  if(epoch_==UINT64_MAX||!b.trusted||!dotty_panel_can_dismiss(abi_panel(panel_),explicitReply_,b.dismiss_mask())){blurDeadline_=0;return;}
+-  blurDeadline_=after(now,140);
+- }
+- TimeoutAction tick(uint64_t now,Preferences const& p,Blockers const& b){
+-  if(epoch_==UINT64_MAX)return TimeoutAction::none;
+-  if(blurDeadline_&&now>=blurDeadline_){
+-   blurDeadline_=0;
+-   if(b.trusted&&dotty_panel_can_dismiss(abi_panel(panel_),explicitReply_,b.dismiss_mask())){deadline_=fadeDeadline_=0;fading_=false;advance();return TimeoutAction::collapse;}
+-  }
+-  if(fading_&&fadeDeadline_&&now>=fadeDeadline_){
+-   if(!dotty_panel_can_fade(b.can_fade_mask()))return activity(now,p);
+-   deadline_=fadeDeadline_=0;fading_=false;advance();return TimeoutAction::collapse;
+-  }
+-  if(deadline_&&now>=deadline_){
+-   if(!dotty_panel_can_fade(b.can_fade_mask()))return activity(now,p);
+-   deadline_=0;advance();
+-   if(!p.animations)return TimeoutAction::collapse;
+-   fading_=true;fadeDeadline_=after(now,240);return TimeoutAction::showFade;
+-  }
+-  return TimeoutAction::none;
+- }
++public:
++ uint64_t epoch()const{return s_[1];}
++ bool fading()const{return (s_[5]&2)!=0;}
++ bool probe_due(uint64_t now)const{return (s_[2]&&now>=s_[2])||(s_[3]&&now>=s_[3])||(s_[4]&&now>=s_[4]);}
++ TimeoutAction activity(uint64_t now,Preferences const&p){return call(1,Panel::other,false,now,p);}
++ TimeoutAction set_panel(Panel panel,bool focus,uint64_t now,Preferences const&p){return call(0,panel,focus,now,p);}
++ void focus(){call(2,Panel::other,false,0);}
++ void blur(uint64_t now,Blockers const&b){call(3,Panel::other,false,now,{},b);}
++ TimeoutAction tick(uint64_t now,Preferences const&p,Blockers const&b){return call(4,Panel::other,false,now,p,b);}
+ };
+ }
+ 
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -1294,6 +1294,29 @@
+   if(!status_fixture(L"arrival3",L"Confirmed same-row after malformed status",true,false)||
+      panel_->reply_sequence()!=pendingSequence+1||!panel_->snapshot().GetNamedBoolean(L"connected"))return 126;
+   std::cout<<"PASS confirmed-send bound waiting is retained until actual malformed read; no false green/laptop while untrusted; recovery same-row arrival exactly once\n";
++  // Actual owner-source timeout orchestration driven only by synthetic
++  // monotonic fixture timestamps; unknown measurement must never close.
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"peekTimeout\":1,\"animations\":true,\"adaptiveBubbles\":false}"));
++  local_panel(L"peek",false);
++  if(!spin([&]{return panel_->panel()==L"peek"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_;},10000))return 160;
++  auto timeoutNow=GetTickCount64();if(timeoutNow<1000)return 161;
++  auto timeoutPrefs=panel_->reply_preferences();
++  if(timeoutPrefs.peekTimeout!=1||!timeoutPrefs.animations)return 162;
++  panel_timeout_.activity(timeoutNow-1000,timeoutPrefs);fit_notice_=false;blur_notice_=false;last_measure_=0;
++  fixture_drop_measure_=true;source_measure(timeoutNow);
++  if(!source_measure_pending_||!spin([&]{return !fixture_drop_measure_;},4000))return 163;
++  source_measure(timeoutNow+4001);
++  if(source_measure_pending_||panel_->panel()!=L"peek"||panel_timeout_.fading()||!safe()||!panel_timeout_.probe_due(timeoutNow+5001))return 164;
++  // Actual current source measurement is trusted and not hovered/edited.
++  if(local_)local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});
++  auto due=GetTickCount64();panel_timeout_.activity(due-1000,timeoutPrefs);last_measure_=0;
++  source_measure(due);
++  if(!source_measure_pending_||!spin([&]{return !source_measure_pending_;},4000)||!panel_timeout_.fading()||!panel_->snapshot().GetNamedBoolean(L"fading"))return 165;
++  // Real host activity clears fade, not stale source callback or fake close.
++  last_activity_notice_=0;panel_activity(GetTickCount64());
++  if(panel_timeout_.fading()||panel_->snapshot().GetNamedBoolean(L"fading")||panel_->panel()!=L"peek"||!safe())return 166;
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"peekTimeout\":0,\"animations\":false}"));
++  std::cout<<"PASS actual native timeout owner path: unknown source re-arms, current source fades, activity clears fade; no focus or premature collapse\n";
+   local_panel(L"chat",true);
+   if(!spin([&]{return panel_->panel()==L"chat"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_&&receive_intent_plan().has_value();},10000))return 130;
+   auto verifiedHistory=receive_intent_plan();if(!verifiedHistory||verifiedHistory->count!=1||verifiedHistory->target[0].kind!=dotty_receive_intent::Kind::history)return 131;
