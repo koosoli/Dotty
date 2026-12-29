@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.27-blood.9 (experimental)
+
+- Port UTF-16 speech text segmentation and German Nano eligibility rules to Blood with exact previous normalization and segmentation. Keep actual audio, permissions and voice selection unchanged.
+- Hidden package checks verify text preparation without playing audio or accessing a microphone.
+
 ## 0.13.0-dev.26-blood.8 (experimental)
 
 - Port the 360 x 200 analytic 3D raster kernel to Blood. Keep the original axis/label and control drawing, exact RGBA output, bounded local-only frame IPC, asynchronous orbit request coalescing and JavaScript fallback.

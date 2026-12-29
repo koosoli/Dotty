@@ -689,6 +689,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
+   if(process.argv.includes('--check-speech-text')){
+     const n=require('./neural.cjs'),ref=require('./speech-text-reference.cjs'),pref={language:'de',speechEngine:'auto'};
+     const text='**Hallo**. Heute testen wir die Sprachausgabe. '.repeat(30);
+     if(JSON.stringify(n.segments(text))!==JSON.stringify(ref.segments(text))||
+        n.eligible('Hallo!',pref)!==ref.eligible('Hallo!',pref))throw Error('Speech text parity');
+     console.log('DOTTY_SMOKE speech text OK (no playback)');
+   }
    if(process.argv.includes('--check-outputs')){
      if(process.argv.includes('--check-image-copy')){
        const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottyImage-'));

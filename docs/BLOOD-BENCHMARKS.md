@@ -106,3 +106,15 @@ WASM: 16,738 bytes (+3,529). Fresh/warm build 1.171/0.243 seconds (previous 1.22
 Root's integrated benchmark (Node 22, same-realm old JS renderer, Blood transient WASM allocation/copy/output included) gives **4.88x faster raster calculation** (79.5% less elapsed time). Independent initial result 8.681/1.821 ms/frame; repeated under load 12.503/2.489 ms/frame. All 17,280,000 reference RGBA bytes equal. IPC and compositing are not included in the microbenchmark; actual application functionality and nine canvas snapshots are independently checked. No whole-app RAM saving claimed. Reproduce: node tools/benchmark-scene.cjs.
 
 WASM: 21,477 bytes (+4,739). Fresh/warm build 1.387/0.254 s (previous 1.171/0.243); total check/test/lint/build 3.707/0.503 s (16 fresh/cached tests).
+
+
+## Checkpoint 9 (speech text segmentation, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Text segmentation (actual wrapper) | 1,500 | 72.067 | 42.420 | 0.589 |
+| German Nano eligibility | 20,000 | 1.641 | 7.597 | 4.628 |
+
+Segmentation elapsed time is 41.1% lower (roughly 19.8 microseconds per case). Eligibility is slower but adds only 0.30 microseconds per decision; the same portable policy can later be used by a native host. Independent agent reproduced segmentation 63.243/40.444 ms; exact results. This measures text preparation, not TTS latency or voice quality.
+
+WASM: 22,597 bytes (+1,120). Fresh/warm build 1.312/0.294 s (previous 1.387/0.254); total check/test/lint/build 3.716/0.526 s (18 fresh/cached tests). No memory/runtime host savings yet.

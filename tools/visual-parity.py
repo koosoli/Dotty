@@ -64,6 +64,7 @@ def run(source, target):
     main = target / 'resources/app/main.cjs'
     code = main.read_text(encoding='utf-8')
     csv_supported = "process.argv.includes('--check-csv')" in code
+    speech_supported = "process.argv.includes('--check-speech-text')" in code
     for before, after in PAIRS:
         if code.count(before) != 1:
             raise RuntimeError('Fixture patch no longer matches; update before launching')
@@ -78,7 +79,7 @@ def run(source, target):
     startup.wShowWindow = subprocess.SW_HIDE
     args = [str(target/'Dotty.exe'), '--smoke', '--check-panels',
             '--check-compact', '--check-reply-image', '--check-outputs',
-            '--check-xlsx', '--check-pptx', '--check-csv', *(['--check-scene'] if scene_supported else []), '--user-data-dir='+str(profile)]
+            '--check-xlsx', '--check-pptx', '--check-csv', '--check-speech-text', *(['--check-scene'] if scene_supported else []), '--user-data-dir='+str(profile)]
     foreground_before=ctypes.windll.user32.GetForegroundWindow()
     with (target/'stdout.log').open('wb') as stdout, (target/'stderr.log').open('wb') as stderr:
         p = subprocess.run(args, cwd=target, startupinfo=startup,
@@ -90,6 +91,8 @@ def run(source, target):
         raise RuntimeError(f'Smoke failed, see {target}')
     if csv_supported and 'DOTTY_SMOKE CSV ' not in log:
         raise RuntimeError(f'CSV smoke failed, see {target}')
+    if speech_supported and 'DOTTY_SMOKE speech text OK' not in log:
+        raise RuntimeError(f'Speech text smoke failed, see {target}')
     if scene_supported and 'DOTTY_SMOKE scene orbit, reset, close, replacement OK' not in log:
         raise RuntimeError(f'Scene smoke failed, see {target}')
     return profile

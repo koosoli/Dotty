@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.26-blood.8 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.27-blood.9 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates eight incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates nine incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -28,7 +28,8 @@ flowchart TB
     U --> U1["Pending: pixel avatar & panels"]
     U --> U2["Blood: 3D scene raster"]
     U --> U3["Pending: 2D motion / chart UI"]
-    P --> P1["Pending: audio, TTS, dictation"]
+    P --> P1["Blood: speech text"]
+    P --> P4["Pending: audio, voice providers, dictation"]
     P --> P2["Pending: shortcuts / window / MCP"]
     P --> P3["Pending: native shell replacing Electron"]
     W --> W1["Adapter: official chat / DOM / choices / history"]
@@ -37,9 +38,9 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D3,D4,U2 blood;
+    class C1,C2,C3,C4,D1,D2,D3,D4,U2,P1 blood;
     class C5,D8 mixed;
-    class D5,D6,D7,U1,U3,P1,P2,P3 pending;
+    class D5,D6,D7,U1,U3,P4,P2,P3 pending;
     class W1,W2 boundary;
 ```
 
@@ -66,7 +67,8 @@ flowchart TB
 | Local file output and protected pins | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [pins.cjs](../app/pins.cjs); atomic file publishing, path confinement, OS-backed private storage. |
 | Pixel avatar and all panels | 🔵 Pending | [avatar.js](../app/avatar.js), [avatar.html](../app/avatar.html), [avatar.css](../app/avatar.css), [panels.css](../app/panels.css), mini chat, settings, brain, capture pages. Preserve existing fonts, sprites, interaction and layout first. |
 | 3D scene raster | 🟢 Blood.8 | [scene.blood](../prototype/scene.blood), [scene-raster.cjs](../app/scene-raster.cjs); native analytic ray intersections, shading and RGBA frame. Existing local canvas labels, controls and fallback remain JS. |
-| 2D motion and interactive chart UI | 🔵 Pending | [film.js](../app/film.js), [protocol.js](../app/protocol.js); port declarative calculations/rendering where worthwhile, never execute arbitrary generated code. |
+| 2D motion and interactive chart UI | 🔵 Pending | [film.js](../app/film.js), [protocol.js](../app/protocol.js); native 2D interpolation candidate matched 4,169 frames but was slower even without IPC. Keep the current lightweight renderer until system host migration; never execute arbitrary generated code. |
+| Speech text segmentation and Nano eligibility | 🟢 Blood.9 | [speech-text.cjs](../app/speech-text.cjs); native UTF-16 segmentation and exact German character eligibility, host retains markdown normalization and selected provider. |
 | Voice playback and effects | 🔵 Pending | [local-speech.cjs](../app/local-speech.cjs), [neural.cjs](../app/neural.cjs), [sound-presets.js](../app/sound-presets.js), [speech/player.cpp](../speech/player.cpp). Preserve HD/PC voices, stop and auto-read. |
 | Dictation and microphone consent | 🔵 Pending | [dictation.cjs](../app/dictation.cjs), [microphone.cjs](../app/microphone.cjs); actual hardware and persistent/revocable permissions need testing. |
 | Global shortcuts, monitor/window controls | 🔵 Pending | [shortcuts.cjs](../app/shortcuts.cjs), [chord-process.cjs](../app/chord-process.cjs), [hotkey/chord.cpp](../hotkey/chord.cpp), host; OS adapters remain necessary. |

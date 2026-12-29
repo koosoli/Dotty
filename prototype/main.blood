@@ -697,3 +697,85 @@ test "worksheet rows preserve literal strings and reject XML injection" {
     assert !sheet_number_valid(b"8</v>")
     assert xlsx_rows(input, mut out.items.slice_mut(0, 5)) == 0
 }
+// Standalone speech-text policy. The ABI uses UTF-16 code units rather than
+// UTF-8 so JavaScript string lengths and slicing (including lone surrogates)
+// retain exactly the existing contract. The host still decides provider,
+// preferences, model availability, consent and all actual audio I/O.
+priv fn speech_space(c: u16) -> bool {
+    (c >= 9 && c <= 13) || c == 32 || c == 160 || c == 5760 ||
+    (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 ||
+    c == 8239 || c == 8287 || c == 12288 || c == 65279
+}
+
+pub fn speech_text_eligible(text: [u16]) -> bool {
+    if text.len() == 0 || text.len() > 350 { return false }
+    for c in text {
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) ||
+           (c >= 48 && c <= 57) || c == 228 || c == 246 ||
+           c == 252 || c == 196 || c == 214 || c == 220 ||
+           c == 223 || c == 63 || c == 33 || c == 46 ||
+           c == 44 || c == 58 || c == 59 || c == 45 ||
+           speech_space(c) { continue }
+        return false
+    }
+    true
+}
+
+// Input is the host's canonical preprocessed speech text (one ASCII space
+// between words; no leading/trailing spaces). Return exclusive segment ends.
+// A zero count means empty/invalid/insufficient output; the host can retain
+// its exact fallback for inputs not yet covered by the bounded native ABI.
+pub fn speech_segment_ends(text: [u16], mut out: [u32]) -> u32 {
+    let n = text.len()
+    if n == 0 || n > 36000 || out.len() == 0 || out.len() > 1024 { return 0 }
+    let start: u64 = 0
+    let part_start: u64 = 0
+    let count: u64 = 0
+    while start < n {
+        if text[start] == 32 { return 0 }
+        let end = start
+        while end < n && text[end] != 32 { end += 1 }
+        if start > part_start && end - part_start > 205 {
+            if count >= out.len() { return 0 }
+            out[count] = (start - 1).to_u32()
+            count += 1
+            part_start = start
+        }
+        let last = text[end-1]
+        if end - part_start >= 100 && (last == 46 || last == 33 || last == 63) {
+            if count >= out.len() { return 0 }
+            out[count] = end.to_u32()
+            count += 1
+            part_start = end + 1
+        }
+        if end < n && end + 1 == n { return 0 }
+        start = end + 1
+    }
+    if part_start < n {
+        if count >= out.len() { return 0 }
+        out[count] = n.to_u32()
+        count += 1
+    }
+    count.to_u32()
+}
+
+@export("dotty_speech_text_eligible") pub fn speech_eligible_export(text: [u16]) -> i32 { if speech_text_eligible(text) { 1 } else { 0 } }
+@export("dotty_speech_segments") pub fn speech_segments_export(text: [u16], mut out: [u32]) -> u32 { speech_segment_ends(text, mut out) }
+
+test "speech text eligibility follows German alphabet and ECMAScript whitespace" {
+    assert speech_text_eligible([72u16,97,108,108,111,46,32,220,223])
+    assert speech_text_eligible([65279u16,8232,9,160,63])
+    assert !speech_text_eligible([72u16,0,97])
+    assert !speech_text_eligible([55296u16,56320])
+    assert !speech_text_eligible([72u16,133,97])
+    assert !speech_text_eligible([0u16])
+}
+
+test "speech segments preserve code-unit boundaries and canonical input" {
+    let out = Vec.filled<u32>(8,0)
+    assert speech_segment_ends([65u16,32,66,33],mut out.items.slice_mut(0,8)) == 1
+    assert out[0] == 4
+    assert speech_segment_ends([32u16,65],mut out.items.slice_mut(0,8)) == 0
+    assert speech_segment_ends([65u16,32],mut out.items.slice_mut(0,8)) == 0
+    assert speech_segment_ends([65u16,32,32,66],mut out.items.slice_mut(0,8)) == 0
+}

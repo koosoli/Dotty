@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML and native 3D raster ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster and speech text ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -87,3 +87,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Image decode/resize/encode trial was not promoted: pinned pure Blood image library matched 25/46 reference pixel outputs, with alpha, Lanczos and JPEG differences; keep nativeImage. This is a demonstrated parity blocker, not a reason to halt other migration work.
 
 - Root packaged old/new repeat: 12 exact RGBA snapshots (avatar/chat/chart plus nine scene canvas frames), actual CSV/XLSX/PPTX save smoke passed, foreground handles unchanged in both isolated runs and installed restart. Scratch runtime cleanup verified; compact synthetic evidence retained. Blood.7 rollback preserved.
+
+
+## Checkpoint 9: speech text preparation (2026-12-29)
+
+- Blood owns bounded UTF-16 speech segment boundaries and Nano German text eligibility. Exact original markdown/whitespace normalization, number-independent Unicode code-unit slicing and policy fallback. Model hashes, provider selection, installed Windows voices, permissions and audio/dictation I/O remain unchanged. No actual playback or microphone access in tests.
+- 65,536 individual UTF-16 code units compared against the old regular expression; 300 provider/language fixtures and 1,214 deterministic segment fixtures including surrogate, whitespace, Markdown and boundary cases; direct malformed buffer tests. 144 desktop passed, one optional speech test skipped; 18 Blood tests, typecheck/lint/build passed.
+- A native 2D film interpolation candidate was bit-exact for 4,169 frames / 23,110 coordinates but 8-34% slower without IPC; at 25fps old workload is negligible. Deliberately retain JS until native host exists. Similarly retain the tiny current native C++ hotkey hook (tested Blood Windows DLL slower and significantly larger; no native staticlib support). Continue on other modules.
+
+- Packaged speech-text smoke passed (no playback), all 12 visual snapshots pixel-identical and foreground handles unchanged. Reusable tools/install-tested.ps1 stages/checks hashes, updates only the selected app, waits for exactly one responding process and restores prior version on failed start verification. Initial conservative check exercised rollback; corrected check and retry verified Blood.9 installed, one process, unchanged foreground. Blood.8 backup preserved.
