@@ -118,3 +118,15 @@ WASM: 21,477 bytes (+4,739). Fresh/warm build 1.387/0.254 s (previous 1.171/0.24
 Segmentation elapsed time is 41.1% lower (roughly 19.8 microseconds per case). Eligibility is slower but adds only 0.30 microseconds per decision; the same portable policy can later be used by a native host. Independent agent reproduced segmentation 63.243/40.444 ms; exact results. This measures text preparation, not TTS latency or voice quality.
 
 WASM: 22,597 bytes (+1,120). Fresh/warm build 1.312/0.294 s (previous 1.387/0.254); total check/test/lint/build 3.716/0.526 s (18 fresh/cached tests). No memory/runtime host savings yet.
+
+
+## Checkpoint 10 (PPTX dynamic slide XML, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Dynamic presentation XML parts | 500 | 8.086 | 10.427 | 1.290 |
+| Whole PPTX export (same Blood ZIP backend) | 500 | 103.049 | 102.290 | 0.993 |
+
+Dynamic slide serialization is 29% slower, only 4.7 microseconds extra per export in this fixture. Full presentation time is essentially unchanged (0.7% lower, within noise); independent first run 86.974/88.783 ms. Byte-identical outputs and portable native document generation, not a speed/RAM claim. Reproduce: node tools/benchmark-pptx.cjs.
+
+WASM: 27,465 bytes (+4,868). Fresh/warm build 1.658/0.408 s (previous 1.312/0.294); total check/test/lint/build 4.619/0.677 s (19 fresh/cached tests).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.28-blood.10 (experimental)
+
+- Port complete dynamic PowerPoint slide XML parts to Blood: original box layout, titles, bullets, theme colours, page numbering and Unicode/escape handling. Keep existing declarative schema and static package parts.
+- Full editable presentation bytes remain identical to prior output. Native slide XML is portable; end-to-end export time is approximately unchanged.
+
 ## 0.13.0-dev.27-blood.9 (experimental)
 
 - Port UTF-16 speech text segmentation and German Nano eligibility rules to Blood with exact previous normalization and segmentation. Keep actual audio, permissions and voice selection unchanged.

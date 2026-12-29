@@ -779,3 +779,131 @@ test "speech segments preserve code-unit boundaries and canonical input" {
     assert speech_segment_ends([65u16,32],mut out.items.slice_mut(0,8)) == 0
     assert speech_segment_ends([65u16,32,32,66],mut out.items.slice_mut(0,8)) == 0
 }
+// Dynamic OOXML presentation slide parts. The JS boundary still validates the
+// declarative slide schema and link/path restrictions. Emit one bounded deck
+// frame containing u32 XML-byte lengths followed by complete slide XML parts.
+// The previous XLSX checkpoint provides safe byte writes and UTF-8 validation.
+priv fn slide_decimal(mut out: [u8], pos: u64, value: u64) -> u64 {
+    let divisor: u64 = 1
+    while value / divisor >= 10 { divisor *= 10 }
+    let next = pos
+    while divisor > 0 {
+        next = sheet_byte(mut out, next, (48 + (value / divisor) % 10).to_u8())
+        divisor /= 10
+    }
+    next
+}
+priv fn slide_text_valid(text: [u8]) -> bool {
+    if !sheet_text_valid(text) { return false }
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        if c == 60 || c == 62 || c == 92 { return false }
+        if i + 2 < text.len() && c == 226 {
+            let b = text[i + 1]
+            let d = text[i + 2]
+            if (b == 128 && d >= 170 && d <= 174) || (b == 129 && d >= 166 && d <= 169) { return false }
+        }
+        i += 1
+    }
+    true
+}
+priv fn slide_escape(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    for byte in text {
+        if byte == 38 { next = sheet_write(mut out, next, b"&amp;") } else { next = sheet_byte(mut out, next, byte) }
+        if next > out.len() { return next }
+    }
+    next
+}
+priv fn slide_box_begin(mut out: [u8], pos: u64, id: u64, y: u64, size: u64, color: [u8]) -> u64 {
+    let next = sheet_write(mut out, pos, b"<p:sp><p:nvSpPr><p:cNvPr id=\"")
+    next = slide_decimal(mut out, next, id)
+    next = sheet_write(mut out, next, b"\" name=\"Text ")
+    next = slide_decimal(mut out, next, id)
+    next = sheet_write(mut out, next, b"\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"730000\" y=\"")
+    next = slide_decimal(mut out, next, y)
+    next = sheet_write(mut out, next, b"\"/><a:ext cx=\"10700000\" cy=\"")
+    next = slide_decimal(mut out, next, if id == 2 { 440000 } else { 1160000 })
+    next = sheet_write(mut out, next, b"\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap=\"square\"><a:normAutofit/></a:bodyPr><a:p><a:r><a:rPr sz=\"")
+    next = slide_decimal(mut out, next, size)
+    next = sheet_write(mut out, next, b"\" b=\"")
+    next = sheet_byte(mut out, next, if id == 3 { 49 } else { 48 })
+    next = sheet_write(mut out, next, b"\"><a:solidFill><a:srgbClr val=\"")
+    next = sheet_write(mut out, next, color)
+    sheet_write(mut out, next, b"\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>")
+}
+priv fn slide_box_end(mut out: [u8], pos: u64) -> u64 {
+    sheet_write(mut out, pos, b"</a:t></a:r></a:p></p:txBody></p:sp>")
+}
+priv fn slide_header(mut out: [u8], pos: u64, page: u64, count: u64) -> u64 {
+    let next = sheet_write(mut out, pos, b"<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"F7F5FF\"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"Group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>")
+    next = slide_box_begin(mut out, next, 2, 230000, 1400, b"6443AB")
+    next = sheet_write(mut out, next, b"DOTTY     /     ")
+    next = slide_decimal(mut out, next, page)
+    next = sheet_write(mut out, next, b" of ")
+    next = slide_decimal(mut out, next, count)
+    slide_box_end(mut out, next)
+}
+pub fn pptx_slide_parts(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() < 1 || input.len() > 8192 || out.len() > 65536 { return 0 }
+    let count = input[0].to_u64()
+    if count < 1 || count > 8 { return 0 }
+    let at: u64 = 1
+    let pos: u64 = 0
+    let page: u64 = 1
+    while page <= count {
+        if at + 3 > input.len() || pos + 4 > out.len() { return 0 }
+        let points = input[at].to_u64()
+        if points < 1 || points > 4 { return 0 }
+        let title_len = zip_get16(input, at + 1)
+        at += 3
+        if title_len < 1 || title_len > 126 || title_len > input.len() - at { return 0 }
+        let title = input[at..at + title_len]
+        if !slide_text_valid(title) { return 0 }
+        at += title_len
+        let start = pos
+        pos = slide_header(mut out, pos + 4, page, count)
+        pos = slide_box_begin(mut out, pos, 3, 730000, 3000, b"211B39")
+        pos = slide_escape(mut out, pos, title)
+        pos = slide_box_end(mut out, pos)
+        if pos > out.len() { return 0 }
+        let point: u64 = 0
+        while point < points {
+            if at + 2 > input.len() { return 0 }
+            let len = zip_get16(input, at)
+            at += 2
+            if len < 1 || len > 204 || len > input.len() - at { return 0 }
+            let text = input[at..at + len]
+            if !slide_text_valid(text) { return 0 }
+            pos = slide_box_begin(mut out, pos, point + 4, 1950000 + point * 1160000, 2100, b"43375B")
+            pos = sheet_write(mut out, pos, b"\xe2\x80\xa2  ")
+            pos = slide_escape(mut out, pos, text)
+            pos = slide_box_end(mut out, pos)
+            if pos > out.len() { return 0 }
+            at += len
+            point += 1
+        }
+        pos = sheet_write(mut out, pos, b"</p:spTree></p:cSld></p:sld>")
+        if pos > out.len() { return 0 }
+        zip_put32(mut out, start, pos - start - 4)
+        page += 1
+    }
+    if at != input.len() { return 0 }
+    pos
+}
+@export("dotty_pptx_slides") pub fn pptx_slide_parts_export(input: [u8], mut out: [u8]) -> u64 { pptx_slide_parts(input, mut out) }
+
+test "bounded deck slide bytes have lengths and reject native XML markup" {
+    let input = [1u8, 1, 1, 0, 38, 1, 0, 65]
+    let out = Vec.filled<u8>(4096, 0)
+    let n = pptx_slide_parts(input, mut out.items.slice_mut(0, 4096))
+    assert n > 1500
+    assert zip_get32(out.items.slice(0, 4), 0) == n - 4
+    assert out[4] == 60
+    assert out[n - 1] == 62
+    assert !slide_text_valid(b"<tag>")
+    assert !slide_text_valid(b"\xe2\x80\xaa")
+    assert !slide_text_valid(b"\xff")
+    assert pptx_slide_parts(input, mut out.items.slice_mut(0, 10)) == 0
+}

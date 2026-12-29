@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster and speech text ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text and PPTX slide XML ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -96,3 +96,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - A native 2D film interpolation candidate was bit-exact for 4,169 frames / 23,110 coordinates but 8-34% slower without IPC; at 25fps old workload is negligible. Deliberately retain JS until native host exists. Similarly retain the tiny current native C++ hotkey hook (tested Blood Windows DLL slower and significantly larger; no native staticlib support). Continue on other modules.
 
 - Packaged speech-text smoke passed (no playback), all 12 visual snapshots pixel-identical and foreground handles unchanged. Reusable tools/install-tested.ps1 stages/checks hashes, updates only the selected app, waits for exactly one responding process and restores prior version on failed start verification. Initial conservative check exercised rollback; corrected check and retry verified Blood.9 installed, one process, unchanged foreground. Blood.8 backup preserved.
+
+
+## Checkpoint 10: dynamic PowerPoint slide XML (2026-12-29)
+
+- Blood emits the complete ordered dynamic slide XML, including original editable text boxes, geometry, colours, numbering, bullet text, Unicode validation and XML escaping. Retains the validated slide schema, no-link constraints and static layout/master/theme/relationships in JS. Reuses worksheet bounds/UTF-8 functions and the Blood ZIP writer.
+- Independent candidate compared 129 entire original PPTX archives byte-for-byte; root reran full suite, 146 desktop tests passed, one optional speech test skipped; 19 Blood tests passed, typecheck/lint/build clean. Maximum eight-slide case 51,397 bytes, malicious XML/bidi/invalid UTF-8/length frames rejected. Native path output matches reference.
+- Portability benefit; dynamic native XML microbenchmark slower but end-to-end complete PPTX export essentially unchanged. Next: review plain document formatter and guarded native OS adapters / native avatar parity work.
+
+- Packaged local CSV/XLSX/PPTX save/cancel and speech-text smoke passed; 12 exact RGBA snapshots matched. Baseline global foreground handle changed during the hidden test run (inconclusive; local window never visible/focused); candidate's foreground unchanged. Guarded installation succeeded with Blood.9 rollback, one responding Dotty process and foreground unchanged.
