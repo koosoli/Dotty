@@ -18,7 +18,7 @@ def require(v,msg):
 def digest(b):return hashlib.sha256(b).hexdigest()
 
 def regular(path):
-    st=path.lstat();require(stat.S_ISREG(st.st_mode) and not path.is_symlink() and not getattr(st,'st_file_attributes',0)&REPARSE,'not a regular non-reparse file');return st
+    st=path.lstat();require(stat.S_ISREG(st.st_mode) and not path.is_symlink() and st.st_nlink==1 and not getattr(st,'st_file_attributes',0)&REPARSE,'not a regular single-link non-reparse file');return st
 
 def directory(path):
     st=path.lstat();require(stat.S_ISDIR(st.st_mode) and not path.is_symlink() and not getattr(st,'st_file_attributes',0)&REPARSE,'not a regular directory')
@@ -26,6 +26,7 @@ def directory(path):
 def rel(name):
     require(isinstance(name,str) and 0<len(name)<=240 and not any(c in name for c in ('\\',':','\x00')),'unsafe member name')
     p=PurePosixPath(name);require(not p.is_absolute() and p.as_posix()==name and not any(x in ('.','..') for x in p.parts),'unsafe member path')
+    require(not any(x.rstrip(' .')!=x or re.fullmatch(r'(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?',x) for x in p.parts),'unsafe Windows member name')
     require(not any(x.lower() in ('profile','profiles','cookies','credentials','reference','captures') for x in p.parts),'private or unexpected member')
     return p
 
