@@ -1,0 +1,34 @@
+{
+  "base": "verified-source-241",
+  "files": {
+    "build-242.ps1": {
+      "sha256": "0f35a46c7ba33bc8b8465691fc184a83bd0e015cf50e1a75e291310bb30d05d8",
+      "bytes": 5769
+    },
+    "drag-cursor-placement-fixture.cpp": {
+      "sha256": "8d20b514d07e50d6e7e7412bad4b5d28796dadd1f3110c833ad17d155430c0dc",
+      "bytes": 3292
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "6400f24c64576e26ae5c8925464ab152e68b1bf53a8a0719ea3b098b7d4f2224",
+      "bytes": 247756
+    },
+    "preview-main.cpp": {
+      "sha256": "a6ea2e364f50092dc8e29d69b26e40ea433fc6a5f83be7b1c00c02dbcb2e8daa",
+      "bytes": 199057
+    },
+    "preview-placement.hpp": {
+      "sha256": "d1620935eecc4c59974c6e2fc13285dd2974fc2a32c91105b004baf1c9964349",
+      "bytes": 4908
+    },
+    "read-observer-policy.hpp": {
+      "sha256": "2f4eac2299b83c8c9426d3499a4445130b37b6fcf2da4d5e81e8604d07e11c73",
+      "bytes": 5142
+    },
+    "receive-observer-owner-fixture.cpp": {
+      "sha256": "7d1f7cc6a7a7a14e268d37808dcf5f871959f00fb1f920af8c22740549f225e6",
+      "bytes": 999
+    }
+  },
+  "version": "0.14.0-preview.2.4.2"
+}

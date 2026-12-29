@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.4.2 / Blood116 installed for next start:** [exact verification](preview/PREVIEW242-VERIFICATION.md). 16,712 synthetic owner/cadence cases, six anchor handoff cases, full hidden 18.379s, actual hidden failed-read gate denies. Preserve 239 open official login; no actual connected or physical acceptance.
+
 **2.4.1 / Blood116 installed for next start:** [exact verification](preview/PREVIEW241-VERIFICATION.md). 2376 receive cadence/observer policy tests, actual hidden 750ms not-latest recovery then 5s idle, original collapsed owner eligibility and draft denial. Full hidden host 17.813s. Current 239 actual login left open; live chat latency/observer acceptance still pending.
 
 **2.4.0 / Blood116 installed for next start:** [exact verification](preview/PREVIEW240-VERIFICATION.md). 69/69 tests, 6.648s build, +3,584 bytes over113; full hidden host 19.062s; 100000 synthetic multi-monitor legacy geometry checks and actual hidden stale work animation fix. Dictation plan and timeline pure exports verified, device and new native playback not activated. Live 239 official sign-in kept open.
