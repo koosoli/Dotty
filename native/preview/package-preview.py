@@ -5,7 +5,7 @@ separate verified runtime manifest. All paths are fixed assets; never use a
 profile directory, arbitrary folder or previously installed app as input.
 """
 from pathlib import Path,PurePosixPath
-import argparse,hashlib,json,struct,zipfile,stat,importlib.util
+import argparse,hashlib,json,struct,zipfile,stat,importlib.util,re
 ROOT=Path(__file__).resolve().parents[2]
 _spec=importlib.util.spec_from_file_location('dotty_runtime_version_proof',ROOT/'native/runtime-core/version_proof.py')
 version_proof=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(version_proof)
@@ -63,6 +63,8 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
   if hashbytes(data)!=proof.get('app_asset_sha256',{}).get(name):raise ValueError('unverified source-defined preview asset')
   result[name]=data
  defaults=json.loads(result['preview-state.json'])
+ version=defaults.get('appVersion')
+ if not isinstance(version,str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?',version) or len(version)>64:raise ValueError('explicit native preview version required')
  if defaults.get('connected') or defaults.get('ready') or defaults.get('reply') or defaults.get('history') or defaults.get('preferences',{}).get('micApproved'):raise ValueError('preview state must not contain connection/grant/data')
  result['Start-Native-Preview.cmd']=b'@echo off\r\nstart "" "%~dp0DottyNativePreview.exe" --preview\r\n'
  for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
@@ -80,7 +82,7 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  result['NATIVE-PREVIEW-CHANGELOG.md']=item(ROOT/'native/preview','CHANGELOG.md',1024*1024)
  result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Double-click Start-Native-Preview.cmd for explicit launch; separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
  contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}
- result['manifest.json']=json.dumps({'channel':'native-preview','production':False,'runtime':'system WebView2','runtime_binding':binding,'host_build_receipt_sha256':receipt_sha,'contents':contents},indent=2).encode()
+ result['manifest.json']=json.dumps({'channel':'native-preview','version':version,'production':False,'runtime':'system WebView2','runtime_binding':binding,'host_build_receipt_sha256':receipt_sha,'contents':contents},indent=2).encode()
  assert set(n for n in result if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'})=={'DottyNativePreview.exe','runtime-core.dll'}
  if dest.exists():raise ValueError('refusing overwrite')
  if not dest.resolve().is_relative_to((ROOT/'dist').resolve()):raise ValueError('preview package must be under ignored dist')

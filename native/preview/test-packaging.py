@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
     (repo/'native/preview').mkdir(parents=True);(repo/'native/preview/CHANGELOG.md').write_bytes(b'synthetic')
     hostdir=root/'host';hostdir.mkdir();hostpath=hostdir/'DottyNativePreview.exe';hostpath.write_bytes(host)
     (hostdir/'host-build-receipt.json').write_bytes(receipt_raw)
-    state=v.canonical({'connected':False,'ready':False,'reply':None,'history':[],'preferences':{'micApproved':False}})
+    state=v.canonical({'appVersion':'0.14.0-preview.2.2.1','connected':False,'ready':False,'reply':None,'history':[],'preferences':{'micApproved':False}})
     presets=v.canonical({'en':[],'de':[]});(hostdir/'preview-state.json').write_bytes(state);(hostdir/'synthetic-presets.json').write_bytes(presets)
     proof['app_asset_sha256']={'preview-state.json':v.sha(state),'synthetic-presets.json':v.sha(presets)}
     proofpath=hostdir/'host-proof.json';write_json(proofpath,proof)
@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
     assert packed['runtime_executables']==2
     with zipfile.ZipFile(dest) as z:
         outer=json.loads(z.read('manifest.json'))
-        assert outer['runtime_binding']==binding and outer['host_build_receipt_sha256']==v.sha(receipt_raw)
+        assert outer['version']=='0.14.0-preview.2.2.1' and outer['runtime_binding']==binding and outer['host_build_receipt_sha256']==v.sha(receipt_raw)
         assert {n.removeprefix('ui-assets/') for n in z.namelist() if n.startswith('ui-assets/')}==native_ui
         assert set(m.NONMAPPED.values())<=set(z.namelist())
         assert set(m.LICENSE_FILES)<=set(z.namelist())
