@@ -1,5 +1,7 @@
 # Dotty Blood migration benchmarks
 
+**2.4.1 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW241-VERIFICATION.md), 2376 pure policy and actual hidden 750ms not-latest recovery, collapsed original owner eligibility and draft denial; full hidden17.813s. Runtime116 unchanged. Actual 239 official sign-in still open, no live connection latency or account acceptance claim.
+
 **2.4.0 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW240-VERIFICATION.md), 69/69 tests, 6.648s build, +3584B vs113, full hidden 19.062s. 100000 exact synthetic multi-monitor drag cases and actual hidden stale work visual correction. Dictation and timeline pure exports verified; no actual device/film renderer activation or full app performance claim. Current 239 login left open.
 
 **2.3.9 / Blood113 actually running:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW239-VERIFICATION.md), full hidden 17.925s, 512 pure +592 actual setup geometry, explicit unsupported Google refusal, official alternate/help, one-time deferred joy. Runtime unchanged 113/66 tests. Actual official login HTTP200 reached, waiting for eligible alternate account authentication; no connected or physical acceptance yet.
