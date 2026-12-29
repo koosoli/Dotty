@@ -1,0 +1,20 @@
+--- a/private-local-services.hpp
++++ b/private-local-services.hpp
+@@ -55,7 +55,7 @@
+   auto op=request.op;if(op!=LocalOp::attachment_choose&&op!=LocalOp::attachment_remove&&op!=LocalOp::attachment_preview&&op!=LocalOp::service_menu)return {};
+   if(service_busy_||!synchronize(now)||!binding_.exact_source(source)||!request.id)return op==LocalOp::attachment_preview?JsonValue::CreateNullValue():denied();
+   try{
+-   if(op==LocalOp::service_menu){if(request.args.Size()!=0||!menu_||!boundary_.take(source,Permit::service_menu,now)||!menu_())return denied();return dotty_local::result(true,L"");}
++   if(op==LocalOp::service_menu){if(request.args.Size()!=0||!menu_||!boundary_.take(source,Permit::service_menu,now))return denied();Busy busy(service_busy_);if(!menu_())return denied();return dotty_local::result(true,L"");}
+    if(!attachment_||!ready_)return op==LocalOp::attachment_preview?JsonValue::CreateNullValue():denied();
+    if(op==LocalOp::attachment_choose){if(request.args.Size()!=0)return denied();auto g=gesture(source,Permit::attachment_choose,att::Action::pick_attachments,0,now);if(!g)return denied();auto n=nonce_();auto ticket=attachment_->begin(*g,now,n.first,n.second);if(!ticket)return denied();
+     // Host-owned picker callback only. In this candidate no real picker is
+@@ -71,6 +71,8 @@
+  // separate owner gesture, exact native card/formats and host-generated name.
+  // Neither this proposal nor its approve/cancel callback is a WebMessage op.
+  std::optional<exp::Proposal> prepare_export(exp::Gesture const& native,exp::Request const& request,uint64_t now,uint64_t nonceA,uint64_t nonceB){if(service_busy_||!synchronize(now)||!export_)return {};auto view=binding_.exporting();if(!view||native.view!=*view||!native.native_owner_input)return {};Busy busy(service_busy_);return export_->prepare(native,request,now,nonceA,nonceB);}
++ std::optional<exp::Proposal> prepare_png_copy(exp::Gesture const& native,exp::Request const& request,uint64_t now,uint64_t nonceA,uint64_t nonceB){if(service_busy_||!synchronize(now)||!export_)return {};auto view=binding_.exporting();if(!view||native.view!=*view||!native.native_owner_input)return {};Busy busy(service_busy_);return export_->prepare_png_copy(native,request,now,nonceA,nonceB);}
++ std::optional<exp::Proposal> prepare_recipe(exp::Gesture const& native,exp::Request const& request,exp::Recipe recipe,uint64_t now,uint64_t nonceA,uint64_t nonceB){if(service_busy_||!synchronize(now)||!export_)return {};auto view=binding_.exporting();if(!view||native.view!=*view||!native.native_owner_input)return {};Busy busy(service_busy_);return export_->prepare_recipe(native,request,recipe,now,nonceA,nonceB);}
+  batch::Receipt resolve_export(exp::Gesture const& native,exp::Proposal const& proposal,bool accepted,uint64_t now){batch::Receipt denied;denied.approval_status=2;if(service_busy_||!synchronize(now)||!export_)return denied;auto view=binding_.exporting();if(!view||native.view!=*view||proposal.view!=*view||!native.native_owner_input)return denied;Busy busy(service_busy_);return export_->resolve(native,proposal,accepted,now);}
+  std::optional<att::Copy> native_copy(att::Gesture const& native,uint64_t now){if(!synchronize(now)||!attachment_)return {};auto view=binding_.attachment();if(!view||native.view!=*view||!native.native_owner_input)return {};return attachment_->copy(native,now);}
+  void close(uint64_t now=GetTickCount64()){if(!owner())return;closed_=true;if(attachment_)attachment_->close();if(export_)export_->close(now);attachment_=nullptr;export_=nullptr;last_.clear();ready_=false;if(revision_!=0xffffffff)revision_++;try{panel_.set_private_attachments(rows(),revision_,false);}catch(...){}}

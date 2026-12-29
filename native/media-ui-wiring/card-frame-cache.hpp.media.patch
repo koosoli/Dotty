@@ -1,0 +1,19 @@
+--- a/card-frame-cache.hpp
++++ b/card-frame-cache.hpp
+@@ -13,6 +13,7 @@
+  if(value.empty())return exp::Bytes{};if(value.size()%4||value.size()>4*((cap+2)/3))return {};auto digit=[](wchar_t c)->int{if(c>=L'A'&&c<=L'Z')return c-L'A';if(c>=L'a'&&c<=L'z')return c-L'a'+26;if(c>=L'0'&&c<=L'9')return c-L'0'+52;if(c==L'+')return 62;if(c==L'/')return 63;return -1;};
+  try{exp::Bytes bytes;bytes.reserve(std::min(cap,value.size()/4*3));for(size_t i=0;i<value.size();i+=4){auto a=digit(value[i]),b=digit(value[i+1]),c=digit(value[i+2]),d=digit(value[i+3]);if(a<0||b<0)return {};bool last=i+4==value.size();if(c<0){if(!last||value[i+2]!=L'='||value[i+3]!=L'='||(b&15))return {};bytes.push_back(uint8_t(a<<2|b>>4));}else if(d<0){if(!last||value[i+3]!=L'='||(c&3))return {};bytes.push_back(uint8_t(a<<2|b>>4));bytes.push_back(uint8_t(b<<4|c>>2));}else{bytes.push_back(uint8_t(a<<2|b>>4));bytes.push_back(uint8_t(b<<4|c>>2));bytes.push_back(uint8_t(c<<6|d));}if(bytes.size()>cap)return {};}return bytes;}catch(...){return {};}
+ }
++inline std::optional<std::wstring> fixed_card_script(CardKey const& key){if(!card_key_ok(key))return {};try{std::wstring script(dotty_card_frame_script);constexpr std::wstring_view marker=L"DOTTY_CARD_RAW_PLACEHOLDER";auto at=script.find(marker);if(at==std::wstring::npos||script.find(marker,at+marker.size())!=std::wstring::npos)return {};script.replace(at,marker.size(),dotty_bridge::quote(key.raw));return script;}catch(...){return {};}}
+ struct CardScript{uint64_t ticket;CardKey key;std::wstring script;};
+ class CardFrameCache{
+  DWORD thread_=GetCurrentThreadId();std::function<std::optional<CardKey>()> current_;std::optional<CardScript> pending_;std::optional<CardKey> cached_key_;std::optional<exp::Card> card_;uint64_t ticket_=0;
+@@ -24,7 +25,7 @@
+  // Return only a fixed parser script with one JSON-quoted data placeholder.
+  // Caller must execute on exact trusted local top frame and validate the same
+  // local controller/actual URL in completion (not remote page or user script).
+- std::optional<CardScript> begin(){if(!owner()||!current_||pending_||ticket_==UINT64_MAX)return {};try{auto key=current_();if(!key||!exact(*key)){invalidate();return {};}if(cached_key_&&*key==*cached_key_&&card_)return {};invalidate();std::wstring script(dotty_card_frame_script);constexpr std::wstring_view marker=L"DOTTY_CARD_RAW_PLACEHOLDER";auto at=script.find(marker);if(at==std::wstring::npos||script.find(marker,at+marker.size())!=std::wstring::npos)return {};script.replace(at,marker.size(),dotty_bridge::quote(key->raw));CardScript request{++ticket_,*key,std::move(script)};pending_=request;return request;}catch(...){invalidate();return {};}}
++ std::optional<CardScript> begin(){if(!owner()||!current_||pending_||ticket_==UINT64_MAX)return {};try{auto key=current_();if(!key||!exact(*key)){invalidate();return {};}if(cached_key_&&*key==*cached_key_&&card_)return {};invalidate();auto script=fixed_card_script(*key);if(!script)return {};CardScript request{++ticket_,*key,std::move(*script)};pending_=request;return request;}catch(...){invalidate();return {};}}
+  bool complete(uint64_t ticket,CardKey const& key,std::wstring_view result,bool exact_local_completion){
+   if(!owner()||!pending_||ticket!=pending_->ticket||key!=pending_->key)return false;pending_.reset();if(!exact_local_completion||!exact(key)||result.empty()||result.size()>140000){invalidate();return false;}
+   try{auto o=winrt::Windows::Data::Json::JsonObject::Parse(winrt::hstring(result));if(o.Size()!=6||o.GetNamedNumber(L"v")!=1)return false;double k=o.GetNamedNumber(L"kind");if(!std::isfinite(k)||k<0||k>3||std::floor(k)!=k)return false;auto doc=decode_frame(o.GetNamedString(L"document"),32768),csv=decode_frame(o.GetNamedString(L"csv"),32768),rows=decode_frame(o.GetNamedString(L"rows"),32768),slides=decode_frame(o.GetNamedString(L"slides"),8192);if(!doc||!csv||!rows||!slides)return false;
