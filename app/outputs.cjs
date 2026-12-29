@@ -52,9 +52,7 @@ async function pdf(BrowserWindow,raw){
   }finally{if(!w.isDestroyed())w.destroy();}
 }
 function pngCopy(nativeImage,bytes){
-  if(bytes.length<33||bytes.length>12000000||bytes.subarray(0,16).toString('hex')!=='89504e470d0a1a0a0000000d49484452')throw Error('png');
-  const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
-  if(!width||!height||width>8192||height>8192||width*height>12000000)throw Error('dimensions');
+  const {width,height}=require('./media-policy.cjs').pngHeader(bytes);
   const image=nativeImage.createFromBuffer(bytes);
   if(image.isEmpty()||image.getSize().width!==width||image.getSize().height!==height)throw Error('decode');
   return (width>1280?image.resize({width:1280,quality:'best'}):image).toPNG();

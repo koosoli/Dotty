@@ -140,3 +140,15 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Independent >32,000 truthiness/category parity cases, exhaustive ABI flags and malformed native fallback; root desktop suite 165 passed, three optional skips, 23 Blood tests/check/lint/build passed. Native typed classifications can be reused by native-host adapters; nanosecond-scale call overhead is not a speed/RAM benefit.
 
 - Packaged synthetic host status, voice label parity, local exports and 12 exact RGBA snapshots matched. Foreground handle changed during overall hidden runs/restart (inconclusive global comparison); fixture local windows remained hidden/unfocused and installed Dotty did not own the foreground at follow-up. One responding installed main process and Blood.13 rollback confirmed.
+
+## Checkpoint 15: optional approved-only asynchronous PNG worker
+
+- Native pinned source RGB8 restricted decoder/encoder, bounded input/output and 2-second timeout, checked canonical file identity and SHA. Full/crop only, skip small/low entropy, never attachment or preview. Original decoder and exact output pixels independently verified before accepting candidate; fallback exact original bytes. Source and licenses included; no implicit downloads or unreviewed binaries. Pinned PE reproducibly buildable in behaviour, not bit-identical across build paths.
+- Agent independent 218 synthetic tests, 208 exact successful outputs, 205 encoded fallback bytes identical, 3 selected. No BrowserWindows.
+- Root: 168 desktop tests passed, 3 optional skips, packaging integrity/cache checks pass; unchanged Blood core 57,040 B (23 previous tests). Exact installed package SHA256 61c826559b31afd7a8673ab074fb46875b0431ec472a2f54d2df8ab857138c22; all 12 hidden UI frames pixel-identical and actual selected native PNG + SAPI smoke passed. Restart verified one responding Dotty; previous Blood.14 preserved. Global foreground comparison changed while unrelated apps were being restarted; not attributable to hidden fixture windows.
+
+## Checkpoint 16: media policy
+
+- Bounded PNG-only preview header (same exact error categories), capture rectangle and attachment MIME/extension/limit policy. Only 33-byte header, ASCII name and type prefix or integer metadata enter Blood. Unicode normalization/duplicate checks, actual selected file/path, DOM/generation/consent, and same Skia decode/canvas capture stay in original host. Explicit independent reference check preserved for attachment/capture permission.
+- Independent synthetic Electron: 208 exact encoded success buffers, 10 identical rejections, no windows. No speed/RAM savings claimed.
+- Root: pinned Blood check / 24 passed / lint clean; 171 desktop tests passed, three optional skips. Core 59,255 B (+2,215). Root package SHA256 7fee191e0d3428210e31b41b17cb835ccba203f1354090879d593da52b69096f, hidden 12/12 exact visual parity and previous actual worker/voice/scene/export smoke. One responding installed Dotty, previous version retained and restart foreground unchanged.

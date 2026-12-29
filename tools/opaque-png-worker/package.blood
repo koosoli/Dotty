@@ -1,0 +1,6 @@
+Package {
+    name: "opaqueworker"
+    entry: "opaqueworker.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "image", source: .Path { path: "../deps/image" }, caps: [] }]
+}

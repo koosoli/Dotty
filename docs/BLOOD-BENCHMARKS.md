@@ -179,3 +179,11 @@ Raw enumeration 91.3% lower elapsed time in root's five paired runs (11.5x), exa
 | Redacted diagnostic classify | 50,000 | 0.494 | 0.736 | 1.489 |
 
 Added 9.7 ns per session classification and 4.8 ns per diagnostic category; portable typed host readiness and private category state, not a speed claim. Same output categories. Core WASM 57,040 B (+228). Fresh/warm build 1.810/0.298 s, total check/test/lint/build 6.528/0.511 s (23 tests); cold timings affected by parallel agent activity.
+
+## Checkpoint 15: guarded asynchronous native PNG worker
+
+Independent seven-run hidden Electron medians, Windows, synthetic high-entropy RGB8 images: 720p full 102.68 → 53.40 ms (-48%); square crop 65.11 → 50.56 ms (-22%); 1MP full 102.18 → 51.97 ms (-49%). Low-entropy bypass 26.81 → 26.62 ms. Includes canonical identity/hash verification, worker startup, exact pixel comparison. 208/208 successful conversions pixel-identical; 3 selected, 205 byte-identical fallbacks. Separate worker exits after each conversion; no proven whole-app RAM saving or broad codec improvement.
+
+## Checkpoint 16: media policy
+
+Agent independent hidden preview: 208 byte-identical success outputs, ten error outcomes exact. 720p noisy preview 133.68 → 129.14 ms, within same-codec variation. Scalar JNI-free JS/WASM overhead in candidate: PNG header 0.316 → 0.377 µs, rectangle 0.078 → 0.125 µs, attachment 0.072 → 0.722 µs. Root preserves independent authoritative JS guard for attachment and rectangle; no speed/RAM claim. Native host typed reusable policy is the benefit.

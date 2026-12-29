@@ -13,8 +13,7 @@ function validateAttachmentMetadata(files) {
     const name=f.name.normalize('NFC');
     if(seen.has(name.toLocaleLowerCase()))return null;
     seen.add(name.toLocaleLowerCase());
-    const image=/^image\//i.test(String(f.type??''))||/\.(?:png|jpe?g|gif|webp|bmp|tiff?|heic|heif|avif|svg|ico)$/i.test(name);
-    if(f.size>(image?20:512)*MIB)return null;
+    if(!require('./media-policy.cjs').attachmentAllowed(name,String(f.type??''),f.size))return null;
     out.push({name,size:f.size});
   }
   return out;
