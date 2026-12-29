@@ -1,6 +1,10 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Windows-only modifier shortcut (dev.17 preview)
+
+Set the chat shortcut to Control+Alt+Shift in settings to open the mini-chat when the three modifiers are released without another key. This optional, event-driven Windows helper recognises only the modifier chord and emits a fixed chat event; it does not log, suppress or transmit keys, and exits with Dotty. Right Alt/AltGr is excluded to avoid international keyboard conflicts. Other shortcut settings still use standard global registration. The Windows build requires clang-cl, lld-link and an installed Windows SDK, and runs the helper's self-test.
+
 ### Compact chat and local-first coding in dev.13 (local preview)
 
 Incoming replies begin as a compact speech bubble; click the reply to reveal its composer. The new-replies label fades, leaving the unread number. Double-click the mascot to open mini chat. Recognised ordinary choice groups can use their original buttons, while setup and consent controls open the official chat. Live widget coverage is not yet verified.

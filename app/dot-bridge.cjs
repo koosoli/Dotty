@@ -18,8 +18,27 @@ function personalDotId(value) {
 }
 function isPersonalDotUrl(url) { return personalDotId(url) !== null; }
 
+// Only real, displayed response images; never fetch URLs or credentials.
+function replyImageCandidate(row){
+ if(!row||row.classList.contains('self'))return null;
+ const visible=el=>!!el.getClientRects().length&&!el.closest('aside,nav,[hidden],[aria-hidden=true],[role=dialog]')&&
+   getComputedStyle(el).visibility==='visible'&&Number(getComputedStyle(el).opacity||1)>0;
+ const valid=img=>visible(img)&&img.complete&&img.naturalWidth>=64&&img.naturalHeight>=64&&
+   img.clientWidth>=32&&img.clientHeight>=32&&img.naturalWidth*img.naturalHeight<=12000000&&Math.max(img.naturalWidth,img.naturalHeight)<=8192;
+ const inline=[...row.querySelectorAll('.message-text img')].filter(valid);
+ const attachments=[...row.querySelectorAll('button img')].filter(img=>{
+   if(!valid(img))return false;
+   const button=img.closest('button');
+   if(!button||typeof button.getAttribute!=='function')return false;
+   const name=String(button?.getAttribute('aria-label')||'')+' '+String(button?.getAttribute('title')||'')+' '+String(img.alt||'');
+   return !!button&&(/(?:image|bild).*(?:expand|vergr|ausklapp)|(?:expand|view|vergr).*(?:image|bild)/i.test(name)||/\.(?:png|jpe?g|webp|gif)(?:\s|$)/i.test(name));
+ });
+ const images=[...new Set([...inline,...attachments])];
+ return images.length===1?images[0]:null;
+}
+
 // This function is serialised into the browser's main world; all helpers are local.
-async function uiBridge(idFromUrl, request, attachmentUi=null) {
+async function uiBridge(idFromUrl, request, attachmentUi=null, imageCandidate=null) {
   const personalId = idFromUrl(location.href);
   const roots = [...document.querySelectorAll('main.thread-pane')].filter(el => isVisible(el));
   function isVisible(el) {
@@ -239,12 +258,14 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     const editor = findEditor(), send = findSend(editor);
     const {assistant,user} = assistantAndUser();
     const card=atLatest?languagePicker()?.card??null:null;
-    const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.prompt||card.labels.join(' / ')}:assistant;
+    const latestRow=[...root.querySelectorAll('article.message-row[data-message-id]')].at(-1);
+    const imageId=atLatest&&imageCandidate?.(latestRow)?latestRow.getAttribute('data-message-id'):null;
+    const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.prompt||card.labels.join(' / ')}:imageId&&imageId!==assistant?.id?{id:imageId,text:'Image'}:assistant;
     return {
       connected:true, ready:!!editor && !!send,
       busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
       reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',
-      latestAssistant: atLatest?latest:null, languageCard:card, atLatest,
+      latestAssistant: atLatest?latest:null, languageCard:card, imageId, atLatest,
       latestUser:user ? {id:user.id} : null,
     };
   }
@@ -326,7 +347,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
 function scriptFor(request, attachmentUi=null) {
   // JSON encoding is sufficient inside executeJavaScript, not HTML. U+2028/2029 escaped for older engines.
   const data = JSON.stringify(request).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return `(${uiBridge.toString()})(${personalDotId.toString()},${data},${attachmentUi?attachmentUi.toString():'null'})`;
+  return `(${uiBridge.toString()})(${personalDotId.toString()},${data},${attachmentUi?attachmentUi.toString():'null'},${replyImageCandidate.toString()})`;
 }
 function sendMessageScript(text, expectedUrl=null, options=null) {
   // expectedUrl is optional for testing; host should pass its verified active personal Dot URL.
@@ -456,4 +477,4 @@ function removeReplyObserverScript(nonce){
 function languageScript(url,card,label){
   return scriptFor({kind:'language',expectedId:personalDotId(url)||'!invalid-target',card,label});
 }
-module.exports = {languageScript,personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScript,dotStatusScriptFor,replyObserverScript,removeReplyObserverScript};
+module.exports = {replyImageCandidate,languageScript,personalDotId,isPersonalDotUrl,sendMessageScript,dotStatusScript,dotStatusScriptFor,replyObserverScript,removeReplyObserverScript};

@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib, shutil, tempfile, zipfile, urllib.request, json
+import hashlib, shutil, tempfile, zipfile, urllib.request, json, subprocess, sys
 
 root = Path(__file__).resolve().parent
 version = '45.8.2'
@@ -17,6 +17,8 @@ with (cache/name).open('rb') as f: actual = hashlib.file_digest(f,'sha256').hexd
 pinned = '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3'
 if expected != pinned or actual != pinned:
     raise ValueError('Electron 45.8.2 archive or checksum differs from the verified Windows build')
+subprocess.run([sys.executable,str(root/'build-hotkey.py')],check=True)
+chord_exe=root/'toolchain'/'hotkey'/'dotty-chord.exe'
 out = root/'dist'
 out.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as directory:
@@ -30,6 +32,7 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
     (package/'electron.exe').rename(package/'Dotty.exe')
     (package/'resources'/'default_app.asar').unlink(missing_ok=True)
     shutil.copytree(root/'app', package/'resources'/'app', ignore=shutil.ignore_patterns('tests','node_modules', '*.log'))
+    shutil.copy2(chord_exe,package/'resources'/'app'/'dotty-chord.exe')
     shutil.copy2(root/'README.md', package/'README.txt')
     for notice in ('LICENSE','NOTICE','CHANGELOG.md'):
         shutil.copy2(root/notice,package/notice)
@@ -47,7 +50,7 @@ with tempfile.TemporaryDirectory(dir=out) as directory:
     print(output.name,output.stat().st_size,digest)
 source=out/f'Dotty-{appver}-source.zip'
 with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
-    for p in [root/'TODO.md',root/'speech/player.cpp',root/'tools/diagnostics.cjs',root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-windows.py',root/'build-update.py',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
+    for p in [root/'TODO.md',root/'speech/player.cpp',root/'tools/diagnostics.cjs',root/'README.md',root/'LICENSE',root/'NOTICE',root/'CHANGELOG.md',root/'RELEASING.md',root/'.gitignore',root/'build-windows.py',root/'build-update.py',root/'build-hotkey.py',root/'hotkey/chord.cpp',*sorted((root/'prototype').rglob('*')),*sorted((root/'app').rglob('*')),*sorted((root/'docs').rglob('*')),*sorted((root/'licenses').rglob('*')),*sorted((root/'.github').rglob('*'))]:
         if p.is_file() and 'node_modules' not in p.parts: z.write(p, 'dotty/'+str(p.relative_to(root)))
 with zipfile.ZipFile(source) as z: assert z.testzip() is None
 print(source.name,source.stat().st_size)
@@ -57,6 +60,7 @@ patch=out/f'Dotty-{appver}-update.zip'
 with zipfile.ZipFile(patch,'w',zipfile.ZIP_DEFLATED) as z:
     for p in (root/'app').rglob('*'):
         if p.is_file() and 'tests' not in p.parts: z.write(p,'resources/app/'+str(p.relative_to(root/'app')))
+    z.write(chord_exe,'resources/app/dotty-chord.exe')
     z.write(root/'README.md','README.txt')
     for f in ('LICENSE','NOTICE','CHANGELOG.md'): z.write(root/f,f)
     for f in (root/'licenses').glob('*'): z.write(f,'licenses/'+f.name)

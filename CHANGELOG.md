@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0-dev.17 (local testing)
+
+- Optional Windows Ctrl+Alt+Shift-only chat shortcut fires after all modifiers are released within 1.5 seconds, without another key. No keys are suppressed or logged; the small helper is started only if selected and exits with Dotty. Other shortcuts retain normal registration.
+
+## 0.13.0-dev.16 (local testing)
+
+- Recognise a single authorised, displayed image in the latest Dot response. Show a local thumbnail when readable; otherwise offer a deliberate preview or the original chat. No external URL fetching; zoom opens inside Dotty.
+
 ## 0.13.0-dev.15 (local testing)
 
 - Follow the original conversation's jump-to-latest button only while its window is hidden; do not identify historical virtualized rows as new replies. Never interrupt a visible conversation's scroll position.

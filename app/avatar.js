@@ -18,7 +18,7 @@ function messageFor(result,okDefault){if(result&&typeof result.message==='string
 function status(node,text){node.textContent=text||'';}
 let historyReturn='chat';function openHistory(){historyReturn=panel==='reply'?'reply':'chat';switchPanel('history');}function openFromMascot(){const target=window.DottyNavigation.targetForClick(panel,!!(s?.newReplyPending||s?.unread),!!s?.reply);switchPanel(target);}function switchPanel(name){if(!['none','chat','reply','peek','history','brain','settings','coding'].includes(name))return;api.panel(name);}
 function loadBrain(){brainLoaded=true;const target=lang;api.brainState().then(b=>{if(panel!=='brain'||lang!==target)return;presets=b?.presets||{};$('brain-preset').replaceChildren();const custom=document.createElement('option');custom.value='';custom.textContent=t('custom');$('brain-preset').append(custom);for(const[id,p]of Object.entries(presets)){const option=document.createElement('option');option.value=id;option.textContent=p.name;$('brain-preset').append(option);}$('brain-text').value=b?.text||'';status($('brain-feedback'),'');}).catch(()=>status($('brain-feedback'),t('failed')));}
-Object.assign(words.en,{selectionHelp:'Explain selected reply text',shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoice:'Start/end call',shortcutNote:'Use Control/Alt/Shift + a letter or F-key. Clear a field to disable it.',shortcutConflict:'Unavailable shortcut: ',shortcutOK:'Shortcuts ready.'});Object.assign(words.de,{selectionHelp:'Markierten Antworttext erklären',shortcutTitle:'Tastenkürzel',shortcutChat:'Chat öffnen',shortcutVoice:'Anruf starten/beenden',shortcutNote:'Strg/Alt/Umschalt + Buchstabe oder F-Taste. Leeres Feld deaktiviert das Kürzel.',shortcutConflict:'Kürzel nicht verfügbar: ',shortcutOK:'Tastenkürzel aktiv.'});
+Object.assign(words.en,{selectionHelp:'Explain selected reply text',shortcutTitle:'Keyboard shortcuts',shortcutChat:'Open chat',shortcutVoice:'Start/end call',shortcutNote:'Use two or more modifiers plus a key; on Windows, Ctrl+Alt+Shift alone opens chat on release. Clear to disable.',shortcutConflict:'Unavailable shortcut: ',shortcutOK:'Shortcuts ready.'});Object.assign(words.de,{selectionHelp:'Markierten Antworttext erklären',shortcutTitle:'Tastenkürzel',shortcutChat:'Chat öffnen',shortcutVoice:'Anruf starten/beenden',shortcutNote:'Mindestens zwei Modifikatortasten plus Taste. Unter Windows öffnet Strg+Alt+Shift allein den Chat beim Loslassen. Leer = aus.',shortcutConflict:'Kürzel nicht verfügbar: ',shortcutOK:'Tastenkürzel aktiv.'});
 function showShortcutStatus(){const list=Object.entries(s?.shortcutStatus||{}).filter(([,v])=>v==='conflict').map(([k])=>t(k));$('shortcut-status').textContent=list.length?t('shortcutConflict')+list.join(', '):t('shortcutOK');}
 function updateAvatarGallery(){const choice=$('settings-form').elements.avatarStyle.value;document.querySelectorAll('[data-avatar-choice]').forEach(card=>{card.setAttribute('aria-pressed',String(card.dataset.avatarChoice===choice));});}
 const voiceFields=$('settings-form').elements;
@@ -94,6 +94,32 @@ function renderLanguages(kind,card){
    bar.append(button);
  }
 }
+let replyMediaSequence=null,replyMediaUrl=null,replyMediaFallback=false,replyMediaLoading=false,replyMediaAutoTried=false;
+function renderReplyMedia(data){
+ const key=data.replyImageAvailable?Number(data.replySequence)||0:null;
+ if(replyMediaSequence!==key){replyMediaSequence=key;replyMediaUrl=null;replyMediaFallback=false;replyMediaLoading=false;replyMediaAutoTried=false;}
+ for(const mode of ['peek','reply']){
+   const host=$(mode+'-media'),button=host.querySelector('button'),img=button.querySelector('img'),label=button.querySelector('span');
+   host.hidden=key===null;button.disabled=replyMediaLoading;
+   img.hidden=!replyMediaUrl;label.hidden=!!replyMediaUrl;
+   if(replyMediaUrl&&img.getAttribute('src')!==replyMediaUrl){img.src=replyMediaUrl;img.alt=lang==='de'?'Antwortbild':'Reply image';}
+   if(!replyMediaUrl)img.removeAttribute('src');
+   label.textContent=replyMediaFallback?t('openChat'):(lang==='de'?'Bild anzeigen':'Show image');
+   button.onclick=async()=>{
+      if(replyMediaUrl){pngImage.src=replyMediaUrl;pngImage.alt=img.alt;pngView.showModal();return;}
+      if(replyMediaFallback){api.openFullChat();return;}
+      if(replyMediaLoading)return;
+      replyMediaLoading=true;renderReplyMedia(s);
+      const url=await api.replyImage(true).catch(()=>null);
+      if(replyMediaSequence!==key)return;
+      replyMediaLoading=false;replyMediaUrl=url;replyMediaFallback=!url;renderReplyMedia(s);queueBubbleFit();
+   };
+ }
+ if(key!==null&&!replyMediaUrl&&!replyMediaFallback&&!replyMediaLoading&&!replyMediaAutoTried){
+   replyMediaAutoTried=true;replyMediaLoading=true;
+   api.replyImage(false).then(url=>{if(replyMediaSequence!==key)return;replyMediaLoading=false;if(url){replyMediaUrl=url;queueBubbleFit();}renderReplyMedia(s);}).catch(()=>{replyMediaLoading=false;replyMediaAutoTried=false;});
+ }
+}
 let previousCardKey='';
 let unreadLabelSequence=null,unreadLabelTimer=null;
 function updateUnreadLabel(data){
@@ -138,6 +164,7 @@ function updateUI(data){
  link.title=de?'Im offiziellen Chat bei Bedarf anmelden und deinen bestehenden persönlichen Dot auswählen.':'Sign in if prompted in the official chat and select your existing personal Dot.';
  link.onclick=()=>api.connectDot();
  for(const kind of ['chat','reply','peek'])renderLanguages(kind,data.languageCard);
+ renderReplyMedia(data);
  const reply=(typeof data.reply==='string'?data.reply:'').trim();
  const key=JSON.stringify([data.replySequence,lang,reply]);
  if(previousCardKey!==key){

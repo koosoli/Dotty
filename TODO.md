@@ -1,5 +1,13 @@
 # Stable roadmap
 
+## dev.17
+- [x] Optional Windows-only Ctrl+Alt+Shift chord, fire on release with no other key, no key logging or suppression, helper self-test and normal shortcut compatibility.
+- [ ] Physical one-handed modifier shortcut test with user; verify process exits with app.
+
+## dev.16
+- [x] Live image attachment existed in the original chat but did not appear in the mini bubble. Added bounded image detection, local on-demand preview and inline thumbnail with zoom.
+- [ ] Verify actual attachment preview after install; cross-origin and off-screen cases must fail closed to original chat.
+
 ## dev.15
 - [x] Diagnosed stale virtualized history: the original conversation can open scrolled up, with an explicit jump-to-latest control. Added exact-route hidden-only follow and guarded historical rows.
 - [ ] Verify restart and real message/card latency without opening the full chat.
