@@ -1,0 +1,47 @@
+{
+  "status": "standalone verified; production integration and actual hidden host proof pending",
+  "blood": "0.0.26 #2be6ca2d",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "export": "dotty_bubble_estimate",
+  "native_tests": 23,
+  "native_fail": 0,
+  "lint": 0,
+  "blood_total_ms": 5578,
+  "cpp_compile_ms": 1885,
+  "synthetic_exact_cases": 564976,
+  "bench": [
+    {
+      "units": 11,
+      "iterations": 100000,
+      "cpp_ms": 5.3459,
+      "blood_ms": 3.3653,
+      "checksum": 65100112
+    },
+    {
+      "units": 352,
+      "iterations": 30000,
+      "cpp_ms": 23.8878,
+      "blood_ms": 17.3647,
+      "checksum": 31400000
+    },
+    {
+      "units": 9600,
+      "iterations": 10000,
+      "cpp_ms": 237.178,
+      "blood_ms": 175.907,
+      "checksum": 10891755
+    }
+  ],
+  "scope": "pure local synthetic input/reference parity; no actual user text/account/profile/window; no production runtime export yet",
+  "sha256": {
+    "bubble-estimate.blood": "ce97f2f44fed73efc8ef1be4cb48de5c2f707ecf0f21bf82fd42c95067dfb2db",
+    "bubble-estimate-fixture.cpp": "06e3035e64a008838c381117ceadd9ba96a38873088f5179506345137a36d04a",
+    "bubble-estimate-core.dll": "d210aa40c2089fa5c5f45d426b30d28110ff505bf0279b69acbfe43a5a11cfd3",
+    "bubble-estimate-core.h": "4eaf55845b4e28bc4224462003014b3c58621764ff44c276af4a121ff5b73275",
+    "bubble-estimate-core.lib": "e28040e541f0001f5be8a3eba814f23609e468a0e46d0f8840d6b8eaa842493c",
+    "bubble-estimate-fixture.exe": "f1f8cbac2ed87e874f7be6d10a7717280d9002e64b74db4517c17ad831265b0b",
+    "SOURCE-REPRODUCTION.json": "5d845572b1bd1ec5bee394171ca191547911aa715dec2bbc7c127ecb5042e1d3",
+    "host235-source-candidate/host235-candidate.patch": "61136974b21011a4bcfe703f013da134ff45d0041b497bcd42dc5341524f5faa",
+    "host235-source-candidate/SOURCE-HOST235.json": "2723a5350fb7f3bd78de6230f38dd44cf2b790fe2e050582c9a21804bced8efc"
+  }
+}

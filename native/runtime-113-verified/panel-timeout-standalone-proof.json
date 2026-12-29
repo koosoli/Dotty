@@ -1,0 +1,32 @@
+{
+  "status": "standalone verified; production integration and actual hidden host proof pending",
+  "blood": "0.0.26 #2be6ca2d",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "export": "dotty_panel_timeout_step",
+  "native_tests": 23,
+  "native_fail": 0,
+  "lint": 0,
+  "blood_total_ms": 4282,
+  "cpp_compile_ms": 1738,
+  "synthetic_exact_cases": 298304,
+  "bench": [
+    {
+      "iterations": 200000,
+      "cpp_ms": 0.7875,
+      "blood_ms": 5.6083,
+      "checksum": 1459012507
+    }
+  ],
+  "scope": "pure local synthetic input/reference parity; no actual user text/account/profile/window; no production runtime export yet",
+  "sha256": {
+    "panel-timeout.blood": "db143d7d83e12f655232fbb9973d1474955d1c893de2744faa67b014c43aabc2",
+    "panel-timeout-fixture.cpp": "0e28d03f05ced58bd42a956c390aead08caab3d111f10903cbe82cccf61501d1",
+    "panel-timeout-core.dll": "013c9ae234e95e0add2869fda5e7d8c5d60a353ce7703fd4f267320ef7fe1c6c",
+    "panel-timeout-core.h": "73d06a7ad6952e448bb2a2d55dc008e5f24f13b752f593011a9f232da8e8aef4",
+    "panel-timeout-core.lib": "328518cada1da39c1616483a8eb121b53114530817eda624315ef927c3252f57",
+    "panel-timeout-fixture.exe": "6f293dd73bdffac37b0040cf70db5cecdcf14407cf291875844c1c03768534ee",
+    "SOURCE-REPRODUCTION.json": "4195bf8e4f68dc0648a517f2d945ac959490aec84d6b41fecd52fe1515e18ad7",
+    "host235-source-candidate/host235-candidate.patch": "c4dd1de7f7b9f5f1bdb4bcffe075bde02cd59b59c891f11fb3e81e4998ab0dea",
+    "host235-source-candidate/SOURCE-HOST235.json": "86140e26b416850082da4238d5bc32cb7942bf4f30dbc19fcd692cb87e28af63"
+  }
+}

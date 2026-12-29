@@ -1,0 +1,85 @@
+namespace dotty_panel_timeout
+// Pure existing timeout/fade/blur policy; no native window or DOM access.
+// Caller state [panel,epoch,deadline,fadeDeadline,blurDeadline,flags].
+// Init [6,1,0,0,0,0], explicit-reply bit1, fading bit2.
+// Host still verifies actual source/controller/reply stamps and supplies
+// typed owner blockers; unknown source always blocks dismissal.
+const MAX:u64=18446744073709551615u64
+const BAD:u32=2147483648
+priv fn after(now:u64,delta:u64)->u64{if now>MAX-delta{MAX}else{now+delta}}
+priv fn advance(mut s:[u64]){if s[1]!=MAX{s[1]+=1}}
+priv fn abi_panel(p:u64)->i32{if p>=1&&p<=3{p.to_i32()}else{0}}
+priv fn duration(p:u64,chat:i32,peek:i32,reply:i32)->i32{
+ if chat<0||chat>180||peek<0||peek>180||reply<0||reply>180{return 0}
+ dotty.panel_seconds(abi_panel(p),chat,peek,reply)
+}
+priv fn fading(s:[u64])->bool{(s[5]&2)!=0}
+priv fn clear_fade(mut s:[u64]){s[5]=s[5]&1}
+priv fn activity(mut s:[u64],now:u64,chat:i32,peek:i32,reply:i32)->u32{
+ let had=fading(s);advance(mut s);s[3]=0;s[4]=0;clear_fade(mut s)
+ let d=duration(s[0],chat,peek,reply)
+ s[2]=if d!=0&&s[1]!=MAX{after(now,d.to_u64()*1000)}else{0}
+ if had{2}else{0}
+}
+// blocker bits: trusted1 editing2 hovered4 attachments8 sending16
+// dictating32 focused64 dialog128 calling256 review512.
+priv fn b(v:u32,mask:u32)->bool{(v&mask)!=0}
+priv fn f(v:bool,mask:u32)->u32{if v{mask}else{0}}
+priv fn fade_mask(blockers:u32)->u32{
+ f(!b(blockers,1)||b(blockers,2),1)|f(b(blockers,4),2)|f(b(blockers,8),4)|
+ f(b(blockers,16|128|256|512),8)|f(b(blockers,32),16)
+}
+priv fn dismiss_mask(blockers:u32)->u32{
+ fade_mask(blockers)|f(b(blockers,64),32)|f(b(blockers,128),64)|f(b(blockers,256),128)|f(b(blockers,512),256)
+}
+priv fn can_dismiss(s:[u64],blockers:u32)->bool{
+ b(blockers,1)&&dotty.panel_can_dismiss(abi_panel(s[0]),(s[5]&1).to_i32(),dismiss_mask(blockers))!=0
+}
+// Event0 set panel,1 activity,2 focus,3 blur,4 tick. Return original
+// TimeoutAction: none0, showFade1, clearFade2, collapse3; BAD invalid ABI.
+@export("dotty_panel_timeout_step") pub fn step(mut s:[u64],event:u32,panel:u32,explicit_focus:u32,now:u64,chat:i32,peek:i32,reply:i32,animations:u32,blockers:u32)->u32{
+ if s.len()!=6||s[0]>6||s[1]==0||s[5]>3||event>4||panel>6||explicit_focus>1||animations>1||blockers>1023{return BAD}
+ if event==0 {
+  s[0]=panel.to_u64();s[5]=(s[5]&2)|f(panel==3&&explicit_focus!=0,1).to_u64()
+  return activity(mut s,now,chat,peek,reply)
+ }
+ if event==1{return activity(mut s,now,chat,peek,reply)}
+ if event==2{s[4]=0;return 0}
+ if event==3{
+  s[4]=if s[1]!=MAX&&can_dismiss(s,blockers){after(now,140)}else{0}
+  return 0
+ }
+ if s[1]==MAX{return 0}
+ if s[4]!=0&&now>=s[4]{
+  s[4]=0
+  if can_dismiss(s,blockers){s[2]=0;s[3]=0;clear_fade(mut s);advance(mut s);return 3}
+ }
+ if fading(s)&&s[3]!=0&&now>=s[3]{
+  if dotty.panel_can_fade(fade_mask(blockers))==0{return activity(mut s,now,chat,peek,reply)}
+  s[2]=0;s[3]=0;clear_fade(mut s);advance(mut s);return 3
+ }
+ if s[2]!=0&&now>=s[2]{
+  if dotty.panel_can_fade(fade_mask(blockers))==0{return activity(mut s,now,chat,peek,reply)}
+  s[2]=0;advance(mut s);if animations==0{return 3}
+  s[5]=s[5]|2;s[3]=after(now,240);return 1
+ }
+ 0
+}
+test "fade and dismissal time exact" {
+ let s=Vec.filled<u64>(6,0)
+ s[0]=6;s[1]=1
+ assert step(mut s.items.slice_mut(0,6),0,3,1,100,2,2,1,1,1)==0
+ assert step(mut s.items.slice_mut(0,6),4,0,0,1099,2,2,1,1,1)==0
+ assert step(mut s.items.slice_mut(0,6),4,0,0,1100,2,2,1,1,1)==1
+ assert step(mut s.items.slice_mut(0,6),4,0,0,1339,2,2,1,1,1)==0
+ assert step(mut s.items.slice_mut(0,6),4,0,0,1340,2,2,1,1,1)==3
+}
+test "unknown and hovered block collapse" {
+ let s=Vec.filled<u64>(6,0)
+ s[0]=6;s[1]=1
+ assert step(mut s.items.slice_mut(0,6),0,2,0,100,1,1,1,1,0)==0
+ assert step(mut s.items.slice_mut(0,6),4,0,0,1100,1,1,1,1,0)==0
+ assert s[2]==2100
+ assert step(mut s.items.slice_mut(0,6),4,0,0,2100,1,1,1,1,5)==0
+ assert s[2]==3100
+}
