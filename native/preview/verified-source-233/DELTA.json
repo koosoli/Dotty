@@ -1,0 +1,54 @@
+{
+  "base": "verified-source-232",
+  "files": {
+    "local-panel.cpp": {
+      "sha256": "9bbfda4f28cf1c4c60e1202c06fb3ca4fed174e092b611cd60a8f5b17e4ddf87",
+      "bytes": 27169
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "049b1e3c5923976667932fc060f8e7b635e0520f15aa26c620a79ab8c177ed1a",
+      "bytes": 41778
+    },
+    "local-preview-port.hpp": {
+      "sha256": "0c3d58d59d58ec766bbea2c424dc4b28e5550cc9ffe6f862621b38fd285d6978",
+      "bytes": 36970
+    },
+    "manual-gesture.hpp": {
+      "sha256": "440463c580d12ffaf1bfcddc73503a79dcf9e3b180f2dd1521397421cd0da23b",
+      "bytes": 2612
+    },
+    "manual-send-policy-fixture.cpp": {
+      "sha256": "939257cb1f9136d9299d8030e79a77cc0d544eccf1376f4311fe2ce63133097c",
+      "bytes": 3520
+    },
+    "manual-send-policy.hpp": {
+      "sha256": "308fdc7acb2159bb32515f40c641edf93084c0899091c4ef1fd18d06866687f1",
+      "bytes": 1090
+    },
+    "native-system-theme.hpp": {
+      "sha256": "fc2ada76e45c0304711081487ee4ff1708c350e66878f83c94516b2d75b50b61",
+      "bytes": 526
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "c7b998af531082cc888437abf61b126a7f52167d60d00f1b746a612197eee377",
+      "bytes": 155153
+    },
+    "preview-main.cpp": {
+      "sha256": "42d1d8a2fcf5ca7061843dd6d13ca4390ee39457e53ecb15cc1f22a7f0757357",
+      "bytes": 142381
+    },
+    "setup-selection-lease-fixture.cpp": {
+      "sha256": "5ab620ec95d30ef609c105b340e55ffd2a7a9679d8b9496df4e2aef6f82006b1",
+      "bytes": 2367
+    },
+    "setup-selection-lease.hpp": {
+      "sha256": "6aee44ee46d05192e653a48ea123882a4cba66b5d27188dab5c0aceed3134a94",
+      "bytes": 1747
+    },
+    "theme-policy.hpp": {
+      "sha256": "9b09feb587295b0227613a3f55fa6f2ebf11e1959074550c5d6e9b0b6cc9e2b0",
+      "bytes": 609
+    }
+  },
+  "version": "0.14.0-preview.2.3.3"
+}

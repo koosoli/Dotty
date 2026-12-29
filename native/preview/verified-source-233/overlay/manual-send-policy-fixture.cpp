@@ -1,0 +1,17 @@
+#include "coordinator.cpp"
+#include "manual-gesture.hpp"
+#include "manual-send-policy.hpp"
+#include <cassert>
+#include <iostream>
+using namespace dotty_controller;
+static const wstring id=L"0123456789abcdef~abcdef01234567",url=L"https://chatgpt.com/dots/"+id,other=L"https://chatgpt.com/dots/abcdef01234567~0123456789abcdef";
+static const Source src{11,url,true};
+static const wchar_t* good=LR"({"connected":true,"ready":true,"busy":false,"draftPresent":false,"attachmentsPresent":false,"atLatest":true,"workingIndicator":false,"pendingUser":false,"callActive":false,"latestAssistant":{"id":"answer-1","text":"Synthetic"},"latestUser":{"id":"user-1"},"languageCard":null,"imageId":null})";
+int main(){using namespace dotty_manual_send;winrt::init_apartment();
+ for(unsigned mask=0;mask<64;++mask)for(unsigned op=0;op<16;++op)for(unsigned gen=0;gen<3;++gen){bool exact=mask&1,pending=mask&2,local=mask&4,approval=mask&8,review=mask&16,attachment=mask&32;ReadFacts f{exact,pending,local,approval,review,attachment,op,gen,1};assert(preemptible(f)==(exact&&pending&&!local&&!approval&&!review&&!attachment&&(op==1||op==2)&&gen==1));}
+ for(unsigned mask=0;mask<(1u<<14);++mask){auto B=[&](unsigned i){return (mask&(1u<<i))!=0;};SendFacts f{B(0),B(1),B(2),B(3),B(4),B(5),B(6),B(7),B(8),B(9),B(10),B(11),B(12),B(13)};bool expected=B(0)&&B(1)&&B(2)&&!B(3)&&B(4)&&!B(5)&&!B(6)&&!B(7)&&!B(8)&&B(9)&&!B(10)&&!B(11)&&(!B(12)||B(13));assert(ready(f)==expected);}
+ dotty_manual::Gate gate;using G=dotty_manual::Gesture;using F=dotty_manual::Failure;dotty_manual::Scope scope{1,2,0,4,5,6,dotty_manual::Kind::send};dotty_manual::Admission local{true,true,true,true,true};dotty_manual::Rect rect{10,10,20,20};POINT p{15,15};assert(gate.pointer_down(scope,local,rect,p,100));assert(gate.pointer_up(scope,local,rect,p,101));assert(gate.take(scope,local,G::click,p,102));assert(!gate.take(scope,local,G::click,p,103)&&gate.last_failure()==F::noLease);assert(gate.pointer_down(scope,local,rect,p,200));assert(gate.pointer_up(scope,local,rect,p,201));auto stale=scope;stale.remoteGen++;assert(!gate.take(stale,local,G::click,p,202)&&gate.last_failure()==F::scopeMismatch);local.hardware=false;assert(!gate.pointer_down(scope,local,rect,p,300));
+ Coordinator c;assert(c.select(id,true));assert(c.attach(src.controller,L"controller_command_123456"));assert(c.navigation_complete(src));auto first=c.begin({Op::status},src,1);assert(first.command);auto fs=first.command->stamp;assert(c.dispatch(fs,src));assert(c.poll(fs,src));assert(c.complete(fs,src,good,2)==Finish::read);assert(c.snapshot().connected);
+ for(auto op:{Op::status,Op::follow}){auto read=c.begin({op,false,true},src,3);assert(read.command);auto b=read.command->stamp;assert(c.dispatch(b,src));auto snap=c.snapshot();assert(preemptible({true,snap.pending,false,false,snap.review_required,false,b.operation,snap.generation,b.generation}));assert(c.cancel(b,src)==Finish::refused);assert(!c.snapshot().pending&&!c.snapshot().review_required);assert(c.complete(b,src,good,4)==Finish::ignored);Action a{Op::send,true,true};a.text=L"Synthetic only";auto send=c.begin(a,src,5);assert(send.command);assert(!c.begin(a,src,5).command);auto m=send.command->stamp;assert(!preemptible({true,true,false,false,false,false,m.operation,m.generation,m.generation}));assert(c.cancel(m,src)==Finish::refused);}
+ std::cout<<"PASS 3072 exact read-preemption cases, 16384 send-state cases, native gesture one-use and actual coordinator read cancel/stale result/no mutation replay, synthetic only.\n";
+}
