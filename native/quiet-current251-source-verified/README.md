@@ -1,0 +1,2 @@
+# Exact changed 251 bootstrap quiet source reproof
+Two fresh independent hidden groups 41.277+41.091s. All 16 keys both reduced-motion values, 64 full/scene/HUD/hit frames exact; 1,788,936 pixels/run. New source/bootstrap 67e776e1…4e66 and actual compiled UTF16 digest cb4b3afb…95cd, Blood116, WebView159.0.4402.78. Raw leaves exactly equal prior250, but new manifest/token required; no hash alias. Full source and 65 derived assets included, no user screenshot/profile/binaries. Production warm owner proof pending.
