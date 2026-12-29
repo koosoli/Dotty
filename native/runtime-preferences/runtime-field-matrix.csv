@@ -1,0 +1,53 @@
+field,old_schema_default,old_runtime_semantic,candidate_class,live_acceptance_gate
+animations,bool true,Avatar motion/working/hop/blink; disabled means no optional motion,cosmetic,Verify actual no-motion and restore; focus/move remain functional
+hideToolsOnIdle,bool true,Toolbar hidden until hover; keyboard path remains available,cosmetic,Verify hover/keyboard/hide and persistent state
+greeting,bool true,Hover greeting,cosmetic,Verify once per hover and no focus
+avatarTop,bool true,Avatar window topmost,cosmetic,"Verify OS z-order, never steal focus"
+chatTop,bool true,Full chat window topmost,cosmetic,Verify external official chat z-order separately from local panel
+replyBubbles,bool true,Allow response bubble,cosmetic,Verify disabled popup does not remove unread/history
+adaptiveBubbles,bool true,Fit response size to content,cosmetic,Verify actual long-text scroll/images/viewport boundaries
+autoPopup,bool true,Automatic new response popup,cosmetic,Verify no focus or fresh window flash
+showWhileOpen,bool true,Response display when official chat visible,cosmetic,Verify exact selected official route visibility
+showText,bool true,Actual reply text vs generic new response hint,cosmetic,Verify no hidden-text leak across history/preview/diagnostics
+badge,bool true,Unread count badge; turning off clears old unread,cosmetic,Verify actual clear and count semantics
+sound,bool true,Reply audio notification main switch,unavailable,"Actual scoped audio service and immediate stop, not cosmetic"
+clippySound,bool true,Mascot notification sound,unavailable,Actual event binding and independent volume/mute
+ecoMode,bool false,Automatic sleep after >8 min verified idle; wake on interaction,policy candidate,Integrate scheduler and preserve session/login/draft; disable wakes old sleeping host
+alwaysExternal,bool false,Open full official chat externally instead of embedded,unavailable,"Exact known browser/selected route, no generic automatic redirect or hidden draft loss"
+showVoice,bool true,Voice toolbar control visible,cosmetic,Control visibility is not actual call/mic provider parity
+showWrite,bool true,Chat/write toolbar control visible,cosmetic,Check compact input and button visibility
+enableVision,bool true,Enable selected explicit still-image capture,unavailable,"Actual capture chooser, disable closes capture and revokes permits"
+attachScreenshot,bool true,Screenshot attach workflow setting,unavailable,Actual approved selected screenshot attachment; no silent capture/clipboard
+showBrain,bool true,Brain toolbar visible,cosmetic,Control visibility not Brain Save/Share persistence
+readAloudButton,bool true,Read-aloud control visible,unavailable,Actual scope-bound reply speech and stop button
+micApproved,bool false,Remembered mic grant only if rememberMic,separate authority,Never restore old bool; verified principal/profile/selected Dot/purpose exact DPAPI durable grants
+rememberMic,bool false,User preference to persist approved mic grant,separate authority,"Explicit opt-in and revoke for exact call/dictation scopes, not generic disk"
+autoReadAloud,bool false,Queue actual new replies and automatically speak,unavailable,"Exact selected-route owner/reply; turning off cancels queue+stop, no replay"
+showCoding,bool true,Coding toolbar visible,cosmetic,Control visibility not actual project IO/patch/runner parity
+size,75; integer 50..150,Avatar scale percentage; legacy language missing/100 ->75,cosmetic,Verify wheel/drag/restore same physical-DIP geometry no focus
+replyVolume,30; integer 0..100,Reply speech/audio volume,unavailable,Actual provider volume; preserve system output/mute
+timeout,30; integer 0..180 s,"Explicit reply bubble display duration, zero no timeout",policy candidate,"Wire exact actual timeout owner/blockers, no independent timer"
+peekTimeout,18; integer 0..180 s,"Peek response dismissal duration, zero no timeout",policy candidate,Actual pane timer/hover/edit/attachment blockers
+chatTimeout,0; integer 0..180 s,Compact chat timeout (old default persist),policy candidate,Actual editor focus/draft/send/call/modal policy
+pollSeconds,5; integer 2..5 s,"User idle poll cadence; busy 1s, hidden latest 750 ms",policy candidate,Replace fixed poll cadence only after live verified route and no flash
+captureMax,1440; one of 720/1080/1440/2160,Maximum approved screenshot/capture side,unavailable,Actual capture scaling and bounded upload; no implicit selection
+language,en; en/de,Application labels; legacy missing -> de,cosmetic,"Exact locale text, speech model selection separately authorized"
+uiStyle,pixel; pixel/soft/ink/mono/terminal,Visual style theme,cosmetic,Verify old design and font/panel appearance
+avatarStyle,bunny; bunny/blob/robot/cat/ghost/clippy/hal,Mascot choice,cosmetic,Pixel acceptance for all characters
+theme,lilac; lilac/ocean/mint/rose/amber/slate,Accent palette,cosmetic,Pixel acceptance for all palettes
+chatSize,medium; small/medium/large,Default chat panel sizing,cosmetic,Actual size changes honor raw overrides and monitor work area
+bubbleTone,system; system/dark/light,"Response bubble theme, system follows OS",cosmetic,Actual theme changes and contrast
+soundStyle,pop; pop/bubble/tap,Notification sound selection,unavailable,Actual audible provider and independent event isolation
+selectionHelp,empty; empty/E/Q,Selected text helper setting,unavailable,"Actual user-triggered bounded selection/clipboard, no surveillance"
+speechEngine,auto; auto/nano/windows/official,"Voice provider policy, legacy autoReadAloud true -> official",unavailable,Verified provider enumeration/fallback and stop-on-switch
+shortcutChat,"Control+Alt+Shift+D; normalized <=40 UTF16, empty disables",Chat global shortcut; three-modifier chord Windows-only; customized user uses no D,shortcut candidate,"Actual verified RegisterHotKey/chord or conflict failure, no key theft"
+shortcutVoice,"Control+Alt+Shift+V; normalized <=40 UTF16, empty disables",Call global shortcut; must differ from chat,shortcut candidate,"Call authority and actual conflict rollback, no model activation"
+url,https://chatgpt.com/dots; trusted selected route,Official chosen personal Dot URL,separate authority,Only exact verified route + explicit remember hint; no auto-connect/auth transfer
+name,Dotty; trim <=20 UTF16 nonempty,Mascot display name,cosmetic,Visible label and persisted name; not Dot identity rename
+brainText,empty; trim <=8000 UTF16,User-owned local draft,separate authority,DPAPI private store; exact approved Save/Share separate; no automatic legacy read
+localVoice,empty; <=160 UTF16,Selected local speech voice ID,separate authority,"Exact enumerated provider+voice identity, never stale raw ID as permission"
+outputRoot,empty default Downloads/Dotty; <=1024 UTF16,Approved selected local output root,separate authority,"Actual bound directory identity, picker/revoke, no auto legacy root import"
+panelSizes,"empty; 7 raw logical DIP pairs; max1100, per-panel min",Raw panel overrides; no footer double-count,geometry candidate,"Actual resize/restore for all panels, 350ms owner debounce"
+x,null or trunc finite,Avatar desktop x anchor; old logical units,geometry candidate,"Observed native physical coords only, nearest monitor & DPI clamp"
+y,null or trunc finite,Avatar desktop y anchor; old logical units,geometry candidate,"Observed native physical coords only, nearest monitor & DPI clamp"
+startup,"OS-managed bool, not stored; old Windows only",Login startup OS entry,unavailable,"Explicit installed executable, actual verified Windows startup setting, not fake prefs"
