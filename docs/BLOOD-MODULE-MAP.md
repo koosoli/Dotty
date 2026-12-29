@@ -1,8 +1,22 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.34-blood.16 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Current native continuation: 2026-12-29.** This branch is the last verified working Electron-based Blood.16 reference (`e43a28d`), not the active native implementation. Work continues on [`experimental/native-host-v2`](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2). The native port is not a downgrade or rewrite of this baseline branch.
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates sixteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+| Current module | Native progress / actual status |
+|---|---|
+| Unified Blood core | **97 native exports, 230,400 bytes, 49/49 unit tests**, 1,139 shared ABI parity calls, 3,660 extra parity, exact source/build fingerprint. Latest compiled user preview uses independently verified 91-export runtime; 97 is prepared for the next combined build. |
+| Avatar, hover and window ownership | Native exact 135% source pixel/hit masks at 96/144dpi, native layered avatar; transparent original DirectComposition panels. Current user tested chat opens after hotfix. Original heart/petting, hop-to-fit and connected-idle animation still require actual behavior parity. |
+| Official connection / chat | Dedicated system WebView2 profile, no bundled Electron/Node/Chromium. Current user cannot complete authorization/login; actual incoming reply is not yet verified. Persistent explicit route hint and original unread/reply/history lifecycle are in integration. |
+| Settings, Brain, TTS/mic, files/coding | Native source kernels and isolated verified storage/audio/approval/document/scene/patch components; actual UI/service integration and user acceptance incomplete. Synthetic/fake/device proofs are not production functionality. |
+| Resource evidence | 2.2.1 portable package 753,441 bytes, two native runtime files. 135% hidden idle/hover ~3.3 MiB private at 96dpi; original Electron hidden mascot ~144 MiB. Not equivalent full connected app measurements. |
+| Original parity audit | 192 reference files and all 1,784 function/test/declaration entries mapped; **211 exact (often pure/source-only), 1,049 partial, 398 regressed, 126 missing**. No unreviewed function entries; explicit line-range and functional repair work continues. |
+
+**Current links:** [Native module map and benchmarks](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/MODULE-MAP.md) · [Complete parity audit](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2/native/parity-audit) · [Native release gates](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/RELEASE-GATES.md) · [Hotfix verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW221-VERIFICATION.md).
+
+## Historical Blood.16 baseline map
+
+**Verified previous working checkpoint: Dev.34-blood.16 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+This historical map describes the earlier working Electron-based baseline, not the current native preview. The original Blood state machine predates sixteen incremental checkpoints; in this baseline the desktop still used Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
