@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.2 (experimental)
+
+- Native visual/input standard close routes through one exact graceful quit; protects pending data. Actual cold normal quit/relaunch PASS, one process4.08MiB private idle.
+
+
 ## 0.14.0-preview.2.5.1 (experimental)
 
 - Conservative graceful warm local renderer retirement with positive clean current owner proof twice; natural helper drain and fresh reopen passed hidden actual. New source-bound full quiet atlas; actual cold remains4.10MiB and one process. Real physical warm gate pending.

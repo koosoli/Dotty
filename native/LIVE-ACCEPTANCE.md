@@ -1,5 +1,8 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.5.2 / Blood116 actually running:** [exact verification](preview/PREVIEW252-VERIFICATION.md). Actual native-only normal close and relaunch passed; 1 process4.08MiB private, no CPU delta/8.17s. Hidden graceful refusal and warm retirement/drain pass, native personal account still unresolved.
+
+
 **2.5.1 / Blood116 actually running:** [exact verification](preview/PREVIEW251-VERIFICATION.md). Actual cold visible one process4.10MiB, no CPU delta over8.21s. Full hidden30.70s clean warm graceful release and natural browser helper drain, reopen and draft refusal. Real physical warm close/account pending.
 
 
