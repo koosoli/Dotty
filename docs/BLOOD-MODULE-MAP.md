@@ -1,5 +1,8 @@
 # Dotty Blood migration map
 
+**2.4.4 / Blood116 staged (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW244-VERIFICATION.md). 22-source delta, full hidden 18.473s, four native DTM1 timing settings and exact 22-controller paired visual comparison; unchanged 116 runtime, actual user settings and account remain untested. Active 243 previously verified Google refusal/return, local idle ~152 MiB private vs warmed sign-in ~547 MiB; explicit browser handoff (not session transfer) and release underway.
+
+
 **2.4.3 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW243-VERIFICATION.md), 300000 exact modifier transitions, 54 capability, hidden retained draft/focus and corrected 22-controller paired visual zero outside intended shortcut row; full hidden18.277s. Explicit saved Ctrl+Alt+Shift only, default disabled. Runtime unchanged; live239 login preserved, real hook/physical acceptance pending.
 
 **2.4.2 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW242-VERIFICATION.md), 16712 synthetic owner/cadence cases and six anchor ownership checks, full hidden18.379s, actual hidden failed-read denial. Native runtime unchanged; live239 official login preserved and disconnected; no real chat/physical acceptance.

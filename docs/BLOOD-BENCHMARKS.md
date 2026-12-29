@@ -1,5 +1,8 @@
 # Dotty Blood migration benchmarks
 
+**2.4.4 / Blood116 staged (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW244-VERIFICATION.md). 22-source delta, full hidden 18.473s, four native DTM1 timing settings and exact 22-controller paired visual comparison; unchanged 116 runtime, actual user settings and account remain untested. Active 243 previously verified Google refusal/return, local idle ~152 MiB private vs warmed sign-in ~547 MiB; explicit browser handoff (not session transfer) and release underway.
+
+
 **Actual corrected243/Blood116 local idle benchmark:** [details](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/REAL-LOCAL-BENCHMARK-243.md). Cold disconnected 151.6–152.1MiB private, 7 owned group processes; 8.05s idle CPU0.0156s (~0.012% across 16 logical CPUs). Same build after official login test + Back 546.68MiB/13 processes; ~394.6MiB difference, next disconnected-only explicit graceful official controller retirement. Not controlled cross-version/live authenticated benchmark.
 
 **2.4.3 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW243-VERIFICATION.md), 300000 exact modifier transitions, 54 capability, hidden retained draft/focus and corrected 22-controller paired visual zero outside intended shortcut row; full hidden18.277s. Explicit saved Ctrl+Alt+Shift only, default disabled. Runtime unchanged; live239 login preserved, real hook/physical acceptance pending.
