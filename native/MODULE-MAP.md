@@ -62,6 +62,8 @@ The exact Blood.16 baseline contains 192 tracked files, 12,886 text lines and 1,
 
 - Actual 2.2.2 user-session process-tree sample (16:36 CET): native host 4.8 MiB private, 14 owned system WebView2 children, 627 MiB aggregate private. We did not inspect account content or infer current login state. This is not equivalent to the collapsed fixture or historical Electron workload. The two separate browser roots are a substantial cost; test single shared named-profile environment/lazy controller disposal while preserving profile isolation and connected chat functionality before claiming full-app savings.
 
+See [live acceptance and regression test matrix](LIVE-ACCEPTANCE.md) for user-observed defects, actual vs hidden evidence, and feature gates.
+
 ## Ship gate
 
 Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The installed test app is the standalone native Preview2.2.2; the old Electron reference is preserved but not running. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
