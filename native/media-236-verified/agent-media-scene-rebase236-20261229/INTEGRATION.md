@@ -1,0 +1,1 @@
+Exact source-only 236 rebase. Main two-line scene admission only; all previous media files byte-identical to 235, unchanged image native wrapper. Coordinator revised login source pinned. Previous synthetic 235 VM parity still exact on identical JS/scene source. Actual 236 independent image/scene/CardFrame tests pending. No new picker/publish authority.

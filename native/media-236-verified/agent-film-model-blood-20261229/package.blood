@@ -1,0 +1,6 @@
+Package {
+    name: "film_model_probe"
+    version: "0.1.0"
+    entry: "dotty.main"
+    ffi: Ffi { symbols: ["dotty_film_*", "dotty_visual_*"] }
+}

@@ -1,0 +1,18 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -12,6 +12,7 @@
+ #include "connection-guidance.hpp"
+ #include "preview-settings-binding.hpp"
+ #include "local-reply-image.hpp"
++#include "local-scene-frame.hpp"
+ #include "private-local-services.hpp"
+ #include "reply-fit.hpp"
+ #include "official-observer.hpp"
+@@ -667,6 +668,7 @@
+    case LocalOp::brain_save:case LocalOp::brain_share:if(!review_brain(*req,req->op==LocalOp::brain_share))deny(L"Brain operation unavailable or changed. Nothing was sent or saved.");break;
+    case LocalOp::voices:local_reply(*req,JsonArray{});break;
+    case LocalOp::dictate:{JsonObject a;a.Insert(L"ok",JsonValue::CreateBooleanValue(false));a.Insert(L"reason",JsonValue::CreateStringValue(L"engine"));local_reply(*req,a);break;}
++   case LocalOp::scene_raster:{auto input=dotty_local::SceneFrameRequest::parse(req->args);if(local_owner_visible()&&panel_->text_visible()&&(panel_->panel()==L"reply"||panel_->panel()==L"peek")&&input){try{local_reply(*req,input->render());}catch(...){local_reply(*req,JsonValue::CreateNullValue());}}else local_reply(*req,JsonValue::CreateNullValue());break;}
+    case LocalOp::reply_image:{
+     if(active_||local_pending_||!local_owner_visible()||!panel_->text_visible()||!exact()||!coordinator_.snapshot().connected||!image_delivery_.begin_display(local_->boundary(),local_->source(),*panel_,*req,true)){local_reply(*req,JsonValue::CreateNullValue());break;}
+     local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action a{Op::image_data,false,!official_visible_};a.display_read_authorized=true;a.row=panel_->current_image();start(a);

@@ -1,0 +1,12 @@
+{
+  "base108_runtime_sha256": "dc3714c105e1fc08dd2baa6ef57fbba976bade170f79e8e0fc772618dfac3c29",
+  "new_exports": [
+    "dotty_connected_idle_transfer"
+  ],
+  "source_sha256": "6cd38530a581ccfbb83140f893c2c76b949f09bf7505f13609cfbcd7025ed476",
+  "expected_export_count": 109,
+  "standalone_cases": 51680,
+  "source_only": true,
+  "compiled": false,
+  "route_enabled": false
+}

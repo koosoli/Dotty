@@ -1,0 +1,115 @@
+{
+  "schema": "dotty-isolated-synthetic-media-proof-v1",
+  "profile": "synthetic-only, no user/account/focus/visible window",
+  "release_verified": false,
+  "runtime_export_count": 100,
+  "runtime_sha256": "ee347c3216682a4d7c66684d1ef31fdec828cd722042fb300648b167677c8b4d",
+  "source": {
+    "path": "agent-media-scene-rebase236-20261229/SOURCE-MANIFEST.sha256",
+    "bytes": 1757,
+    "sha256": "a28580d6d7d6a31e9380572915bd527809f2e8020cd9fefa3939832b1c08d6f4"
+  },
+  "host": {
+    "source": "agent-preview236-startup-recovery",
+    "main_sha256": "320e5522e763615e922fe6041efe77094500f61f0208d7eae7817c4342a6529c",
+    "coordinator_sha256": "3568c4f9013c3399d095437d5226f5e8c0b07475ec3426076a1b4ddbe80bab7d"
+  },
+  "checks": [
+    {
+      "name": "exact image lifecycle native wrapper",
+      "pass": true,
+      "checks": 67,
+      "source": {
+        "path": "agent-image-delivery-236-host-fixture/SOURCE-MANIFEST.sha256",
+        "bytes": 252,
+        "sha256": "9ad78b54d20477d4f7c9015e686e88e651774446fb20ac2b5552f8b3a257f58a"
+      },
+      "artifact": {
+        "path": "agent-image-delivery-236-host-build-c8336ef6e48b4988b3f1f3773831aeca/image-host-fixture.exe",
+        "bytes": 729088,
+        "sha256": "363fa3c41b3ad11c139268cd0ece6a9305961d09a4840906c9fc19a8bcfe60d2"
+      },
+      "log": {
+        "path": "agent-image-delivery-236-host-build-c8336ef6e48b4988b3f1f3773831aeca/fixture.stdout.log",
+        "bytes": 186,
+        "sha256": "d099e230d5b899a2041f9c6bf7386c7c4594572f241e2ad2250bf554e250c00b"
+      }
+    },
+    {
+      "name": "actual original hidden 3D DOM Blood frame and orbit, stale close/reply, JS fallback, direct owner/replay/params",
+      "pass": true,
+      "source": {
+        "path": "agent-scene-port-236-fixture/SOURCE-MANIFEST.sha256",
+        "bytes": 360,
+        "sha256": "c5a9fa711f600770a76ebfb5ba6d16708b3750fb653c49356ed51029413b0480"
+      },
+      "artifact": {
+        "path": "agent-scene-port-236-build-1213ec71bf314a1e89ab4cf8e759887b/preview-scene-port-fixture.exe",
+        "bytes": 953344,
+        "sha256": "13825c2f9692c732da2cfb411bddcc37199e229ed08a807949a21ac28d89b92f"
+      },
+      "log": {
+        "path": "agent-scene-port-236-build-1213ec71bf314a1e89ab4cf8e759887b/scene-port.stdout.log",
+        "bytes": 123,
+        "sha256": "ad91bb035540cf625eb73d4db896e7bc2c659c1f813dff6193cf293c1e823682"
+      }
+    },
+    {
+      "name": "actual hidden fixed CardFrame local DComp script, typed exact CSV, hidden/forged/stale denial",
+      "pass": true,
+      "source": {
+        "path": "agent-card-port-236-fixture/SOURCE-MANIFEST.sha256",
+        "bytes": 277,
+        "sha256": "ead73cb465d93bed81ee354c33168057209e61e849943a920c4cc05faabd31f2"
+      },
+      "artifact": {
+        "path": "agent-card-port-236-build-a45da1cb348e4f28b7a30d72038f9157/preview-card-port-minimal-fixture.exe",
+        "bytes": 969728,
+        "sha256": "a901fb332bf9ad614f6539727cf1c663e59afdd82e9911f953d3a0f79051e3c3"
+      },
+      "log": {
+        "path": "agent-card-port-236-build-a45da1cb348e4f28b7a30d72038f9157/card-port.stdout.log",
+        "bytes": 138,
+        "sha256": "a29060f7ec505e0aceab9cbcb1966f70ff75de1b0216708f88d9969f56d60ba9"
+      }
+    },
+    {
+      "name": "standalone typed film model and sampling",
+      "pass": true,
+      "source": {
+        "path": "agent-film-model-blood-20261229/SOURCE-MANIFEST.sha256",
+        "bytes": 583,
+        "sha256": "800a4cabdda250ff511644db38d7c56ac686235d5c8c06b4e2c53f82973fadde"
+      },
+      "artifact": {
+        "path": "agent-film-model-blood-build-11db8877b530474c82f0e5e4c01ae4f4/film-model.dll",
+        "bytes": 73728,
+        "sha256": "c54b3e4101ab40ec80ba6b0da0240f24ed6251620de3d25179e120f1440f01ab"
+      },
+      "header": {
+        "path": "agent-film-model-blood-build-11db8877b530474c82f0e5e4c01ae4f4/film-model.h",
+        "bytes": 2041,
+        "sha256": "6cc8ddfde45d6abe340585de0758a10d8c354a993c05dc47d337274253c286d8"
+      },
+      "oracle": {
+        "path": "agent-film-model-blood-build-11db8877b530474c82f0e5e4c01ae4f4/oracle.json",
+        "bytes": 9244123,
+        "sha256": "0f2f43f96b29fb7bda27d7ebd561a5446eb3f6c99a2cd47d1881a0223d9afd1a"
+      },
+      "exports": [
+        "dotty_film_model",
+        "dotty_film_sample"
+      ],
+      "compiler": "Blood 0.0.26",
+      "check_test_lint_build_s": 3.1658149,
+      "native_tests_pass": 2,
+      "lint_findings": 0,
+      "js_semantic_cases": 826,
+      "exact_ieee754_sample_frames": 60011,
+      "no_partial_write_guards": 826,
+      "python_plus_native_median_ns_frame": 1267.8,
+      "not_app_benchmark": true,
+      "unified_pending": true
+    }
+  ]
+}

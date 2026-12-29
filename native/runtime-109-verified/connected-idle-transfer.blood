@@ -1,0 +1,33 @@
+namespace dotty_connected_idle_transfer
+// Owner-proven transfer from the exact current original CSS source plateau to
+// the native connected-idle scheduler. Host retains monotonic clock/owner
+// identity and actual source probe; this purely validates bounded arithmetic.
+// Zero means unproved: keep exact local WebView, never infer a phase.
+@export("dotty_connected_idle_transfer") pub fn transfer(source_token:u64,owner_epoch:u64,dpi:u32,elapsed_us:u64,sample_lag_us:u64,translate_y:i32,sent_us:u64,received_us:u64,presentation_us:u64,exact_profile:bool,owner_clear:bool,pose4:bool,keys_ready:bool,one_track:bool,timeline_proven:bool)->u64 {
+ if source_token!=17249245195359535899u64||owner_epoch==0||(dpi!=96&&dpi!=144)||!exact_profile||!owner_clear||!pose4||!keys_ready||!one_track||!timeline_proven{return 0}
+ if elapsed_us>9007199254740991u64||sample_lag_us>20000u64||sent_us==18446744073709551615u64||received_us==18446744073709551615u64||presentation_us==18446744073709551615u64||received_us<sent_us||presentation_us<received_us{return 0}
+ if received_us-sent_us>8000u64||presentation_us-received_us>20000u64{return 0}
+ let step=(elapsed_us%2800000u64)/700000u64
+ let expected_y=if step==0 {0i32}else{if step==2 {-2i32}else{-1i32}}
+ if translate_y!=expected_y{return 0}
+ let base=elapsed_us+sample_lag_us
+ let lo=base+(presentation_us-received_us)
+ let hi=base+(presentation_us-sent_us)+1u64
+ if elapsed_us/700000u64!=lo/700000u64||lo/700000u64!=hi/700000u64{return 0}
+ let uncertainty=hi-lo
+ let midpoint=(lo+uncertainty/2u64)%2800000u64
+ // Upper word phase+1 in microseconds, lower word bounded uncertainty.
+ (midpoint+1u64)*4294967296u64+uncertainty
+}
+test "connected idle phase transfer within exact plateau" {
+ let token=17249245195359535899u64
+ let packed=transfer(token,42u64,144u32,100000u64,1000u64,0i32,1000u64,2000u64,2000u64,true,true,true,true,true,true)
+ assert packed/4294967296u64==101501u64
+ assert packed%4294967296u64==1001u64
+ assert transfer(token,42u64,96u32,699999u64,0u64,0i32,1000u64,1000u64,1000u64,true,true,true,true,true,true)==0u64
+ assert transfer(token,42u64,96u32,1400000u64,0u64,-1i32,1000u64,1000u64,1000u64,true,true,true,true,true,true)==0u64
+ assert transfer(token,42u64,96u32,0u64,0u64,0i32,1000u64,9001u64,9001u64,true,true,true,true,true,true)==0u64
+ assert transfer(token,0u64,96u32,0u64,0u64,0i32,1000u64,1000u64,1000u64,true,true,true,true,true,true)==0u64
+ assert transfer(token,42u64,96u32,0u64,0u64,0i32,1000u64,1000u64,1000u64,true,true,true,false,true,true)==0u64
+ assert transfer(token,42u64,96u32,0u64,0u64,0i32,1000u64,1000u64,1000u64,true,true,true,true,false,true)==0u64
+}

@@ -1,0 +1,25 @@
+--- a/local-preview-port.hpp
++++ b/local-preview-port.hpp
+@@ -2,6 +2,7 @@
+ // Native app-owned local system WebView. No synthetic source mapping, external
+ // content, private APIs, host objects or remote-account cookies in this view.
+ #include "local-panel.cpp"
++#include "card-frame-cache.hpp"
+ #include "runtime-core.h"
+ #include "reply-fit.hpp"
+ #include "motion-source-probe.hpp"
+@@ -150,6 +151,14 @@
+    auto self=weak.lock();if(self&&SUCCEEDED(hr)&&json&&self->ready()&&self->boundary_.generation()==generation&&EqualRect(&expected,&self->bounds_))done(dotty_preview::motion::parseSourceProbe(json));else done({});return S_OK;});
+   return SUCCEEDED(web_->ExecuteScript(dotty_preview::motion::SourceProbeScript,cb.Get()));
+  }
++ // Fixed bounded card parser only. No generic ExecuteScript(string) API.
++ bool cardFrame(dotty_owned_media::CardScript const& request,std::function<void(bool,std::wstring)> done){
++  if(!ready()||hidden()||!done||!request.ticket||request.key.view.controller!=source().controller||request.key.view.local_generation!=boundary_.generation())return false;
++  auto expected=dotty_owned_media::fixed_card_script(request.key);if(!expected||*expected!=request.script)return false;auto generation=boundary_.generation();auto weak=weak_from_this();
++  auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([weak,generation,done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
++   auto self=weak.lock();if(!self||FAILED(hr)||!json||!self->ready()||self->hidden()||self->boundary_.generation()!=generation){done(false,L"");return S_OK;}
++   auto n=wcsnlen_s(json,140001);if(!n||n>140000){done(false,L"");return S_OK;}done(true,std::wstring(json,n));return S_OK;});return SUCCEEDED(web_->ExecuteScript(expected->c_str(),cb.Get()));
++ }
+  bool sendMouse(presentation::Mouse const& m){if(!ready()||!composition_||hidden())return false;
+   // Only the owner popup supplies these typed events, never renderer messages.
+   switch(m.kind){case COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOUBLE_CLICK:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOUBLE_CLICK:case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL:case COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL:break;default:return false;}

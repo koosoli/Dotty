@@ -1,0 +1,23 @@
+{
+  "schema": "dotty-transfer101-standalone-proof-v1",
+  "compiler": "Blood 0.0.26 #2be6ca2d",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "single_job": true,
+  "check_exit": 0,
+  "unit_tests_passed": 1,
+  "lint_exit": 0,
+  "lint_advice": "bool_param_flag (6 named source/owner guard flags)",
+  "build_exit": 0,
+  "dll_sha256": "6b02fb0099689ff2cfde17a6919c637d19643ea2133da224ccf937e1432ac6ff",
+  "direct_abi_cases_passed": 51680,
+  "zero_traps": true,
+  "source_sha256": {
+    "connected-idle-transfer.blood": "6cd38530a581ccfbb83140f893c2c76b949f09bf7505f13609cfbcd7025ed476",
+    "entry.blood": "38daf6563290eb698a4145d67773b39bfd6ba8c752a407357c59bd769afbe03f",
+    "package.blood": "541ae3e38228df8af4c6859a7da7504c973d424c5a42612612c188ddb1f65e5d",
+    "verify-transfer.py": "ac14d8339e00c465671eaee8e0af543f239005785c680c7b44eafa51af2d3577",
+    "verify-standalone.ps1": "c3cbbab352b5d97de974a19559acf10f9c452b1eabc8218cf32699dcbe8f821f"
+  },
+  "integrated_runtime": false,
+  "native_connected_route_enabled": false
+}
