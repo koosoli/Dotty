@@ -1,0 +1,69 @@
+namespace dotty_image_delivery
+
+// Pure caller-owned one-shot reply image identity lifecycle. Host still owns
+// exact UI/source/route/showText, signed-in selected Dot and capture permission.
+// state: request, controller, local generation, remote generation, sequence,
+// revision, UTF16 id length, bound stamp generation/ticket/op, capture flag.
+// No raw route, body, pixels, file, device, pointer, or remote request authority.
+priv fn clear(mut s:[u64], mut id:[u16]) {
+    let n=if s[6]<=512 { s[6] } else {512}
+    for i in 0..n {id[i]=0}
+    for i in 0..s.len(){s[i]=0}
+}
+priv fn scope_valid(scope:[u64],id:[u16])->bool {
+    scope.len()==5 && scope[0]!=0 && scope[1]!=0 && scope[1]<=0xffffffff &&
+    scope[2]!=0 && scope[2]<=0xffffffff && scope[3]!=0 && scope[3]<=0xffffffff &&
+    id.len()>0 && id.len()<=512
+}
+priv fn same(s:[u64],id:[u16],scope:[u64],current:[u16])->bool {
+    if !scope_valid(scope,current) || s[6]!=current.len(){return false}
+    for i in 0..5 {if s[i+1]!=scope[i]{return false}}
+    for i in 0..current.len(){if id[i]!=current[i]{return false}}
+    true
+}
+// op 0 reset, 1 begin, 2 bind remote stamp, 3 complete/consume.
+// flags for begin: bit0 independently authenticated owner + exact source/op +
+// capture permit if needed; bit1 capture request (retained for exact lifecycle).
+// flags for completion: bit0 current exact host key available. Invalid current
+// evidence consumes the matching pending request; wrong request does not.
+// Returns 1 success, 0 refusal; fixed state/ID buffers only.
+pub fn delivery(op:u32,mut s:[u64],mut id:[u16],request:u32,scope:[u64],current:[u16],stamp:[u32],flags:u32)->u32 {
+    if s.len()!=11 || id.len()!=512 {return 0}
+    if op==0 {clear(mut s,mut id);return 1}
+    if op==1 {
+        if s[0]!=0 || request==0 || flags>3 || (flags&1)==0 || !scope_valid(scope,current) {return 0}
+        s[0]=request.to_u64()
+        for i in 0..5 {s[i+1]=scope[i]}
+        s[6]=current.len()
+        for i in 0..current.len(){id[i]=current[i]}
+        s[7]=0;s[8]=0;s[9]=0;s[10]=(flags>>1).to_u64()
+        return 1
+    }
+    if op==2 {
+        if s[0]==0 || s[0]!=request.to_u64() || s[8]!=0 || stamp.len()!=3 || stamp[0].to_u64()!=s[3] || stamp[1]==0 || stamp[2]!=14 {return 0}
+        s[7]=stamp[0].to_u64();s[8]=stamp[1].to_u64();s[9]=stamp[2].to_u64()
+        return 1
+    }
+    if op==3 {
+        if s[0]==0 || s[0]!=request.to_u64(){return 0}
+        let ok=flags==1 && s[8]!=0 && stamp.len()==3 && stamp[0].to_u64()==s[7] && stamp[1].to_u64()==s[8] && stamp[2].to_u64()==s[9] && same(s,id,scope,current)
+        clear(mut s,mut id)
+        return if ok {1}else{0}
+    }
+    0
+}
+@export("dotty_image_delivery") pub fn delivery_export(op:u32,mut s:[u64],mut id:[u16],request:u32,scope:[u64],current:[u16],stamp:[u32],flags:u32)->u32 {delivery(op,mut s,mut id,request,scope,current,stamp,flags)}
+
+test "reply image one-shot exact scope revision and stamp" {
+    let s:[u64;11]=[0;11]
+    let id:[u16;512]=[0;512]
+    assert delivery(1,mut s,mut id,1,[3,1,2,7,9],[65u16,66u16],[],1)==1
+    assert delivery(1,mut s,mut id,2,[3,1,2,7,9],[65u16,66u16],[],1)==0
+    assert delivery(2,mut s,mut id,1,[],[],[2,5,14],0)==1
+    assert delivery(3,mut s,mut id,2,[3,1,2,7,9],[65u16,66u16],[2,5,14],1)==0
+    assert delivery(3,mut s,mut id,1,[3,1,2,7,10],[65u16,66u16],[2,5,14],1)==0
+    assert delivery(1,mut s,mut id,1,[3,1,2,7,9],[65u16,66u16],[],1)==1
+    assert delivery(2,mut s,mut id,1,[],[],[2,5,14],0)==1
+    assert delivery(3,mut s,mut id,1,[3,1,2,7,9],[65u16,66u16],[2,5,14],1)==1
+    assert delivery(3,mut s,mut id,1,[3,1,2,7,9],[65u16,66u16],[2,5,14],1)==0
+}

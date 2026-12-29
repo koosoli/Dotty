@@ -1,0 +1,2 @@
+namespace dotty_image_delivery
+pub fn main() {}

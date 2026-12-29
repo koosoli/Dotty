@@ -1,0 +1,6 @@
+Package {
+    name: "image_delivery_probe"
+    version: "0.1.0"
+    entry: "dotty_image_delivery.main"
+    ffi: Ffi { symbols: ["dotty_image_delivery"] }
+}
