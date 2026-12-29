@@ -1,16 +1,18 @@
 # Dotty native migration map (experimental)
 
-## Current feature gates (2.4.3 / Blood116)
+**2.4.4 / Blood116 staged:** [verification](preview/PREVIEW244-VERIFICATION.md). 22-source delta and 22 paired visual controllers, full hidden 18.473s. Active 243 login refusal/recovery tested; actual account remains pending. Browser handoff and explicit disconnected resource release in progress.
+
+## Current feature gates (2.4.4 / Blood116)
 
 | Area | Verified / shipped | Remaining real gate |
 |---|---|---|
-| Native host and original avatar | 2.4.3 next-launch package, no Electron, original UI plus corrected explicit shortcut row | Live 2.3.9 still at official login; actual personal Dot connection requires eligible same-account alternative to embedded Google |
+| Native host and original avatar | 2.4.4 staged, actual 2.4.3 running; no Electron, original UI plus corrected shortcut and timing controls | Existing personal Dot connection still requires supported same-account login; external browser handoff does not transfer session |
 | Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
 | Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
 | Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK and drag geometry | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |
 | Local document generation | [Actual synthetic five-format atomic output](document-publication-synthetic-verified/agent-document-owner-publication-verified/VERIFIED-ATOMIC-DOCUMENT-OWNER-116.json), no replacement or outside-root write | Genuine explicit selected workspace/current native owner and shown immutable proposal; actual production publication off |
 | Voice/dictation | Pure Blood trim/insert/stream and fake native actor plus [Windows SDK link-only](win-dictation-link-only-verified/VERIFIED-LINK-ONLY.json) proof | Verified local provider/language, visible owner opt-in and actual OS permission/physical acceptance; no actual mic or TTS activation |
-| Settings/timing | Separate DTM1 116 store and [pointer transaction](timing-pointer243-synthetic-verified/VERIFIED-PROOF.md) synthetic proof | Explicit current native owner Save, actual durable receipt/effect and one post-domain publish; actual capability disabled until integrated |
+| Settings/timing | Separate DTM1 116 store, exact 244 actual hidden owner transaction, capability/timeout/cadence and visual parity | Real explicit user Settings Save and durable readback not yet performed |
 | Film and Office | Pure timeline/model verified; [film consumer](film-playback-116-verified/VERIFIED-FILM-CONSUMER-116.json) slower than C++ reference; [OOXML template](office-template-benchmark-test-only/VERIFIED-OFFICE-TEMPLATE.json) faster isolated but inactive backend | Retain current JS renderer and no per-frame IPC. Do not add OOXML export until actual safe endpoint and measured integrated cost justify it |
 
 

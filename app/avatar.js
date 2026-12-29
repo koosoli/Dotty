@@ -28,8 +28,22 @@ function nativeSettings(){
  return c;
 }
 function nativeSettingUnavailable(name){const c=nativeSettings();return !!c&&!c.writable.includes(name);}
-function applyNativeSettings(){
- const c=nativeSettings();if(!c)return;
+// Only capability shape controls enabled/disabled UI. A repeated state or
+// reordered equivalent list must not repopulate the owner's current draft.
+function nativeSettingsProjection(){
+ const c=nativeSettings();if(!c)return null;
+ const lists=[c.writable,c.partial,c.unavailableActions];if(!lists.every(list=>list.every(value=>typeof value==='string')))return null;
+ return JSON.stringify([c.version,...lists.map(list=>[...new Set(list)].sort())]);
+}
+function refreshNativeSettingsProjection(previous){
+ const next=nativeSettingsProjection();if(next===previous)return;
+ if(next!==null){applyNativeSettings();return;}
+ // A previously native owner lost validated capability state: keep fields
+ // closed until the next exact projection. Initial legacy/no-cap unchanged.
+ if(previous!==null)applyNativeSettings({writable:[],partial:[],unavailableActions:['speech-test','change-voice','sleep-now']});
+}
+function applyNativeSettings(c=nativeSettings()){
+ if(!c)return;
  const legend=$('settings-form').querySelector('fieldset:first-child legend');
  if(legend){legend.textContent=t('appearance')+' · '+t('nativeUnavailableLegend');legend.title=t('nativeSettingsNotice');}
  const feedback=$('settings-feedback');if(feedback&&!feedback.textContent)status(feedback,t('nativeSettingsNotice'));
@@ -217,6 +231,7 @@ function updateUI(data){
  if(!data)return;
  replyAudio(data);
  const oldPanel=panel,oldLang=lang;
+ const oldNativeProjection=oldPanel==='settings'?nativeSettingsProjection():null;
  if(pngView.open&&(oldPanel!==data.panel||s?.replySequence!==data.replySequence))pngView.close();
  s=data;$('app-version').textContent=typeof data.appVersion==='string'&&data.appVersion?'v'+data.appVersion.replace(/^v/i,''):'';lang=currentLanguage();panel=['none','chat','reply','peek','history','brain','settings','coding'].includes(data.panel)?data.panel:'none';
  const p=s.preferences||{};document.body.dataset.bubbleTone=p.bubbleTone==='light'||p.bubbleTone==='dark'?p.bubbleTone:(data.systemDark===false?'light':'dark');document.body.style.setProperty('--mascot-scale',String(Math.max(.5,Math.min(1.5,(Number(p.size)||75)/100))));
@@ -233,6 +248,7 @@ function updateUI(data){
   if(panel==='brain')loadBrain();
   if(panel==='reply'&&focusReply){focusReply=false;setTimeout(()=>{if(panel==='reply')$('reply-input').focus({preventScroll:true});},40);}
  }
+ if(panel==='settings'&&oldPanel==='settings'&&oldLang===lang)refreshNativeSettingsProjection(oldNativeProjection);
  if(panel==='settings'&&nativeSettings())showShortcutStatus();
  const focusEpoch=Number(data.chatFocusEpoch)||0;
  if(panel==='chat'&&(oldPanel!=='chat'||focusEpoch!==lastChatFocus)){$('chat-input').focus({preventScroll:true});}

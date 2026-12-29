@@ -1,0 +1,94 @@
+{
+  "base": "verified-source-243",
+  "files": {
+    "brain-root.c": {
+      "sha256": "ba099ed3b30df465088f221dde9fa2921baa843963b6beb4fcf043467d02e188",
+      "bytes": 250
+    },
+    "build-244.ps1": {
+      "sha256": "784306cb4693a58435d2dce1286bdc75101b6267d1440672a02fd6a328105bea",
+      "bytes": 8340
+    },
+    "local-panel.cpp": {
+      "sha256": "efe9820b7be100ab5147c318772f20a755efcc43cb5f46cbcfcfa83d0d635589",
+      "bytes": 32750
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "b7f9ffb253a8ceae6c38fec3be026095f7ed79a0a970d5f53b90f48c92322857",
+      "bytes": 53081
+    },
+    "native-timing-store-fixture.cpp": {
+      "sha256": "697fb878b3748ecf090060f0c9b32c64af299d80ae92ca7d732b1d4b4fbb26d0",
+      "bytes": 4530
+    },
+    "native-timing-store.hpp": {
+      "sha256": "923b2212bde2edd86483d20134ef575e62aa83ec67e5ee35ef1b232b02269c47",
+      "bytes": 7678
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "8cfcc273d143629ee1608831e83e2d6dbf959a4066ed310481b6dab0609ee080",
+      "bytes": 260391
+    },
+    "preview-main.cpp": {
+      "sha256": "ec88334e3e0083d24c5c99c3f18e346b70fd27a9dac56d8db44160b6515aecae",
+      "bytes": 203343
+    },
+    "preview-settings-binding.hpp": {
+      "sha256": "be611b124370e625d8174f8f170dfcdc2d4180d288948027156c9f1af45c01af",
+      "bytes": 9827
+    },
+    "preview-settings-service.hpp": {
+      "sha256": "2c32b6523d2bd77316d4c6c0bd0366578bfb96872e28b109db30a9a26da8e8e6",
+      "bytes": 14758
+    },
+    "preview-timing-owner.inc": {
+      "sha256": "cbbf107e9711024df1640400d73fac146980b6ec1d634d2ef33ddf7b90309a4e",
+      "bytes": 10105
+    },
+    "settings-lifecycle.hpp": {
+      "sha256": "ea205155868b8578667f2d2af5e7c759a1c0936e384a3f6ebf9230f20164e523",
+      "bytes": 17932
+    },
+    "timing-existing-fixture.cpp": {
+      "sha256": "b6a24faa8acbfe934f364850c252d2cfad30ce9f8832847befbaf8e9aad2e0fa",
+      "bytes": 2235
+    },
+    "timing-host241-fixture.cpp": {
+      "sha256": "465cf5e0a9ed01444dc5faf265727ad4fb6525a355ff83b02b6afeeaf60e0a28",
+      "bytes": 4760
+    },
+    "timing-pointer-fixture.cpp": {
+      "sha256": "8f8bcffd918b7ef2abba4af70f078ef4c5cfc1e8010f470917a28485520fba01",
+      "bytes": 3143
+    },
+    "timing-pointer-transaction.hpp": {
+      "sha256": "068d795321a2e70247f918000e34cbfbeaa657745de82b27895175ba1ae5cab3",
+      "bytes": 5298
+    },
+    "timing-record.hpp": {
+      "sha256": "e46d71fa485858b24082eaa05bbd54d9d2b24aa95a9297cfb59a7fea2064c1d5",
+      "bytes": 1766
+    },
+    "timing-root.fragment.c": {
+      "sha256": "db526f052087aff09aee856f8a2495c7b2426af342c0eb574e28377a7db5fb54",
+      "bytes": 2735
+    },
+    "timing-storage243-fixture.cpp": {
+      "sha256": "266e91c5af59981406d48d1de0fd9b33edfef37230681120055e48c740f49dc2",
+      "bytes": 3333
+    },
+    "timing-transaction-fixture.cpp": {
+      "sha256": "244f748327ab956c70c05b93c520bd8d43ece5a4d58df9cf704619e7613fd86f",
+      "bytes": 3851
+    },
+    "timing-transaction.hpp": {
+      "sha256": "96a9a5c959289ec5044969b7b40f836a7feb33354dbd40622c6c517c657f9e20",
+      "bytes": 4258
+    },
+    "timing-ui-contract.hpp": {
+      "sha256": "324eaa73025b70121dd476022eb9cb222ce1c25f6f0fd650a3ce4888da77b6c0",
+      "bytes": 4517
+    }
+  },
+  "version": "0.14.0-preview.2.4.4"
+}

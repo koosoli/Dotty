@@ -1,5 +1,9 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.4 (experimental)
+
+- Separate durable timing preferences with exact owner transaction, same-panel capability update, retained draft, measured hidden actual cadence. Concise German Google refusal. Staged, current 243 remains running; no authenticated account acceptance.
+
 ## 0.14.0-preview.2.4.3 (experimental)
 
 - Opt-in one-hand Ctrl+Alt+Shift release-to-toggle shortcut with explicit saved preference, blank disables, no default global hook. Hidden toggle preserves unsent draft and input focus; corrected responsive settings hint preserves exact other panel and settings geometry. Real physical gesture acceptance pending. Current official login left open.

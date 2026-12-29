@@ -1,5 +1,7 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.4.4 / Blood116 staged:** [exact verification](preview/PREVIEW244-VERIFICATION.md). Full hidden 18.473s, four native timing settings and exact DTM1 store transaction, 22 paired visual controllers; no real user settings or account. Actual 243 previously verified Google refusal/return, currently active.
+
 **2.4.3 / Blood116 installed for next start:** [exact verification](preview/PREVIEW243-VERIFICATION.md). Optional explicit saved Ctrl+Alt+Shift toggle, disabled default; 300000 exact chord and 54 native capability checks, actual hidden draft/input focus; corrected 22-controller paired visual zero outside changed shortcut row. Full hidden18.277s. No real hook or physical test. Live 239 official login preserved.
 
 **2.4.2 / Blood116 installed for next start:** [exact verification](preview/PREVIEW242-VERIFICATION.md). 16,712 synthetic owner/cadence cases, six anchor handoff cases, full hidden 18.379s, actual hidden failed-read gate denies. Preserve 239 open official login; no actual connected or physical acceptance.
