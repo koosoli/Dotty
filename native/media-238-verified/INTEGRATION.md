@@ -1,0 +1,1 @@
+Exact frozen238/113 grouped read-only synthetic image, fixed CardFrame and 3D scene fixture. Image/CardFrame compile original source, scene only fixed fixture probe insertion in isolated scratch. No actual user files, account, visible window, picker/publication or remote actions. No changes to frozen source.

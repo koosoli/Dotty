@@ -1,0 +1,101 @@
+{
+  "schema": "dotty-exact-238-readonly-media-proof-v1",
+  "scope": "synthetic only, hidden no focused or visible window, no actual user file/account/picker/remote/upload/publication",
+  "host_source": {
+    "path": "agent-preview238-combined113-source/SOURCE-MANIFEST.sha256",
+    "bytes": 12115,
+    "sha256": "92e04dbc043051a6537862cdba6b8eb42d9e69af2ed150eb95f965d160143f32"
+  },
+  "host_hidden_proof": {
+    "path": "agent-preview238-combined113-source/hidden-regression-proof.json",
+    "bytes": 30466,
+    "sha256": "4b7b3aa846212ed92a075a3c3c062fb882c4488142d3fae083c570c50ef4fb8c"
+  },
+  "runtime_receipt": {
+    "path": "native-runtime-core-7ea0e4b07dbf4e64b683f80e212e7f40/verified-runtime.json",
+    "bytes": 1682,
+    "sha256": "371b5a18fc9cd3751d98381f98527938a6415d08a7c7bc8bfdccef6d36fe8027"
+  },
+  "fixture_source": {
+    "path": "agent-media-238-combined-fixture/SOURCE-MANIFEST.sha256",
+    "bytes": 550,
+    "sha256": "1b7688f58641d506948a2f58287f5267b961f1e95e93e1a7ba3656de35d570a8"
+  },
+  "runtime_binding": {
+    "abi_version": 1,
+    "build_info_sha256": "b816f223500c3277559822a6cfd8f2d28aeb8236261f9702be41dd4fc78792bc",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 113,
+    "export_inventory_sha256": "c2ca5fd71c0c29b71066a4461fe48b2fa6b47486202ee5748b33bf7bb5650084",
+    "header_bytes": 18568,
+    "header_sha256": "4b643f7553c061b2d9d1a1cde197937493f15e9d110e1d40cb495eacd8f2e12a",
+    "import_lib_bytes": 27590,
+    "import_lib_sha256": "c233d7cbfc3468ea454ccb335460553756ba9c9ba681733bf1ef407d4b608814",
+    "runtime_bytes": 272896,
+    "runtime_sha256": "3e7c2c9d2ef7928767cf7f14d4184409d91d23922280e5f767ace5f1c307dfee",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "e2339c075c19476dfeae36aba6dbbfee0bc74e59dd0b1c1557b4e75a02916608"
+  },
+  "checks": [
+    {
+      "result": "PASS",
+      "description": "67 exact native image delivery lifecycle and canonical PNG, direct/manual, capture permit ordering, stale revision, wrong stamp/request, hide/showText and CRC",
+      "binary": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/image-host-fixture.exe",
+        "bytes": 738816,
+        "sha256": "e5d11b317ac65923b687303fb98c333fc521aaca716b6d61545590e03a04050d"
+      },
+      "stdout": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/image-host-fixture.stdout.log",
+        "bytes": 186,
+        "sha256": "d099e230d5b899a2041f9c6bf7386c7c4594572f241e2ad2250bf554e250c00b"
+      },
+      "stderr": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/image-host-fixture.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "result": "PASS",
+      "description": "actual hidden fixed CardFrame typed exact CSV, hidden/forged/stale denial",
+      "binary": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-card-port-minimal-fixture.exe",
+        "bytes": 970240,
+        "sha256": "73eaecc39d222e1aa6954ccf290f182c7c98e5799f127d8d5333b32f52dd9d57"
+      },
+      "stdout": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-card-port-minimal-fixture.stdout.log",
+        "bytes": 138,
+        "sha256": "a29060f7ec505e0aceab9cbcb1966f70ff75de1b0216708f88d9969f56d60ba9"
+      },
+      "stderr": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-card-port-minimal-fixture.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "result": "PASS",
+      "description": "actual hidden original 3D DOM Blood first frame/orbit, stale close/reply, JS fallback, direct owner/replay/params",
+      "binary": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-scene-port-fixture.exe",
+        "bytes": 970240,
+        "sha256": "96ff8d241859d6b1e3daf491372d11bbc370dbfdc9fc46e544e3d89cdd3b006f"
+      },
+      "stdout": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-scene-port-fixture.stdout.log",
+        "bytes": 123,
+        "sha256": "ad91bb035540cf625eb73d4db896e7bc2c659c1f813dff6193cf293c1e823682"
+      },
+      "stderr": {
+        "path": "agent-media-238-readonly-build-b07d00e12c814141820570362dbccaa9/preview-scene-port-fixture.stderr.log",
+        "bytes": 184,
+        "sha256": "d609e06337c27b00746dff208b725bf693af78ae9845413c144fd88313e445a0"
+      }
+    }
+  ],
+  "scene_only_test_probe_in_isolated_copy": true,
+  "frozen_host_unchanged": true,
+  "no_actual_owner_publication": true
+}
