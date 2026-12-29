@@ -746,6 +746,28 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
          dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
        }
      }
+     if(process.argv.includes('--check-csv')){
+       const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottyCSV-'));
+       const original={replyText,root:prefs.outputRoot,show:dialog.showMessageBox,reveal:shell.showItemInFolder};
+       let saved='',response=1;
+       try{
+         prefs.outputRoot=root;
+         replyText=['```dotty-visual',JSON.stringify({v:1,title:'CSV',type:'table',
+           columns:['Text','Value'],rows:[['=SUM(A1)',-8],['A & B',2]]}),'```'].join('\n');
+         const entry=outputMenu().submenu.find(x=>x.label?.includes('CSV'));
+         if(!entry?.enabled)throw Error('CSV menu');
+         dialog.showMessageBox=async()=>({response});
+         shell.showItemInFolder=file=>{saved=file;};
+         await entry.click();
+         if(saved||fs.readdirSync(root).length)throw Error('CSV cancel');
+         response=0;await entry.click();
+         if(!saved.endsWith('.csv')||!fs.readFileSync(saved).equals(require('./csv-reference.cjs').csv(replyText)))throw Error('CSV save parity');
+         console.log('DOTTY_SMOKE CSV '+saved);
+       }finally{
+         replyText=original.replyText;prefs.outputRoot=original.root;
+         dialog.showMessageBox=original.show;shell.showItemInFolder=original.reveal;
+       }
+     }
      if(process.argv.includes('--check-xlsx')){
        const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottySheet-'));
        const original={replyText,root:prefs.outputRoot,show:dialog.showMessageBox,reveal:shell.showItemInFolder};

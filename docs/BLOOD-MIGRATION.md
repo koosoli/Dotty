@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics and OOXML ZIP/CRC32 ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 and CSV serialization ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -60,3 +60,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - The next useful unit is CSV/table serialization or other bounded data processing. Do not lose visual/functional parity to chase source-language percentages.
 
 - Full desktop suite: 135 passed, one optional speech test skipped; 13 Blood tests passed, check/lint/build clean. Packaged hidden/offscreen smoke includes actual XLSX/PPTX menu save/cancel, archive CRC/XML validation, and exact old/new avatar, mini-chat and reply screenshot comparisons (zero changed RGBA pixels). Reproduce with tools/visual-parity.py OLD_DOTTY_DIRECTORY NEW_DOTTY_DIRECTORY. Physical microphone, user focus behavior and live network remain separate checks.
+
+
+## Checkpoint 6: bounded CSV table export (2026-12-29)
+
+- Blood owns UTF-8 CSV BOM, quoting, CRLF and formula prefix escaping (ASCII and all four fullwidth spreadsheet markers, all ECMAScript whitespace). Existing validated table schema and JS numeric representation remain at the host boundary; output and approved path handling unchanged. The original implementation remains a fallback.
+- More than 2,000 direct and host-export byte comparisons, all printable ASCII except schema-disallowed angle brackets, Unicode whitespace and fullwidth markers, quotes and numeric edge cases. Malformed/ragged/overlong frames and undersized destination return invalid. Fourteen native tests, check/lint/build passed.
+- Next: bounded declarative data validation and text generation, keeping renderer and official chat adapters intact.
+
+- Desktop suite: 137 passed, one optional speech test skipped, no failures. Packaged hidden CSV menu cancellation/save matched reference bytes; XLSX/PPTX still pass. Reused the visual parity runner: zero changed pixels across avatar, chat and chart. Installed with Blood.5 rollback; foreground handle unchanged at restart.

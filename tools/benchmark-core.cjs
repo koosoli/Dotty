@@ -29,6 +29,12 @@ if(require('node:fs').existsSync(require('node:path').join(__dirname,'../app/off
  for(const p of parts)assert.deepEqual(Z.archive(p),ZR.archive(p));
  bench.push(['OOXML stored ZIP archive',2000,Z,ZR,(m,i)=>{const a=m.archive(parts[i%5]);return a.length+a[14];}]);
 }
+if(require('node:fs').existsSync(require('node:path').join(__dirname,'../app/csv-reference.cjs'))){
+ const C=require('../app/csv.cjs'),CR=require('../app/csv-reference.cjs');
+ const tables=Array.from({length:5},(_,i)=>'\x60\x60\x60dotty-visual\n'+JSON.stringify({v:1,type:'table',title:'CSV',columns:['Item','Price','Notes'],rows:Array.from({length:4+i*4},(_,j)=>['Item '+j,-j,'=Sample "text" '+j])})+'\n\x60\x60\x60');
+ for(const t of tables)assert.deepEqual(C.csv(t),CR.csv(t));
+ bench.push(['CSV table output',2000,C,CR,(m,i)=>{const a=m.csv(tables[i%5]);return a.length+a[14];}]);
+}
 function execute(m,run,count){let sum=0;const start=performance.now();for(let i=0;i<count;i++)sum+=run(m,i);return{ms:performance.now()-start,sum};}
 const median=a=>[...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
 const result=[];

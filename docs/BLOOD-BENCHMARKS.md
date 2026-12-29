@@ -65,3 +65,21 @@ WASM: 6,091 bytes (+1,871). Fresh/warm compile: 1.404/0.316 s (previous 1.111/0.
 The ZIP is equivalent byte-for-byte; the old JS implementation already uses native zlib CRC32. Blood is about 52% slower for this microbenchmark, but only 5.33 microseconds extra per export on these samples; the gain is making the packaging logic portable, not speed. Shared heap remains unchanged for large export repeats. No RAM saving asserted.
 
 WASM: 11,795 bytes (+5,704). Fresh/warm build 0.962/0.218 s (prior 1.404/0.316); total check/test/lint/build 2.958/0.411 s (13 fresh/cached tests). Timings vary with machine load; don't attribute this difference solely to the new module.
+
+
+## Checkpoint 6 (CSV serialization, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Geometry | 100,000 | 3.108 | 5.741 | 1.847 |
+| Bubble sizing + fit | 15,000 | 187.835 | 184.915 | 0.984 |
+| Preferences clean | 5,000 | 74.946 | 76.290 | 1.018 |
+| Panel state | 100,000 | 20.988 | 27.732 | 1.321 |
+| PNG header | 200 | 0.166 | 0.151 | 0.914 |
+| Crop | 10,000 | 0.297 | 1.498 | 5.049 |
+| OOXML stored ZIP archive | 2,000 | 29.167 | 33.564 | 1.151 |
+| CSV table output | 2,000 | 33.131 | 27.124 | 0.819 |
+
+The CSV benchmark measures actual validated table-to-buffer output, including the host/WASM boundary. Blood reduces median elapsed time by 18.1% (3.0 microseconds per export in this fixture). Output bytes are equal. Existing ZIP remains slower than native zlib; no whole-app memory benefit claimed.
+
+WASM: 13,209 bytes (+1,414). Fresh/warm build 1.221/0.283 s (previous 0.962/0.218 s); total check/test/lint/build 3.345/0.548 s (14 fresh/cached tests). Timings vary with machine load.

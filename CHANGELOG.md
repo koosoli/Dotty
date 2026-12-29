@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.24-blood.6 (experimental)
+
+- Port bounded CSV output to Blood: byte-identical UTF-8 BOM, CRLF, quotation, Unicode formula-prefix protection and unchanged number formatting.
+- Include actual hidden CSV save/cancel visual smoke and the living module map.
+
 ## 0.13.0-dev.23-blood.5 (experimental)
 
 - Port the bounded stored ZIP archive writer and CRC32 used by editable XLSX and PPTX exports to Blood. Byte-for-byte parity, including Unicode, unchanged formula protection and fixed relationships.

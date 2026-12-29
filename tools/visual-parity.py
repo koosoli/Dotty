@@ -38,6 +38,7 @@ def run(source, target):
     shutil.copytree(source, target)
     main = target / 'resources/app/main.cjs'
     code = main.read_text(encoding='utf-8')
+    csv_supported = "process.argv.includes('--check-csv')" in code
     for before, after in PAIRS:
         if code.count(before) != 1:
             raise RuntimeError('Fixture patch no longer matches; update before launching')
@@ -49,7 +50,7 @@ def run(source, target):
     startup.wShowWindow = subprocess.SW_HIDE
     args = [str(target/'Dotty.exe'), '--smoke', '--check-panels',
             '--check-compact', '--check-reply-image', '--check-outputs',
-            '--check-xlsx', '--check-pptx', '--user-data-dir='+str(profile)]
+            '--check-xlsx', '--check-pptx', '--check-csv', '--user-data-dir='+str(profile)]
     with (target/'stdout.log').open('wb') as stdout, (target/'stderr.log').open('wb') as stderr:
         p = subprocess.run(args, cwd=target, startupinfo=startup,
                            creationflags=subprocess.CREATE_NO_WINDOW,
@@ -57,6 +58,8 @@ def run(source, target):
     log = (target/'stdout.log').read_text(encoding='utf-8',errors='replace')
     if p.returncode or 'DOTTY_SMOKE XLSX ' not in log or 'DOTTY_SMOKE PPTX ' not in log or 'DOTTY_SMOKE avatar & isolated preload OK' not in log:
         raise RuntimeError(f'Smoke failed, see {target}')
+    if csv_supported and 'DOTTY_SMOKE CSV ' not in log:
+        raise RuntimeError(f'CSV smoke failed, see {target}')
     return profile
 
 def main():

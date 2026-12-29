@@ -443,3 +443,97 @@ test "bounded office archive CRC and ZIP record framing" {
     assert out[21] == 0
     assert office_archive(b"invalid", mut out.items.slice_mut(0, 128)) == 0
 }
+
+
+// Bounded RFC-style CSV encoding. JS keeps the validated JSON/table boundary
+// and JavaScript number-to-string semantics; Blood owns literal formula
+// protection, quote doubling, separators and UTF-8 BOM.
+priv fn csv_whitespace(data: [u8], at: u64) -> u64 {
+    let a = data[at]
+    if a == 32 || (a >= 9 && a <= 13) { return 1 }
+    if at + 2 <= data.len() && a == 194 && data[at + 1] == 160 { return 2 }
+    if at + 3 > data.len() { return 0 }
+    let b = data[at + 1]
+    let c = data[at + 2]
+    if (a == 225 && b == 154 && c == 128) || (a == 226 && b == 128 && ((c >= 128 && c <= 138) || c == 168 || c == 169 || c == 175)) || (a == 226 && b == 129 && c == 159) || (a == 227 && b == 128 && c == 128) || (a == 239 && b == 187 && c == 191) { return 3 }
+    0
+}
+pub fn csv_formula(data: [u8]) -> bool {
+    let at: u64 = 0
+    while at < data.len() {
+        let n = csv_whitespace(data, at)
+        if n == 0 {
+            let c = data[at]
+            // The old JS expression protects ASCII and fullwidth formula markers.
+            if c == 61 || c == 43 || c == 45 || c == 64 { return true }
+            if at + 3 <= data.len() && c == 239 && data[at + 1] == 188 {
+                let d = data[at + 2]
+                return d == 157 || d == 139 || d == 141 || d == 160
+            }
+            return false
+        }
+        at += n
+    }
+    false
+}
+pub fn csv_table(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 32768 || out.len() > 65536 || out.len() < 3 { return 0 }
+    out[0] = 239
+    out[1] = 187
+    out[2] = 191
+    let at: u64 = 0
+    let pos: u64 = 3
+    let row: u64 = 0
+    let col: u64 = 0
+    let width: u64 = 0
+    while at < input.len() {
+        if at + 3 > input.len() || row >= 21 || col >= 5 { return 0 }
+        let flags = input[at]
+        let len = zip_get16(input, at + 1)
+        at += 3
+        if flags > 3 || len == 0 || len > 400 || at + len > input.len() { return 0 }
+        let last = (flags & 2) != 0
+        let text = input[at..at + len]
+        let protect = (flags & 1) != 0 && csv_formula(text)
+        if pos + len * 2 + 5 > out.len() { return 0 }
+        out[pos] = 34
+        pos += 1
+        if protect { out[pos] = 39; pos += 1 }
+        for c in text {
+            out[pos] = c
+            pos += 1
+            if c == 34 { out[pos] = 34; pos += 1 }
+        }
+        out[pos] = 34
+        pos += 1
+        col += 1
+        if last {
+            if row == 0 { width = col } else if col != width { return 0 }
+            out[pos] = 13
+            out[pos + 1] = 10
+            pos += 2
+            row += 1
+            col = 0
+        } else {
+            out[pos] = 44
+            pos += 1
+        }
+        at += len
+    }
+    if row < 2 || col != 0 { return 0 }
+    pos
+}
+@export("dotty_csv_table") pub fn csv_table_export(input: [u8], mut out: [u8]) -> u64 { csv_table(input, mut out) }
+
+test "CSV protects spreadsheet strings but not numeric representation" {
+    assert csv_formula(b" =SUM")
+    assert csv_formula(b"\xef\xbb\xbf@test")
+    assert !csv_formula(b"foo =SUM")
+    assert !csv_formula(b"    ")
+    let input = [3u8, 1, 0, 61, 2, 2, 0, 45, 56]
+    let out = Vec.filled<u8>(64, 0)
+    assert csv_table(input, mut out.items.slice_mut(0, 64)) == 15
+    assert out[4] == 39
+    assert out[10] == 45
+    assert csv_table(b"invalid", mut out.items.slice_mut(0, 64)) == 0
+}
