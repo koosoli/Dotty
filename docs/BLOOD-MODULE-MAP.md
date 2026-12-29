@@ -1,5 +1,7 @@
 # Dotty Blood migration map
 
+**18:04 CET checkpoint: Preview 2.3.4 staged and Start Menu updated; 2.3.2 remains running until possible unsent draft/pending action is safely closed.** [Exact combined hop/connection/Send verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW234-VERIFICATION.md). Isolated actual native 3D and Blood image lifecycle passed differential tests (180,026 cases; 45.04 ns C++ vs 42.84 ns Blood), not yet shipped. 97 runtime exports still active; no claim complete user parity.
+
 **Current native continuation: 2026-12-29.** This branch is the last verified working Electron-based Blood.16 reference (`e43a28d`), not the active native implementation. Work continues on [`experimental/native-host-v2`](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2). The native port is not a downgrade or rewrite of this baseline branch.
 
 **17:49 CET: Native Preview 2.3.2 installed, exact 97-export runtime unchanged.** [Current verified source / open regressions](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW232-VERIFICATION.md). Actual user reports recurring sign-in, hop glitch and repetitive Approve. Continue repairs and Blood migration in parallel; no live parity claim.
