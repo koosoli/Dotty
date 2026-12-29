@@ -6,7 +6,7 @@ using namespace dotty_controller;
 using namespace dotty_shell;
 constexpr wchar_t LocalOrigin[]=L"https://dotty-ui.invalid/avatar.html";
 constexpr uint32_t WireVersion=1;
-enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud,reply_image,close_native,unsupported_attachment};
+enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud,reply_image,close_native,unsupported_attachment,connect_official,drag,resize_avatar,resize_panel,draft_status};
 enum class Permit {none,send,choice,history,save,project,vision,reply_capture,dictate,call};
 struct LocalRequest{uint32_t id;LocalOp op;JsonObject args;};
 struct LocalSource{uint64_t controller;wstring actual_url,event_url;bool top_frame;};
@@ -23,6 +23,7 @@ class LocalBoundary{
   if(controller==0||controller_!=0||!nonce_ok(owner)||!generation)return false;
   controller_=controller;owner_=std::move(owner);generation_=generation;last_=0;queue_.clear();permit_=Permit::none;return true;
  }
+ void discard(){queue_.clear();permit_=Permit::none;expires_=0;}
  void invalidate(){controller_=0;owner_.clear();generation_=0;last_=0;queue_.clear();permit_=Permit::none;expires_=0;}
  bool matches(LocalSource const& s)const{return exact_local(s,controller_);}
  uint32_t generation()const{return generation_;}
@@ -51,12 +52,16 @@ class LocalBoundary{
    else if(op==L"project-folder")type=LocalOp::project_folder;else if(op==L"local-check")type=LocalOp::local_check;else if(op==L"cancel-local")type=LocalOp::cancel_local;
    else if(op==L"coding-send")type=LocalOp::coding_send;else if(op==L"vision")type=LocalOp::vision;else if(op==L"voices")type=LocalOp::voices;
    else if(op==L"voice")type=LocalOp::voice;else if(op==L"voice-settings")type=LocalOp::voice_settings;else if(op==L"dictate")type=LocalOp::dictate;
-   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else if(op==L"reply_image")type=LocalOp::reply_image;else if(op==L"close-native")type=LocalOp::close_native;else if(op==L"unsupported-file")type=LocalOp::unsupported_attachment;else return false;
+   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else if(op==L"reply_image")type=LocalOp::reply_image;else if(op==L"close-native")type=LocalOp::close_native;else if(op==L"unsupported-file")type=LocalOp::unsupported_attachment;else if(op==L"connect-official")type=LocalOp::connect_official;else if(op==L"drag")type=LocalOp::drag;else if(op==L"resize-avatar")type=LocalOp::resize_avatar;else if(op==L"resize-panel")type=LocalOp::resize_panel;else if(op==L"draft-status")type=LocalOp::draft_status;else return false;
    auto args=o.GetNamedObject(L"args");
    switch(type){
-    case LocalOp::state:case LocalOp::official:case LocalOp::close_native:case LocalOp::unsupported_attachment:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
+    case LocalOp::state:case LocalOp::official:case LocalOp::close_native:case LocalOp::unsupported_attachment:case LocalOp::connect_official:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
     case LocalOp::vision:case LocalOp::voices:case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::dictate:case LocalOp::auto_read:case LocalOp::read_aloud:
      if(args.Size()!=0)return false;break;
+    case LocalOp::drag:case LocalOp::resize_avatar:case LocalOp::resize_panel:{
+     if(args.Size()!=2)return false;for(auto name:{L"x",L"y"}){const auto n=args.GetNamedNumber(name);if(!std::isfinite(n)||n<-1000||n>1000||std::floor(n)!=n)return false;}break;
+    }
+    case LocalOp::draft_status:if(args.Size()!=1||args.GetNamedValue(L"present").ValueType()!=JsonValueType::Boolean)return false;break;
     case LocalOp::reply_image:if(args.Size()!=1||args.GetNamedValue(L"capture").ValueType()!=JsonValueType::Boolean)return false;break;
     case LocalOp::brain_save:case LocalOp::brain_share:if(args.Size()!=1)return false;field(args,L"text",8000,false);break;
     case LocalOp::local_check:{if(args.Size()!=1)return false;auto action=field(args,L"action",16);if(action!=L"check"&&action!=L"patch"&&action!=L"undo")return false;break;}
@@ -150,6 +155,12 @@ class PanelState{
   JsonArray rows;for(auto const& item:history.messages){JsonObject x;x.Insert(L"role",JsonValue::CreateStringValue(item.role==Role::user?L"user":L"assistant"));
    x.Insert(L"text",JsonValue::CreateStringValue(to_hstring(item.text)));rows.Append(x);}
   state_.Insert(L"history",rows);state_.Insert(L"historyStatus",JsonValue::CreateStringValue(L""));
+ }
+ // Native preview calls this only with source-validated, normalized cosmetic
+ // fields from the dedicated settings adapter, never directly from IPC.
+ void set_preview_cosmetics(JsonObject const& values){auto next=JsonObject::Parse(state_.GetNamedObject(L"preferences").Stringify());for(auto kv:values)next.Insert(kv.Key(),kv.Value());
+  for(auto k:{L"micApproved",L"rememberMic",L"autoReadAloud",L"sound",L"clippySound",L"attachScreenshot"})next.Insert(k,JsonValue::CreateBooleanValue(false));
+  state_.Insert(L"preferences",next);refresh_image();
  }
  bool save_cosmetic(JsonObject const& input){
   // Exact original form sends all fields. Validate entire object and refuse

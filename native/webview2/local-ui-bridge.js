@@ -64,13 +64,34 @@
    return r;
   });
  }
+  // Coalesce local geometry only; never queue unlimited pointer events.
+ let geometry=null,geometryBusy=false,geometryTimer=0;
+ function flushGeometry(){
+  geometryTimer=0;if(geometryBusy||!geometry)return;
+  const g=geometry;geometry=null;geometryBusy=true;
+  request(g.op,{x:g.x,y:g.y}).finally(()=>{geometryBusy=false;if(geometry&&!geometryTimer)geometryTimer=setTimeout(flushGeometry,16);});
+ }
+ function geometryRequest(op,d){
+  if(!d||!Number.isInteger(d.x)||!Number.isInteger(d.y))return;
+  const clamp=x=>Math.max(-1000,Math.min(1000,x));
+  if(!geometry||geometry.op!==op)geometry={op,x:0,y:0};
+  geometry.x=clamp(geometry.x+d.x);geometry.y=clamp(geometry.y+d.y);
+  if(!geometryBusy&&!geometryTimer)geometryTimer=setTimeout(flushGeometry,16);
+ }
+ let draftPresent=false,draftTimer=0;
+ function publishDraft(){
+  draftTimer=0;
+  const now=['chat-input','reply-input','coding-task'].some(id=>!!document.getElementById(id)?.value?.length);
+  if(now!==draftPresent){draftPresent=now;request('draft-status',{present:now});}
+ }
+ document.addEventListener('input',()=>{if(!draftTimer)draftTimer=setTimeout(publishDraft,50);},true);
  const api=Object.freeze({
   state:()=>request('state'),onState:fn=>{if(typeof fn==='function')listener=fn;},
   panel:name=>{request('panel',{name});},onReplyPreview:noop,onListening:noop,panelActivity:noop,markRead:noop,fitBubble:noop,
   sendText:(text,mode='chat')=>typeof text==='string'&&text.length<=8000&&['chat','coding','coding-work'].includes(mode)?request(mode==='chat'?'send':'coding-send',{text,mode}):deny(),
   language:(id,label)=>typeof id==='string'&&typeof label==='string'?request('choice',{id,label}):Promise.resolve(false),
   save:prefs=>prefs&&typeof prefs==='object'?request('save',{prefs}).then(requireOk):deny(),
-  openFullChat:()=>{request('official');},connectDot:()=>{request('official');},
+  openFullChat:()=>{request('official');},connectDot:()=>{request('connect-official');},
   sceneRaster:nil,replyImage:capture=>mediaKey===null?Promise.resolve(null):request('reply_image',{capture:capture===true}).then(imageUrl),pngPreview:nil,dictate:()=>request('dictate'),stopRecording:noop,
   localCheck:action=>request('local-check',{action}),cancelLocal:()=>{showDenied('cancel-local');},
   chooseFolder:()=>request('project-folder').then(requireOk),chooseAttachments:()=>showDenied('unsupported-file').then(()=>[]),removeAttachment:()=>showDenied('unsupported-file').then(()=>[]),
@@ -79,7 +100,7 @@
   voice:()=>{showDenied('voice');},voiceSettings:()=>{showDenied('voice-settings');},
   sampleSpeech:(engine,voice,language)=>{showDenied('sample-voice',{engine,voice,language});},
   voices:()=>request('voices'),stopSpeech:noop,toggleAuto:()=>{showDenied('auto-read');},readAloud:()=>{showDenied('read-aloud');},
-  vision:()=>{showDenied('vision');},dismiss:noop,closeApp:()=>{request('close-native');},sleepNow:deny,drag:noop,resizePanel:noop,resizeAvatar:noop,
+  vision:()=>{showDenied('vision');},dismiss:noop,closeApp:()=>{request('close-native');},sleepNow:deny,drag:d=>geometryRequest("drag",d),resizePanel:d=>geometryRequest("resize-panel",d),resizeAvatar:d=>geometryRequest("resize-avatar",d),
   sources:()=>Promise.resolve([]),selectSource:deny,captureReady:deny,shareCapture:deny,cancelCapture:noop,
   menu:noop,copyReply:noop,preview:noop,external:noop
  });

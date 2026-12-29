@@ -17,7 +17,7 @@
 #include <cstring>
 namespace dotty_settings {
 using namespace winrt;
-using namespace Windows::Data::Json;
+using namespace winrt::Windows::Data::Json;
 using Bytes=std::vector<uint8_t>;
 using Text=std::wstring;
 static_assert(sizeof(wchar_t)==2);
