@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**18:25 CET actual activation:** user approved old quit, 2.3.5 / Blood100 is running. Local diagnostic verified; actual remembered connection failed route mismatch HTTP200 then 90s timeout, not proof of expired login. Urgent next connection repair. Separately [unified108 audio core verified](runtime-108-verified/VERIFIED-108.md), 60/60 tests, 8.00s build, +26,112 bytes vs100, not deployed.
+
 **18:22 CET: combined 2.3.5 with unified Blood100 permanently installed for next start.** [Exact verification](preview/PREVIEW235-VERIFICATION.md). Full hidden host regression passes; original avatar assets unchanged; running 2.3.2 preserved to avoid possible draft loss. Real sign-in, physical hop/click and ordinary live messages still need acceptance. Connected-idle old atlas failed current raster parity so source fallback retained.
 
 **18:17 CET: unified Blood 100-export core VERIFIED** [exact source and benchmark](runtime-100-verified/VERIFIED.md). +3 pure modules; 54/54 Blood tests, 7.367s build, 238,080 B (+7,680). The exact unified receiver host also passes hidden tests. Combined host (choice/history, trust, guidance, diagnostic, image) is still being built; staged 2.3.4 and running 2.3.2 use 97, not yet deployed 100. Connected idle native remains gated on current-source visual parity.

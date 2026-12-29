@@ -1,5 +1,7 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**18:25 CET actual activation:** user approved old quit, 2.3.5 / Blood100 is running. Local diagnostic verified; actual remembered connection failed route mismatch HTTP200 then 90s timeout, not proof of expired login. Urgent next connection repair. Separately [unified108 audio core verified](runtime-108-verified/VERIFIED-108.md), 60/60 tests, 8.00s build, +26,112 bytes vs100, not deployed.
+
 **18:22 CET: combined 2.3.5 with unified Blood100 permanently installed for next start.** [Exact verification](preview/PREVIEW235-VERIFICATION.md). Full hidden host regression passes; original avatar assets unchanged; running 2.3.2 preserved to avoid possible draft loss. Real sign-in, physical hop/click and ordinary live messages still need acceptance. Connected-idle old atlas failed current raster parity so source fallback retained.
 
 **18:04 CET update:** 2.3.4 verified and permanently staged, Start Menu points to new version; 2.3.2 remains running because its quit warning indicated possible unsent draft or pending action. Full hidden hop/connection/Send regression passed, actual user acceptance remains. [Exact verification](preview/PREVIEW234-VERIFICATION.md). Further actual native 3D and pure Blood image lifecycle passed isolated tests; not integrated yet.
