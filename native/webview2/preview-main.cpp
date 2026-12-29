@@ -14,6 +14,9 @@
 #include <filesystem>
 #include <utility>
 #include <cwchar>
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+#include <iostream>
+#endif
 using Microsoft::WRL::ComPtr;using Microsoft::WRL::Make;
 using namespace dotty_bridge;using namespace dotty_transport;using namespace dotty_controller;using namespace dotty_shell;using namespace dotty_preview;
 namespace {
@@ -47,7 +50,7 @@ int run_one_hidden_fixture(wchar_t const* fixed_name){
  if(!CreateProcessW(exe.c_str(),command.data(),nullptr,nullptr,TRUE,CREATE_NO_WINDOW,nullptr,exe.parent_path().c_str(),&si,&pi))return 2;
  Handle process(pi.hProcess),thread(pi.hThread);if(WaitForSingleObject(process.h,INFINITE)!=WAIT_OBJECT_0)return 2;DWORD status=2;GetExitCodeProcess(process.h,&status);return int(status);
 }
-int run_hidden_fixture(){int r=run_one_hidden_fixture(L"runtime-local-panel-fixture.exe");return r?r:run_one_hidden_fixture(L"preview-local-port-fixture.exe");}
+int run_hidden_fixture(){int r=run_one_hidden_fixture(L"runtime-local-panel-fixture.exe");if(r)return r;r=run_one_hidden_fixture(L"preview-local-port-fixture.exe");return r?r:run_one_hidden_fixture(L"preview-host-lifecycle-fixture.exe");}
 class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  HWND window_=nullptr,route_=nullptr,connect_=nullptr,official_=nullptr,refresh_=nullptr,draft_=nullptr,send_=nullptr,reply_=nullptr,status_=nullptr,local_button_=nullptr,remember_=nullptr,approve_edit_=nullptr,approve_yes_=nullptr,approve_no_=nullptr;
  HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;
@@ -62,7 +65,18 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  presentation::CompositionPopup popup_;uint64_t layout_epoch_=1,layout_deadline_=0;bool layout_dirty_=false,layout_pending_=false;
  RECT setup_bounds_{};LONG_PTR setup_style_=WS_OVERLAPPEDWINDOW,setup_ex_=0;bool have_setup_bounds_=false,local_draft_=false;
  std::map<std::wstring,dotty_preview::launch::Size> panel_overrides_;
- uint64_t focus_until_=0;
+ uint64_t focus_until_=0,local_open_deadline_=0;
+ const wchar_t* panel_stage_=L"idle";bool reporting_failure_=false;
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+ bool hidden_fixture_=false;std::filesystem::path fixture_profile_;unsigned fixture_opened_=0,fixture_failed_=0;
+#endif
+ bool hidden_test_mode()const noexcept{
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+ return hidden_fixture_;
+#else
+ return false;
+#endif
+ }
  POINT collapsed_pos_{20,20};std::optional<LocalRequest> local_pending_;uint32_t local_pending_gen_=0;std::wstring pending_panel_=L"chat";
  std::filesystem::path module_dir_;std::wstring local_nonce_;
  EventRegistrationToken nav_start_{},nav_done_{},src_change_{},failed_{},permission_{},new_window_{},download_{};
@@ -97,7 +111,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   ownership_.change(showOfficial&&controller_?dotty_preview::launch::Surface::official:dotty_preview::launch::Surface::setup);
   SetWindowLongPtrW(window_,GWL_STYLE,setup_style_);SetWindowLongPtrW(window_,GWL_EXSTYLE,setup_ex_);
   if(have_setup_bounds_)SetWindowPos(window_,HWND_NOTOPMOST,setup_bounds_.left,setup_bounds_.top,setup_bounds_.right-setup_bounds_.left,setup_bounds_.bottom-setup_bounds_.top,SWP_NOACTIVATE|SWP_FRAMECHANGED);
-  native_controls(true);ShowWindow(window_,SW_SHOWNOACTIVATE);layout();
+  native_controls(true);if(!hidden_test_mode())ShowWindow(window_,SW_SHOWNOACTIVATE);layout();
  }
  bool ensure_popup(){
   if(popup_.hwnd())return true;auto weak=weak_from_this();presentation::Hooks hooks;
@@ -107,7 +121,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   hooks.wake=[weak](){if(auto self=weak.lock())PostMessageW(self->window_,LocalRequestWake,0,0);};
   hooks.bounds=[weak](RECT r){if(auto self=weak.lock();self&&self->local_)self->local_->bounds(r);};
   hooks.dpi=[weak](UINT){if(auto self=weak.lock();self&&self->ownership_.localWanted())PostMessageW(self->window_,WM_APP+0x452,0,0);};
-  return popup_.create(instance_,std::move(hooks));
+  return popup_.create(instance_,std::move(hooks),hidden_test_mode());
  }
  bool place_local(std::wstring name){
   using namespace dotty_preview::launch;
@@ -120,7 +134,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   bool top=panel_->snapshot().GetNamedObject(L"preferences").GetNamedBoolean(name==L"none"?L"avatarTop":L"chatTop",true);
   if(!popup_.place({outer.left,outer.top,outer.right,outer.bottom},top))return false;
   RECT r{};GetClientRect(popup_.hwnd(),&r);if(local_)local_->bounds(r);
-  ++layout_epoch_;popup_.invalidateHitPlan();layout_dirty_=true;layout_deadline_=GetTickCount64()+4000;
+  ++layout_epoch_;layout_pending_=false;popup_.invalidateHitPlan();layout_dirty_=true;layout_deadline_=GetTickCount64()+4000;
   // Native approval is a separate host-owned strip, never a second mascot.
   if(approval_gate_.pending()){
    int w=std::min(m.work.right-m.work.left,std::max(scale(320,m.dpi),outer.right-outer.left));int h=scale(132,m.dpi);
@@ -132,19 +146,30 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   return true;
  }
  void poll_layout(){
-  if(!layout_dirty_||layout_pending_||!local_||!local_->ready()||!ownership_.localWanted()||closing_)return;
-  if(GetTickCount64()>layout_deadline_){layout_dirty_=false;if(!IsWindowVisible(popup_.hwnd())){collapse(false);notice(L"Transparent local panel unavailable; no visual substitute shown.");}return;}
+  if(!ownership_.localWanted()||closing_)return;
+  if(local_creating_&&local_open_deadline_&&GetTickCount64()>=local_open_deadline_){panel_failure(L"local controller timeout");return;}
+  if(!layout_dirty_||local_creating_)return;
+  if(GetTickCount64()>layout_deadline_){panel_failure(L"local layout timeout");return;}
+  if(layout_pending_||!local_||!local_->ready())return;panel_stage_=L"layout";
   auto epoch=layout_epoch_;auto name=std::wstring(panel_->panel());auto weak=weak_from_this();
   layout_pending_=true;
   if(!local_->sourceLayout(name,epoch,[weak,epoch,name](auto plan){if(auto self=weak.lock()){
-   self->layout_pending_=false;
    if(self->closing_||!self->ownership_.localWanted()||epoch!=self->layout_epoch_||!self->local_||!self->local_->ready())return;
+   self->layout_pending_=false;
    if(!plan||!self->popup_.setHitPlan(plan->regions,plan->count,epoch))return; // retry until bounded deadline
    bool otherReleased=!self->visual_.presented()&&!self->official_visible_&&!self->approval_gate_.pending();
    bool already=IsWindowVisible(self->popup_.hwnd())!=FALSE;
    if(!already&&!otherReleased)return;
-   self->local_->show(true);
-   if(!self->popup_.present(name!=L"none",epoch,!self->visual_.presented()&&!self->official_visible_)){self->local_->show(false);return;}
+   self->local_->show(true);self->panel_stage_=L"present";
+   bool presented=false;
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+   if(self->hidden_fixture_)presented=self->popup_.acceptHiddenFixture(name!=L"none",epoch,!self->visual_.presented()&&!self->official_visible_);else
+#endif
+   presented=self->popup_.present(name!=L"none",epoch,!self->visual_.presented()&&!self->official_visible_);
+   if(!presented){self->local_->show(false);return;}
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+   if(self->hidden_fixture_)++self->fixture_opened_;
+#endif
    self->layout_dirty_=false;self->ownership_.change(dotty_preview::launch::Surface::local);self->local_visible_=true;
    // An unsolicited reply does not acquire focus. Actual later pointer click
    // on the composition popup transfers native WebView keyboard focus.
@@ -154,7 +179,11 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  void show_ready_local(){
   if(!local_||!local_->ready()||!ownership_.localWanted()||closing_)return;
   panel_->set_panel(pending_panel_);synchronize_local();native_controls(false);
-  if(!place_local(pending_panel_)){setup_surface();notice(L"Could not fit the transparent local panel.");return;}
+  if(!place_local(pending_panel_)){panel_failure(L"local popup geometry");return;}
+  // The composition controller may defer a viewport reallocation while its
+  // controller visibility is false. Activate the controller, not its HWND;
+  // the latter stays hidden until the exact source layout/ownership gate.
+  if(!local_->prearm()){panel_failure(L"local composition prearm");return;}
   poll_layout();
  }
  bool exact_native_config(JsonObject const& state){
@@ -232,7 +261,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   local_->respond(req,result,local_pending_gen_);synchronize_local();
  }
  ApprovalContext approval_context(LocalRequest const& req){return {local_?local_->boundary().generation():0,coordinator_.snapshot().generation,req.id,settings_revision_,local_&&local_->ready(),local_visible_&&(IsWindowVisible(popup_.hwnd())!=FALSE),panel_?std::wstring(panel_->panel()):std::wstring(L"none")};}
- void hide_approval(){approval_gate_.cancel();approval_request_.reset();approval_permit_=Permit::none;for(auto h:{approve_edit_,approve_yes_,approve_no_})ShowWindow(h,SW_HIDE);SetWindowTextW(approve_edit_,L"");if(local_visible_&&panel_)place_local(std::wstring(panel_->panel()));layout();}
+ void hide_approval(){bool had=approval_gate_.pending()||approval_request_.has_value()||IsWindowVisible(approve_yes_);approval_gate_.cancel();approval_request_.reset();approval_permit_=Permit::none;for(auto h:{approve_edit_,approve_yes_,approve_no_})ShowWindow(h,SW_HIDE);SetWindowTextW(approve_edit_,L"");if(had&&local_visible_&&panel_)place_local(std::wstring(panel_->panel()));layout();}
  void cancel_approval(){if(approval_request_){auto req=*approval_request_;if(req.op==LocalOp::choice)local_reply(req,JsonValue::CreateBooleanValue(false));else local_reply(req,dotty_local::result(false,L"Owner approval cancelled or expired. No action."));}hide_approval();}
  bool inline_approval(LocalRequest const& req,Permit permit,std::wstring const& prompt){if(!local_||!local_->ready()||!local_visible_||!ownership_.localRequests()||!IsWindowVisible(popup_.hwnd())||approval_request_||!approval_gate_.begin(approval_context(req),approve_yes_,GetTickCount64()))return false;
   approval_request_=req;approval_permit_=permit;SetWindowTextW(approve_edit_,prompt.c_str());for(auto h:{approve_edit_,approve_yes_,approve_no_})ShowWindow(h,SW_SHOW);place_local(std::wstring(panel_->panel()));layout();return true;}
@@ -248,28 +277,42 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   else if(req.op==LocalOp::panel&&field(req.args,L"name",16)==L"history")start({Op::history});
   if(!active_)finish_local(Finish::refused);
  }
+ void panel_failure(const wchar_t* stage){
+  if(reporting_failure_||closing_)return;reporting_failure_=true;panel_stage_=stage;
+  bool requested=pending_panel_!=L"none";local_creating_=false;local_open_deadline_=0;hide_local();
+  auto dead=std::move(local_);if(dead)dead->close();
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  if(hidden_fixture_){++fixture_failed_;ownership_.change(dotty_preview::launch::Surface::native);reporting_failure_=false;return;}
+#endif
+  collapse(false);std::wstring text=L"Dotty could not open the panel ("+std::wstring(stage)+L"). No message or file was sent.";notice(text);
+  if(requested)MessageBoxW(window_,text.c_str(),L"Dotty: panel unavailable",MB_OK|MB_ICONWARNING|MB_SETFOREGROUND);
+  reporting_failure_=false;
+ }
  void local_panel(std::wstring name,bool explicitFocus=false){
   if(!panel_||closing_)return;
-  cancel_approval();remember_setup();pending_panel_=std::move(name);focus_until_=explicitFocus?GetTickCount64()+600:0;
+  panel_stage_=L"intent";cancel_approval();remember_setup();pending_panel_=std::move(name);focus_until_=explicitFocus?GetTickCount64()+600:0;
   visual_.hideAndRelease();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
   if(local_&&local_->ready()){if(!IsWindowVisible(popup_.hwnd())){ownership_.change(dotty_preview::launch::Surface::pending_local);local_visible_=false;}show_ready_local();return;}
   // Keep the setup window hidden while local source assets/controller initialize;
   // no large blank plain parent in the desktop companion workflow.
   ownership_.change(dotty_preview::launch::Surface::pending_local);local_visible_=false;ShowWindow(window_,SW_HIDE);
-  if(local_creating_)return;local_creating_=true;local_=std::make_shared<LocalPreviewPort>();
+  if(local_creating_)return;local_creating_=true;local_open_deadline_=GetTickCount64()+30000;local_=std::make_shared<LocalPreviewPort>();
   // Establish exact compact hidden parent/controller bounds before the first local navigation.
-  if(!place_local(pending_panel_)){local_creating_=false;setup_surface();notice(L"Could not fit the local preview panel.");return;}
-  auto root=user_data_folder();if(!root){local_creating_=false;setup_surface();notice(L"Could not isolate local panel profile.");return;}
-  auto path=std::filesystem::path(*root).parent_path()/L"LocalPanelWebView2V2";
-  if((!CreateDirectoryW(path.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS)||!no_link_file(path,true)){local_creating_=false;setup_surface();notice(L"Could not create local panel profile.");return;}
-  local_nonce_=guid_token();auto w=weak_from_this();std::weak_ptr<LocalPreviewPort> port=local_;
+  panel_stage_=L"popup";if(!place_local(pending_panel_)){panel_failure(L"local popup geometry");return;}
+  panel_stage_=L"profile";std::filesystem::path path;
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  if(hidden_fixture_)path=fixture_profile_;else
+#endif
+  {auto root=user_data_folder();if(!root){panel_failure(L"local profile isolation");return;}path=std::filesystem::path(*root).parent_path()/L"LocalPanelWebView2V2";}
+  if((!CreateDirectoryW(path.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS)||!no_link_file(path,true)){panel_failure(L"local profile directory");return;}
+  local_nonce_=guid_token();panel_stage_=L"open";auto w=weak_from_this();std::weak_ptr<LocalPreviewPort> port=local_;
   if(!local_->open(popup_.hwnd(),module_dir_/L"ui-assets",path,local_nonce_,[w,port](bool ok){if(auto self=w.lock()){
    auto p=port.lock();if(!p||self->local_.get()!=p.get()||self->closing_)return;
-   self->local_creating_=false;
+   self->local_creating_=false;self->local_open_deadline_=0;
    if(!self->ownership_.localWanted()){p->show(false);p->discard();return;}
-   if(!ok){self->collapse(false);self->notice(L"Transparent local panel unavailable; exact collapsed only.");return;}
-   self->show_ready_local();
-  }})){local_creating_=false;collapse(false);notice(L"Transparent local panel unavailable; exact collapsed only.");}
+   if(!ok){self->panel_failure(p->stage());return;}
+   self->panel_stage_=L"ready";self->show_ready_local();
+  }})){auto stage=local_->stage();panel_failure(stage);}
  }
  void collapse(bool allowLocal=true){
   if(!panel_||closing_)return;cancel_approval();remember_setup();panel_->set_panel(L"none");synchronize_local();hide_local();
@@ -397,6 +440,30 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   case WM_CLOSE:if(closing_)return 0;if((active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;closing_=true;cancel_approval();ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);DestroyWindow(window_);return 0;
   case WM_DESTROY:PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}}
  public:
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+ int hiddenPanelFixture(HINSTANCE i,std::filesystem::path profile){
+  hidden_fixture_=true;fixture_profile_=std::move(profile);instance_=i;
+  if(fixture_profile_.empty()||GetFileAttributesW(fixture_profile_.c_str())!=INVALID_FILE_ATTRIBUTES)return 2;
+  WNDCLASSW c{};c.lpfnWndProc=wndproc;c.hInstance=i;c.lpszClassName=L"DottyHiddenHostLifecycleFixture";c.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));if(!RegisterClassW(&c))return 2;
+  window_=CreateWindowExW(WS_EX_NOACTIVATE,c.lpszClassName,L"Hidden Dotty host lifecycle",WS_OVERLAPPEDWINDOW,0,0,760,680,nullptr,nullptr,i,this);
+  if(!window_||!initialize_local())return 2;
+  auto safe=[&]{auto p=popup_.hwnd();return !IsWindowVisible(window_)&&(!p||!IsWindowVisible(p))&&GetFocus()!=window_&&GetForegroundWindow()!=window_&&(!p||GetFocus()!=p&&GetForegroundWindow()!=p)&&!official_visible_&&!web_;};
+  auto pump=[&]{MSG m;while(PeekMessageW(&m,nullptr,0,0,PM_REMOVE)){if(m.message==WM_QUIT)break;TranslateMessage(&m);DispatchMessageW(&m);}if(local_)local_->poll();poll_layout();};
+  auto key=visual_.idleKey(0,0,135,96,false);if(!key||!safe())return 2;
+  LocalPreviewPort* first=nullptr;
+  struct Case{unsigned hit;const wchar_t* panel;};
+  for(auto q:{Case{1,L"chat"},Case{7,L"settings"},Case{5,L"brain"},Case{6,L"coding"},Case{2,L"chat"}}){
+   if(local_){panel_->set_panel(L"none");synchronize_local();hide_local();}ownership_.change(dotty_preview::launch::Surface::native);
+   auto frame=*key;if(q.hit!=1){frame.phase=1;frame.elapsed=300;}
+   auto expected=fixture_opened_+1;if(!visual_.fixtureTap(frame,q.hit)||!safe())return 3;
+   auto end=GetTickCount64()+35000;while(fixture_opened_<expected&&!fixture_failed_&&GetTickCount64()<end){pump();if(!safe())return 4;Sleep(10);}
+   if(fixture_opened_!=expected||fixture_failed_||!local_||!local_->ready()||panel_->panel()!=q.panel||!ownership_.localRequests()||!safe()){std::wcerr<<L"FAIL host stage "<<panel_stage_<<L" expected "<<q.panel<<L"\n";return 5;}
+   if(!first)first=local_.get();else if(first!=local_.get())return 6;
+   std::wcout<<L"PASS actual native hit -> host -> DComp hidden "<<q.panel<<L"\n";
+  }
+  hide_local();if(local_)local_->close();local_.reset();visual_.destroy();popup_.destroy();DestroyWindow(window_);return 0;
+ }
+#endif
  int run(HINSTANCE i){instance_=i;auto role=owner_.acquire(L"NativePreviewV1",true);if(role==InstanceRole::secondary)return owner_.request_primary(true)?0:2;if(role!=InstanceRole::primary)return 2;
   WNDCLASSW c{};c.lpfnWndProc=wndproc;c.hInstance=i;c.lpszClassName=L"DottyNativePreviewV1";c.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));c.hbrBackground=CreateSolidBrush(RGB(32,27,42));if(!RegisterClassW(&c))return 2;
   window_=CreateWindowExW(0,c.lpszClassName,L"Dotty native preview (no Electron)",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,760,680,nullptr,nullptr,i,this);if(!window_)return 2;

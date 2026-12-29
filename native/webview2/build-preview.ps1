@@ -52,6 +52,13 @@ try{
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'composition-surface-fixture.cpp') "/Fo$out\composition-surface-fixture.obj" "/Fe$out\composition-surface-fixture.exe" /link user32.lib
  if($LASTEXITCODE -ne 0){throw 'Transparent composition surface fixture compile failed'}
  & (Join-Path $out 'composition-surface-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Transparent composition surface fixture failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" /DDOTTY_VISUAL_TAP_FIXTURE /c (Join-Path $source 'preview_visual.cpp') "/Fo$out\preview-visual-fixture.obj"
+ if($LASTEXITCODE -ne 0){throw 'Actual hidden native tap fixture object compile failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'native-tap-fixture.cpp') (Join-Path $out 'preview-visual-fixture.obj') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\native-tap-fixture.exe" /link user32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib')
+ if($LASTEXITCODE -ne 0){throw 'Actual native tap fixture compile failed'}
+ & (Join-Path $out 'native-tap-fixture.exe') (Join-Path $out 'atlas');if($LASTEXITCODE -ne 0){throw 'Actual native tap fixture failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-host-lifecycle-fixture.cpp') (Join-Path $out 'preview-visual-fixture.obj') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\preview-host-lifecycle-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib gdi32.lib bcrypt.lib dcomp.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ if($LASTEXITCODE -ne 0){throw 'Actual hidden host lifecycle fixture compile failed'}
  # Preserve exact runtime binding and host SHA from this actual compile. This
  # is a compiled-only receipt, NOT reviewed hidden fixture acceptance.
  $runtimeProofTool=Join-Path $repo 'native/runtime-core/version_proof.py'

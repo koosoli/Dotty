@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.2.1 (panel regression hotfix)
+
+- Fixed deterministic packaged local UI asset whitelist mismatch (12 mapped files vs required 9). Font licence, icon, print resources and all Blood notices now outside mapped UI.
+- Native noactivate taps no longer require foreground-limited mouse capture. Optional capture only on actual drag/resize; original six controls and body taps verified at 96/144dpi, canceled pointer leave verified.
+- Fix hidden composition re-open viewport negotiation, stale epoch callbacks, deadline before pending/ready guards, avoid redundant approval reflow, show bounded local failure status if explicit opening fails. Actual production host hidden Chat→collapse→Settings→Brain→Coding→Chat on same controller independently verified.
+- Version label is exact; runtime 91 proof binding retained, not an unreviewed newer DLL swap. User-visible acceptance still pending; original hearts/animations and other legacy feature gaps are not claimed fixed.
 # Dotty Native Preview 0.14.0-preview.2.2
 
 - Exact transparent native 135% idle/hover mascot with source-derived pixels and six typed tool hit intents at 96/144dpi, native same-window transitions.

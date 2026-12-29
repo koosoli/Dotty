@@ -38,6 +38,9 @@ public:
  HWND inputHwnd()const noexcept;
  HWND visualHwnd()const noexcept;
  bool presented()const noexcept;
+#ifdef DOTTY_VISUAL_TAP_FIXTURE
+ bool fixtureTap(PreviewKey key,unsigned hitCode,bool leaveBeforeUp=false);
+#endif
  RECT physicalBounds()const noexcept;
 };
 }

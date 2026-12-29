@@ -199,10 +199,15 @@ struct PreviewVisualHost::Impl {
    default:return DefWindowProcW(w,msg,wp,lp);
   }
   self->input.dispatch(msg,wp,lp);
-  if(msg==WM_LBUTTONDOWN&&self->input.pressed){
-   // User-initiated native drag only, never automatic capture or activation.
-   SetCapture(w);if(GetCapture()!=w){self->input.cancel();self->emit({PreviewIntentKind::UnsupportedInput},true);return 0;}
+  // WS_EX_NOACTIVATE pets cannot require foreground mouse capture for taps:
+  // a background HWND may be denied capture, but an ordinary click wholly
+  // inside the body or a tool still receives its button-up. Tool taps never
+  // capture. Only an actual drag/resize attempts best-effort capture.
+  if(msg==WM_MOUSEMOVE&&self->input.pressed&&self->input.moved&&
+     (self->input.down==Hit::Body||self->input.down==Hit::Drag||self->input.down==Hit::Resize)&&!GetCapture()){
+   SetCapture(w); // denial does not swallow the already typed drag or tap.
   }
+  if(msg==WM_MOUSELEAVE&&self->input.pressed&&GetCapture()!=w)self->input.cancel();
   if(msg==WM_LBUTTONUP&&GetCapture()==w)ReleaseCapture();
   auto events=std::move(self->input.events);self->input.events.clear();
   // Prefer owner actions over hover fallback if same pointer message produced both.
@@ -297,4 +302,27 @@ HWND PreviewVisualHost::inputHwnd()const noexcept{return impl_->interactive;}
 HWND PreviewVisualHost::visualHwnd()const noexcept{return impl_->visual;}
 bool PreviewVisualHost::presented()const noexcept{return impl_->shown;}
 RECT PreviewVisualHost::physicalBounds()const noexcept{return impl_->bounds;}
+#ifdef DOTTY_VISUAL_TAP_FIXTURE
+bool PreviewVisualHost::fixtureTap(PreviewKey key,unsigned hitCode,bool leaveBeforeUp){
+ if(!impl_->store||!impl_->interactive||!impl_->visual||IsWindowVisible(impl_->interactive)||IsWindowVisible(impl_->visual)||GetCurrentThreadId()!=impl_->ownerThread)return false;
+ auto r=impl_->store->find(key);auto f=impl_->store->render(key);if(!r||!f)return false;
+ POINT p{-1,-1};
+ // Choose an actual interior source semantic target, not a guessed coordinate.
+ for(int y=1;y<r->dim.h-1&&p.x<0;++y)for(int x=1;x<r->dim.w-1;++x){
+  bool same=true;for(int j=-1;j<=1;++j)for(int i=-1;i<=1;++i)if(f->mask[(y+j)*r->dim.w+x+i]!=hitCode)same=false;
+  if(same){p={x,y};break;}
+ }
+ if(p.x<0)return false;
+ impl_->hide();impl_->key=key;impl_->frame=std::move(f);impl_->shown=true;impl_->updating=false;
+ impl_->bounds={0,0,r->dim.w,r->dim.h};impl_->input.dimensions=r->dim;impl_->input.origin={0,0};impl_->input.dpi=key.dpi;impl_->input.size=key.size;impl_->input.mask=impl_->frame->mask;impl_->input.interactive=impl_->frame->interactive;impl_->input.mapReady=true;
+ auto hwnd=impl_->interactive;
+ // There is no foreground capture opportunity: the actual owned HWND is hidden.
+ SendMessageW(hwnd,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(p.x,p.y));
+ if(leaveBeforeUp)SendMessageW(hwnd,WM_MOUSELEAVE,0,0);
+ SendMessageW(hwnd,WM_LBUTTONUP,0,MAKELPARAM(p.x,p.y));
+ bool safe=!IsWindowVisible(hwnd)&&!IsWindowVisible(impl_->visual)&&GetCapture()!=hwnd&&GetFocus()!=hwnd&&GetForegroundWindow()!=hwnd;
+ impl_->hide();return safe;
+}
+#endif
+
 }

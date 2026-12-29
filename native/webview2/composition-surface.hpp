@@ -87,8 +87,12 @@ public:
  bool place(RECT r,bool top){if(!hwnd_||r.right<=r.left||r.bottom<=r.top)return false;return bool(SetWindowPos(hwnd_,top?HWND_TOPMOST:HWND_NOTOPMOST,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_NOACTIVATE));}
  void invalidateHitPlan(){hit_.clear();}
  bool setHitPlan(std::array<RECT,8> const& r,unsigned n,uint64_t e){RECT c{};if(!hwnd_||!GetClientRect(hwnd_,&c))return false;return hit_.replace(r,n,e,c);}
+ bool canPresent(uint64_t epoch,bool otherOwnerReleased)const noexcept{return hwnd_&&otherOwnerReleased&&epoch&&epoch>owner_epoch_&&hit_.epoch==epoch&&hit_.count;}
+#ifdef DOTTY_PREVIEW_HOST_FIXTURE
+ bool acceptHiddenFixture(bool interactive,uint64_t epoch,bool otherOwnerReleased){if(!fixture_||IsWindowVisible(hwnd_)||!canPresent(epoch,otherOwnerReleased))return false;interactive_=interactive;owner_epoch_=epoch;return true;}
+#endif
  bool present(bool interactive,uint64_t epoch,bool otherOwnerReleased){
-  if(!hwnd_||fixture_||!otherOwnerReleased||!epoch||epoch<=owner_epoch_||hit_.epoch!=epoch||!hit_.count)return false;
+  if(fixture_||!canPresent(epoch,otherOwnerReleased))return false;
   interactive_=interactive;auto ex=GetWindowLongPtrW(hwnd_,GWL_EXSTYLE);
   if(interactive)ex&=~WS_EX_NOACTIVATE;else ex|=WS_EX_NOACTIVATE;
   SetWindowLongPtrW(hwnd_,GWL_EXSTYLE,ex);owner_epoch_=epoch;presented_=true;ShowWindow(hwnd_,SW_SHOWNOACTIVATE);

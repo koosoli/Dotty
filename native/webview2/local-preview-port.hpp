@@ -32,8 +32,10 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
  ComPtr<ICoreWebView2CompositionController> composition_;ComPtr<IDCompositionDevice> dcomp_;ComPtr<IDCompositionTarget> target_;ComPtr<IDCompositionVisual> root_visual_;
  HWND hwnd_{};bool building_=false,ready_=false,closed_=false,first_navigation_=true;uint32_t generation_=0;std::wstring owner_;std::filesystem::path assets_,profile_;RECT bounds_{};
  std::shared_ptr<dotty_official_permission::PermissionEvents> deny_events_;bool deny_fault_=false,begin_nav_=false;uint64_t deny_deadline_=0;std::function<void(bool)> callback_;EventRegistrationToken nav_{},done_{},frame_{},message_{},resource_{},permission_{},popup_{},download_{},failed_{};
+ const wchar_t* stage_=L"preflight";
  void notify(bool ok){if(callback_)callback_(ok);}
  public:
+ const wchar_t* stage()const noexcept{return stage_;}
  bool compositionReady()const {return composition_&&dcomp_&&target_&&root_visual_;}
  bool hidden()const {BOOL visible=TRUE;return ctl_&&SUCCEEDED(ctl_->get_IsVisible(&visible))&&!visible;}
 #ifdef DOTTY_PREVIEW_FIXTURE
@@ -85,23 +87,24 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
  bool respond(LocalRequest const& req,IJsonValue const& answer,uint32_t expected_generation){return ready()&&boundary_.generation()==expected_generation&&SUCCEEDED(web_->PostWebMessageAsJson(boundary_.response(req,answer).c_str()));}
  void bounds(RECT r){bounds_=r;if(ctl_){ctl_->put_Bounds(r);ctl_->NotifyParentWindowPositionChanged();}}
  void show(bool visible){if(ctl_)ctl_->put_IsVisible(visible&&ready());}
+ bool prearm(){return ready()&&ctl_&&SUCCEEDED(ctl_->put_IsVisible(TRUE))&&SUCCEEDED(ctl_->NotifyParentWindowPositionChanged());}
  void discard(){boundary_.discard();}
  void focusIntent(){if(ready()&&!hidden())ctl_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);}
- void poll(){if(closed_||!building_&&!deny_fault_)return;if(deny_fault_||(deny_deadline_&&GetTickCount64()>=deny_deadline_)){close();notify(false);return;}if(begin_nav_&&deny_events_&&deny_events_->ready_for_navigation()){begin_nav_=false;deny_deadline_=0;if(FAILED(web_->Navigate(LocalOrigin))){close();notify(false);}}}
+ void poll(){if(closed_||!building_&&!deny_fault_)return;if(deny_fault_||(deny_deadline_&&GetTickCount64()>=deny_deadline_)){close();notify(false);return;}if(begin_nav_&&deny_events_&&deny_events_->ready_for_navigation()){begin_nav_=false;deny_deadline_=0;stage_=L"local navigation";if(FAILED(web_->Navigate(LocalOrigin))){close();notify(false);}}}
  void close(){if(closed_)return;closed_=true;ready_=building_=false;boundary_.invalidate();if(web_){web_->remove_NavigationStarting(nav_);web_->remove_NavigationCompleted(done_);web_->remove_FrameNavigationStarting(frame_);web_->remove_WebMessageReceived(message_);web_->remove_WebResourceRequested(resource_);web_->remove_PermissionRequested(permission_);web_->remove_NewWindowRequested(popup_);web_->remove_ProcessFailed(failed_);if(web4_)web4_->remove_DownloadStarting(download_);}if(composition_)composition_->put_RootVisualTarget(nullptr);if(target_)target_->SetRoot(nullptr);if(dcomp_)dcomp_->Commit();if(ctl_)ctl_->Close();composition_.Reset();root_visual_.Reset();target_.Reset();dcomp_.Reset();if(deny_events_){deny_events_->detach_after_controller_closed();deny_events_.reset();}web4_.Reset();web_.Reset();ctl_.Reset();env_.Reset();}
  bool open(HWND hwnd,std::filesystem::path assets,std::filesystem::path profile,std::wstring owner,std::function<void(bool)> cb){
-  if(building_||ready_||closed_||!hwnd||!(GetWindowLongPtrW(hwnd,GWL_EXSTYLE)&WS_EX_NOREDIRECTIONBITMAP)||!local_assets_ok(assets)||!nonce_ok(owner))return false;
-  hwnd_=hwnd;assets_=std::move(assets);profile_=std::move(profile);owner_=std::move(owner);callback_=std::move(cb);building_=true;auto w=weak_from_this();
-  auto ec=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([w](HRESULT hr,ICoreWebView2Environment* value)->HRESULT{if(auto s=w.lock()){if(s->closed_)return S_OK;if(FAILED(hr)||!value){s->close();s->notify(false);return S_OK;}s->env_=value;
+  stage_=L"preflight";if(building_||ready_||closed_||!hwnd||!(GetWindowLongPtrW(hwnd,GWL_EXSTYLE)&WS_EX_NOREDIRECTIONBITMAP)||!local_assets_ok(assets)||!nonce_ok(owner))return false;
+  hwnd_=hwnd;assets_=std::move(assets);profile_=std::move(profile);owner_=std::move(owner);callback_=std::move(cb);building_=true;stage_=L"environment";auto w=weak_from_this();
+  auto ec=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([w](HRESULT hr,ICoreWebView2Environment* value)->HRESULT{if(auto s=w.lock()){if(s->closed_)return S_OK;if(FAILED(hr)||!value){s->close();s->notify(false);return S_OK;}s->env_=value;s->stage_=L"profile options";
    // Separate named local UI profile; InPrivate, not the official account profile.
    ComPtr<ICoreWebView2Environment10> e10;if(FAILED(s->env_.As(&e10))){s->close();s->notify(false);return S_OK;}
    ComPtr<ICoreWebView2ControllerOptions> opt;if(FAILED(dotty_official_permission::make_preview_profile_options(s->env_.Get(),dotty_official_permission::Role::local_private,opt.GetAddressOf()))){s->close();s->notify(false);return S_OK;}
-   auto cc=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler>([w](HRESULT h,ICoreWebView2CompositionController* comp)->HRESULT{if(auto x=w.lock()){
+   s->stage_=L"composition controller";auto cc=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler>([w](HRESULT h,ICoreWebView2CompositionController* comp)->HRESULT{if(auto x=w.lock()){
     ComPtr<ICoreWebView2Controller> ctl;
     if(comp)comp->QueryInterface(IID_PPV_ARGS(ctl.GetAddressOf()));
     if(x->closed_){if(ctl)ctl->Close();return S_OK;}
     if(FAILED(h)||!comp||!ctl){x->close();x->notify(false);return S_OK;}
-    if(!x->installComposition(comp)){ctl->Close();x->close();x->notify(false);return S_OK;}
+    x->stage_=L"composition target";if(!x->installComposition(comp)){ctl->Close();x->close();x->notify(false);return S_OK;}
     x->install(ctl.Get());}return S_OK;});
    if(FAILED(e10->CreateCoreWebView2CompositionControllerWithOptions(s->hwnd_,opt.Get(),cc.Get()))){s->close();s->notify(false);}}
    return S_OK;});
@@ -119,15 +122,15 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
     SUCCEEDED(composition_->put_RootVisualTarget(root_visual_.Get()))&&
     SUCCEEDED(dcomp_->Commit());
  }
- void install(ICoreWebView2Controller* value){ctl_=value;ctl_->put_IsVisible(FALSE);ComPtr<ICoreWebView2Controller2> transparent;if(SUCCEEDED(ctl_.As(&transparent)))transparent->put_DefaultBackgroundColor({0,0,0,0});ctl_->put_Bounds(bounds_);if(FAILED(ctl_->get_CoreWebView2(web_.GetAddressOf()))){close();notify(false);return;}
+ void install(ICoreWebView2Controller* value){stage_=L"local mapping";ctl_=value;ctl_->put_IsVisible(FALSE);ComPtr<ICoreWebView2Controller2> transparent;if(SUCCEEDED(ctl_.As(&transparent)))transparent->put_DefaultBackgroundColor({0,0,0,0});ctl_->put_Bounds(bounds_);if(FAILED(ctl_->get_CoreWebView2(web_.GetAddressOf()))){close();notify(false);return;}
   ComPtr<ICoreWebView2Settings> settings;ComPtr<ICoreWebView2_3> local3;ComPtr<ICoreWebView2_8> mute;
   if(FAILED(web_->get_Settings(settings.GetAddressOf()))||FAILED(settings->put_AreHostObjectsAllowed(FALSE))||FAILED(settings->put_IsWebMessageEnabled(TRUE))||FAILED(settings->put_AreDevToolsEnabled(FALSE))||FAILED(web_.As(&mute))||FAILED(mute->put_IsMuted(TRUE))||FAILED(web_.As(&local3))||FAILED(local3->SetVirtualHostNameToFolderMapping(L"dotty-ui.invalid",assets_.c_str(),COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS))){close();notify(false);return;}
   dotty_official_permission::Hooks hooks;auto deny_weak=weak_from_this();hooks.queue_stop_or_close=[deny_weak](){if(auto self=deny_weak.lock())self->deny_fault_=true;};
-  deny_events_=dotty_official_permission::attach_preview_default_deny(web_.Get(),dotty_official_permission::Role::local_private,profile_,std::move(hooks));
+  stage_=L"permission isolation";deny_events_=dotty_official_permission::attach_preview_default_deny(web_.Get(),dotty_official_permission::Role::local_private,profile_,std::move(hooks));
   if(!deny_events_){close();notify(false);return;}deny_deadline_=GetTickCount64()+15000;
   settings->put_AreDefaultContextMenusEnabled(FALSE);auto w=weak_from_this();
   auto nav=Microsoft::WRL::Callback<ICoreWebView2NavigationStartingEventHandler>([w](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{if(auto s=w.lock()){LPWSTR p=nullptr;if(FAILED(e->get_Uri(&p))||!p)return e->put_Cancel(TRUE);std::wstring url(p);CoTaskMemFree(p);if(!s->first_navigation_||url!=LocalOrigin)return e->put_Cancel(TRUE);s->first_navigation_=false;}return S_OK;});
-  auto done=Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>([w](ICoreWebView2*,ICoreWebView2NavigationCompletedEventArgs* e)->HRESULT{if(auto s=w.lock()){BOOL ok=FALSE;e->get_IsSuccess(&ok);s->building_=false;s->ready_=ok&&s->boundary_.matches(s->source());if(!s->ready_)s->close();s->notify(s->ready_);}return S_OK;});
+  auto done=Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>([w](ICoreWebView2*,ICoreWebView2NavigationCompletedEventArgs* e)->HRESULT{if(auto s=w.lock()){BOOL ok=FALSE;e->get_IsSuccess(&ok);s->building_=false;s->ready_=ok&&s->boundary_.matches(s->source());if(s->ready_)s->stage_=L"ready";if(!s->ready_)s->close();s->notify(s->ready_);}return S_OK;});
   auto frame=Microsoft::WRL::Callback<ICoreWebView2NavigationStartingEventHandler>([](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{return e->put_Cancel(TRUE);});
   auto msg=Microsoft::WRL::Callback<ICoreWebView2WebMessageReceivedEventHandler>([w](ICoreWebView2*,ICoreWebView2WebMessageReceivedEventArgs* e)->HRESULT{if(auto s=w.lock()){LPWSTR a=nullptr,b=nullptr;if(SUCCEEDED(e->get_Source(&a))&&a&&SUCCEEDED(e->TryGetWebMessageAsString(&b))&&b){auto src=s->source();src.event_url=a;size_t len=wcsnlen_s(b,32769);if(len<=32768&&s->boundary_.receive(src,std::wstring_view(b,len)))PostMessageW(s->hwnd_,LocalRequestWake,0,0);}if(a)CoTaskMemFree(a);if(b)CoTaskMemFree(b);}return S_OK;});
   auto resource=Microsoft::WRL::Callback<ICoreWebView2WebResourceRequestedEventHandler>([w](ICoreWebView2*,ICoreWebView2WebResourceRequestedEventArgs* e)->HRESULT{if(auto s=w.lock()){ComPtr<ICoreWebView2WebResourceRequest> req;LPWSTR p=nullptr;bool allow=false;if(SUCCEEDED(e->get_Request(req.GetAddressOf()))&&req&&SUCCEEDED(req->get_Uri(&p))&&p){allow=local_resource(p);CoTaskMemFree(p);}if(!allow){ComPtr<ICoreWebView2WebResourceResponse> response;if(SUCCEEDED(s->env_->CreateWebResourceResponse(nullptr,403,L"Local preview only",L"Content-Type: text/plain",response.GetAddressOf())))e->put_Response(response.Get());}}return S_OK;});
@@ -136,7 +139,7 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
   auto dl=Microsoft::WRL::Callback<ICoreWebView2DownloadStartingEventHandler>([](ICoreWebView2*,ICoreWebView2DownloadStartingEventArgs* e)->HRESULT{e->put_Handled(TRUE);return e->put_Cancel(TRUE);});
   auto failed=Microsoft::WRL::Callback<ICoreWebView2ProcessFailedEventHandler>([w](ICoreWebView2*,ICoreWebView2ProcessFailedEventArgs*)->HRESULT{if(auto s=w.lock()){s->close();s->notify(false);}return S_OK;});
   if(FAILED(web_->add_NavigationStarting(nav.Get(),&nav_))||FAILED(web_->add_NavigationCompleted(done.Get(),&done_))||FAILED(web_->add_FrameNavigationStarting(frame.Get(),&frame_))||FAILED(web_->add_WebMessageReceived(msg.Get(),&message_))||FAILED(web_->AddWebResourceRequestedFilter(L"*",COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL))||FAILED(web_->add_WebResourceRequested(resource.Get(),&resource_))||FAILED(web_->add_PermissionRequested(perm.Get(),&permission_))||FAILED(web_->add_NewWindowRequested(pop.Get(),&popup_))||FAILED(web_->add_ProcessFailed(failed.Get(),&failed_))||FAILED(web_.As(&web4_))||FAILED(web4_->add_DownloadStarting(dl.Get(),&download_))||!boundary_.bind(2,owner_,++generation_)){close();notify(false);return;}
-  auto script=bootstrap(owner_,generation_);if(!script){close();notify(false);return;}auto injected=Microsoft::WRL::Callback<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>([w](HRESULT hr,LPCWSTR)->HRESULT{if(auto s=w.lock()){if(FAILED(hr)){s->close();s->notify(false);}else s->begin_nav_=true;}return S_OK;});
+  stage_=L"local bootstrap";auto script=bootstrap(owner_,generation_);if(!script){close();notify(false);return;}auto injected=Microsoft::WRL::Callback<ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler>([w](HRESULT hr,LPCWSTR)->HRESULT{if(auto s=w.lock()){if(FAILED(hr)){s->close();s->notify(false);}else s->begin_nav_=true;}return S_OK;});
   if(FAILED(web_->AddScriptToExecuteOnDocumentCreated(script->c_str(),injected.Get()))){close();notify(false);}
  }
 };
