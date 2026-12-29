@@ -1,0 +1,12 @@
+--- a/local-panel.cpp
++++ b/local-panel.cpp
+@@ -190,6 +190,9 @@
+   state_.Insert(L"panel",JsonValue::CreateStringValue(hstring(p)));refresh_reply();
+  }
+  void request_chat_focus(){auto n=state_.GetNamedNumber(L"chatFocusEpoch",0);if(n>=0&&n<9007199254740991.0)state_.Insert(L"chatFocusEpoch",JsonValue::CreateNumberValue(n+1));}
++ // Privileged owner-only current reply; never exposed through local IPC.
++ dotty_reply::ReplyLifecycle const& audio_lifecycle()const{return reply_lifecycle_;}
++ bool set_audio_state(bool speaking,std::wstring_view status){if(state_.GetNamedBoolean(L"localSpeaking",false)==speaking&&state_.GetNamedString(L"readAloudStatus",L"")==status)return false;state_.Insert(L"localSpeaking",JsonValue::CreateBooleanValue(speaking));state_.Insert(L"readAloudStatus",JsonValue::CreateStringValue(hstring(status)));return true;}
+  uint32_t reply_sequence()const{return reply_lifecycle_.sequence();}
+  uint32_t remote_generation()const{return reply_lifecycle_.generation();}
+  uint64_t reply_revision()const{return view_revision_;}
