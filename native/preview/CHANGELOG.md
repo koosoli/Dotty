@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.7 (experimental)
+
+- Compact native browser-first setup, corrected header, hidden redundant Remember, restore advanced internal layout. Actual compact/Back verified; native chat still disconnected.
+
+
 ## 0.14.0-preview.2.4.6 (experimental)
 
 - Default system browser for fresh personal Dot setup, clear separate status, explicit advanced internal setup and scoped disconnected controller release. Actual browser handoff verified; no native connection from browser sign-in. 2.4.5 gated intermediate not deployed.

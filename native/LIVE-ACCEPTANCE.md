@@ -1,5 +1,8 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.4.7 / Blood116 actually running:** [exact verification](preview/PREVIEW247-VERIFICATION.md). Actual compact setup and Back verified. Full hidden 18.98s, no native account. Comparable resource benchmark pending.
+
+
 **2.4.6 / Blood116 actually running:** [exact verification](preview/PREVIEW246-VERIFICATION.md). Actual browser opens ChatGPT/HAL, native status generation0/disconnected. Full corrected hidden 19.11s, 6400 pure +592 actual setup geometry, explicit controller release verified synthetic. No direct native auth or chat.
 
 
