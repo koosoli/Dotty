@@ -1,0 +1,35 @@
+--- a/native/reply-audio/normalize.hpp
++++ b/native/reply-audio/normalize.hpp
+@@ -3,6 +3,10 @@
+ #include "voice-host.hpp"
+ #include <algorithm>
+ extern "C" uint32_t dotty_speech_segments(const uint16_t*,size_t,uint32_t*,size_t);
++#ifdef DOTTY_BLOOD_NORMALIZE
++extern "C" uint32_t dotty_speech_normalize_utf16(const uint16_t*,size_t,uint16_t*,size_t);
++extern "C" int32_t blood_last_trap_code(void);
++#endif
+ namespace dotty_reply_audio {
+ using dotty_voice_host::U16;
+ inline bool space(uint16_t c){return (c>=9&&c<=13)||c==32||c==160||c==5760||(c>=8192&&c<=8202)||c==8232||c==8233||c==8239||c==8287||c==12288||c==65279;}
+@@ -29,12 +33,20 @@
+  // before earlier substitution stages.
+  bool gap=false;for(auto c:a){if(c==8222||c==8220||c==8221||c==171||c==187||c==34)continue;if(space(c)){gap=!b.empty();continue;}if(gap){b.push_back(32);gap=false;}if(c==8230){b.push_back(46);b.push_back(46);b.push_back(46);}else b.push_back(c);}return b;
+ }
++#ifdef DOTTY_BLOOD_NORMALIZE
++inline std::optional<U16> normalized_blood(U16 const& text){if(text.size()>12000)return {};U16 out(text.size()*3);const auto n=dotty_speech_normalize_utf16(text.data(),text.size(),out.data(),out.size());if(!n||n>out.size()+1||blood_last_trap_code()!=0)return {};out.resize(n-1);return out;}
++#endif
+ inline std::optional<std::vector<U16>> canonical_parts(std::wstring_view raw,const dotty_voice_host::VoiceSettings& prefs){if(raw.empty()||raw.size()>12000||prefs.engine>3||prefs.language>1)return {};
+  U16 text; text.reserve(raw.size());for(auto c:raw)text.push_back(static_cast<uint16_t>(c));std::vector<U16> parts;
+  // Only legacy German auto/Nano normalized before synthesis. Other local
+  // providers retain exact raw text; don't silently change long prosody.
+  if(prefs.language!=1||prefs.engine>1){if(text.size()>512)return {};parts.push_back(std::move(text));return parts;}
+- auto clean=normalized(text);if(clean.empty()){if(text.size()>512)return {};parts.push_back(std::move(text));return parts;}
++#ifdef DOTTY_BLOOD_NORMALIZE
++ auto converted=normalized_blood(text);if(!converted)return {};auto clean=std::move(*converted);
++#else
++ auto clean=normalized(text);
++#endif
++ if(clean.empty()){if(text.size()>512)return {};parts.push_back(std::move(text));return parts;}
+  if(clean.size()>36000)return {};std::vector<uint32_t> ends(std::min<size_t>(1024,(clean.size()+1)/2));auto count=dotty_speech_segments(clean.data(),clean.size(),ends.data(),ends.size());if(!count||count>ends.size())return {};
+  size_t at=0;for(size_t i=0;i<count;++i){auto end=ends[i];if(end<=at||end>clean.size()||end-at>512||(i+1<count&&(end==clean.size()||clean[end]!=32)))return {};parts.emplace_back(clean.begin()+static_cast<std::ptrdiff_t>(at),clean.begin()+static_cast<std::ptrdiff_t>(end));at=end+1;}if(at!=clean.size()+1)return {};return parts;
+ }

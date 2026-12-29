@@ -1,0 +1,248 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -28,6 +28,9 @@
+ #include "official-auth-popup.hpp"
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+ #include "preview-audio-binding.hpp"
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++#include "preview-audio-preference-binding.hpp"
++#endif
+ #endif
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+ #include "preview-audio-fixture-fake.hpp"
+@@ -90,6 +93,9 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  // Null in every production/default build: no actual audio factory activation.
+  std::unique_ptr<dotty_preview_audio::Binding> audio_;bool audio_close_pending_{},audio_quit_approved_{};
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++ std::unique_ptr<dotty_preview_audio::PreferenceBinding> audio_preferences_;
++#endif
+ #endif
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  bool audio_fixture_profile_{};
+@@ -441,7 +447,11 @@
+  // Only called by exact successful status/follow completion BEFORE render_status
+  // consumes authoritative arrival. Timer/repaint NEVER renew this proof.
+  void audio_accept_status(uint64_t now){if(audio_)audio_->accepted(audio_remote_scope(),now);}
+- void audio_invalidate(){if(audio_)audio_->invalidate();}
++ void audio_invalidate(){
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  if(audio_preferences_)audio_preferences_->clear();
++#endif
++  if(audio_)audio_->invalidate();}
+  void audio_observe(dotty_reply::Outcome outcome,uint64_t now){if(audio_&&panel_)audio_->observe(audio_remote_scope(),audio_local_scope(),audio_facts(),panel_->audio_lifecycle(),outcome,now);}
+  void audio_tick(uint64_t now){if(!audio_)return;audio_->check(audio_remote_scope(),now);if(audio_->poll_needed()&&exact()){auto due=dotty_receive::due_after(now,1000);if(!next_status_||next_status_>due)next_status_=due;}if(!panel_)return;auto a=audio_->status();const wchar_t* text=a.fault?tr(L"Voice unavailable.",L"Stimme nicht verf\u00fcgbar."):a.official_pending?tr(L"Official Read Aloud requested.",L"Offizielles Vorlesen angefragt."):a.local_speaking?tr(L"Reading locally...",L"Lokale Wiedergabe..."):L"";if(panel_->set_audio_state(a.local_speaking,text))synchronize_local();}
+ #endif
+@@ -1054,7 +1064,11 @@
+  }
+  void timer(){
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+-  if(audio_close_pending_){if(audio_&&audio_->joined()){audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
++  if(audio_close_pending_){if(audio_&&audio_->joined()){
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++   audio_preferences_.reset();
++#endif
++   audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
+   audio_tick(GetTickCount64());
+ #endif
+   if(held_layout_&&held_layout_->stage==HoldStage::releasing&&(!held_current(held_layout_->scope)||GetTickCount64()>=held_layout_->releaseDeadline)){cancel_layout_hold();layout_pending_=false;synchronize_local();}else if(held_layout_&&held_layout_->stage!=HoldStage::clearing&&!held_current(held_layout_->scope))clear_layout_hold_for_reveal();if(startup_resume_.expired(GetTickCount64()))fail_startup_resume(ResumeFailure::timeout);if(resume_shutdown_){resume_shutdown_=false;shutdown_controller(false);synchronize_local();refresh_controls();}if(owner_.consume_wake()){if(ownership_.nativeRequests())local_panel(L"chat",false);else if(ownership_.localRequests()){if(popup_.hwnd())ShowWindow(popup_.hwnd(),SW_SHOWNOACTIVATE);}else if(official_visible_)ShowWindow(window_,SW_SHOWNOACTIVATE);else if(!ownership_.localWanted())collapse();}if(closing_)return;if(auth_setup_&&auth_setup_deadline_&&GetTickCount64()>=auth_setup_deadline_){revoke_auth_scope();notice(tr(L"Sign-in setup expired. Click Connect Dot again.",L"Anmeldung abgelaufen. Klicke erneut auf Dot verbinden."));}if(auth_popup_)auth_popup_->tick();observe_auth_provider();if(local_)local_->poll();poll_layout();if(warm_release_at_&&GetTickCount64()>=warm_release_at_&&ownership_.nativeRequests()&&!pet_preparing_){warm_release_at_=0;if(pet_fresh_controller_&&!local_draft_&&!active_&&!local_pending_&&!approval_request_&&!coordinator_.snapshot().review_required){pet_fresh_controller_=false;local_creating_=false;clear_private_services();if(local_)local_->close();local_.reset();}}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation())official_deny_deadline_=0;if(official_permission_fault_||(official_deny_deadline_&&GetTickCount64()>=official_deny_deadline_)){official_permission_fault_=false;shutdown_controller(false);notice(L"Permission isolation could not be verified; no official navigation.");return;}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation()&&(startup_resume_.active()||auth_scope_active())){official_nav_pending_=false;official_deny_deadline_=0;if(FAILED(web_->Navigate(initial_url_.c_str()))){navigation_.immediate_failure();if(startup_resume_.active())fail_startup_resume(ResumeFailure::unavailable);else navigation_notice();}}if(approval_gate_.expired(GetTickCount64()))cancel_approval();process_local();service_auth_return();
+@@ -1096,7 +1110,11 @@
+ #endif
+  if(ask_quit&&(active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
++ if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  audio_preferences_.reset();
++#endif
++  audio_.reset();}
+ #endif
+  closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+   case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -28,6 +28,9 @@
+ #include "official-auth-popup.hpp"
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+ #include "preview-audio-binding.hpp"
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++#include "preview-audio-preference-binding.hpp"
++#endif
+ #endif
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+ #include "preview-audio-fixture-fake.hpp"
+@@ -90,6 +93,9 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  // Null in every production/default build: no actual audio factory activation.
+  std::unique_ptr<dotty_preview_audio::Binding> audio_;bool audio_close_pending_{},audio_quit_approved_{};
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++ std::unique_ptr<dotty_preview_audio::PreferenceBinding> audio_preferences_;
++#endif
+ #endif
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  bool audio_fixture_profile_{};
+@@ -451,7 +457,11 @@
+  // Only called by exact successful status/follow completion BEFORE render_status
+  // consumes authoritative arrival. Timer/repaint NEVER renew this proof.
+  void audio_accept_status(uint64_t now){if(audio_)audio_->accepted(audio_remote_scope(),now);}
+- void audio_invalidate(){if(audio_)audio_->invalidate();}
++ void audio_invalidate(){
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  if(audio_preferences_)audio_preferences_->clear();
++#endif
++  if(audio_)audio_->invalidate();}
+  void audio_observe(dotty_reply::Outcome outcome,uint64_t now){if(audio_&&panel_)audio_->observe(audio_remote_scope(),audio_local_scope(),audio_facts(),panel_->audio_lifecycle(),outcome,now);}
+  void audio_tick(uint64_t now){if(!audio_)return;audio_->check(audio_remote_scope(),now);if(audio_->poll_needed()&&exact()){auto due=dotty_receive::due_after(now,1000);if(!next_status_||next_status_>due)next_status_=due;}if(!panel_)return;auto a=audio_->status();const wchar_t* text=a.fault?tr(L"Voice unavailable.",L"Stimme nicht verf\u00fcgbar."):a.official_pending?tr(L"Official Read Aloud requested.",L"Offizielles Vorlesen angefragt."):a.local_speaking?tr(L"Reading locally...",L"Lokale Wiedergabe..."):L"";if(panel_->set_audio_state(a.local_speaking,text))synchronize_local();}
+ #endif
+@@ -1071,7 +1081,11 @@
+  }
+  void timer(){
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+-  if(audio_close_pending_){if(audio_&&audio_->joined()){audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
++  if(audio_close_pending_){if(audio_&&audio_->joined()){
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++   audio_preferences_.reset();
++#endif
++   audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
+   audio_tick(GetTickCount64());
+ #endif
+   if(held_layout_&&held_layout_->stage==HoldStage::releasing&&(!held_current(held_layout_->scope)||GetTickCount64()>=held_layout_->releaseDeadline)){cancel_layout_hold();layout_pending_=false;synchronize_local();}else if(held_layout_&&held_layout_->stage!=HoldStage::clearing&&!held_current(held_layout_->scope))clear_layout_hold_for_reveal();if(startup_resume_.expired(GetTickCount64()))fail_startup_resume(ResumeFailure::timeout);if(resume_shutdown_){resume_shutdown_=false;shutdown_controller(false);synchronize_local();refresh_controls();}if(owner_.consume_wake()){if(ownership_.nativeRequests())local_panel(L"chat",false);else if(ownership_.localRequests()){if(popup_.hwnd())ShowWindow(popup_.hwnd(),SW_SHOWNOACTIVATE);}else if(official_visible_)ShowWindow(window_,SW_SHOWNOACTIVATE);else if(!ownership_.localWanted())collapse();}if(closing_)return;if(auth_setup_&&auth_setup_deadline_&&GetTickCount64()>=auth_setup_deadline_){revoke_auth_scope();notice(tr(L"Sign-in setup expired. Click Connect Dot again.",L"Anmeldung abgelaufen. Klicke erneut auf Dot verbinden."));}if(auth_popup_)auth_popup_->tick();observe_auth_provider();if(local_)local_->poll();poll_layout();if(warm_release_at_&&GetTickCount64()>=warm_release_at_&&ownership_.nativeRequests()&&!pet_preparing_){warm_release_at_=0;if(pet_fresh_controller_&&!local_draft_&&!active_&&!local_pending_&&!approval_request_&&!coordinator_.snapshot().review_required){pet_fresh_controller_=false;local_creating_=false;clear_private_services();if(local_)local_->close();local_.reset();}}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation())official_deny_deadline_=0;if(official_permission_fault_||(official_deny_deadline_&&GetTickCount64()>=official_deny_deadline_)){official_permission_fault_=false;shutdown_controller(false);notice(L"Permission isolation could not be verified; no official navigation.");return;}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation()&&(startup_resume_.active()||auth_scope_active())){official_nav_pending_=false;official_deny_deadline_=0;if(FAILED(web_->Navigate(initial_url_.c_str()))){navigation_.immediate_failure();if(startup_resume_.active())fail_startup_resume(ResumeFailure::unavailable);else navigation_notice();}}if(approval_gate_.expired(GetTickCount64()))cancel_approval();process_local();service_auth_return();
+@@ -1113,51 +1127,16 @@
+ #endif
+  if(ask_quit&&(active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
++ if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  audio_preferences_.reset();
++#endif
++  audio_.reset();}
+ #endif
+  closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+   case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+  public:
+-#ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+- // Actual PreviewHost and PanelState code with a fake coordinator source and
+- // fake workers/sink. No HWND, browser, profile, account or endpoint created.
+- int hiddenAudioFixture(std::wstring_view seed){
+-  using namespace dotty_preview_audio_fixture;
+-  hidden_fixture_=true;audio_fixture_profile_=true;panel_=std::make_unique<PanelState>(seed);
+-  JsonObject options;options.Insert(L"animations",JsonValue::CreateBooleanValue(false));options.Insert(L"replyBubbles",JsonValue::CreateBooleanValue(false));options.Insert(L"autoPopup",JsonValue::CreateBooleanValue(false));panel_->set_preview_cosmetics(options);panel_->set_panel(L"none");ownership_.change(dotty_preview::launch::Surface::native);
+-  Shared proof;audio_=std::make_unique<dotty_preview_audio::Binding>([&]{return backend(proof);},[]{return GetTickCount64();},dotty_reply_audio::ThreadHooks{[&]{if(blood_thread_enter()!=0)return false;++proof.enters;return true;},[&]{assert(blood_last_trap_code()==0);blood_thread_leave();++proof.leaves;}});
+-  auto safe=[&]{return !window_&&!web_&&!local_&&!popup_.hwnd()&&!visual_.presented()&&!official_visible_;};
+-  auto wait=[&](auto condition,uint64_t limit){auto end=GetTickCount64()+limit;while(!condition()&&GetTickCount64()<end){audio_tick(GetTickCount64());if(!safe())return false;Sleep(10);}return condition()&&safe();};
+-  auto finish=[&](int result){audio_->shutdown();if(!wait([&]{return audio_->joined();},3000))return 99;audio_.reset();return result;};
+-  dotty_reply_audio::Preferences prefs;prefs.revision=prefs.voice.revision=1;prefs.voice.engine=2;prefs.voice.language=0;prefs.voice.automatic=false;prefs.voice.read_button=true;prefs.sound=false;prefs.volume=30;
+-  if(!audio_->configure(prefs)||!safe())return finish(10);
+-  const std::wstring id=L"0123456789abcdef~abcdef01234567",url=L"https://chatgpt.com/dots/"+id;fixture_reply_source_=Source{123,url,true};controller_id_=123;selected_=SelectedRoute{id,url};
+-  if(!coordinator_.select(id,true)||!coordinator_.attach(123,L"hidden_audio_fixture_owner_abc123")||!coordinator_.navigation_complete(*fixture_reply_source_))return finish(11);attached_=true;
+-  auto observe=[&](std::wstring const& row,std::wstring const& text,bool busy){auto now=GetTickCount64();auto b=coordinator_.begin({Op::follow,false,true},source(),now);if(!b.command)return false;auto stamp=b.command->stamp;status_started(now);if(!coordinator_.dispatch(stamp,source())||!coordinator_.poll(stamp,source()))return false;
+-   auto json=std::wstring(LR"({"connected":true,"ready":true,"busy":)")+(busy?L"true":L"false")+LR"(,"draftPresent":false,"attachmentsPresent":false,"atLatest":true,"workingIndicator":false,"pendingUser":false,"callActive":false,"latestAssistant":{"id":)"+quote(row)+L",\"text\":"+quote(text)+LR"(},"latestUser":{"id":"fixture-user"},"languageCard":null,"imageId":null})";
+-   if(coordinator_.complete(stamp,source(),json,now)!=Finish::read)return false;audio_accept_status(now);synchronize_local();status_finished(now);return safe();};
+-  if(!observe(L"baseline",L"Previous synthetic",false)||!wait([&]{return proof.enters==1;},1000)||proof.sound_opens||proof.starts)return finish(12);
+-  // New native session is silent until the explicit synthetic accepted audio
+-  // preferences change. Genuine arrival before opt-in must not replay later.
+-  if(!observe(L"disabled",L"Disabled synthetic",false))return finish(25);auto silence=GetTickCount64()+950;while(GetTickCount64()<silence){audio_tick(GetTickCount64());if(!safe())return finish(26);Sleep(10);}if(proof.sound_opens||proof.starts)return finish(27);
+-  prefs.revision=prefs.voice.revision=2;prefs.voice.automatic=true;prefs.sound=true;proof.catalog_revision=2;if(!audio_->configure(prefs))return finish(28);
+-  if(!observe(L"disabled",L"Disabled synthetic",false))return finish(29);silence=GetTickCount64()+950;while(GetTickCount64()<silence){audio_tick(GetTickCount64());if(!safe())return finish(30);Sleep(10);}if(proof.sound_opens||proof.starts)return finish(31);
+-  if(!observe(L"first",L"Partial synthetic",true)||!wait([&]{return proof.sound_opens==1;},1000)||proof.starts)return finish(13);auto seq=panel_->reply_sequence();
+-  if(!observe(L"first",L"Final synthetic answer",false)||panel_->reply_sequence()!=seq||!wait([&]{return audio_->status().pending;},500)||status_interval()>1000||proof.starts)return finish(14);
+-  if(!wait([&]{return proof.speech_frames==100&&proof.drains==2&&!audio_->poll_needed();},3000)||proof.starts!=1||proof.speech_opens!=1||proof.sound_opens!=1||proof.catalogs!=1)return finish(15);
+-  if(!observe(L"first",L"Final synthetic answer",false)||panel_->reply_sequence()!=seq||status_interval()<2000)return finish(16);
+-  proof.hold=true;if(!observe(L"second",L"Cancellable synthetic answer",false)||!wait([&]{return proof.starts==2;},3000)||proof.sound_opens!=2||proof.speech_frames!=100)return finish(17);
+-  // Actual status-failure proof revocation stops exact active fake render.
+-  // Retained last status or local repaint cannot create new proof/read replay.
+-  status_failed(GetTickCount64());if(!wait([&]{return proof.cancels==1&&!audio_->poll_needed();},1500)||proof.speech_frames!=100||proof.speech_opens!=1)return finish(18);
+-  if(!observe(L"second",L"Cancellable synthetic answer",false))return finish(20);auto quiet=GetTickCount64()+950;while(GetTickCount64()<quiet){audio_tick(GetTickCount64());if(!safe())return finish(21);Sleep(10);}if(proof.starts!=2||proof.sound_opens!=2)return finish(22);
+-  if(!observe(L"third",L"Cancellable synthetic answer",false)||!wait([&]{return proof.starts==3;},3000)||proof.sound_opens!=3)return finish(23);
+-  // Exact actual PreviewHost navigation invalidation, no official controller.
+-  on_navigation();if(!wait([&]{return proof.cancels==2&&!audio_->poll_needed();},1500)||proof.speech_frames!=100||proof.speech_opens!=1||!panel_->snapshot().GetNamedString(L"reply").empty())return finish(24);
+-  coordinator_.lost(123,false);attached_=false;fixture_reply_source_.reset();selected_.reset();auto result=finish(0);if(result||proof.leaves!=1||!safe())return 19;
+-  std::cout<<"OK:actual Preview234 PanelState/status owner -> dedicated Blood thread -> composed fake audio backend; explicit opt-in/no old replay, arrivals once, stream debounce, active cadence, status failure/no replay, navigation cancel and exact thread drain; no HWND/browser/device\n";return 0;
+- }
+-#endif
++#include "hidden-audio-fixture.inc"
+ 
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  int hiddenSetupChromeFixture(HINSTANCE i){
+--- a/hidden-audio-fixture.inc
++++ b/hidden-audio-fixture.inc
+@@ -1,4 +1,7 @@
+-#ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
++#ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++ // Header data is a fixed synthetic reference frame; no user preferences.
++#endif
+  // Actual PreviewHost and PanelState code with a fake coordinator source and
+  // fake workers/sink. No HWND, browser, profile, account or endpoint created.
+  int hiddenAudioFixture(std::wstring_view seed){
+@@ -8,9 +11,22 @@
+   Shared proof;audio_=std::make_unique<dotty_preview_audio::Binding>([&]{return backend(proof);},[]{return GetTickCount64();},dotty_reply_audio::ThreadHooks{[&]{if(blood_thread_enter()!=0)return false;++proof.enters;return true;},[&]{assert(blood_last_trap_code()==0);blood_thread_leave();++proof.leaves;}});
+   auto safe=[&]{return !window_&&!web_&&!local_&&!popup_.hwnd()&&!visual_.presented()&&!official_visible_;};
+   auto wait=[&](auto condition,uint64_t limit){auto end=GetTickCount64()+limit;while(!condition()&&GetTickCount64()<end){audio_tick(GetTickCount64());if(!safe())return false;Sleep(10);}return condition()&&safe();};
+-  auto finish=[&](int result){audio_->shutdown();if(!wait([&]{return audio_->joined();},3000))return 99;audio_.reset();return result;};
++  auto finish=[&](int result){audio_->shutdown();if(!wait([&]{return audio_->joined();},3000))return 99;
++#ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++   audio_preferences_.reset();
++#endif
++   audio_.reset();return result;};
+   dotty_reply_audio::Preferences prefs;prefs.revision=prefs.voice.revision=1;prefs.voice.engine=2;prefs.voice.language=0;prefs.voice.automatic=false;prefs.voice.read_button=true;prefs.sound=false;prefs.volume=30;
+-  if(!audio_->configure(prefs)||!safe())return finish(10);
++  #ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  namespace ap=dotty_audio_preferences;
++  struct FakeStore final:ap::Store{std::optional<ap::Readback> record;unsigned commits{};std::optional<ap::Readback> load_verified()override{return record;}ap::Commit commit(uint64_t expected,Preferences const& next)override{if(expected!=(record?record->audio.revision:0))return ap::Commit::refused;record=ap::Readback{next,true,true};++commits;return ap::Commit::committed;}} memory;
++  ap::Receipts receipts;receipts.native_owner=receipts.actor_thread=receipts.sink_contract=receipts.user_sample_acceptance=receipts.playback_stop_verified=receipts.windows_worker=receipts.durable_store_epoch=receipts.durable_revision_exact=receipts.native_controls=receipts.notification_effect=receipts.auto_lifecycle=true; // fixture receipts only.
++  auto wanted_catalog=[&](uint64_t revision){return dotty_voice_host::CatalogProof{{{units(L"Synthetic HD"),units(L"en-US")}},revision,GetTickCount64()+300000};};
++  audio_preferences_=std::make_unique<dotty_preview_audio::PreferenceBinding>(*audio_,memory);
++  if(!audio_preferences_->initialize(prefs,receipts,wanted_catalog(1),GetTickCount64())||!safe()||memory.commits||ap::enabled(*audio_preferences_->current()))return finish(10);
++#else
++  if(!audio_->configure(prefs)||!safe())return finish(10);
++#endif
+   const std::wstring id=L"0123456789abcdef~abcdef01234567",url=L"https://chatgpt.com/dots/"+id;fixture_reply_source_=Source{123,url,true};controller_id_=123;selected_=SelectedRoute{id,url};
+   if(!coordinator_.select(id,true)||!coordinator_.attach(123,L"hidden_audio_fixture_owner_abc123")||!coordinator_.navigation_complete(*fixture_reply_source_))return finish(11);attached_=true;
+   auto observe=[&](std::wstring const& row,std::wstring const& text,bool busy){auto now=GetTickCount64();auto b=coordinator_.begin({Op::follow,false,true},source(),now);if(!b.command)return false;auto stamp=b.command->stamp;status_started(now);if(!coordinator_.dispatch(stamp,source())||!coordinator_.poll(stamp,source()))return false;
+@@ -20,7 +36,18 @@
+   // New native session is silent until the explicit synthetic accepted audio
+   // preferences change. Genuine arrival before opt-in must not replay later.
+   if(!observe(L"disabled",L"Disabled synthetic",false))return finish(25);auto silence=GetTickCount64()+950;while(GetTickCount64()<silence){audio_tick(GetTickCount64());if(!safe())return finish(26);Sleep(10);}if(proof.sound_opens||proof.starts)return finish(27);
+-  prefs.revision=prefs.voice.revision=2;prefs.voice.automatic=true;prefs.sound=true;proof.catalog_revision=2;if(!audio_->configure(prefs))return finish(28);
++  #ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  ap::AudioControlStamp control{{44,1,3,4,10,true,true,true,true,false,false},0,0,0,false,false,true,true,true};
++  const std::array<ap::AudioControlRegion,2> plan{{{ap::AudioControl::normal_toggle,{0,0,20,20}},{ap::AudioControl::auto_toggle,{30,0,50,20}}}};
++  auto context=[&]{return control.scope;};auto now=GetTickCount64();auto reviewed=dotty_voice_host::Bytes(fixture_audio_settings_frame.data(),fixture_audio_settings_frame.size());
++  if(audio_preferences_->save(control.scope,1,reviewed,now,context)!=ap::Result::denied||memory.commits)return finish(41);
++  if(!audio_preferences_->pointer_down(control,plan,{10,10},true,now+1)||!audio_preferences_->pointer_up(control,plan,{10,10},true,now+2,2)||!audio_preferences_->mark_enable(control,ap::AudioControl::normal_toggle,{10,10},true,now+3))return finish(42);
++  if(!audio_preferences_->pointer_down(control,plan,{40,10},true,now+4)||!audio_preferences_->pointer_up(control,plan,{40,10},true,now+5,3)||!audio_preferences_->mark_enable(control,ap::AudioControl::auto_toggle,{40,10},true,now+6))return finish(43);
++  proof.catalog_revision=2;
++  if(audio_preferences_->save(control.scope,4,reviewed,now+7,context)!=ap::Result::saved||memory.commits!=1||!audio_preferences_->current()||audio_preferences_->current()->revision!=2||ap::enabled(*audio_preferences_->current())!=(ap::normal_sound|ap::auto_read)||!audio_preferences_->refresh(receipts,wanted_catalog(2),GetTickCount64()))return finish(28);
++#else
++  prefs.revision=prefs.voice.revision=2;prefs.voice.automatic=true;prefs.sound=true;proof.catalog_revision=2;if(!audio_->configure(prefs))return finish(28);
++#endif
+   if(!observe(L"disabled",L"Disabled synthetic",false))return finish(29);silence=GetTickCount64()+950;while(GetTickCount64()<silence){audio_tick(GetTickCount64());if(!safe())return finish(30);Sleep(10);}if(proof.sound_opens||proof.starts)return finish(31);
+   if(!observe(L"first",L"Partial synthetic",true)||!wait([&]{return proof.sound_opens==1;},1000)||proof.starts)return finish(13);auto seq=panel_->reply_sequence();
+   if(!observe(L"first",L"Final synthetic answer",false)||panel_->reply_sequence()!=seq||!wait([&]{return audio_->status().pending;},500)||status_interval()>1000||proof.starts)return finish(14);
+@@ -35,6 +62,11 @@
+   // Exact actual PreviewHost navigation invalidation, no official controller.
+   on_navigation();if(!wait([&]{return proof.cancels==2&&!audio_->poll_needed();},1500)||proof.speech_frames!=100||proof.speech_opens!=1||!panel_->snapshot().GetNamedString(L"reply").empty())return finish(24);
+   coordinator_.lost(123,false);attached_=false;fixture_reply_source_.reset();selected_.reset();auto result=finish(0);if(result||proof.leaves!=1||!safe())return 19;
+-  std::cout<<"OK:actual Preview234 PanelState/status owner -> dedicated Blood thread -> composed fake audio backend; explicit opt-in/no old replay, arrivals once, stream debounce, active cadence, status failure/no replay, navigation cancel and exact thread drain; no HWND/browser/device\n";return 0;
++  #ifdef DOTTY_PREVIEW_AUDIO_PREFERENCES
++  std::cout<<"OK:actual Preview238 typed opt-in fake store + PanelState/status owner -> dedicated Blood thread -> composed fake audio backend; explicit opt-in/no old replay, arrivals once, stream debounce, active cadence, status failure/no replay, navigation cancel and exact thread drain; no HWND/browser/device\n";
++#else
++  std::cout<<"OK:actual Preview238 legacy direct-configure PanelState/status owner fixture; no typed preference proof\n";
++#endif
++  return 0;
+  }
+ #endif
+--- a/preview-audio-fixture.cpp
++++ b/preview-audio-fixture.cpp
+@@ -1,6 +1,8 @@
+ #define DOTTY_PREVIEW_HOST_FIXTURE 1
+ #define DOTTY_VISUAL_TAP_FIXTURE 1
+ #define DOTTY_PREVIEW_AUDIO_OWNER 1
+-#define DOTTY_PREVIEW_AUDIO_FIXTURE 1
++#define DOTTY_PREVIEW_AUDIO_FIXTURE 1
++#define DOTTY_PREVIEW_AUDIO_PREFERENCES 1
++#include "fixture-audio-settings-frame.hpp"
+ #include "preview-main-revision-fixture.cpp"
+ int wmain(int argc,wchar_t**){if(argc!=1)return 2;winrt::init_apartment(winrt::apartment_type::single_threaded);if(blood_thread_enter()!=0)return 2;int r=2;{auto host=std::make_shared<PreviewHost>();r=host->hiddenAudioFixture(LR"DOTTYFIX({"ready":false,"draftPresent":false,"loginPage":false,"exactRoute":false,"isolated":true,"languageCard":null,"replyImageAvailable":false,"history":[],"historyStatus":"","appVersion":"fixture","systemDark":false,"chatFocusEpoch":0,"hop":null,"activityMode":"idle","calling":false,"shortcutStatus":{},"replySequence":1,"readAloudStatus":"","localSpeaking":false,"lastVoice":null,"fading":false,"state":0,"unread":0,"newReplyPending":false,"seeing":false,"panel":"chat","connected":false,"busy":false,"sleeping":false,"pose":0,"preferences":{"shortcutChat":"Control+Alt+Shift+D","shortcutVoice":"Control+Alt+Shift+V","x":null,"y":null,"name":"Dotty","language":"en","uiStyle":"pixel","avatarStyle":"bunny","panelSizes":{},"theme":"lilac","size":75,"animations":false,"hideToolsOnIdle":false,"greeting":false,"avatarTop":true,"chatTop":true,"chatSize":"medium","replyBubbles":true,"adaptiveBubbles":false,"bubbleTone":"light","autoPopup":true,"showWhileOpen":true,"showText":true,"badge":true,"sound":false,"clippySound":false,"soundStyle":"pop","replyVolume":30,"timeout":0,"peekTimeout":0,"chatTimeout":0,"pollSeconds":5,"ecoMode":false,"alwaysExternal":false,"showVoice":true,"showWrite":true,"enableVision":true,"captureMax":1440,"attachScreenshot":true,"showBrain":true,"readAloudButton":true,"selectionHelp":"","micApproved":false,"rememberMic":false,"autoReadAloud":false,"speechEngine":"auto","localVoice":"","showCoding":true},"reply":"","replyDemo":false,"replyHint":false,"attachments":[],"folder":null,"codingStatus":"","codingLog":[],"canStartup":false,"startup":false})DOTTYFIX");}blood_thread_leave();return r;}
