@@ -30,7 +30,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function baseSize(){return geometry.footprint(prefs.size);}
  function panelZoom(){return 1;}
  function anchor(){const s=baseSize(),w=screen.getPrimaryDisplay().workArea;return{x:prefs.x??w.x+w.width-s.width-12,y:prefs.y??w.y+w.height-s.height-12};}
- function effectivePanelDimensions(){if(prefs.adaptiveBubbles&&!manualBubble&&['reply','peek'].includes(panel)){const [w,h]=bubbleSize(panel,replyText);return[w,measuredBubbleHeight??h];}return prefs.panelSizes?.[panel]||PANEL_SIZES[panel];}
+ function effectivePanelDimensions(){if(prefs.adaptiveBubbles&&!manualBubble&&['reply','peek'].includes(panel)){const image=!!(replyImageId&&replyImageId===activeBubbleId&&prefs.showText);const [w,h]=bubbleSize(panel,replyText,image);return[w,image?h:measuredBubbleHeight??h];}return prefs.panelSizes?.[panel]||PANEL_SIZES[panel];}
  function avatarBounds(){const base=baseSize(),a=anchor(),work=screen.getDisplayNearestPoint(a).workArea;const {width,height}=geometry.windowDimensions(panel,prefs.size,effectivePanelDimensions(),work);return{width,height,...clamp(a.x+base.width-width,a.y+base.height-height,width,height)};}
  function layout(){if(!alive(avatar))return;layouting=true;avatar.setBounds(avatarBounds());avatar.webContents.setZoomFactor(panelZoom());setTimeout(()=>{layouting=false;},100);}
  function rememberAnchor(){if(!alive(avatar)||layouting)return;const b=avatar.getBounds(),base=baseSize();prefs.x=b.x+b.width-base.width;prefs.y=b.y+b.height-base.height;debounceSave();}
@@ -303,6 +303,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
     const item=result.latestAssistant;
     const nextImageId=result.imageId===item?.id?result.imageId:null;
     const imageChanged=nextImageId!==replyImageId;replyImageId=nextImageId;
+    if(imageChanged&&['reply','peek'].includes(panel)&&prefs.adaptiveBubbles&&!manualBubble){measuredBubbleHeight=null;layout();}
     const nextCard=result.languageCard?.id===item?.id?result.languageCard:null;
     if(JSON.stringify(nextCard)!==JSON.stringify(languageCard)){languageCard=nextCard;publish();}
     if(!baseline){baseline=true;if(item){lastSeen=item.id;lastReply=item.text;activeBubbleId=item.id;replyText=prefs.showText?item.text:'';}publish();return;}
@@ -522,7 +523,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    }
  }
 
- function fitBubble(v){if(!v||!prefs.adaptiveBubbles||manualBubble||fading||!alive(avatar)||!['reply','peek'].includes(panel)||v.panel!==panel||v.replySequence!==replySequence||!Number.isFinite(v.viewport)||!Number.isFinite(v.content))return;const area=screen.getDisplayMatching(avatar.getBounds()).workArea;const [w,h]=effectivePanelDimensions();const screenLimit=geometry.maxPanelHeight(prefs.size,Math.floor(area.height*.88));const next=fittedHeight(panel,h,v.viewport,Math.min(12000,v.content),screenLimit);if(Math.abs(next-h)<8)return;measuredBubbleHeight=next;layout();}
+ function fitBubble(v){if(replyImageId&&replyImageId===activeBubbleId)return;if(!v||!prefs.adaptiveBubbles||manualBubble||fading||!alive(avatar)||!['reply','peek'].includes(panel)||v.panel!==panel||v.replySequence!==replySequence||!Number.isFinite(v.viewport)||!Number.isFinite(v.content))return;const area=screen.getDisplayMatching(avatar.getBounds()).workArea;const [w,h]=effectivePanelDimensions();const screenLimit=geometry.maxPanelHeight(prefs.size,Math.floor(area.height*.88));const next=fittedHeight(panel,h,v.viewport,Math.min(12000,v.content),screenLimit);if(Math.abs(next-h)<8)return;measuredBubbleHeight=next;layout();}
  async function refreshHistory(){if(panel!=='history'||historyReading)return;const epoch=historyEpoch,route=prefs.url;if(!sameTarget()||chat.webContents.isLoading()){historyStatus=tr('Connecting…','Verbinde…');publish();return;}historyReading=true;try{const result=await chat.webContents.executeJavaScript(historyScript(route),false);if(epoch!==historyEpoch||panel!=='history'||route!==prefs.url)return;const next=result?.ok&&Array.isArray(result.messages)?result.messages.filter(v=>['user','assistant'].includes(v.role)&&typeof v.text==='string').slice(-60).map(v=>({role:v.role,text:v.text.slice(0,12001)})):[];const status=result?.ok?tr('Recently loaded messages · open full chat for older history','Zuletzt geladene Nachrichten · ältere im Original-Chat'):tr('History unavailable','Verlauf nicht verfügbar');if(JSON.stringify(next)!==JSON.stringify(historyRows)||status!==historyStatus){historyRows=next;historyStatus=status;publish();}}catch{if(epoch===historyEpoch&&panel==='history'){historyStatus=tr('History unavailable','Verlauf nicht verfügbar');publish();}}finally{historyReading=false;}}
  function own(e,...windows){return windows.some(w=>alive(w)&&e.sender===w.webContents&&e.senderFrame===w.webContents.mainFrame);}
  app.on('web-contents-created',(_e,c)=>{if(c.getType()==='window'&&c.session===session.fromPartition('persist:dotty-chat'))guardRemote(c);});

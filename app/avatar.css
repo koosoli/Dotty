@@ -375,3 +375,8 @@ body[data-unread=true][data-unread-label=off][data-busy=false][data-calling=fals
 .peek-text{cursor:pointer}
 
 .reply-media{display:flex;justify-content:center;flex-shrink:0;min-height:0}.reply-media[hidden]{display:none}.reply-image-button{max-width:100%;padding:5px;border:1px solid var(--edge);background:var(--card);color:var(--text);cursor:pointer}.reply-image-button img{max-width:100%;max-height:120px;object-fit:contain;display:block;margin:auto}.reply-image-button img[hidden]{display:none}.reply-image-button span[hidden]{display:none}
+
+/* Keep the image, caption and controls legible together; do not let the image shrink the text to zero. */
+#peek-panel:has(.reply-media:not([hidden])) .peek-text{min-height:44px;flex-shrink:0}
+#reply-panel:has(.reply-media:not([hidden])) .reply-text{min-height:44px}
+.reply-media{overflow:hidden}

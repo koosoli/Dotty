@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.18 (local testing)
+
+- Reserve vertical space in image replies so the caption and reply controls remain visible, rather than letting text-only adaptive sizing collapse the panel.
+
 ## 0.13.0-dev.17 (local testing)
 
 - Optional Windows Ctrl+Alt+Shift-only chat shortcut fires after all modifiers are released within 1.5 seconds, without another key. No keys are suppressed or logged; the small helper is started only if selected and exits with Dotty. Other shortcuts retain normal registration.

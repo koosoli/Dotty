@@ -1,5 +1,9 @@
 # Stable roadmap
 
+## dev.18
+- [x] Verified actual Dot image and zoom in installed Dev.17; reserve space for the caption and controls.
+- [ ] Verify image bubble height in installed Dev.18.
+
 ## dev.17
 - [x] Optional Windows-only Ctrl+Alt+Shift chord, fire on release with no other key, no key logging or suppression, helper self-test and normal shortcut compatibility.
 - [ ] Physical one-handed modifier shortcut test with user; verify process exits with app.
