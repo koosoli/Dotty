@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.3.1 (live regression repair)
+
+- Fixed in-place local panel collapse instead of hidden shrink/reopen stall; exact original chat/reply/peek X source handlers, same-owner draft retention and mouse-move-only three original petHeart tracks passed hidden tests. Refresh animated source hit bounds, settle discarded requests, reserve low-risk manual intent capacity.
+- User-initiated current manual text Send and safe appearance Settings Save have distinct one-use physical owner/source gesture gates, no redundant confirmation on verified manual actions. Unknown/ambiguous gestures and protected file/device/account actions remain reviewed. Strict durable Save cannot silently fall back or claim failed write unchanged. Direct native hardware acceptance remains to be tested live.
+- Authoritative reply receive/peek/choice/history and applied DOM reply revision, exact image stale rejection, immediate owner-scoped input DOM focus, actual requested working/thinking state. Fresh separate hidden close/motion and receive fixture hosts both passed with no visible/focused fixture. Actual Windows input focus, incoming user account, animation and direct Save/Send acceptance remain to test. No stable/main promotion.
+
 # Dotty Native Preview 0.14.0-preview.2.3 (verified candidate, not installed)
 
 - Unified 97-export Blood runtime, exact selected-Dot setup and existing official profile retained; protected native appearance and encrypted local Brain storage seams.
