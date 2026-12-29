@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.5.7 / Blood118 staged only:** [verification](preview/PREVIEW257-VERIFICATION.md). Definitive popup retirement and current owner revalidation,46 synthetic fault checks plus65 recovery checks; full hidden46.46s. No provider-policy bypass, no live 257 authentication or RAM claim.
+
 **2.5.6 / Blood118 staged only:** [verification](preview/PREVIEW256-VERIFICATION.md). Portable DPS1 encoding verified, exact runtime118 fresh visual and full hidden host pass. No actual 256 RAM or authentication claim.
 
 **2.5.5 / Blood117 staged only:** [verification](preview/PREVIEW255-VERIFICATION.md). Actual 253 Google refusal reproduced; bounded recovery and clearer labels tested in new hidden host,65 lease checks and617 setup checks. No account bypass or browser session transfer. 253 actual kept running during sign-in, no new live benchmark. Runtime118 frame wrapper independently verified, rebind next.

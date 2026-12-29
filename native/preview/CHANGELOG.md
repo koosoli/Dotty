@@ -1,5 +1,11 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.7 (experimental)
+
+- Sign-in popup retirement now requires definitive successful cancellation and controller/window closure. Uncertain or failed closure retains isolation guards and blocks new navigation, reconnect or automatic reset. No repeated retry or provider-policy change.
+- Google refusal recovery revalidates exact visible owner after layout and consumes its one-shot token immediately before fixed official navigation. Full hidden prior settings/lifecycle and 46 popup-retirement fault checks, 65 recovery checks,617 setup checks pass. No actual provider/device or live account test.
+
+
 ## 0.14.0-preview.2.5.6 (experimental)
 
 - Blood runtime118 adds portable typed DPS1 settings snapshot encoding while preserving existing DTO and protected owner gates. 72 Blood tests and all prior runtime tests, 11,447 new low-level parity checks, 4,180 full original DTO and 3,660 frame cases plus maximum/invalid inputs exact. Actual host conversion ordinary 2.17× faster than old C++, 1.20× vs reserve-optimised C++; maximum-size slightly slower than reserve. Not a whole-app speed claim.

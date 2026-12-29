@@ -1,0 +1,30 @@
+{
+  "base": "verified-source-256",
+  "files": {
+    "auth-popup-retirement-fixture.cpp": {
+      "sha256": "73c830f6bd7f197ea845772a5676202c2f1cbc51032315d34f651a4636812fca",
+      "bytes": 2335
+    },
+    "auth-popup-retirement.hpp": {
+      "sha256": "2a77e441b095f3be70308039cbfe20e06994194347c039baad03c60e841d39a0",
+      "bytes": 1620
+    },
+    "build-257.ps1": {
+      "sha256": "544253a53a84c4d21797801305745a821094bf15c843acbe74daf6d7bb8c8040",
+      "bytes": 17455
+    },
+    "official-auth-popup.hpp": {
+      "sha256": "1a972a8a63b4b88bda50b8aba58dbb3cd1f9476990500dcc3024640f94d1e869",
+      "bytes": 17977
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "2e69a8c6635fda483b81784b5c9947a436930ae40f8a609c427011124ae638c4",
+      "bytes": 318204
+    },
+    "preview-main.cpp": {
+      "sha256": "dee3cd301308bcbe4b9775dd46f80ce7a02a4fdbe329892d987f710a9c08bc61",
+      "bytes": 249273
+    }
+  },
+  "version": "0.14.0-preview.2.5.7"
+}
