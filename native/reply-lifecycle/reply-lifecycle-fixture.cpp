@@ -38,7 +38,7 @@ int main(){
  assert(codepoints(u"\U0001f600")==1&&normalized(u"\u00a0 hi \ufeff")==u"hi");
  BubbleFit fit;assert(fit.reset(Panel::reply,3,L"reply"));FitStamp stamp{1,3,7,9,10,Panel::reply};
  FitFacts facts{stamp,true,true,true,false,false,false,75,900};
- auto next=fit.apply(stamp,facts,{100,900},650);assert(next&&*next>650&&*next<=800);
+ auto next=fit.apply(stamp,facts,{100,900},650);assert(next&&*next==753);
  assert(fit.dimensions(Panel::reply,true,u"hello",false,{410,545}).h==*next);
  facts.current.layoutEpoch=10;assert(!fit.apply(stamp,facts,{100,900},650));
  facts.current=stamp;facts.image=true;assert(!fit.apply(stamp,facts,{100,900},650));
@@ -59,3 +59,4 @@ int main(){
  Blockers unknown;assert(timer.tick(7000,timeout,unknown)==TimeoutAction::none);
  blood_thread_leave();std::cout<<"Reply lifecycle synthetic actual Blood calls pass\n";
 }
+

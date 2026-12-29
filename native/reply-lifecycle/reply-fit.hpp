@@ -68,7 +68,7 @@ class BubbleFit{
    !sent.replySequence||!sent.replyRevision||!now.trusted||!now.visible||!readable_panel(panel_)||!now.adaptive||
    manual_||now.manual||now.fading||now.image||now.avatarSize<50||now.avatarSize>150||now.workHeightDip<32||now.workHeightDip>32768||
    current<1||current>1100||!std::isfinite(m.viewport)||!std::isfinite(m.content)||m.viewport<12||m.viewport>32768||m.content<0||m.content>1000000)return{};
-  const auto screenLimit=dotty_max_panel_height(now.avatarSize,int32_t(std::floor(now.workHeightDip*.88)));
+  const auto screenLimit=dotty_max_panel_height(dotty_footprint_axis(now.avatarSize,193),int32_t(std::floor(now.workHeightDip*.88)));
   const double next=dotty_fitted_bubble(panel_==Panel::peek,current,m.viewport,std::min(12000.0,m.content),screenLimit);
   if(!std::isfinite(next)||std::abs(next-current)<8||next<1||next>1100||std::floor(next)!=next)return{};
   measured_=int32_t(next);return measured_;
@@ -137,3 +137,4 @@ class PanelTimeout{
  }
 };
 }
+
