@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.14 (local testing)
+
+- Recognise question-labelled native toggle groups as observed in the live official Dot chat, including card-only rows; approval groups still require the official UI.
+- Detect card controls and selection changes in the event observer. Bound the fallback polling interval to five seconds (one second during active requests).
+
 ## 0.13.0-dev.13 (local testing)
 
 - Show compact incoming replies first, expand the composer on click, fade only the new-replies label and keep the unread count; double-click the mascot to open mini chat.

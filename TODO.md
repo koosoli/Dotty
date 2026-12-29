@@ -1,5 +1,9 @@
 # Stable roadmap
 
+## dev.14
+- [x] Live inspection reproduced a question-labelled toggle group in official chat that was missing from Dotty. Extended recognition and event fingerprints; lower fallback polling latency.
+- [ ] Verify actual card appears and accepts a selection from the new installed build. Measure delivery latency; safe official handoff for approval cards.
+
 ## dev.13
 - [x] Compact incoming bubbles, click to expand the reply composer, transient unread label with persistent counter, and double-click mascot to open chat (local source).
 - [x] Normal-chat patch proposals by default; separate explicit Work/Codex option; existing local reviewed patch and syntax-check workflow remains.

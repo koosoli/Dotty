@@ -164,9 +164,16 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     const groupMode=g=>{
       const label=g.getAttribute('aria-label')||'';
       if(/^(language|sprache|choose language|sprache ausw\u00e4hlen)$/i.test(label))return 'language';
+      if(/^(action approval|genehmigung der aktion|approve action|approval controls)$/i.test(label))return 'approval';
       const marker=g.getAttribute('data-testid')||'';
       if(/^(option-picker|question-option-picker|dot-option-picker|option-picker-options)$/i.test(marker)||
          /^(choose an option|choose one option|select an option|answer options|antwortoptionen|option ausw\u00e4hlen)$/i.test(label))return 'choice';
+      // The live Dot picker uses the complete question as its group name and native toggle buttons.
+      const options=[...g.querySelectorAll('button,[role=radio],input,a,[role=button]')];
+      const rowText=normal(row.innerText??row.textContent??'');
+      if(label.length>0&&label.length<=400&&rowText.includes(label)&&
+         !/^(message actions|nachrichtenaktionen|dot controls|dot-steuerelemente)$/i.test(label)&&
+         options.length>=2&&options.length<=8&&options.every(n=>n.tagName==='BUTTON'&&(n.hasAttribute('aria-pressed')||n.hasAttribute('aria-checked'))))return 'question';
       return '';
     };
     const groups=[...row.querySelectorAll('[role=radiogroup],[role=group],[data-testid="option-picker"],[data-testid="question-option-picker"],[data-testid="dot-option-picker"],[data-testid="option-picker-options"]')]
@@ -185,7 +192,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     const nodes=[...group.querySelectorAll('button,[role=radio],input,a,[role=button]')];
     if(nodes.length<2||nodes.length>8)return null;
     const labels=[];
-    let selected=null,requiresOfficial=false;
+    let selected=null,requiresOfficial=mode==='approval';
     for(const n of nodes){
       const label=normal(n.innerText);
       const pressed=n.getAttribute('aria-checked')==='true'||n.getAttribute('aria-pressed')==='true';
@@ -194,7 +201,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
         (n.hasAttribute('aria-label')&&n.getAttribute('aria-label')!==label)||
         labels.some(v=>v.toLowerCase()===label.toLowerCase()))return null;
       if(mode==='language'&&(!isEnabled(n)||!/^(Deutsch|English|German|Englisch|Fran\u00e7ais|French|Italiano|Espa\u00f1ol|Portugu\u00eas|Nederlands)$/i.test(label)))return null;
-      if(mode==='choice'){
+      if(mode==='choice'||mode==='question'||mode==='approval'){
         if(!label||label.length>160||/[\x00-\x1f\x7f]/u.test(label))return null;
         // Never forward consent, confirmation or sensitive actions through a generic picker.
         if(/\b(allow|approve|confirm|accept|authorize|authorise|yes|no|grant|permission|pay|buy|delete|send|access|connect|enable|agree|ja|nein|erlauben|zustimmen|best\u00e4tigen|genehmigen|kaufen|l\u00f6schen|zugriff|senden|verbinden|aktivieren)\b/i.test(label))requiresOfficial=true;
@@ -204,7 +211,8 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
       if(pressed){if(selected)return null;selected=label;}
     }
     const card={id,labels,selected};
-    if(mode==='choice')card.kind=requiresOfficial?'setup':'choice';
+    if(mode!=='language')card.kind=requiresOfficial?'setup':'choice';
+    if(mode==='question'||mode==='approval')card.prompt=normal(group.getAttribute('aria-label')).slice(0,400);
     return {card,nodes};
   }
   if(request.kind==='language'){
@@ -220,7 +228,7 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     const editor = findEditor(), send = findSend(editor);
     const {assistant,user} = assistantAndUser();
     const card=languagePicker()?.card??null;
-    const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.labels.join(' / ')}:assistant;
+    const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.prompt||card.labels.join(' / ')}:assistant;
     return {
       connected:true, ready:!!editor && !!send,
       busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
@@ -373,9 +381,11 @@ function observerUi(idFromUrl, expectedId, nonce, remove=false) {
       const self=row.classList.contains('self');
       if((self&&u)||(!self&&a))continue;
       const value=normal(row.querySelector('.message-text')?.textContent??'');
-      if(!self&&!value)continue;
+      const controls=self?[]:[...row.querySelectorAll('button[aria-pressed],button[aria-checked]')].slice(0,16).map(n=>[normal(n.textContent).slice(0,160),n.getAttribute('aria-pressed'),n.getAttribute('aria-checked'),n.getAttribute('aria-disabled'),n.hasAttribute('disabled')]);
+      const cardText=!self&&controls.length?normal(row.textContent).slice(0,12000):'';
+      if(!self&&!value&&!cardText)continue;
       // Use length plus bounded prefix/suffix rather than retaining unbounded text.
-      const summary=[id,value.length,value.slice(0,12000),value.length>12000?value.slice(-256):''];
+      const summary=[id,value.length,value.slice(0,12000),value.length>12000?value.slice(-256):'',cardText,controls];
       if(self)u=summary;else a=summary;
     }
     return JSON.stringify([a,u]);
@@ -412,7 +422,7 @@ function observerUi(idFromUrl, expectedId, nonce, remove=false) {
       });
       if(changed)timer=setTimeout(flush,200);
     });
-    observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-message-id','class','hidden','aria-hidden']});
+    observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-message-id','class','hidden','aria-hidden','aria-pressed','aria-checked','aria-disabled','disabled']});
     if(root.parentElement)observer.observe(root.parentElement,{childList:true});
     window[key]=state;
     window.addEventListener('popstate',onRoute);
