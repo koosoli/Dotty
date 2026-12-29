@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.20-blood.3 (experimental)
+
+- Blood 0.0.26: window geometry, speech-bubble metrics, numeric settings and panel timing/dismissal.
+- Keeps the established desktop shell, pixel-art UI and JavaScript reference fallbacks. Experimental Windows build only.
+
 ## 0.13.0-dev.20 (local testing)
 
 - Ctrl+Alt+Shift toggles the mini chat without losing the draft; reopen focuses the input.
