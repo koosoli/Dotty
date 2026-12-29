@@ -1,5 +1,8 @@
 # Experimental Blood migration
 
+**Native continuation (29 Dec 2026):** The active standalone test is Native Preview 2.2.2; Electron is not running. These notes describe the historical Blood-modular Electron baseline. See the [current native module map, complete parity audit and resource measurements](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/MODULE-MAP.md). Neither the native preview nor the historical figures prove full connected workload parity; stable/main are untouched.
+
+
 **Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text PPTX slide XML plain document text and pure patch preview ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 

@@ -1,5 +1,8 @@
 # Dotty Blood migration benchmarks
 
+**Native continuation (29 Dec 2026):** The active standalone test is Native Preview 2.2.2; Electron is not running. These notes describe the historical Blood-modular Electron baseline. See the [current native module map, complete parity audit and resource measurements](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/MODULE-MAP.md). Neither the native preview nor the historical figures prove full connected workload parity; stable/main are untouched.
+
+
 Measure each checkpoint on the same local Windows PC; avoid assuming a language change automatically improves performance. The prototype still uses Electron. Resource figures are not a full connected-chat comparison.
 
 ## Reproduction
