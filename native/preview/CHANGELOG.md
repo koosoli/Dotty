@@ -1,5 +1,9 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.0 (experimental)
+
+- Unified Blood116: bounded dictation trim/insert plan and film clock, complete previous regression suite passed. Restore cursor-selected monitor drag and actual outer-window geometry; suppress stale laptop animation after failed status while preserving ongoing requests. Staged for next launch; active sign-in kept open.
+
 ## 0.14.0-preview.2.3.9 (experimental)
 
 - Immediately refuse unsupported embedded Google login and offer explicit official account-help/alternate method; actual official login route reached. Dynamic setup minimum geometry and restore one-time deferred reply joy. Exact Blood113 unchanged; full hidden regression passes. Existing account alternate authentication remains required.

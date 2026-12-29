@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.4.0 / Blood116 installed for next start:** [exact verification](preview/PREVIEW240-VERIFICATION.md). 69/69 tests, 6.648s build, +3,584 bytes over113; full hidden host 19.062s; 100000 synthetic multi-monitor legacy geometry checks and actual hidden stale work animation fix. Dictation plan and timeline pure exports verified, device and new native playback not activated. Live 239 official sign-in kept open.
+
 **2.3.9 / Blood113 actually running:** [exact verification](preview/PREVIEW239-VERIFICATION.md). Full hidden regression 17.925s; immediate embedded Google refusal with explicit official alternate/help, verified setup geometry and deferred joy. Current official login reached HTTP200, waiting for eligible alternate account authentication. No real connected acceptance. Prior 238 read-only media proof retained.
 
 **Next 2.3.8 / Blood113 staged separately:** [exact verification](preview/PREVIEW238-VERIFICATION.md); full synthetic host regression passed (17.831s), 80 setup checks, 26 Remember feedback transitions, actual fit/timeout; 66/66 Blood tests. Current live 2.3.7 login kept open; Start Menu points to 2.3.8 for next launch. Independent image/3D/CardFrame hidden execution passed; live account acceptance remains pending.
