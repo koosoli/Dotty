@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.21 (local testing)
+
+- Show a visible work laptop while a new user turn awaits the official reply or an explicit working indicator is present, even when no stop button is shown.
+- Animate an opening speech bubble with a small hop even if the current position already fits; animate real anchor displacement when needed.
+
 ## 0.13.0-dev.20-blood.3 (experimental)
 
 - Blood 0.0.26: window geometry, speech-bubble metrics, numeric settings and panel timing/dismissal.
