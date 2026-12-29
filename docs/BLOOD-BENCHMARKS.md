@@ -1,5 +1,8 @@
 # Dotty Blood migration benchmarks
 
+**2.5.1 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW251-VERIFICATION.md). Exact new 16-key source proof after bridge bootstrap change; actual cold one process4.10MiB private, visible, CPU0/8.21s. Full hidden30.70s actual clean warm→native graceful local release/browser helper natural drain, reopen/grace cancellation/nonempty draft deny. Real user physical warm collapse not yet measured. Cold normal quit fix and runtime117 rebind next. Native account still disconnected.
+
+
 **2.5.0 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW250-VERIFICATION.md). Expanded 16 exact quiet keys, selected render-only raw reads; actual cold 1 process4.17MiB private/17.63MiB WS, CPU0.01562s per8.16s, visible. Previous249 same-instance wake opened local385×505, 7 processes163.70MiB, no auth. Native cold normal quit partial then recovery/normal exit; warm retirement/cold quit routing next. Runtime117 separately verified71/71 and one added u16 export, not substituted exact quiet116. Full hidden25019.91s, 65 closed atlas files.
 
 
