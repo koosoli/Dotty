@@ -1,5 +1,8 @@
 # Dotty Blood migration benchmarks
 
+**Controlled partial local-renderer benchmark (29 Dec):** [exact source and two matched animation-off pairs](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/paired-local-renderer-246-partial/PARTIAL-RESULTS.md): old stock Electron149.09MiB private vs current local WebView148.76MiB, startup1.386s vs0.589s. No meaningful idle RAM saving while WebView runs. Third native helper-drain guard stopped, animation-on untested, not complete full production host benchmark. Native mascot/lazy WebView is next resource priority.
+
+
 **2.4.7 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW247-VERIFICATION.md). Compact browser-first native setup and real Back verified, no native account. 4-source delta, full hidden 18.98s, 606 geometry checks. Actual Dotty group after Back 169.03MiB private, not directly comparable to 246 after browser handoff149.42MiB. Paired equivalent local renderer benchmark pending. Exact246 platform fake and document modal250 checks, exact244 reply-focus synthetic source proofs archived. Dotmail pure envelope proof separate, not production.
 
 
