@@ -46,6 +46,9 @@ try{
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-settings-policy-fixture.cpp') "/Fo$out\preview-settings-policy-fixture.obj" "/Fe$out\preview-settings-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib (Join-Path $out 'runtime-core.lib')
  if($LASTEXITCODE -ne 0){throw 'Native appearance and inline approval fixture compile failed'}
  & (Join-Path $out 'preview-settings-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Native appearance and inline approval fixture failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview135-native-fixture.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\preview135-native-fixture.exe" /link user32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib')
+ if($LASTEXITCODE -ne 0){throw 'Exact German 135 native raster proof compile failed'}
+ & (Join-Path $out 'preview135-native-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Exact German 135 native raster proof failed'}
  # NEVER launch preview from build; explicit --fixture is available separately.
  Write-Output "Built native preview (not launched): $out\DottyNativePreview.exe"
 }finally{Pop-Location}

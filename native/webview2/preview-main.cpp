@@ -133,7 +133,13 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   c.greetingOff=!p.GetNamedBoolean(L"greeting");c.animationsOff=!p.GetNamedBoolean(L"animations");
   c.idle=state.GetNamedString(L"activityMode")==L"idle"&&state.GetNamedNumber(L"pose")==0&&!state.GetNamedBoolean(L"busy")&&!state.GetNamedBoolean(L"calling")&&!state.GetNamedBoolean(L"seeing")&&!state.GetNamedBoolean(L"sleeping")&&!state.GetNamedBoolean(L"fading")&&!state.GetNamedBoolean(L"localSpeaking");
   c.noUnread=state.GetNamedNumber(L"unread")==0&&!state.GetNamedBoolean(L"newReplyPending");c.noHop=state.GetNamedValue(L"hop").ValueType()==JsonValueType::Null;c.systemDarkOff=!state.GetNamedBoolean(L"systemDark");
-  return c.exact();
+  // Separate exact source key for the generic German 135% idle bunny.
+  // Active states, animated hover or unverified appearance always use original local UI.
+  const bool de135=c.pixel&&c.sourceName&&p.GetNamedString(L"language")==L"de"&&c.controlsExact&&
+    p.GetNamedString(L"avatarStyle")==L"bunny"&&p.GetNamedString(L"theme")==L"lilac"&&p.GetNamedNumber(L"size")==135&&
+    p.GetNamedBoolean(L"greeting")&&p.GetNamedBoolean(L"animations")&&p.GetNamedBoolean(L"hideToolsOnIdle")&&p.GetNamedString(L"bubbleTone")==L"system"&&
+    c.idle&&c.noUnread&&c.noHop&&c.systemDarkOff;
+  return de135||(p.GetNamedNumber(L"size")!=135&&c.exact());
  }
  void move_avatar(int dx,int dy){
   using namespace dotty_preview::launch;auto old=monitor(collapsed_pos_);auto a=base(avatar_size(),old.dpi);
@@ -279,7 +285,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
    case LocalOp::connect_official:if(panel_->panel()==L"chat"&&!active_){local_reply(*req,dotty_local::result(true,L"Opening official Dot selection"));show_official(true);connect();}else deny(L"Connect unavailable in current panel");break;
    case LocalOp::official:local_reply(*req,dotty_local::result(true,L"Official view"));show_official(true);break;
    case LocalOp::close_native:local_reply(*req,dotty_local::result(true,L"Closing"));PostMessageW(window_,WM_CLOSE,0,0);break;
-   default:deny(panel_->localized(L"Not available in native preview. No device, file, account or remote action occurred.",L"In der nativen Vorschau nicht verfÃƒÂ¼gbar. Kein GerÃƒÂ¤te-, Datei-, Konto- oder Fernzugriff."));break;
+   default:deny(panel_->localized(L"Not available in native preview. No device, file, account or remote action occurred.",L"In der nativen Vorschau nicht verf\u00fcgbar. Kein Ger\u00e4te-, Datei-, Konto- oder Fernzugriff."));break;
   }
  }
  void clear_active(){active_.reset();started_=polling_=false;submitted_.clear();}

@@ -73,7 +73,7 @@ public:
    r.tiles.clear();for(std::size_t i=0;i<count;++i){Tile t;if(!(in>>t.file>>t.x>>t.y>>t.w>>t.h)||fileHash(t.file).empty())throw std::runtime_error("atlas tile");r.tiles.push_back(t);}
    records_.push_back(r);
   }
-  if(records_.size()!=9)throw std::runtime_error("unexpected atlas keys");
+  if(records_.size()!=11)throw std::runtime_error("unexpected atlas keys");
  }
  const Record* find(PreviewKey k)const{for(auto const& r:records_)if(r.key==k)return &r;return nullptr;}
  std::vector<PreviewKey> keys()const{std::vector<PreviewKey> out;for(auto const& r:records_)out.push_back(r.key);return out;}
@@ -90,10 +90,10 @@ public:
     if(rgba.size()!=n||dotty_avatar_idle_raster(k.avatar,k.theme,k.size,body.data(),n)!=n)return {};
     for(std::size_t j=0;j<n;j+=4){if(body[j+3]==0)continue;if(body[j+3]!=255)return {};for(unsigned ch=0;ch<4;++ch)rgba[j+ch]=body[j+ch];}
     if(!premultiplyRGBA(rgba,f->prem))return {};
-   }else if(c->kind=="dynamic"){
+   }else if(c->kind=="dynamic"||c->kind=="source-idle"){
     // The exported fixture-only phase table is an exact asset key verifier.
     // Preview never promotes unsupported phases or guesses missing art.
-    if(!dotty_exact_phase_key(true,k.source,k.phase,k.avatar,k.theme,k.size,k.dpi,k.flags,k.elapsed))return {};
+    if(c->kind=="source-idle"){if(k.avatar!=0||k.theme!=0||k.size!=135||(k.dpi!=96&&k.dpi!=144)||k.phase||k.flags||k.elapsed||!c->tiles.empty())return {};}else if(!dotty_exact_phase_key(true,k.source,k.phase,k.avatar,k.theme,k.size,k.dpi,k.flags,k.elapsed))return {};
     auto scene=readAsset(dir_,c->id+".scene.pbgra"),hud=readAsset(dir_,c->id+".hud.pbgra");
     if(scene.size()!=n||hud.size()!=n||dotty_dynamic_compose(scene.data(),n,hud.data(),n,f->prem.data(),n)!=n)return {};
     std::vector<std::uint8_t> occupancy(n/4);
@@ -123,6 +123,14 @@ static bool clampToWork(POINT& p,Size dim) noexcept{
  p.x=static_cast<LONG>(std::clamp(std::int64_t(p.x),std::int64_t(w.left),std::int64_t(w.right)-dim.w));
  p.y=static_cast<LONG>(std::clamp(std::int64_t(p.y),std::int64_t(w.top),std::int64_t(w.bottom)-dim.h));
  return true;
+}
+// The two source-idle 135 keys have no proven transparent native hover/control
+// frame yet. Keep the exact idle mascot on passive hover, rather than silently
+// substituting a visible rectangular child WebView. Explicit native click/drag
+// intents remain separate. Expanded transparent DComp remains an acceptance gate.
+static bool keep_exact_idle_on_passive_hover(PreviewKey const& key)noexcept{
+ return key.source==dotty_preview_assets::sourceToken&&key.avatar==0&&key.theme==0&&key.size==135&&
+  (key.dpi==96||key.dpi==144)&&key.phase==0&&key.flags==0&&key.elapsed==0;
 }
 struct PreviewVisualHost::Impl {
  struct WindowCtx{Impl* self{};bool visual{};};
@@ -190,7 +198,7 @@ struct PreviewVisualHost::Impl {
     default:break;
    }
   }
-  for(auto e:events)if(e.type==Intent::HoverEnter&&!self->input.pressed){self->emit({PreviewIntentKind::HoverFallback},true);return 0;}
+  for(auto e:events)if(e.type==Intent::HoverEnter&&!self->input.pressed){if(!keep_exact_idle_on_passive_hover(self->key))self->emit({PreviewIntentKind::HoverFallback},true);return 0;}
   return 0;
  }
 };

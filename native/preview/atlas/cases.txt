@@ -40,3 +40,5 @@ hop-clippy-121-96-75-lilac-tile-14.pbgra 24 96 64 8
 idle-hal-0-144-75-lilac dynamic 6 0 75 144 0 0 0 162 218 17249245195359535899 2
 idle-hal-0-144-75-lilac-tile-0.pbgra 24 156 108 12
 idle-hal-0-144-75-lilac-tile-1.pbgra 36 168 84 12
+idle-bunny-0-96-135-lilac source-idle 0 0 135 96 0 0 0 194 261 17249245195359535899 0
+idle-bunny-0-144-135-lilac source-idle 0 0 135 144 0 0 0 291 392 17249245195359535899 0
