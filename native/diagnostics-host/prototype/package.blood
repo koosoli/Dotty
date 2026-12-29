@@ -1,0 +1,10 @@
+Package {
+ name:"dottydiag"
+ version:"0.1.0"
+ entry:"dottydiag.main"
+ caps:[.Stdio]
+ ffi:Ffi {
+ symbols:["dotty_host_bootstrap","dotty_host_read_frame","dotty_fixture_writeline","dotty_host_verify_token","dotty_host_wipe","dotty_host_shutdown","dotty_host_runner_start","dotty_host_runner_cancel","dotty_host_runner_tick","dotty_host_runner_policy","dotty_host_runner_finish","dotty_host_crypto_selftest","dotty_fixture_parse_number","dotty_fixture_format_number"]
+ windows:Link { c_sources:["pipe.c"], libs:["bcrypt","kernel32"] }
+ }
+}

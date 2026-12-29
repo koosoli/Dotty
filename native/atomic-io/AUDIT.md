@@ -157,3 +157,13 @@ atomically compare expected destination ID; synthetic lock proof demonstrates
 holding original without delete sharing blocks replace, releasing allows
 substitution. README gives transaction/backup/undo/recovery prerequisites and
 copy-only alternative. Current app authority/guards not altered.
+
+## Independent audit correction
+
+Bound outputs/workflows destination at preview, not just base identity.
+See README follow-up and verified synthetic tests. Existing child pinned,
+absent-at-preview strict FILE_CREATE after trusted callback, wrong root or
+child ID/canonical path refused. Legacy unbound public probe export is
+synthetic regression only; do not expose in native production. Shared C temp
+writer now supports a private guard before/at/after publish. Bound return 9
+means committed/uncertain and must never trigger automatic repeat/delete.

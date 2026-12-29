@@ -29,6 +29,8 @@ class _Ticket:
     preview:Preview
     handle:int
     identity:bytes
+    target:int
+    target_id:bytes|None
     data:bytes
     expiry:float
 
@@ -43,7 +45,41 @@ class PrivateHost:
         dll.dotty_os_open_base.argtypes=[P16,C.c_size_t];dll.dotty_os_open_base.restype=C.c_uint64
         dll.dotty_os_close_base.argtypes=[C.c_uint64];dll.dotty_os_close_base.restype=None
         dll.dotty_os_base_identity.argtypes=[C.c_uint64,P8,C.c_size_t];dll.dotty_os_base_identity.restype=C.c_uint32
-        dll.dotty_os_publish.argtypes=[C.c_uint64,C.c_uint32,P16,C.c_size_t,P8,C.c_size_t,C.c_uint32];dll.dotty_os_publish.restype=C.c_uint32
+        args=[C.c_uint64,P16,C.c_size_t,P8,C.c_size_t,C.c_uint32,C.POINTER(C.c_uint64)]
+        dll.dotty_os_output_probe.argtypes=args;dll.dotty_os_output_probe.restype=C.c_uint32
+        dll.dotty_os_output_create.argtypes=args+[C.c_uint32];dll.dotty_os_output_create.restype=C.c_uint32
+        dll.dotty_os_publish_bound.argtypes=[C.c_uint64,P16,C.c_size_t,P8,C.c_size_t,C.c_uint64,P8,C.c_size_t,C.c_uint32,P16,C.c_size_t,P8,C.c_size_t,C.c_uint32]
+        dll.dotty_os_publish_bound.restype=C.c_uint32
+    def _output_child(self,base,path,identity,kind,create=False,consent=0):
+        p=_utf16(path); i=(C.c_uint8*len(identity)).from_buffer_copy(identity);out=C.c_uint64()
+        args=(base,p,len(p),i,len(i),kind,C.byref(out))
+        code=self._native.dotty_os_output_create(*args,consent) if create else self._native.dotty_os_output_probe(*args)
+        if bool(out.value)!=(code==0):raise RuntimeError('invalid native handle')
+        return code,out.value
+    def _output_commit(self,base,path,identity,target,target_id,preview,data):
+        kind=int(preview.folder=='workflows');created=0
+        try:
+            if target:
+                code,again=self._output_child(base,path,identity,kind)
+                if code:raise OSError('output target changed')
+                try:
+                    if self._identity(again)!=target_id or self._identity(target)!=target_id:raise OSError('output target identity changed')
+                finally:self._native.dotty_os_close_base(again)
+            else:
+                code,created=self._output_child(base,path,identity,kind,create=True,consent=1)
+                if code:raise OSError(f'output target creation refused ({code})')
+                target=created;target_id=self._identity(created)
+            p=_utf16(path);i=(C.c_uint8*24).from_buffer_copy(identity);tid=(C.c_uint8*24).from_buffer_copy(target_id)
+            name=_utf16(preview.filename);src=(C.c_uint8*len(data)).from_buffer_copy(data)
+            code=self._native.dotty_os_publish_bound(base,p,len(p),i,24,target,tid,24,kind,name,len(name),src,len(src),1)
+            if code==9:raise OSError('publication committed, destination uncertain; do not retry')
+            if code:raise OSError(f'bound atomic publication failed ({code})')
+            return Path(preview.directory)/preview.folder/preview.filename
+        finally:
+            if created:self._native.dotty_os_close_base(created)
+    def _release_ticket(self,t):
+        if t.target:self._native.dotty_os_close_base(t.target)
+        self._native.dotty_os_close_base(t.handle)
     def _open(self,path):
         a=_utf16(path)
         h=self._native.dotty_os_open_base(a,len(a))
@@ -56,7 +92,7 @@ class PrivateHost:
     def cancel(self,request):
         with self._lock:
             t=self._tickets.pop(request,None)
-            if t:self._native.dotty_os_close_base(t.handle)
+            if t:self._release_ticket(t)
     def close(self):
         with self._lock:
             for request in list(self._tickets):self.cancel(request)
@@ -79,18 +115,22 @@ class PrivateHost:
         with self._lock:
             if self._selected is None:raise ValueError('workspace')
             path,identity=self._selected
-            h=self._open(path)
+            h=self._open(path);target=0
             try:
                 if self._identity(h)!=identity:raise ValueError('workspace changed')
+                code,target=self._output_child(h,path,identity,kind)
+                if code not in (0,1):raise ValueError('unsafe output directory')
+                target_id=self._identity(target) if target else None
                 request=secrets.token_hex(16)
                 date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
                 name=f'Dotty-{date}-{secrets.token_hex(4)}.{ext}'
                 folder='outputs' if kind==0 else 'workflows'
                 preview=Preview(request,path,name,folder,len(frozen),sha256(frozen).hexdigest())
-                self._tickets[request]=_Ticket(preview,h,identity,frozen,self._clock()+120)
-                h=0
+                self._tickets[request]=_Ticket(preview,h,identity,target,target_id,frozen,self._clock()+120)
+                h=target=0
                 return preview
             finally:
+                if target:self._native.dotty_os_close_base(target)
                 if h:self._native.dotty_os_close_base(h)
     def dialog_result(self,preview,accepted):
         # Native protected dialog callback ONLY; consume atomically *before*
@@ -109,9 +149,5 @@ class PrivateHost:
                     if self._identity(check)!=t.identity:return None
                 finally:self._native.dotty_os_close_base(check)
                 if sha256(t.data).hexdigest()!=preview.digest or len(t.data)!=preview.length:return None
-                name=_utf16(preview.filename)
-                src=(C.c_uint8*len(t.data)).from_buffer_copy(t.data)
-                code=self._native.dotty_os_publish(t.handle,int(preview.folder=='workflows'),name,len(name),src,len(src),1)
-                if code:raise OSError(f'atomic publication failed ({code})')
-                return Path(preview.directory)/preview.folder/preview.filename
-            finally:self._native.dotty_os_close_base(t.handle)
+                return self._output_commit(t.handle,preview.directory,t.identity,t.target,t.target_id,preview,t.data)
+            finally:self._release_ticket(t)

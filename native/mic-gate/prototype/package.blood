@@ -1,0 +1,6 @@
+Package {
+ name: "dotty_mic_gate"
+ version: "0.1.0"
+ entry: "dotty_mic_gate.main"
+ ffi: Ffi { symbols: ["mic_*"] }
+}

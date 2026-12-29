@@ -29,7 +29,7 @@ English/German labels are fixed in the native adapter. Recipe summary/default ti
 ## Safety boundary
 
 - Only a trusted local native control/menu click or explicit user keyboard action may produce a **single-use activation ticket**. The prototype activated=1 parameter is a defense-in-depth check, **not an authorization mechanism**; never derive it from a web message or expose this open function to the remote webview. No hover, incoming chat, background job, polling or automatic focus open.
-- Caller must supply the exact owned avatar/dialog HWND and dispatch on the appropriate native STA UI thread from this explicit gesture; C verifies live HWND and same process PID, not arbitrary active window. No SetForegroundWindow. Preserve protectedDialog modalDepth/dismissEpoch semantics so modal interaction does not dismiss a reply; recheck current project/reply/session state after dialog closes.
+- Caller must supply the exact owned avatar/dialog HWND and dispatch on the appropriate native STA UI thread from this explicit gesture; C verifies live HWND, same process PID AND GetWindowThreadProcessId owner TID equals GetCurrentThreadId, not arbitrary active window or another thread in the same process. No SetForegroundWindow. Preserve protectedDialog modalDepth/dismissEpoch semantics so modal interaction does not dismiss a reply; recheck current project/reply/session state after dialog closes.
 - FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_NOCHANGEDIR | FOS_DONTADDTORECENT. FOS_FILEMUSTEXIST for file modes; FOS_PICKFOLDERS or FOS_ALLOWMULTISELECT only correct purposes. No automatic creation or writing. COM initialized STA with balance, modal user choice only. HRESULT cancellation distinct from native error.
 - Optional default folder must be a **previously host-validated canonical existing local directory**. Lexical defense additionally rejects UNC/device/ADS/relative/control/bidi defaults before SHCreateItemFromParsingName. No default-path or actual file reads in synthetic tests.
 - Selected path is an exact UTF-16 OS filesystem-path metadata result, including non-BMP, no canonicalization/lossy UTF8 or file stat. Folder/filesystem flags are advisory, not a permission grant or identity check. Returned UNC/device/ADS or special code units are retained as metadata and subject to existing task-specific policy; host must not reinterpret a malformed UTF16 path as a different path.
@@ -46,3 +46,18 @@ dotty_picker_open(owner, activated, purpose, language, default_dir UTF16 slice, 
 - Actual installed Electron dialog remains untouched. Linux/macOS need separate validated native picker adapters.
 
 This is source-only feasibility, not a production replacement. Never package either DLL publicly/install until explicitly approved visible local UI interaction, cancellation/error/focus/path policy and cross-platform tests are complete.
+
+## Ownership audit correction
+
+The enabled compile-only branch now rejects HWND belonging to a different
+thread even when the process matches. It calls GetWindowThreadProcessId and
+requires exact calling-thread equality before COM initialization or modal
+dialog call. This is a defense-in-depth check, not gesture authorization.
+The actual trusted UI still must own the STA/message pump and exact ticket.
+
+Verified in isolated ignored scratch: disabled native check, 2/2 tests,
+lint/build, 4,800 synthetic wire checks plus max wire and guards passed.
+Enabled branch check/release-build only passed. PE import metadata includes
+both GetWindowThreadProcessId and GetCurrentThreadId, no SetForegroundWindow.
+Enabled DLL was NEVER loaded/executed; real dialog and ownership behavior
+remain unverified. No user windows, profile, file selection or focus touched.

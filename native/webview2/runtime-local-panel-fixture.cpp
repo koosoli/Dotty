@@ -225,6 +225,7 @@ int main(int argc,char** argv){
   auto local_source=[&](){return LocalSource{2,source(local_web.Get()),source(local_web.Get()),true};};
   std::ifstream seed_file(std::filesystem::path(executable).parent_path()/L"synthetic-state.json",std::ios::binary);
   require(bool(seed_file),"synthetic state missing");std::string seed((std::istreambuf_iterator<char>(seed_file)),{});PanelState panel(wstring(to_hstring(seed)));panel.synchronize(coordinator);
+  std::ifstream preset_file(std::filesystem::path(executable).parent_path()/L"synthetic-presets.json",std::ios::binary);require(bool(preset_file),"source-defined bilingual presets missing");std::string preset_bytes((std::istreambuf_iterator<char>(preset_file)),{});auto presets=JsonObject::Parse(to_hstring(preset_bytes));bool vision_requested=false;
   bool local_nav_pending=true,local_complete=false,local_success=false;unsigned local_blocked=0,local_denied=0;
   EventRegistrationToken ln{},lc{},lr{},lm{},lp{},lperm{};
   auto local_nav=Callback<ICoreWebView2NavigationStartingEventHandler>([&](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{
@@ -295,6 +296,38 @@ int main(int argc,char** argv){
     case LocalOp::save:{
      if(panel.panel()==L"settings"&&local_bridge.take(local_source(),Permit::save,GetTickCount64())&&panel.save_cosmetic(request->args.GetNamedObject(L"prefs")))answer=panel.snapshot();
      break;
+    }
+        case LocalOp::brain_state:
+     if(panel.panel()==L"brain")answer=panel.brain(presets);
+     break;
+    case LocalOp::brain_save:
+     answer=dotty_local::result(false,panel.localized(L"Saving Brain instructions is disabled in this fixture. Nothing was saved.",L"Das Speichern von Gehirn-Anweisungen ist im Test deaktiviert. Nichts wurde gespeichert."));
+     break;
+    case LocalOp::brain_share:
+     answer=dotty_local::result(false,panel.localized(L"Sharing instructions is disabled in this fixture. Nothing was sent.",L"Das Teilen von Anweisungen ist im Test deaktiviert. Nichts wurde gesendet."));
+     break;
+    case LocalOp::project_folder:
+     if(panel.panel()==L"coding"&&local_bridge.take(local_source(),Permit::project,GetTickCount64()))
+      answer=JsonValue::CreateStringValue(panel.fixture_project());
+     else answer=dotty_local::result(false,panel.localized(L"No real folder access in this read-only fixture.",L"Kein echter Ordnerzugriff in diesem Nur-Lese-Test."));
+     break;
+    case LocalOp::local_check:case LocalOp::cancel_local:
+     answer=dotty_local::result(false,panel.localized(L"Local check, diff, undo and commands are disabled. No files accessed.",L"Lokale Prüfung, Diff, Rückgängig und Befehle sind deaktiviert. Keine Dateien geöffnet."));
+     break;
+    case LocalOp::coding_send:
+     answer=dotty_local::result(false,panel.localized(L"Coding and Work / Codex are disabled in this fixture. Nothing was sent or executed.",L"Coding und Work / Codex sind im Test deaktiviert. Nichts wurde gesendet oder ausgeführt."));
+     break;
+    case LocalOp::vision:
+     if(local_bridge.take(local_source(),Permit::vision,GetTickCount64()))vision_requested=true;
+     answer=dotty_local::result(false,panel.localized(L"Vision sources are disabled in this fixture. No screen data read or captured.",L"Bildschirmquellen sind im Test deaktiviert. Keine Bildschirmdaten gelesen oder aufgenommen."));
+     break;
+    case LocalOp::voices:answer=JsonArray();break;
+    case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::sample_voice:case LocalOp::auto_read:case LocalOp::read_aloud:
+     answer=dotty_local::result(false,panel.localized(L"Voice and audio are disabled in this fixture. No device or account accessed.",L"Stimme und Audio sind im Test deaktiviert. Kein Gerät oder Konto verwendet."));
+     break;
+    case LocalOp::dictate:{
+     JsonObject r;r.Insert(L"ok",JsonValue::CreateBooleanValue(false));r.Insert(L"reason",JsonValue::CreateStringValue(L"engine"));
+     r.Insert(L"message",JsonValue::CreateStringValue(panel.localized(L"Dictation disabled; no microphone opened.",L"Diktat deaktiviert; kein Mikrofon geöffnet.")));answer=r;break;
     }
     case LocalOp::official:break; // fixture never opens a real original UI
    }
@@ -386,6 +419,57 @@ int main(int argc,char** argv){
   local_exec(L"(()=>{const f=document.querySelector('#settings-form');f.elements.theme.value='mint';f.requestSubmit();return true})()");
   require(wait_ui([&]{return local_exec(L"document.body.dataset.theme==='mint'&&document.body.dataset.panel==='none'").raw==L"true";}),"exact cosmetic settings save not applied");
   require(panel.snapshot().GetNamedObject(L"preferences").GetNamedString(L"theme")==L"mint","native cosmetic value absent");
+  // Exact original Brain controls: source-defined EN presets, local edits,
+  // explicit save/share denial (no pretend saved draft or remote send).
+  local_exec(L"document.querySelector('#brain-btn').click()");
+  if(!wait_ui([&]{return local_exec(L"document.body.dataset.panel==='brain'&&document.querySelector('#brain-preset').options.length===9").raw==L"true";})){
+    auto debug=local_exec(L"JSON.stringify({panel:document.body.dataset.panel,opts:[...document.querySelector('#brain-preset').options].map(o=>o.textContent),feedback:document.querySelector('#brain-feedback').textContent,lang:document.documentElement.lang})");
+    std::cerr<<"Synthetic Brain diagnostic "<<to_string(hstring(debug.raw))<<" localDenied "<<local_denied<<" hostPanel "<<to_string(hstring(panel.panel()))<<"\n";
+    throw std::runtime_error("English Brain presets missing");
+  }
+  local_exec(L"(()=>{const p=document.querySelector('#brain-preset');p.value='hal';p.dispatchEvent(new Event('change'));return true})()");
+  require(local_exec(L"document.querySelector('#brain-text').value.includes('British English')").raw==L"true","original preset editor");
+  local_exec(L"document.querySelector('#brain-save').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#brain-feedback').textContent.includes('Nothing was saved')").raw==L"true";}),"Brain save denied not visible");
+  local_exec(L"document.querySelector('#brain-share').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#brain-feedback').textContent.includes('Nothing was sent')").raw==L"true";}),"Brain share denied not visible");
+  // Coding exposes only an expressly labelled synthetic read-only project.
+  local_exec(L"document.querySelector('#code-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='coding'").raw==L"true";}),"Coding panel");
+  require(local_bridge.arm(local_source(),Permit::project,GetTickCount64(),true),"project owner permit");
+  local_exec(L"document.querySelector('#choose-folder').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#folder-label').textContent.includes('read-only; no filesystem')").raw==L"true";}),"synthetic project not labelled");
+  local_exec(L"document.querySelector('#local-check').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#coding-feedback').textContent.includes('No files accessed')").raw==L"true";}),"local check denial not visible");
+  local_exec(L"(()=>{const t=document.querySelector('#code-input');t.value='synthetic task only';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#code-form').requestSubmit();return true})()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#coding-feedback').textContent.includes('Nothing was sent or executed')").raw==L"true";}),"coding task denial not visible");
+  local_exec(L"(()=>{document.querySelector('#coding-work-mode').checked=true;document.querySelector('#code-form').requestSubmit();return true})()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#coding-feedback').textContent.includes('Nothing was sent or executed')").raw==L"true";}),"Work/Codex denial not visible");
+  require(execute(web.Get(),L"window.__fixtureSends").raw==L"1","Brain/coding caused unrequested remote send");
+  // Real original Settings locale changes only synthetic cosmetic state.
+  local_exec(L"document.querySelector('#settings-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='settings'").raw==L"true";}),"second settings panel");
+  require(local_bridge.arm(local_source(),Permit::save,GetTickCount64(),true),"language owner permit");
+  local_exec(L"(()=>{const f=document.querySelector('#settings-form');f.elements.language.value='de';f.requestSubmit();return true})()");
+  require(wait_ui([&]{return local_exec(L"document.documentElement.lang==='de'&&document.body.dataset.panel==='none'").raw==L"true";}),"German UI locale save");
+  local_exec(L"document.querySelector('#brain-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='brain'&&document.querySelector('#brain-preset').options.length===9&&document.documentElement.lang==='de'").raw==L"true";}),"German Brain presets missing");
+  local_exec(L"(()=>{const p=document.querySelector('#brain-preset');p.value='hal';p.dispatchEvent(new Event('change'));document.querySelector('#brain-save').click();return true})()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#brain-feedback').textContent.includes('Nichts wurde gespeichert')").raw==L"true";}),"German Brain denial missing");
+  local_exec(L"document.querySelector('#code-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='coding'&&document.querySelector('#folder-label').textContent.includes('kein Dateizugriff')").raw==L"true";}),"German synthetic project label");
+  local_exec(L"document.querySelector('#local-check').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#coding-feedback').textContent.includes('Keine Dateien geöffnet')").raw==L"true";}),"German local-check denial");
+  local_exec(L"document.querySelector('#write-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='chat'").raw==L"true";}),"German chat panel");
+  local_exec(L"(()=>{const t=document.querySelector('#chat-input');t.value='local draft';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#chat-dictate').click();return true})()");
+  require(wait_ui([&]{return local_exec(L"!document.querySelector('#chat-dictate').hasAttribute('aria-busy')&&document.querySelector('#chat-input').value==='local draft'&&document.querySelector('#chat-feedback').textContent.length>0").raw==L"true";}),"dictation denial changed draft or no feedback");
+  local_exec(L"document.querySelector('#voice-btn').click()");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#chat-feedback').textContent.includes('Kein Gerät oder Konto')").raw==L"true";}),"voice denial not visible");
+  require(local_bridge.arm(local_source(),Permit::vision,GetTickCount64(),true),"Vision owner permit");
+  local_exec(L"document.querySelector('#vision-btn').click()");
+  require(wait_ui([&]{return vision_requested&&local_exec(L"document.querySelector('#chat-feedback').textContent.includes('Keine Bildschirmdaten')").raw==L"true";}),"Vision denial not visible");
+  require(execute(web.Get(),L"window.__fixtureSends").raw==L"1","unsupported controls sent remote message");
   // NavigateToString reload is a real same-source navigation. Existing generation
   // is invalid even though WebView2 source remains about:blank.
   auto stale_plan=coordinator.begin({Op::status},mapped_source(),GetTickCount64());require(bool(stale_plan.command),"stale plan");auto stale_command=*stale_plan.command;auto stale=stale_command.stamp;auto pending=begin_script(stale_command.request,stale,stale_command.command_nonce);require(coordinator.dispatch(stale,mapped_source())&&pending&&execute(web.Get(),fixture_wrap(*pending)).raw==L"true","stale fixture arm");
@@ -400,7 +484,7 @@ int main(int argc,char** argv){
   require(shell.event(Intent::sleep,{true,true,false,true})==Effect::review_required,"local draft allowed sleep");
   require(shell.event(Intent::sleep,{true,true})==Effect::close_controller,"verified idle sleep denied");
   controller->Close();require(shell.controller_lost(1,false)&&shell.snapshot().state==State::dormant,"lazy controller release");
-  std::cout<<"Integrated exact local avatar WebView fixture passed: distinct local/remote environments, immutable owner boundary, real avatar choice/send/history/cosmetic settings via coordinator, observer/reload and guarded sleep release. Source about:blank; production route denied. Top-frame signals "<<accepted_signals<<", rejected "<<rejected_signals<<", navigations "<<navigations<<", blocked resource/nav "<<denied<<", local blocked "<<local_blocked<<", local denied "<<local_denied<<", unrelated foreground changed "<<(GetForegroundWindow()!=foreground)<<", unrelated foreground events "<<other_foreground_events.load()<<".\n";
+  std::cout<<"Integrated exact local avatar WebView fixture passed: distinct local/remote environments, immutable owner boundary, real avatar choice/send/history/cosmetic settings and bilingual Brain/Coding/Vision/read-only/audio-denial controls via coordinator, observer/reload and guarded sleep release. Source about:blank; production route denied. Top-frame signals "<<accepted_signals<<", rejected "<<rejected_signals<<", navigations "<<navigations<<", blocked resource/nav "<<denied<<", local blocked "<<local_blocked<<", local denied "<<local_denied<<", unrelated foreground changed "<<(GetForegroundWindow()!=foreground)<<", unrelated foreground events "<<other_foreground_events.load()<<".\n";
   local_bridge.invalidate();local_ctl->Close();local_web.Reset();local_ctl.Reset();local_env.Reset();DestroyWindow(local_hwnd);web.Reset();controller.Reset();env.Reset();if(focus_hook)UnhookWinEvent(focus_hook);DestroyWindow(hwnd);return 0;
  }catch(std::exception const& e){
   std::cerr<<"Hidden runtime gate incomplete: "<<e.what()<<"; navigation scheme "<<to_string(hstring(nav_scheme))<<"; completed "<<nav_complete<<"; success "<<nav_success<<"; source-about-blank "<<(web&&source(web.Get())==L"about:blank")<<"; generation "<<generation<<"; blocked "<<denied<<"\n";

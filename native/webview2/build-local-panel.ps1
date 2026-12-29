@@ -30,6 +30,9 @@ foreach($file in @('avatar.html','avatar.css','avatar.js','sound-presets.js','na
  if((Get-FileHash -LiteralPath $from).Hash -ne (Get-FileHash -LiteralPath $to).Hash){throw 'Local asset copy mismatch'}
 }
 Copy-Item -LiteralPath (Join-Path $source 'synthetic-state.json') -Destination $out
+# Read source-defined presets only; no user preferences or profile.
+node -e "const fs=require('node:fs');const p=require(process.argv[1]);fs.writeFileSync(process.argv[2],JSON.stringify({en:p.englishPresets,de:p.presets}))" (Join-Path $AppSource 'presets.cjs') (Join-Path $out 'synthetic-presets.json')
+if($LASTEXITCODE -ne 0){throw 'Source-defined preset staging failed'}
 node (Join-Path $source 'local-ui-gen.cjs') (Join-Path $out 'local-ui-script.h')
 if($LASTEXITCODE -ne 0){throw 'Local facade generation failed'}
 $vc=$VCToolsDirectory;$sdk=$WindowsSdkDirectory;$ver=$WindowsSdkVersion

@@ -135,16 +135,11 @@ static int remove_open_temp(HANDLE h){
  * 7 rename refused (including existing target); 8 cleanup failure.
  * Rename moves the same open, exclusively shared temp handle, not a path.
  */
-API uint32_t dotty_os_publish(uint64_t base,uint32_t kind,const uint16_t *filename,size_t n,const uint8_t *bytes,size_t size,uint32_t consent){
-    if(consent!=1)return 1;
-    const WCHAR *name=(const WCHAR*)filename;
-    if(!output_name_ok(name,n,kind)||!bytes||!size||size>MAX_FILE)return 2;
-    HANDLE root=(HANDLE)(uintptr_t)base;
-    if(!clean_dir(root))return 3;
-    const WCHAR *child=kind==1?L"workflows":L"outputs";
-    HANDLE dir=rel_open(root,child,units(child),FILE_LIST_DIRECTORY|FILE_ADD_FILE|FILE_READ_ATTRIBUTES|SYNCHRONIZE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,FILE_OPEN_IF,FILE_DIRECTORY_FILE);
-    if(!clean_dir(dir)||!exact_leaf(dir,child,units(child))){if(valid_handle(dir))CloseHandle(dir);return 4;}
+typedef int (*directory_guard)(void *);
+static uint32_t publish_pinned(HANDLE root,HANDLE dir,const WCHAR *name,size_t n,
+    const uint8_t *bytes,size_t size,directory_guard guard,void *context){
+    /* Caller owns both directory handles; no close inside shared writer. */
+    if(guard&&!guard(context))return 4;
     WCHAR tmp[64];
     tmp[0]=L'.';
     for(size_t i=0;i<n;++i)tmp[i+1]=name[i];
@@ -152,7 +147,7 @@ API uint32_t dotty_os_publish(uint64_t base,uint32_t kind,const uint16_t *filena
     for(size_t i=0;i<4;++i)tmp[n+1+i]=suffix[i];
     size_t tn=n+5;
     HANDLE file=rel_open(dir,tmp,tn,FILE_WRITE_DATA|FILE_READ_ATTRIBUTES|DELETE|SYNCHRONIZE,0,FILE_CREATE,FILE_NON_DIRECTORY_FILE);
-    if(!valid_handle(file)){CloseHandle(dir);return 5;}
+    if(!valid_handle(file))return 5;
     uint32_t outcome=6;
     FILE_STANDARD_INFO before,after;
     FILE_ID_INFO first,last;
@@ -165,17 +160,35 @@ API uint32_t dotty_os_publish(uint64_t base,uint32_t kind,const uint16_t *filena
             at+=written;
         }
         if(at==size&&FlushFileBuffers(file)&&file_meta(file,&after,&last)&&same_id(&first,&last)
-            &&after.EndOfFile.QuadPart==(LONGLONG)size&&clean_dir(dir)&&clean_dir(root)){
+            &&after.EndOfFile.QuadPart==(LONGLONG)size&&clean_dir(dir)&&clean_dir(root)
+            &&(!guard||guard(context))){
             outcome=7;
             if(rename_new(file,dir,name,n)){
                 // Publication boundary crossed: never delete a successful final
                 // path merely because a later verification reports an error.
-                CloseHandle(file);CloseHandle(dir);return 0;
+                uint32_t result=0;
+                if(guard&&(!guard(context)||!exact_leaf(file,name,n)))result=9;
+                CloseHandle(file);return result;
             }
         }
     }
     if(!remove_open_temp(file))outcome=8;
-    CloseHandle(file);CloseHandle(dir);return outcome;
+    CloseHandle(file);return outcome;
+}
+/* Old probe ABI kept solely for existing synthetic regression fixtures.
+ * Production candidate must use preapproved bound child API below instead. */
+API uint32_t dotty_os_publish(uint64_t base,uint32_t kind,const uint16_t *filename,size_t n,const uint8_t *bytes,size_t size,uint32_t consent){
+    if(consent!=1)return 1;
+    const WCHAR *name=(const WCHAR*)filename;
+    if(!output_name_ok(name,n,kind)||!bytes||!size||size>MAX_FILE)return 2;
+    HANDLE root=(HANDLE)(uintptr_t)base;
+    if(!clean_dir(root))return 3;
+    const WCHAR *child=kind==1?L"workflows":L"outputs";
+    HANDLE dir=rel_open(root,child,units(child),FILE_LIST_DIRECTORY|FILE_ADD_FILE|FILE_READ_ATTRIBUTES|SYNCHRONIZE,
+        FILE_SHARE_READ|FILE_SHARE_WRITE,FILE_OPEN_IF,FILE_DIRECTORY_FILE);
+    if(!clean_dir(dir)||!exact_leaf(dir,child,units(child))){if(valid_handle(dir))CloseHandle(dir);return 4;}
+    uint32_t status=publish_pinned(root,dir,name,n,bytes,size,NULL,NULL);
+    CloseHandle(dir);return status;
 }
 static int read_name_ok(const WCHAR *name,size_t n){
     if(!name||n<3||n>120||name[0]==L'.'||name[n-1]==L'.'||name[n-1]==L' ')return 0;
@@ -391,4 +404,84 @@ finish:
     while(held)CloseHandle(parents[--held]);
     if(status){for(size_t i=0;i<cap;i++)out[i]=0;}
     return status;
+}
+
+/* Bound output/workflow ticket. The exact existing child is pinned at
+ * preview; if absent, exclusively create after approval. No OPEN_IF fallback.
+ * Root and child ID/path checked at start and immediate rename boundary.
+ * Only private trusted host may call this; raw handles not an IPC.
+ */
+static int dir_bound(uint64_t handle,const WCHAR *path,size_t n,const uint8_t *id,size_t len){
+    uint8_t actual[24];
+    if(!id||len!=24||!path_ok(path,n)||!exact_path((HANDLE)(uintptr_t)handle,path,n)||
+       dotty_os_base_identity(handle,actual,24))return 0;
+    for(unsigned i=0;i<24;i++)if(actual[i]!=id[i])return 0;
+    return 1;
+}
+static size_t output_child_path(const WCHAR *root,size_t rlen,uint32_t kind,WCHAR *full){
+    if(kind>1||!path_ok(root,rlen))return 0;
+    const WCHAR *name=kind?L"workflows":L"outputs";
+    size_t len=units(name);
+    if(rlen+1+len>MAX_BASE)return 0;
+    for(size_t i=0;i<rlen;i++)full[i]=root[i];
+    full[rlen]=L'\\';
+    for(size_t i=0;i<len;i++)full[rlen+1+i]=name[i];
+    full[rlen+1+len]=0;
+    return rlen+1+len;
+}
+static uint32_t output_child(uint64_t base,const uint16_t *path,size_t plen,const uint8_t *id,size_t idlen,
+    uint32_t kind,uint64_t *out,int create){
+    if(!out)return 2;*out=0;
+    WCHAR full[MAX_BASE+1];size_t fn=output_child_path((const WCHAR*)path,plen,kind,full);
+    if(!fn)return 2;
+    if(!dir_bound(base,(const WCHAR*)path,plen,id,idlen))return 3;
+    HANDLE root=(HANDLE)(uintptr_t)base;
+    const WCHAR *leaf=kind?L"workflows":L"outputs";
+    UNICODE_STRING us;
+    us.Buffer=(PWSTR)leaf;us.Length=(USHORT)(2*units(leaf));us.MaximumLength=us.Length;
+    OBJECT_ATTRIBUTES oa;
+    InitializeObjectAttributes(&oa,&us,OBJ_CASE_INSENSITIVE|OBJ_DONT_REPARSE,root,NULL);
+    IO_STATUS_BLOCK iosb;
+    HANDLE h=NULL;
+    NTSTATUS st=NtCreateFile(&h,FILE_LIST_DIRECTORY|FILE_ADD_FILE|FILE_READ_ATTRIBUTES|SYNCHRONIZE,&oa,&iosb,
+        NULL,FILE_ATTRIBUTE_NORMAL,FILE_SHARE_READ|FILE_SHARE_WRITE,create?FILE_CREATE:FILE_OPEN,
+        FILE_DIRECTORY_FILE|FILE_SYNCHRONOUS_IO_NONALERT|FILE_OPEN_REPARSE_POINT,NULL,0);
+    if(st<0||!valid_handle(h))return !create&&(uint32_t)st==0xc0000034u?1:4;
+    if(!clean_dir(h)||!exact_path(h,full,fn)||!dir_bound(base,(const WCHAR*)path,plen,id,idlen)){
+        CloseHandle(h);return 4;
+    }
+    *out=(uint64_t)(uintptr_t)h;return 0;
+}
+API uint32_t dotty_os_output_probe(uint64_t base,const uint16_t *path,size_t plen,
+    const uint8_t *id,size_t idlen,uint32_t kind,uint64_t *out){
+    return output_child(base,path,plen,id,idlen,kind,out,0);
+}
+API uint32_t dotty_os_output_create(uint64_t base,const uint16_t *path,size_t plen,
+    const uint8_t *id,size_t idlen,uint32_t kind,uint64_t *out,uint32_t consent){
+    if(!out)return 2;*out=0;
+    if(consent!=1)return 2;
+    return output_child(base,path,plen,id,idlen,kind,out,1);
+}
+typedef struct {
+    uint64_t base,child;
+    const WCHAR *base_path,*child_path;
+    size_t base_len,child_len;
+    const uint8_t *base_id,*child_id;
+} BoundOutput;
+static int check_bound_output(void *raw){
+    BoundOutput *c=(BoundOutput*)raw;
+    return dir_bound(c->base,c->base_path,c->base_len,c->base_id,24)&&
+           dir_bound(c->child,c->child_path,c->child_len,c->child_id,24);
+}
+API uint32_t dotty_os_publish_bound(uint64_t base,const uint16_t *path,size_t plen,const uint8_t *id,size_t idlen,
+    uint64_t child,const uint8_t *child_id,size_t childlen,uint32_t kind,
+    const uint16_t *filename,size_t n,const uint8_t *bytes,size_t size,uint32_t consent){
+    if(consent!=1)return 1;
+    const WCHAR *name=(const WCHAR*)filename;
+    if(idlen!=24||childlen!=24||!output_name_ok(name,n,kind)||!bytes||!size||size>MAX_FILE)return 2;
+    WCHAR full[MAX_BASE+1];size_t fn=output_child_path((const WCHAR*)path,plen,kind,full);
+    if(!fn)return 2;
+    BoundOutput context={base,child,(const WCHAR*)path,full,plen,fn,id,child_id};
+    if(!check_bound_output(&context))return 3;
+    return publish_pinned((HANDLE)(uintptr_t)base,(HANDLE)(uintptr_t)child,name,n,bytes,size,check_bound_output,&context);
 }

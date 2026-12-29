@@ -23,6 +23,15 @@ int main(){
  assert(!bridge.take(local,Permit::choice,2));assert(bridge.take(local,Permit::send,2));assert(!bridge.take(local,Permit::send,3));
  assert(bridge.arm(local,Permit::history,3,true));assert(!bridge.take(local,Permit::history,2003));
  assert(bridge.receive(local,msg(2,L"panel",L"{\"name\":\"history\"}")));assert(bridge.pop(local)->op==LocalOp::panel);
+ assert(!bridge.receive(local,msg(3,L"panel",L"{\"name\":\"arbitrary\"}")));
+ assert(!bridge.receive(local,msg(3,L"local-check",L"{\"action\":\"arbitrary\"}")));
+ assert(!bridge.receive(local,msg(3,L"coding-send",L"{\"text\":\"x\",\"mode\":\"shell\"}")));
+ assert(!bridge.receive(local,msg(3,L"project-folder",L"{\"path\":\"C:\\\\private\"}")));
+ assert(!bridge.receive(local,msg(3,L"vision",L"{\"source\":\"desktop\"}")));
+ assert(bridge.receive(local,msg(3,L"panel",L"{\"name\":\"brain\"}")));assert(bridge.pop(local)->op==LocalOp::panel);
+ assert(bridge.receive(local,msg(4,L"brain-state")));assert(bridge.pop(local)->op==LocalOp::brain_state);
+ assert(bridge.receive(local,msg(5,L"local-check",L"{\"action\":\"check\"}")));assert(bridge.pop(local)->op==LocalOp::local_check);
+ assert(!bridge.arm(local,Permit::vision,100,false));assert(bridge.arm(local,Permit::vision,100,true));assert(bridge.take(local,Permit::vision,101));assert(!bridge.take(local,Permit::vision,102));
  bridge.invalidate();assert(!bridge.receive(local,msg(3,L"state")));assert(bridge.bind(9,L"second_owner_fixture_1234",2));assert(!bridge.receive(local,msg(3,L"state")));
  std::ifstream in("synthetic-state.json",std::ios::binary);assert(in);std::string seed((std::istreambuf_iterator<char>(in)),{});
  PanelState state(wstring(to_hstring(seed)));assert(state.panel()==L"chat");
@@ -32,5 +41,12 @@ int main(){
  assert(state.snapshot().GetNamedObject(L"preferences").GetNamedString(L"theme")==L"mint");
  assert(!state.save_cosmetic(JsonObject::Parse(L"{\"startup\":true}")));
  assert(!state.save_cosmetic(JsonObject::Parse(L"{\"size\":1000}")));
+ auto p=state.fixture_project();assert(p.find(L"read-only")!=wstring::npos);
+ assert(state.save_cosmetic(JsonObject::Parse(L"{\"language\":\"de\"}")));
+ assert(state.locale()==L"de"&&wstring(state.snapshot().GetNamedString(L"folder")).find(L"kein Dateizugriff")!=wstring::npos);
+ std::ifstream pin("synthetic-presets.json",std::ios::binary);assert(pin);std::string bytes((std::istreambuf_iterator<char>(pin)),{});
+ auto presets=JsonObject::Parse(to_hstring(bytes));auto brain=state.brain(presets);assert(brain.GetNamedObject(L"presets").GetNamedObject(L"hal").GetNamedString(L"name")==L"HAL \u2013 ruhig & direkt");
+ assert(state.save_cosmetic(JsonObject::Parse(L"{\"language\":\"en\"}")));
+ assert(state.brain(presets).GetNamedObject(L"presets").GetNamedObject(L"hal").GetNamedString(L"name")==L"HAL \u2013 calm & direct");
  std::cout<<"Bounded local owner/source/generation/gesture/IPC and atomic cosmetic state fixture passed.\n";
 }

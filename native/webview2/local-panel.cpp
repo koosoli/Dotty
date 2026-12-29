@@ -6,8 +6,8 @@ using namespace dotty_controller;
 using namespace dotty_shell;
 constexpr wchar_t LocalOrigin[]=L"https://dotty-ui.invalid/avatar.html";
 constexpr uint32_t WireVersion=1;
-enum class LocalOp {state,panel,send,choice,save,official};
-enum class Permit {none,send,choice,history,save};
+enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud};
+enum class Permit {none,send,choice,history,save,project,vision};
 struct LocalRequest{uint32_t id;LocalOp op;JsonObject args;};
 struct LocalSource{uint64_t controller;wstring actual_url,event_url;bool top_frame;};
 bool exact_local(LocalSource const& s,uint64_t owner_controller){return owner_controller&&s.controller==owner_controller&&s.top_frame&&s.actual_url==LocalOrigin&&s.event_url==LocalOrigin;}
@@ -42,16 +42,28 @@ class LocalBoundary{
    auto o=JsonObject::Parse(hstring(raw));if(o.Size()!=6||bounded_integer(o,L"v",1)!=1||
      field(o,L"owner",96)!=owner_||bounded_integer(o,L"generation",0xffffffff)!=generation_)return false;
    auto id=bounded_integer(o,L"id",0xffffffff);if(id==0||id<=last_)return false;
-   auto op=field(o,L"op",16);LocalOp type;
+   auto op=field(o,L"op",20);LocalOp type;
    if(op==L"state")type=LocalOp::state;else if(op==L"panel")type=LocalOp::panel;
    else if(op==L"send")type=LocalOp::send;else if(op==L"choice")type=LocalOp::choice;
-   else if(op==L"save")type=LocalOp::save;else if(op==L"official")type=LocalOp::official;else return false;
+   else if(op==L"save")type=LocalOp::save;else if(op==L"official")type=LocalOp::official;
+   else if(op==L"brain-state")type=LocalOp::brain_state;else if(op==L"brain-save")type=LocalOp::brain_save;else if(op==L"brain-share")type=LocalOp::brain_share;
+   else if(op==L"project-folder")type=LocalOp::project_folder;else if(op==L"local-check")type=LocalOp::local_check;else if(op==L"cancel-local")type=LocalOp::cancel_local;
+   else if(op==L"coding-send")type=LocalOp::coding_send;else if(op==L"vision")type=LocalOp::vision;else if(op==L"voices")type=LocalOp::voices;
+   else if(op==L"voice")type=LocalOp::voice;else if(op==L"voice-settings")type=LocalOp::voice_settings;else if(op==L"dictate")type=LocalOp::dictate;
+   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else return false;
    auto args=o.GetNamedObject(L"args");
    switch(type){
-    case LocalOp::state:case LocalOp::official:if(args.Size()!=0)return false;break;
+    case LocalOp::state:case LocalOp::official:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
+    case LocalOp::vision:case LocalOp::voices:case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::dictate:case LocalOp::auto_read:case LocalOp::read_aloud:
+     if(args.Size()!=0)return false;break;
+    case LocalOp::brain_save:case LocalOp::brain_share:if(args.Size()!=1)return false;field(args,L"text",8000,false);break;
+    case LocalOp::local_check:{if(args.Size()!=1)return false;auto action=field(args,L"action",16);if(action!=L"check"&&action!=L"patch"&&action!=L"undo")return false;break;}
+    case LocalOp::coding_send:{if(args.Size()!=2)return false;auto mode=field(args,L"mode",16);if(mode!=L"coding"&&mode!=L"coding-work")return false;field(args,L"text",8000);break;}
+    case LocalOp::sample_voice:{if(args.Size()!=3)return false;auto engine=field(args,L"engine",16),language=field(args,L"language",2);field(args,L"voice",160,false);
+     if((engine!=L"auto"&&engine!=L"nano"&&engine!=L"windows"&&engine!=L"official")||(language!=L"en"&&language!=L"de"))return false;break;}
     case LocalOp::panel:{
      if(args.Size()!=1)return false;auto name=field(args,L"name",16);
-     if(name!=L"none"&&name!=L"chat"&&name!=L"reply"&&name!=L"peek"&&name!=L"history"&&name!=L"settings")return false;break;
+     if(name!=L"none"&&name!=L"chat"&&name!=L"reply"&&name!=L"peek"&&name!=L"history"&&name!=L"settings"&&name!=L"brain"&&name!=L"coding")return false;break;
     }
     case LocalOp::send:if(args.Size()!=2||field(args,L"mode",8)!=L"chat"||field(args,L"text",8000).find_first_not_of(L" \r\n\t")==wstring::npos)return false;break;
     case LocalOp::choice:if(args.Size()!=2||!no_controls(field(args,L"id",512))||!no_controls(field(args,L"label",160)))return false;break;
@@ -82,11 +94,25 @@ IJsonValue result(bool ok,wstring_view message,bool submitted=false){
 }
 class PanelState{
  JsonObject state_;wstring last_id_,last_text_;
- uint32_t sequence_=1;
+ uint32_t sequence_=1;bool synthetic_project_=false;
  public:
  explicit PanelState(wstring_view seed):state_(JsonObject::Parse(hstring(seed))){}
  JsonObject snapshot()const{return state_;}
  wstring panel()const{return field(state_,L"panel",16);}
+ wstring locale()const{return field(state_.GetNamedObject(L"preferences"),L"language",2);}
+ wstring localized(wstring_view en,wstring_view de)const{return locale()==L"de"?wstring(de):wstring(en);}
+ JsonObject brain(JsonObject const& presets)const{
+  JsonObject o;auto table=presets.GetNamedObject(locale());
+  if(table.Size()>16)throw std::runtime_error("preset bounds");
+  for(auto item:table){auto p=item.Value().GetObject();if(p.Size()!=2)throw 1;field(p,L"name",160);field(p,L"text",8000);}
+  o.Insert(L"presets",table);o.Insert(L"text",JsonValue::CreateStringValue(L""));
+  o.Insert(L"theme",state_.GetNamedObject(L"preferences").GetNamedValue(L"theme"));return o;
+ }
+ wstring fixture_project(){
+  synthetic_project_=true;auto label=localized(L"Fixture project (read-only; no filesystem)",L"Testprojekt (nur Lesen; kein Dateizugriff)");
+  state_.Insert(L"folder",JsonValue::CreateStringValue(label));return label;
+ }
+ bool fixture_project_selected()const{return synthetic_project_;}
  void set_panel(wstring_view p){state_.Insert(L"panel",JsonValue::CreateStringValue(hstring(p)));}
  void synchronize(Coordinator const& c){
   auto const& s=c.last_status();bool connected=s&&s->connected;
@@ -126,7 +152,7 @@ class PanelState{
     else if(key==L"startup"){if(value.Stringify()!=state_.GetNamedValue(L"startup").Stringify())return false;}
     else if(!old.HasKey(key)||value.Stringify()!=old.GetNamedValue(key).Stringify())return false;
    }
-   state_.Insert(L"preferences",next);return true;
+   state_.Insert(L"preferences",next);if(synthetic_project_)fixture_project();return true;
   }catch(...){return false;}
  }
 };

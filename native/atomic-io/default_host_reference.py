@@ -16,6 +16,8 @@ class _DefaultTicket:
     parent_path:str
     child:int
     child_id:bytes|None
+    target:int
+    target_id:bytes|None
     data:bytes
     expiry:float
 
@@ -36,6 +38,7 @@ class DefaultHost(PrivateHost):
         if code!=0 and out.value:raise RuntimeError('unexpected native handle')
         return code,out.value
     def _release(self,t):
+        if t.target:self._native.dotty_os_close_base(t.target)
         if t.child:self._native.dotty_os_close_base(t.child)
         self._native.dotty_os_close_base(t.parent)
     def cancel(self,request):
@@ -69,21 +72,26 @@ class DefaultHost(PrivateHost):
         with self._lock:
             if self._default_selected is None:raise ValueError('workspace')
             path,parent_id=self._default_selected
-            parent=self._open(path);child=0
+            parent=self._open(path);child=target=0
             try:
                 if self._identity(parent)!=parent_id:raise ValueError('workspace changed')
                 code,child=self._child(parent,path,parent_id)
                 if code not in (0,1):raise ValueError('unsafe default directory')
                 child_id=self._identity(child) if child else None
+                if child:
+                    code,target=self._output_child(child,str(Path(path)/'Dotty'),child_id,kind)
+                    if code not in (0,1):raise ValueError('unsafe output directory')
+                target_id=self._identity(target) if target else None
                 request=secrets.token_hex(16)
                 date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
                 name=f'Dotty-{date}-{secrets.token_hex(4)}.{ext}'
                 folder='outputs' if kind==0 else 'workflows'
                 preview=Preview(request,str(Path(path)/'Dotty'),name,folder,len(frozen),sha256(frozen).hexdigest())
-                self._default_tickets[request]=_DefaultTicket(preview,parent,parent_id,path,child,child_id,frozen,self._clock()+120)
-                parent=child=0
+                self._default_tickets[request]=_DefaultTicket(preview,parent,parent_id,path,child,child_id,target,target_id,frozen,self._clock()+120)
+                parent=child=target=0
                 return preview
             finally:
+                if target:self._native.dotty_os_close_base(target)
                 if child:self._native.dotty_os_close_base(child)
                 if parent:self._native.dotty_os_close_base(parent)
     def dialog_result_default(self,preview,accepted):
@@ -117,11 +125,7 @@ class DefaultHost(PrivateHost):
                     if code:raise OSError(f'default workspace creation refused ({code})')
                     child=created
                     self._identity(child)
-                name=_utf16(preview.filename)
-                src=(C.c_uint8*len(t.data)).from_buffer_copy(t.data)
-                code=self._native.dotty_os_publish(child,int(preview.folder=='workflows'),name,len(name),src,len(src),1)
-                if code:raise OSError(f'atomic publication failed ({code})')
-                return Path(preview.directory)/preview.folder/preview.filename
+                return self._output_commit(child,preview.directory,self._identity(child),t.target,t.target_id,preview,t.data)
             finally:
                 if created:self._native.dotty_os_close_base(created)
                 self._release(t)

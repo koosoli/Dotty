@@ -19,3 +19,5 @@ Seven-run medians, 40 raster or 1,500 small data calls per run; current Node WAS
 | Patch preview | 0.70 | 1.67 | 1.47 |
 
 No general kernel speedup demonstrated. Native shared core removes WASM/Node dependency in future host and preserves one source of truth; dormant desktop engine saving is the major resource benefit, not these microbenchmarks.
+
+Typed C++ host-view adapter compiled against the same generated C header/DLL: 2,936 exact synthetic status/diagnostic/geometry cases, reference remains authoritative, no permission can be granted by display state.

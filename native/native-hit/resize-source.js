@@ -1,0 +1,1 @@
+const dx=-delta.x/144,dy=delta.y/193;const primary=Math.abs(dx)>Math.abs(dy)?dx:dy;const step=Math.sign(primary)*Math.max(1,Math.round(Math.abs(primary)*100));if(!primary)return prefs.size;const next=Math.max(50,Math.min(150,prefs.size+step));return next;

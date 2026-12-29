@@ -1,0 +1,8 @@
+build/
+db/
+__pycache__/
+*.exe
+*.dll
+*.wasm
+*.log
+*.zip

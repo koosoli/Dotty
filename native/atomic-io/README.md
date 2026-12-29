@@ -26,6 +26,8 @@ Source-only manifest:
 - project-preview-reference.cjs
 - test_project_preview.cjs
 - test_project_preview.py
+- test_bound_output.py
+- test_bound_blood.py
 
 Do NOT stage DLL, LIB, OBJ, generated headers, compiler DB, fixture directories,
 test-results*.json, logs, SDKs/toolchains, credentials, or output documents.
@@ -244,3 +246,52 @@ preview, stale bytes/identity test and Windows lock tradeoff pass; Blood
 native nested FFI exact bytes, fatal NUL and traversal rejection pass. All
 previous atomic/default/ticket tests and Blood check, 2/2 tests, lint, native
 release build pass. No actual user projects or installed app touched.
+
+## Audit follow-up: bind actual output/workflow directory identity
+
+The original probe-only dotty_os_publish opened outputs/workflows with
+FILE_OPEN_IF after approval. That binds root ID but accepts an unexpected
+canonical child created/substituted between preview and commit. The updated
+trusted host reference no longer uses that API. It probes the exact output
+child through dotty_os_output_probe with FILE_OPEN under pinned base, exact
+canonical full path, nofollow and full base 24-byte identity. Only precise
+STATUS_OBJECT_NAME_NOT_FOUND means absent. Existing output child handle
+and full identity pinned before dialog: no delete sharing, no replacement.
+For absent child, dotty_os_output_create uses FILE_CREATE only after trusted
+approval; any new entry (even ordinary correctly named folder) requires
+fresh preview/approval. Applies equally to outputs, workflows and nested
+default Downloads/Dotty child. No folder creation before approval. An entirely
+missing Dotty root naturally has no output child; strict creation after
+approval first Dotty then output child, with collision refusal at each step.
+
+dotty_os_publish_bound requires held base and child, intended exact root path,
+full root and destination ID, kind and exact frozen bounded bytes/name. Derived
+child path is exactly base/outputs or base/workflows, not caller-selected.
+Revalidates both bound directories before staging, directly before rename,
+and after successful publication. Existing common exclusive staging writer
+now shared rather than duplicated. No re-open/source pathname replacement,
+same held temp handle, no overwrite. New code 9 signals publication crossed
+but postcheck cannot prove destination; never retry or automatically delete.
+Output receipt must surface uncertainty, not report a definite failed save.
+No fallback to old unbound probe API; retain that only to exercise historical
+synthetic tests, remove/hide from production ABI.
+
+22 new actual Windows synthetic tests passed: read-only absent preview,
+denial, absent output/workflow substitution (regular directory and junction),
+existing pinned child rename refusal, exact new/fresh output, wrong case,
+nested default existing-root output substitution, direct raw-test wrong
+root path and both identity gates, consent and nonreplacement. New Blood
+ABI smoke passed direct native output-probe/create/bound-publish, mismatch,
+consent and no overwrite. All prior 64 atomic, 23 default, 38 read-only project,
+ticket/reference preview and native Blood check/2 native tests/lint/build
+remain green. No installed app or actual user files touched.
+
+Production still requires native OS picker/trusted protected dialog, bounded
+private one-shot ticket service with timer teardown and protected state
+revision checks, ACL/cloud-synced filesystem policy, genuine UI interaction
+and crash/disk-full adversarial test coverage. Do not expose handles or
+consent booleans. Existing path verification does not claim atomic protection
+against all ancestor namespace transitions; postcommit discrepancy is handled
+as uncertain. Batch output approval must pin the whole target once and
+create it once after approval, then use same held target for all approved
+item bytes; do not model batch as several independent absent-target tickets.

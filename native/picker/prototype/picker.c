@@ -98,7 +98,9 @@ uint64_t dotty_win_pick(
 #else
     HWND owner=(HWND)(uintptr_t)owner_handle;
     DWORD pid=0;
-    if (!IsWindow(owner) || !GetWindowThreadProcessId(owner,&pid) || pid!=GetCurrentProcessId())
+    if (!IsWindow(owner)) return result(PICK_BLOCKED,0);
+    DWORD owner_thread=GetWindowThreadProcessId(owner,&pid);
+    if (!owner_thread || owner_thread!=GetCurrentThreadId() || pid!=GetCurrentProcessId())
         return result(PICK_BLOCKED,0);
 
     // Caller must execute on the owned native STA UI thread from an explicitly
