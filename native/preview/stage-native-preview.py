@@ -1,0 +1,91 @@
+"""Verify a reviewed native preview archive and optionally stage a fresh versioned directory.
+Developer/test install utility only. Never starts, stops, updates or deletes an app,
+never touches a profile; caller must explicitly launch the verified candidate.
+"""
+from pathlib import Path,PurePosixPath
+import argparse,hashlib,json,re,stat,zipfile,os
+MAX_FILE=32*1024*1024
+MAX_TOTAL=128*1024*1024
+VERSION=re.compile(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?\Z')
+SHA=re.compile(r'[a-f0-9]{64}\Z')
+UI={'avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf'}
+EXE={'DottyNativePreview.exe','runtime-core.dll'}
+REPARSE=getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400)
+
+def require(v,msg):
+    if not v:raise ValueError(msg)
+
+def digest(b):return hashlib.sha256(b).hexdigest()
+
+def regular(path):
+    st=path.lstat();require(stat.S_ISREG(st.st_mode) and not path.is_symlink() and not getattr(st,'st_file_attributes',0)&REPARSE,'not a regular non-reparse file');return st
+
+def directory(path):
+    st=path.lstat();require(stat.S_ISDIR(st.st_mode) and not path.is_symlink() and not getattr(st,'st_file_attributes',0)&REPARSE,'not a regular directory')
+
+def rel(name):
+    require(isinstance(name,str) and 0<len(name)<=240 and not any(c in name for c in ('\\',':','\x00')),'unsafe member name')
+    p=PurePosixPath(name);require(not p.is_absolute() and p.as_posix()==name and not any(x in ('.','..') for x in p.parts),'unsafe member path')
+    require(not any(x.lower() in ('profile','profiles','cookies','credentials','reference','captures') for x in p.parts),'private or unexpected member')
+    return p
+
+def pairs(items):
+    result={}
+    for k,v in items:
+        require(k not in result,'duplicate manifest key');result[k]=v
+    return result
+
+def read_manifest(arc):
+    info=arc.getinfo('manifest.json');require(info.file_size<=1024*1024,'manifest cap')
+    m=json.loads(arc.read(info),object_pairs_hook=pairs)
+    require(type(m) is dict and m.get('channel')=='native-preview' and m.get('production') is False,'not reviewed native preview manifest')
+    version=m.get('version');require(isinstance(version,str) and VERSION.fullmatch(version) and len(version)<=64,'invalid explicit version')
+    binding=m.get('runtime_binding');require(type(binding) is dict and binding.get('schema')=='dotty-runtime-binding-v1' and type(binding.get('export_count')) is int and binding['export_count']>0,'missing runtime binding')
+    require(isinstance(m.get('host_build_receipt_sha256'),str) and SHA.fullmatch(m['host_build_receipt_sha256']),'missing reviewed host receipt hash')
+    contents=m.get('contents');require(type(contents) is dict and 1<len(contents)<=1024,'bad contents')
+    return m,version,contents
+
+def checked_archive(path,expected_sha,expected_version):
+    st=regular(path);require(st.st_size<=MAX_TOTAL and st.st_size>0,'archive cap')
+    require(SHA.fullmatch(expected_sha) and digest(path.read_bytes())==expected_sha,'archive SHA mismatch')
+    with zipfile.ZipFile(path) as arc:
+        entries=arc.infolist();names=[i.filename for i in entries]
+        require(len(names)==len(set(n.casefold() for n in names)) and len(names)<=1025,'duplicate or too many archive entries')
+        require(sum(i.file_size for i in entries)<=MAX_TOTAL,'expanded archive cap')
+        for i in entries:
+            rel(i.filename);require(not i.is_dir() and i.file_size<=MAX_FILE and not stat.S_ISLNK(i.external_attr>>16),'invalid archive member')
+        m,version,contents=read_manifest(arc);require(version==expected_version,'version mismatch')
+        require(set(names)==set(contents)|{'manifest.json'},'archive/manifest member mismatch')
+        require({n.removeprefix('ui-assets/') for n in names if n.startswith('ui-assets/')}==UI,'mapped local UI mismatch')
+        require({n for n in names if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'}}==EXE,'unexpected runtime executable')
+        data={}
+        for name,expected in contents.items():
+            rel(name);require(type(expected) is dict and type(expected.get('bytes')) is int and expected['bytes']>=0 and isinstance(expected.get('sha256'),str) and SHA.fullmatch(expected['sha256']),'bad content digest')
+            b=arc.read(name);require(len(b)==expected['bytes'] and digest(b)==expected['sha256'],'archive member mismatch');data[name]=b
+        require(digest(data['runtime-core.dll'])==m['runtime_binding']['runtime_sha256'] and len(data['runtime-core.dll'])==m['runtime_binding']['runtime_bytes'],'runtime binding mismatch')
+        data['manifest.json']=arc.read('manifest.json')
+        return version,data
+
+def verify_tree(target,data):
+    directory(target);existing=set()
+    for f in target.rglob('*'):
+        if f.is_dir():directory(f);continue
+        regular(f);n=f.relative_to(target).as_posix();require(n in data,'unexpected staged file');require(digest(f.read_bytes())==digest(data[n]),'extracted file hash mismatch');existing.add(n)
+    require(existing==set(data),'staged file missing')
+
+def stage(target,data):
+    require(not target.exists(),'destination already exists; refusing overwrite')
+    directory(target.parent);target.mkdir()
+    for name,b in data.items():
+        path=target.joinpath(*rel(name).parts);path.parent.mkdir(parents=True,exist_ok=True)
+        require(path.parent.resolve().is_relative_to(target.resolve()),'destination redirected')
+        with path.open('xb') as f:f.write(b);f.flush();os.fsync(f.fileno())
+    verify_tree(target,data)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--package',type=Path,required=True);p.add_argument('--sha256',required=True);p.add_argument('--version',required=True);p.add_argument('--directory',type=Path,required=True);p.add_argument('--verify-only',action='store_true');a=p.parse_args()
+    require(VERSION.fullmatch(a.version),'invalid version');version,data=checked_archive(a.package,a.sha256.lower(),a.version)
+    target=a.directory.absolute();require(target.name=='DottyNativePreview-'+version,'expected explicit named versioned directory')
+    if a.verify_only:verify_tree(target,data)
+    else:stage(target,data)
+    print(json.dumps({'version':version,'verified_files':len(data),'mode':'verify' if a.verify_only else 'fresh-stage'}))
