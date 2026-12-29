@@ -1,0 +1,58 @@
+{
+  "base": "verified-source-23",
+  "files": {
+    "avatar.js": {
+      "sha256": "1a75994324711c92b3984b577b78e240303aa50f1cf8d04e48dedfa1a2ee3cc2",
+      "bytes": 50582
+    },
+    "composition-surface.hpp": {
+      "sha256": "bb0cfb6209879bb24132fc6c6b2a1dd130acc362d2e09f5ca19476148aa7e0db",
+      "bytes": 8199
+    },
+    "local-panel.cpp": {
+      "sha256": "c0046351f9f789d0ea3acb7b9adec24565d103132927c8f1d558dd05f4f15011",
+      "bytes": 27020
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "10a56fe92dd7e4af19d06a680514076a3daa8086ebbf4324d2b61beb6caf68d1",
+      "bytes": 38434
+    },
+    "local-preview-port.hpp": {
+      "sha256": "2da8b963712ebc92be6ed8854ca6e83e1c8e97a63b4f3e9522c6e3fc5cdf4653",
+      "bytes": 36342
+    },
+    "local-ui-bridge.js": {
+      "sha256": "38299e591bd2d5bee45114eece74f3497f15b7780006ec6478306d06fc331007",
+      "bytes": 17962
+    },
+    "local-ui-script.h": {
+      "sha256": "b77e5516f67f047b0282d53ffd86322049bbc8bb66b891424c5345cd87bb9350",
+      "bytes": 18167
+    },
+    "manual-gesture.hpp": {
+      "sha256": "dd8054122d1a07e5321613ed8444d712d895999be84a794315c7efaca0bd94e2",
+      "bytes": 2095
+    },
+    "motion-presentation.hpp": {
+      "sha256": "b7c5c42f15938be1f9a5ce25997760dbb3f3e96445b7c32cd0b624c57e080014",
+      "bytes": 7823
+    },
+    "preview-host-lifecycle-fixture.cpp": {
+      "sha256": "1b71b3f3651d39235294bc466995b17ec179be63f6ce0bb6fb9643d3877d5d00",
+      "bytes": 1959
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "fc5d63bcf9a60bba56e54967980ce99d2a8eae1b7393edc257d01121d1b26b47",
+      "bytes": 129057
+    },
+    "preview-main.cpp": {
+      "sha256": "1a91abbf0b0b3eeb152bcae927c0d3f9ca44d2b332ed1b2fa90c696ad7385ab9",
+      "bytes": 117063
+    },
+    "preview-settings-binding.hpp": {
+      "sha256": "1bac365d6a2de3a44e55b225c7931c4e226a2599aa87054d9749d055589ad169",
+      "bytes": 3487
+    }
+  },
+  "version": "0.14.0-preview.2.3.1"
+}
