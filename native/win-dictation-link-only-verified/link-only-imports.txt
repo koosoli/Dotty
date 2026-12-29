@@ -1,0 +1,190 @@
+
+File: win-dictation-production-DO-NOT-LOAD.dll
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x114C8
+  ImportAddressTableRVA: 0xB2D0
+  Symbol: CoCreateFreeThreadedMarshaler (41)
+  Symbol: CLSIDFromString (16)
+  Symbol: CoInitializeEx (97)
+  Symbol: CoUninitialize (145)
+  Symbol: CoTaskMemFree (140)
+  Symbol: CoCreateInstance (43)
+}
+Import {
+  Name: api-ms-win-core-sysinfo-l1-1-0.dll
+  ImportLookupTableRVA: 0x113D0
+  ImportAddressTableRVA: 0xB1D8
+  Symbol: GetSystemTimeAsFileTime (24)
+  Symbol: GetTickCount64 (29)
+}
+Import {
+  Name: api-ms-win-core-localization-l1-2-2.dll
+  ImportLookupTableRVA: 0x11348
+  ImportAddressTableRVA: 0xB150
+  Symbol: LCIDToLocaleName (50)
+}
+Import {
+  Name: api-ms-win-core-processthreads-l1-1-0.dll
+  ImportLookupTableRVA: 0x11358
+  ImportAddressTableRVA: 0xB160
+  Symbol: GetCurrentProcessId (13)
+  Symbol: GetCurrentProcess (12)
+  Symbol: TerminateProcess (85)
+  Symbol: GetCurrentThreadId (17)
+}
+Import {
+  Name: MSVCP140.dll
+  ImportLookupTableRVA: 0x111F8
+  ImportAddressTableRVA: 0xB000
+  Symbol: _Thrd_id (1460)
+  Symbol: ?_Xlength_error@std@@YAXPEBD@Z (654)
+  Symbol: ?_Xbad_function_call@std@@YAXXZ (652)
+  Symbol: _Mtx_lock (1413)
+  Symbol: _Mtx_unlock (1417)
+  Symbol: ?_Throw_Cpp_error@std@@YAXH@Z (629)
+}
+Import {
+  Name: VCRUNTIME140.dll
+  ImportLookupTableRVA: 0x11258
+  ImportAddressTableRVA: 0xB060
+  Symbol: __C_specific_handler (8)
+  Symbol: _CxxThrowException (1)
+  Symbol: __std_type_info_destroy_list (37)
+  Symbol: memset (62)
+  Symbol: __std_terminate (35)
+  Symbol: memcmp (59)
+  Symbol: memcpy (60)
+  Symbol: memmove (61)
+  Symbol: __std_exception_destroy (34)
+  Symbol: __std_exception_copy (33)
+}
+Import {
+  Name: VCRUNTIME140_1.dll
+  ImportLookupTableRVA: 0x112B0
+  ImportAddressTableRVA: 0xB0B8
+  Symbol: __CxxFrameHandler4 (0)
+}
+Import {
+  Name: api-ms-win-crt-runtime-l1-1-0.dll
+  ImportLookupTableRVA: 0x11428
+  ImportAddressTableRVA: 0xB230
+  Symbol: _initialize_onexit_table (52)
+  Symbol: _configure_narrow_argv (24)
+  Symbol: _seh_filter_dll (63)
+  Symbol: _register_onexit_function (60)
+  Symbol: _execute_onexit_table (34)
+  Symbol: _crt_atexit (30)
+  Symbol: abort (84)
+  Symbol: _cexit (22)
+  Symbol: _initterm (54)
+  Symbol: _initterm_e (55)
+  Symbol: _initialize_narrow_environment (51)
+  Symbol: _invalid_parameter_noinfo (56)
+  Symbol: _invoke_watson (58)
+  Symbol: _errno (33)
+}
+Import {
+  Name: api-ms-win-crt-string-l1-1-0.dll
+  ImportLookupTableRVA: 0x114A0
+  ImportAddressTableRVA: 0xB2A8
+  Symbol: wcslen (163)
+  Symbol: wcsnlen (169)
+  Symbol: strlen (139)
+  Symbol: iswspace (123)
+}
+Import {
+  Name: api-ms-win-crt-heap-l1-1-0.dll
+  ImportLookupTableRVA: 0x11408
+  ImportAddressTableRVA: 0xB210
+  Symbol: malloc (25)
+  Symbol: free (24)
+  Symbol: _callnewh (8)
+}
+Import {
+  Name: api-ms-win-core-rtlsupport-l1-1-0.dll
+  ImportLookupTableRVA: 0x113A0
+  ImportAddressTableRVA: 0xB1A8
+  Symbol: RtlLookupFunctionEntry (11)
+  Symbol: RtlVirtualUnwind (17)
+  Symbol: RtlCaptureContext (2)
+}
+Import {
+  Name: api-ms-win-core-errorhandling-l1-1-0.dll
+  ImportLookupTableRVA: 0x112D0
+  ImportAddressTableRVA: 0xB0D8
+  Symbol: SetUnhandledExceptionFilter (15)
+  Symbol: UnhandledExceptionFilter (17)
+}
+Import {
+  Name: api-ms-win-core-processthreads-l1-1-1.dll
+  ImportLookupTableRVA: 0x11380
+  ImportAddressTableRVA: 0xB188
+  Symbol: IsProcessorFeaturePresent (50)
+}
+Import {
+  Name: api-ms-win-core-debug-l1-1-0.dll
+  ImportLookupTableRVA: 0x112C0
+  ImportAddressTableRVA: 0xB0C8
+  Symbol: IsDebuggerPresent (5)
+}
+Import {
+  Name: api-ms-win-core-libraryloader-l1-2-0.dll
+  ImportLookupTableRVA: 0x11320
+  ImportAddressTableRVA: 0xB128
+  Symbol: LoadLibraryExW (25)
+  Symbol: DisableThreadLibraryCalls (1)
+  Symbol: FreeLibrary (13)
+  Symbol: GetProcAddress (22)
+}
+Import {
+  Name: api-ms-win-core-profile-l1-1-0.dll
+  ImportLookupTableRVA: 0x11390
+  ImportAddressTableRVA: 0xB198
+  Symbol: QueryPerformanceCounter (0)
+}
+Import {
+  Name: api-ms-win-core-interlocked-l1-1-0.dll
+  ImportLookupTableRVA: 0x11308
+  ImportAddressTableRVA: 0xB110
+  Symbol: InterlockedPushEntrySList (3)
+  Symbol: InitializeSListHead (0)
+}
+Import {
+  Name: api-ms-win-core-winrt-l1-1-0.dll
+  ImportLookupTableRVA: 0x113F8
+  ImportAddressTableRVA: 0xB200
+  Symbol: RoGetActivationFactory (1)
+}
+Import {
+  Name: api-ms-win-core-winrt-error-l1-1-1.dll
+  ImportLookupTableRVA: 0x113E8
+  ImportAddressTableRVA: 0xB1F0
+  Symbol: RoOriginateLanguageException (11)
+}
+Import {
+  Name: OLEAUT32.dll
+  ImportLookupTableRVA: 0x11230
+  ImportAddressTableRVA: 0xB038
+  Symbol:  (201)
+  Symbol:  (200)
+  Symbol:  (6)
+  Symbol:  (7)
+}
+Import {
+  Name: api-ms-win-core-string-l1-1-0.dll
+  ImportLookupTableRVA: 0x113C0
+  ImportAddressTableRVA: 0xB1C8
+  Symbol: MultiByteToWideChar (6)
+}
+Import {
+  Name: api-ms-win-core-heap-l1-1-0.dll
+  ImportLookupTableRVA: 0x112E8
+  ImportAddressTableRVA: 0xB0F0
+  Symbol: HeapAlloc (2)
+  Symbol: HeapFree (6)
+  Symbol: GetProcessHeap (0)
+}

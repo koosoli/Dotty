@@ -1,0 +1,2 @@
+PASS selected workspace atomic document owner checks 110; exact approved files 5; one non-replace collision, no directory creation or external writes
+PASS bounded hidden PDF streams, no physical print

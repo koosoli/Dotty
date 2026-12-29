@@ -1,0 +1,51 @@
+{
+  "schema": "dotty-selected-workspace-atomic-publication-verified-v1",
+  "source_manifest_sha256": "18ba85b4d11b4b4d121d5a6e42a529dc6b796a306b2ee660cd77c8dbd50df77e",
+  "patch_sha256": "c15b0f7ae0277c075d62c30d3cfe2742dbf8a614880533dfa0dc9221742c859e",
+  "fixture_sha256": "fa0e33682a78fd58c5424ad53b6f333d8db52149805d8b4404da6713c6f6d2c8",
+  "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "adapter_sha256": "23cd9abefeb72db3f3c227ba24d091f10f1dd8376c53edd1583ff0bfce63e45d",
+  "fixture_exe_sha256": "41781e89b23a0956a740a36ae88a20b534cccd48edf3d909b84c04abbf7c89ea",
+  "stdout_sha256": "4ce351c9e4fec4d1cb01e012f47ee1a2a3722e408a00bc42f6e53bba9ed883df",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "checks": 110,
+  "exact_approved_files": [
+    {
+      "format": "txt",
+      "length": 86,
+      "sha256": "ddc638f4b2cb343217a17b0017018cb52f7b410b36b243551a36bbfd82845107",
+      "exact_original_oracle": true
+    },
+    {
+      "format": "csv",
+      "length": 57,
+      "sha256": "af619345049bfe172413858c0070d91a7e12575d47900da780ecfd3c0b3ff5ff",
+      "exact_original_oracle": true
+    },
+    {
+      "format": "xlsx",
+      "length": 2339,
+      "sha256": "4332a7d104b99e4112554901a066b7f3d437c8268b001353d96f7aa7094c41ae",
+      "exact_original_oracle": true
+    },
+    {
+      "format": "pptx",
+      "length": 12627,
+      "sha256": "94bd348d1d4bfdd98cd63208dcada1fb6cb6b15966a2ef293876aa299b4836e6",
+      "exact_original_oracle": true
+    },
+    {
+      "format": "pdf",
+      "length": 33064,
+      "sha256": "fb5d028d375287d7d0af7813e3551c5ea6bcea6575df8acde742d8586db0b691",
+      "exact_original_oracle": false
+    }
+  ],
+  "collision_native_status": 7,
+  "sentinel_unchanged": true,
+  "empty_outside_and_missing": true,
+  "directory_creation_callbacks": 0,
+  "hidden_pdf_only": true,
+  "exit": 0,
+  "implementation_status": "isolated synthetic publication proof; actual UI and production publication remain disabled"
+}

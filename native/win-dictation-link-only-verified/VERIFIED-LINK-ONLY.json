@@ -1,0 +1,72 @@
+{
+  "schema": "dotty-win-dictation-production-boundary-link-only-v1",
+  "actual_116_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "actual_sdk": "10.0.26100.0",
+  "msvc": "14.44.35207",
+  "fake_compile_seconds": 5.6730365,
+  "actual_link_only_seconds": 5.9261114,
+  "link_only_artifact_sha256": "b1056ada4178f1591d993d5886eaeb2e10d8d478be222544d402629d30c09e08",
+  "actual_link_only_loaded": false,
+  "actual_os_permission_or_catalog_query": false,
+  "actual_microphone_or_recognizer_activation": false,
+  "fake_results": [
+    {
+      "target": "mic-os-policy-fixture",
+      "sha256": "c84aeae4735aaf2e591173c92480f41d34a6c899bab7724815b5fc035ac879a7",
+      "exit": 0,
+      "milliseconds": 48.22,
+      "stdout": "OK: exact app/device OS permission mapping, one-use native prompt, owner-bound actor START/revoke/expiry; no OS/device\n",
+      "stderr": ""
+    },
+    {
+      "target": "guarded-recognizer-fixture",
+      "sha256": "b53a91be873a2ef12b9033aa5ae69b95999426c9922038d8b9931a8e538ee026",
+      "exit": 0,
+      "milliseconds": 97.14,
+      "stdout": "OK: exact local provider/language, START lease and fresh actor OS proof, revocation/quarantine, dedicated fake recognizer actor; no device\n",
+      "stderr": ""
+    },
+    {
+      "target": "catalog-policy-fixture",
+      "sha256": "cc22e0c7a86f87eb12e8a268872d2a5c2d62e3b1ba71ac548359fa25a40cc1a4",
+      "exit": 0,
+      "milliseconds": 51.83,
+      "stdout": "OK: exact synthetic native/reference token order, selected language only, explicit token and duplicate refusal; no actual catalog\n",
+      "stderr": ""
+    }
+  ],
+  "production_ready": false,
+  "requires": [
+    "trusted native visible owner and explicit one-use app consent",
+    "actual provider same-account local/offline identity verification",
+    "selected language available",
+    "fresh permission acceptance and user physical test",
+    "exact drain and revocable persisted consent integration"
+  ],
+  "files": {
+    "adapters/fake_recognizer.c": "c69dc9f263c2b662f3ca1f389b808f03422d63ed2d73b6ef594fbfda1dfc24e2",
+    "adapters/recognizer_adapter.h": "7da1a8bc0f79bb93e63e39aaf4e8ee3e460945222f2a3a31a377fec6858072f8",
+    "adapters/sapi_recognizer.cpp": "9f1d6752b8109599b2b697ed01a2194ebfdab44bc544cf573ec4cceeab61cd2e",
+    "adapters/transcript_policy.h": "a6c5bdeb0a9ab77c1f39f6be5b9279e72b259daf7b981a8435d939827ca71553",
+    "catalog-policy-fixture.cpp": "37ffa0d646da6a25703b79c1f81e3d4a1937f7fc4feb6c98898b3fd58ad5ff3b",
+    "compile-fixtures.ps1": "a68449d1fea9ec7456949400d8543e45d835d63ae20f24fbe34a325ead39f3a3",
+    "guarded-recognizer-backend.hpp": "46536e73afcc1743c91213c9d8fb1299d733543132d93c2257b7bfd21d30983e",
+    "guarded-recognizer-fixture.cpp": "d492b72fff53ebac4c6990d48ee18db2bac5dc8d03fa7e3134e9531f6eae58d9",
+    "link-only-imports.txt": "5751feed8cb9f8969c4fc231233d7e51a79c3ec1c9420ae98c46ff13aa4d1a8e",
+    "MANUAL-ACCEPTANCE.md": "d331522b3eaab827ea93b9cb1a80debf87a286d4de1bd2c3c62791ff629e42cb",
+    "mic-coordinator.hpp": "868707595e1e7be20a6254671651b9d97faf56ece62437c859d0b1e784ccf887",
+    "mic-os-policy-fixture.cpp": "cc93b76d78510edc9467629ba6330718436a979c61b47f8f7b822c28eb736498",
+    "mic-os-policy.hpp": "4bcdc6ef6dab2677c9fd087652d54ad8bbe06be0bd97db8130ed824eca4d7254",
+    "permission_policy.hpp": "40c8f68b8ff3590bf20887687757c48073714abe6bfe84a2c4b5578eaf635dbc",
+    "recognizer-actor.hpp": "322fb10bf2f40b4b3c3134e4df72b74b1fda83394d0030c40813beb7c728e27e",
+    "run-fixtures.py": "5293d824dc317c8b2c9e494216abfa1eac326fc33bc3b7155dd246fe35efc363",
+    "run-results.json": "518322091f8efde0c7fb40359251303327109eea55f5b9d04c0eaac850787f8e",
+    "runtime-source-manifest.json": "f131784a8c717c4764a312caf14b9766075b11755bfb372e87e8406b31de4f06",
+    "verified-runtime.json": "cd2622302598b7e1a747a60ef2d9cf1cdc4246601e6e1403dcb7571bff71a091",
+    "win-dictation-start-hooks.hpp": "1ad4396292edd8b01ce9ffee4bfcb3c58e4e70cb6cb7d2f0a11edb811fd9f4b0",
+    "win-mic-os.hpp": "f524b3b42940885761cc2f02d45466e78c00a16e8d21c2a53cb6c42b7f9dbdce",
+    "win-production-link-only.cpp": "1dc34fa0b0011a31bd3493e7b5414d6e4a2194230b904daaa89138b237c91f81",
+    "win-recognizer-catalog.hpp": "95b64020195be168ee9b09c1beb96d99bb45457596de5e628ec55429557a24c8",
+    "win-recognizer-production.hpp": "6675699c24b0351641addd2dd7b1e2e1fe4590a74f4fee82a2c6ccda1c721a27"
+  }
+}

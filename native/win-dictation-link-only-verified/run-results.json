@@ -1,0 +1,26 @@
+[
+  {
+    "target": "mic-os-policy-fixture",
+    "sha256": "c84aeae4735aaf2e591173c92480f41d34a6c899bab7724815b5fc035ac879a7",
+    "exit": 0,
+    "milliseconds": 48.22,
+    "stdout": "OK: exact app/device OS permission mapping, one-use native prompt, owner-bound actor START/revoke/expiry; no OS/device\n",
+    "stderr": ""
+  },
+  {
+    "target": "guarded-recognizer-fixture",
+    "sha256": "b53a91be873a2ef12b9033aa5ae69b95999426c9922038d8b9931a8e538ee026",
+    "exit": 0,
+    "milliseconds": 97.14,
+    "stdout": "OK: exact local provider/language, START lease and fresh actor OS proof, revocation/quarantine, dedicated fake recognizer actor; no device\n",
+    "stderr": ""
+  },
+  {
+    "target": "catalog-policy-fixture",
+    "sha256": "cc22e0c7a86f87eb12e8a268872d2a5c2d62e3b1ba71ac548359fa25a40cc1a4",
+    "exit": 0,
+    "milliseconds": 51.83,
+    "stdout": "OK: exact synthetic native/reference token order, selected language only, explicit token and duplicate refusal; no actual catalog\n",
+    "stderr": ""
+  }
+]
