@@ -1,0 +1,65 @@
+{
+  "schema": "dotty-native-document-modal-246-verified-v1",
+  "source_manifest_sha256": "62970a0fae9a9ae98dee79665b078f656a93056e7ace8711b11b90e3eaabaaef",
+  "exact246_manifest_sha256": "d308f57bf7b6e5fcd5d763f1b7301a5b4a16cd68fd09abf215a4afe9916ab23c",
+  "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "total_checks": 250,
+  "fixtures": [
+    {
+      "name": "modal-focus-lease-fixture",
+      "checks": 62,
+      "exit": 0,
+      "exe_sha256": "01670035a9d3aa63916340b3c877b10fc9a5ec21d46fd74abb5119d98fb8d709",
+      "stdout_sha256": "441eab4ce372725d70efbeccabeae8688519a3d64c11a4ee42ce6c92d657c101",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-modal-hwnd-fixture",
+      "checks": 16,
+      "exit": 0,
+      "exe_sha256": "1d78ab266d43b318578d19ff56e4e1e3b53a7874a3d6d31d4f2547c4dd3eaf1a",
+      "stdout_sha256": "e0e919a0d73bfb1b2152d39c9d50d269e4ef1b9b42f06ed273c97af7d7962e55",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "workspace-selection-fixture",
+      "checks": 33,
+      "exit": 0,
+      "exe_sha256": "f0c9828a726b0a5fdf833e80e9769c27ff23ce0a44c9e0b6ad9f46f59c0cf490",
+      "stdout_sha256": "364d0899c0b8947afb4aa3659e01fca06d4711b547711d39e564ed2f73f9a2b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "document-modal-flow-fixture",
+      "checks": 98,
+      "exit": 0,
+      "exe_sha256": "7b1c056e4183a00b7a2f92bcfc86d3ff621009b222a30250e38246f1f3cf692d",
+      "stdout_sha256": "e6333eed59acf8a5ae9d9ce04a56a69a361750ea379674bc17b36f8b2c9cf66a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "native-document-review-ui-fixture",
+      "checks": 21,
+      "exit": 0,
+      "exe_sha256": "14d75f9caf58295127b6aee5e5b2a1a3ae4df9238c980e88b593357c677a919d",
+      "stdout_sha256": "af9abba92f8d67939cf0488557195cedf3d584a863ff57f0fc168ce1cf637087",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "existing-document-strip-fixture",
+      "checks": 20,
+      "exit": 0,
+      "exe_sha256": "8451f8d8df7cc594cf8cb2c0348c4073b17cd467d403813593c25acb55bb6faa",
+      "stdout_sha256": "b40a42b44f8e6eefcd9ff12768f18eb03524f3c5bb08550477f71fc94e79abf3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "wall_run_seconds": 0.6884,
+  "compile": "all six compile/link PASS first try; existing attachment-host wchar-to-u8 warning only",
+  "actual_publication": false,
+  "actual_picker": false,
+  "actual_foreground_activation": false,
+  "actual_hidden_own_hwnds": true,
+  "actual_user_files": false,
+  "implementation_status": "isolated source proof, actual visible owner/input scope and production endpoint remain disabled"
+}

@@ -1,0 +1,2 @@
+# Native 246 document modal synthetic verification
+Exact current 246/116 six tests: focus lease62, actual own hidden HWND16, workspace ticket33, modal owner/immutable review98, native hidden review/receipt21, existing strip style/restore20 =250. All exit0 in 0.6884s. Native visible owner and actual picker/publication remain disabled. Typed resolve callbacks fake only, no user files or foreground activation. Browser-only setup never supplies document authority.
