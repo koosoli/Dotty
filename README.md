@@ -1,6 +1,18 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Interactive 3D in dev.12
+
+Choose the optional Brain preset **Explain in 3D** and review its text before sharing, or request a single block like this directly.
+
+```dotty-visual
+{"v":1,"type":"scene3d","title":"Equal heights","objects":[{"shape":"cube","label":"Cube","at":[-2,0,0],"size":1.5},{"shape":"sphere","label":"Sphere","at":[0,0,0],"size":1.5},{"shape":"cylinder","label":"Cylinder","at":[2,0,0],"size":1.5}]}
+```
+
+Click **Open 3D** to render locally. Use the arrows to orbit and the circular arrow to reset. Close to remove the canvas. A fixed JavaScript renderer uses orthographic projection and no animation loop. Rendering does not contact a model. The preset never changes your Dot automatically.
+
+Use 1–4 labeled solids, each centered at coordinates between −3 and 3. Size ranges from 0.5 to 3 and means cube edge, sphere diameter, or both diameter and height of a Y-axis cylinder. Labels allow 24 characters and titles 80. Invalid blocks remain text.
+
 ### Reusable image recipes in dev.11
 
 Choose **Local files → Image recipes → Create**. Choose full image, centered square or centered 16:9, then a longest edge of 256, 640 or 1280 pixels and PNG or JPEG. Smaller images keep their size. Confirm to save a versioned JSON recipe in the workspace workflows folder. Only settings are saved.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.12 (local testing)
+
+- Open and rotate bounded local 3D diagrams from dotty-visual v1 replies. Includes optional German and English presets.
+
 ## 0.13.0-dev.11 (local testing)
 
 - Save and reuse bounded local crop, resize and conversion recipes with a fresh input review on every run.

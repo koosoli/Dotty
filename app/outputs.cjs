@@ -54,6 +54,7 @@ function documentText(raw){
   const {before,after,item}=card;
   let rows;
   switch(item.type){
+    case 'scene3d':rows=item.objects.map(o=>o.label+' ('+o.shape+') '+o.at.join(', '));break;
     case 'bar':rows=item.bars.map(([k,v])=>k+'   '+v);break;
     case 'table':rows=[item.columns,...item.rows].map(row=>row.join('   |   '));break;
     case 'calculator':rows=[item.a+' '+item.op+' '+item.b];break;

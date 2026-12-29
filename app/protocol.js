@@ -15,7 +15,7 @@ const dottyProtocol=(()=>{
       if(quoted&&c==='\\'){i++;continue;}
       if(c==='"')quoted=!quoted;
       if(quoted)continue;
-      if(c==='['||c==='{'){if(++depth>(kind==='film'?5:kind==='slides'?4:3))return null;}
+      if(c==='['||c==='{'){if(++depth>(kind==='film'?5:['slides','visual'].includes(kind)?4:3))return null;}
       if(c===']'||c==='}')depth--;
     }
     try{
@@ -34,6 +34,13 @@ const dottyProtocol=(()=>{
     const list=(arr,min,max,limit)=>Array.isArray(arr)&&arr.length>=min&&arr.length<=max&&arr.every(x=>safe(x,limit));
     const numeric=n=>Number.isFinite(n)&&Math.abs(n)<=1e9;
     switch(item.type){
+      case 'scene3d':
+        return fields('objects,title,type,v')&&Array.isArray(item.objects)&&
+          item.objects.length>=1&&item.objects.length<=4&&item.objects.every(o=>
+            o&&Object.keys(o).sort().join()==='at,label,shape,size'&&
+            ['cube','sphere','cylinder'].includes(o.shape)&&safe(o.label,24)&&
+            Array.isArray(o.at)&&o.at.length===3&&o.at.every(x=>Number.isFinite(x)&&Math.abs(x)<=3)&&
+            Number.isFinite(o.size)&&o.size>=0.5&&o.size<=3)?block:null;
       case 'checklist':
         return fields('items,title,type,v')&&list(item.items,1,12,100)?block:null;
       case 'poll':
@@ -126,7 +133,10 @@ const dottyProtocol=(()=>{
     if(item.type!=='bar'){
       figure.className='dotty-card';
       caption.textContent=(de?'Lokal · ':'Local · ')+item.title;
-      interactive(figure,item,de);
+      if(item.type==='scene3d'){
+        if(typeof dottyScene==='undefined'){el.textContent=raw;return;}
+        dottyScene(figure,item,de);
+      }else interactive(figure,item,de);
       el.replaceChildren(before,figure,after);return;
     }
     const max=Math.max(1,...item.bars.map(pair=>pair[1]));

@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.12
+- [x] On-demand local scene3d solids, axes, legend, orbit, reset, close and optional Brain preset. Native Blood rendering remains a separate milestone.
+
 ## dev.11
 - [x] Save and reuse validated image recipes for up to four explicitly selected files. Additional workflow types remain open.
 

@@ -581,6 +581,33 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      return bars.length===2&&bars[1].value===8&&bars[1].offsetWidth>0;
    })()`);
    console.log('DOTTY_SMOKE local chart OK');
+   if(process.argv.includes('--check-scene')){
+     const report=await avatar.webContents.executeJavaScript(`(()=>{
+       const host=document.getElementById('reply');
+       dottyProtocol.render(host,${JSON.stringify(englishPresets.scene3d.text)});
+       const toggle=host.querySelector('figure button');
+       if(!toggle||host.querySelector('canvas'))return 'expected unopened scene';
+       toggle.click();
+       const canvas=host.querySelector('canvas');
+       if(!canvas?.offsetWidth||!canvas.offsetHeight)return 'canvas hidden';
+       const snapshot=()=>canvas.toDataURL();
+       const initial=snapshot(),controls=host.querySelectorAll('.scene-preview button');
+       const pixels=canvas.getContext('2d').getImageData(75,0,285,200).data;
+       let colored=0;
+       for(let i=0;i<pixels.length;i+=4)if(pixels[i]!==25)colored++;
+       if(controls.length!==5||colored<500)return 'controls '+controls.length+' pixels '+colored;
+       for(let i=0;i<4;i++){
+         controls[i].click();if(snapshot()===initial)return 'orbit unchanged';
+         controls[4].click();if(snapshot()!==initial)return 'reset mismatch';
+       }
+       toggle.click();if(canvas.isConnected||host.querySelector('canvas'))return 'canvas still mounted';
+       toggle.click();
+       dottyProtocol.render(host,'plain reply');
+       return !host.querySelector('canvas')&&host.textContent==='plain reply';
+     })()`);
+          if(report!==true)throw Error(String(report));
+     console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
+   }
    if(process.argv.includes('--check-outputs')){
      if(process.argv.includes('--check-image-copy')){
        const root=fs.mkdtempSync(path.join(app.getPath('temp'),'DottyImage-'));

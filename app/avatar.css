@@ -363,3 +363,7 @@ body[data-hover-tools=on] .mascot-wrap:hover :is(.toolbelt,.nameplate,.avatar-re
 #png-image.zoom{max-width:none;cursor:zoom-out}
 
 #chat-status #connect-dot{font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:0;line-height:1.1;white-space:normal;flex-shrink:1}
+
+.scene-preview canvas{display:block;width:100%;max-width:360px;height:auto;border-radius:5px}
+.scene-preview button{font:16px sans-serif;color:var(--text);background:var(--card);border:1px solid var(--edge);width:18%;margin:3px 1%;cursor:pointer}
+.scene-preview div{overflow-wrap:anywhere}
