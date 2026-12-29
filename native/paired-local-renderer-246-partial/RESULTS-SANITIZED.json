@@ -1,0 +1,17 @@
+{
+  "scope": "exact e43a28d stock Electron45.8.2 local renderer vs exact246 native local source WebView2, synthetic hidden, no user profile, no account, no official view",
+  "status": "partial-strict-drain-stop",
+  "paired_off_trials": [
+    {"trial":0,"case":"electron/off","startup_seconds":1.351826199912466,"count":4,"private_median_mib":149.69921875,"working_median_mib":313.46875,"cpu_one_logical_percent":0.7720976471390633,"helper_drain_seconds":0.0000420999713242054},
+    {"trial":0,"case":"native/off","startup_seconds":0.5866211999673396,"count":8,"private_median_mib":149.296875,"working_median_mib":346.5390625,"cpu_one_logical_percent":0.9266180569882011,"helper_drain_seconds":0.20073759998194873},
+    {"trial":1,"case":"native/off","startup_seconds":0.5910875999834388,"count":8,"private_median_mib":148.22265625,"working_median_mib":343.14453125,"cpu_one_logical_percent":3.0893883730855904,"helper_drain_seconds":0.4007998000597581},
+    {"trial":1,"case":"electron/off","startup_seconds":1.4201029000105336,"count":4,"private_median_mib":148.48046875,"working_median_mib":311.37109375,"cpu_one_logical_percent":0.9261398390739443,"helper_drain_seconds":0.0000412999652316107}
+  ],
+  "unpaired_off_trial2":{"trial":2,"case":"electron/off","startup_seconds":1.3722207000246271,"count":4,"private_median_mib":149.4609375,"working_median_mib":313.3828125,"cpu_one_logical_percent":0.6178150824323744,"helper_drain_seconds":0.000039100064896047115},
+  "native_off_trial2":{"fixture":"PASS hidden local source benchmark","probe":"matched","metrics":"not published; exact helper drain timeout 20s"},
+  "stopped_first_run":{"case":"electron/off","startup_seconds":1.3767012999160215,"count":4,"private_median_mib":147.984375,"working_median_mib":310.7578125,"cpu_one_logical_percent":0.46313376669739903,"native_fixture":"PASS hidden; immediate post-exit helper drain guard stopped run"},
+  "common_probe":{"panel":"none","avatar":"bunny","skin":"pixel","theme":"lilac","pose":"0","activity":"idle","busy":"false","calling":"false","unread":"false","seeing":"false","sleeping":"false","focus":false,"hover":false,"drafts":true,"inner":[194,261],"dpr":1,"mascot":[186.296875,257.84375],"animations":[]},
+  "animation_on_trials":0,
+  "process_cleanup":"Measurement command exited, all 34 exact announced synthetic PIDs no longer present, native-bench246 unique root count 0. Last extra measured identity never persisted, no independent recheck beyond all known gone, no force or retry.",
+  "interpretation":"Two matched pairs only, essentially equal private memory, higher summed working set, faster readiness; no idle resource victory while local WebView remains. No 3-pair median or animation-on claim."
+}
