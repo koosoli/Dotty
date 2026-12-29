@@ -1,0 +1,3 @@
+# Verified synthetic chord candidate — not enabled
+
+300,000 exact old transitions, 54 capability assertions, separate synthetic settings roundtrip and actual hidden host 12.188s passed. Existing open/close toggle preserves draft and input focus without actual HWND focus. No production global hook installed and no actual keyboard/device or profile touched. This candidate automatically maps the old unsupported default D to the modifier-only chord; do not activate that broad default. Future exact243 must require genuine persisted explicit per-user canonical Control+Alt+Shift opt-in (blank off, generic D disabled), no key text/logging/suppression, owner and foreground stamp recheck. Actual user's explicit manual gesture acceptance remains separate.

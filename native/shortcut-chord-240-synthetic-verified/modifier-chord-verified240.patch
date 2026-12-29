@@ -1,0 +1,413 @@
+--- /dev/null
++++ b/modifier-chord.hpp
+@@ -0,0 +1,86 @@
++#pragma once
++#include <cstdint>
++#include <windows.h>
++namespace dotty_preview::shortcut {
++// Exact original e43a28d passive release-only modifier chord. Only six
++// modifier bits plus armed/contaminated/time; no text, logging, key output,
++// suppression, storage, automation or authorization beyond chat toggle.
++inline constexpr unsigned lc=1,rc=2,la=4,ra=8,ls=16,rs=32;
++inline constexpr UINT ChatWake=WM_APP+0x459;
++constexpr unsigned modifier(DWORD vk)noexcept{
++ switch(vk){case VK_LCONTROL:return lc;case VK_RCONTROL:return rc;
++ case VK_LMENU:return la;case VK_RMENU:return ra;
++ case VK_LSHIFT:return ls;case VK_RSHIFT:return rs;default:return 0;}
++}
++struct ChordState {
++ unsigned held{};bool armed{},contaminated{};uint64_t start{};
++ bool step(unsigned key,bool down,uint64_t now)noexcept{
++  if(!key){if(held)contaminated=true;return false;}
++  if(down){if(!held){start=now;armed=false;contaminated=false;}held|=key;
++   if(held&ra)contaminated=true;
++   if((held&(lc|rc))&&(held&la)&&(held&(ls|rs))&&!contaminated)armed=true;
++   return false;}
++  held&=~key;if(held)return false;
++  const bool fire=armed&&!contaminated&&now>=start&&now-start<=1500;
++  armed=contaminated=false;start=0;return fire;
++ }
++};
++enum class Toggle:uint8_t{refuse,open,close};
++constexpr Toggle toggle(bool allowed,bool chatCurrent,bool chatOpening)noexcept{
++ return !allowed?Toggle::refuse:chatCurrent||chatOpening?Toggle::close:Toggle::open;
++}
++// The real adapter is UI-thread-owned, registered only by trusted local
++// startup/explicit saved preference. Hook always calls next, never asks
++// for key content except fixed modifier classification, never logs any key.
++// A completed physical chord posts a one-use opaque local event; delivery
++// requires same foreground HWND and a short monotonic deadline.
++class GlobalChord{
++ inline static GlobalChord* owner_=nullptr;
++ HWND target_{},foreground_{};HHOOK hook_{};DWORD thread_{};ChordState state_{};
++ UINT_PTR serial_{},queued_{};uint64_t queuedAt_{};
++ static LRESULT CALLBACK callback(int n,WPARAM event,LPARAM value)noexcept{
++  auto* p=owner_;
++  if(n==HC_ACTION&&p&&p->hook_&&value){
++   auto const* k=reinterpret_cast<KBDLLHOOKSTRUCT const*>(value);
++   if(!(k->flags&(LLKHF_INJECTED|LLKHF_LOWER_IL_INJECTED))){
++    bool down=event==WM_KEYDOWN||event==WM_SYSKEYDOWN;
++    bool up=event==WM_KEYUP||event==WM_SYSKEYUP;
++    const auto now=GetTickCount64();
++    if((down||up)&&p->state_.step(modifier(k->vkCode),down,now))p->post(now);
++   }
++  }
++  return CallNextHookEx(nullptr,n,event,value);
++ }
++ void post(uint64_t now)noexcept{
++  if(!target_||serial_==UINTPTR_MAX)return;
++  auto fg=GetForegroundWindow();if(!fg)return;
++  foreground_=fg;queuedAt_=now;queued_=++serial_;
++  if(!PostMessageW(target_,ChatWake,queued_,0)){queued_=0;foreground_=nullptr;}
++ }
++public:
++ GlobalChord()=default;GlobalChord(GlobalChord const&)=delete;GlobalChord& operator=(GlobalChord const&)=delete;
++ ~GlobalChord(){stop();}
++ bool registered()const noexcept{return hook_!=nullptr;}
++ void stop()noexcept{
++  if(owner_==this)owner_=nullptr;
++  if(hook_)UnhookWindowsHookEx(hook_);
++  hook_=nullptr;target_=foreground_=nullptr;queued_=0;queuedAt_=0;thread_=0;state_={};
++ }
++ bool configure(HWND target,bool enabled)noexcept{
++  if(!enabled){stop();return true;}
++  if(hook_&&target==target_&&GetCurrentThreadId()==thread_)return true;
++  stop();if(!target||owner_||GetWindowThreadProcessId(target,nullptr)!=GetCurrentThreadId())return false;
++  target_=target;thread_=GetCurrentThreadId();
++  constexpr DWORD keys[]={VK_LCONTROL,VK_RCONTROL,VK_LMENU,VK_RMENU,VK_LSHIFT,VK_RSHIFT};
++  for(auto key:keys)if(GetAsyncKeyState(key)&0x8000)state_.held|=modifier(key);
++  if(state_.held)state_.contaminated=true; // no partial chord at install
++  owner_=this;hook_=SetWindowsHookExW(WH_KEYBOARD_LL,callback,GetModuleHandleW(nullptr),0);
++  if(!hook_){stop();return false;}return true;
++ }
++ bool take(WPARAM token,LPARAM detail,uint64_t now)noexcept{
++  if(!hook_||GetCurrentThreadId()!=thread_||detail||!token||token!=queued_)return false;
++  queued_=0;auto fg=foreground_;foreground_=nullptr;
++  return fg&&now>=queuedAt_&&now-queuedAt_<=750&&GetForegroundWindow()==fg;
++ }
++};
++}
+--- a/preview-cosmetic.hpp
++++ b/preview-cosmetic.hpp
+@@ -4,12 +4,23 @@
+ #include <array>
+ namespace dotty_preview {
+ namespace ds=dotty_settings;using winrt::hstring;using winrt::Windows::Data::Json::JsonObject;using winrt::Windows::Data::Json::JsonValueType;
+-inline constexpr std::array<std::wstring_view,23> cosmetic_fields={L"theme",L"language",L"uiStyle",L"avatarStyle",L"size",L"chatSize",L"bubbleTone",L"animations",L"hideToolsOnIdle",L"greeting",L"avatarTop",L"chatTop",L"replyBubbles",L"adaptiveBubbles",L"autoPopup",L"showWhileOpen",L"showText",L"badge",L"showVoice",L"showWrite",L"showBrain",L"showCoding",L"name"};
++inline constexpr std::array<std::wstring_view,24> cosmetic_fields={L"theme",L"language",L"uiStyle",L"avatarStyle",L"size",L"chatSize",L"bubbleTone",L"animations",L"hideToolsOnIdle",L"greeting",L"avatarTop",L"chatTop",L"replyBubbles",L"adaptiveBubbles",L"autoPopup",L"showWhileOpen",L"showText",L"badge",L"showVoice",L"showWrite",L"showBrain",L"showCoding",L"name",L"shortcutChat"};
+ inline bool is_cosmetic(std::wstring_view k){return std::find(cosmetic_fields.begin(),cosmetic_fields.end(),k)!=cosmetic_fields.end();}
++inline bool preview_chat_shortcut(ds::IJsonValue const& v){
++ auto raw=ds::as_text(v);if(!raw||raw->size()>40)return false;
++ auto normalized=ds::shortcut(*raw,true);return normalized&&(normalized->empty()||*normalized==L"Control+Alt+Shift");
++}
+ inline ds::Snapshot safe_preview_snapshot(ds::Snapshot s){
+  // Disk, local form, and settings enum values never grant devices, output root,
+  // physical sound, remote route authority or persisted Brain/system instructions.
+- s=ds::preview_safe(std::move(s),ds::DOT_HOME,L"");s.boolean[11]=s.boolean[12]=s.boolean[18]=s.boolean[21]=s.boolean[22]=s.boolean[23]=false;s.text[4].clear();s.text[5].clear();return s;
++ s=ds::preview_safe(std::move(s),ds::DOT_HOME,L"");s.boolean[11]=s.boolean[12]=s.boolean[18]=s.boolean[21]=s.boolean[22]=s.boolean[23]=false;s.text[4].clear();s.text[5].clear();
++ // Previous native preview never exposed or registered this field; D was
++ // a built-in unsupported default, not an accepted native preference.
++ // User explicitly chose the one-hand chord. Blank remains an explicit
++ // disable; do not activate any other persisted/legacy standard shortcut.
++ if(s.text[0]==L"Control+Alt+Shift+D")s.text[0]=L"Control+Alt+Shift";
++ else if(s.text[0]!=L"Control+Alt+Shift")s.text[0].clear();
++ return s;
+ }
+ inline JsonObject preview_cosmetics(ds::Snapshot const& s){auto raw=JsonObject::Parse(ds::utf8_strict(ds::json_bytes(s)));JsonObject out;for(auto k:cosmetic_fields)out.Insert(hstring(k),raw.GetNamedValue(hstring(k)));return out;}
+ class CosmeticSettings {
+@@ -26,6 +37,7 @@
+    // canonical values, so it cannot detect invalid raw input normalized upstream.
+    for(auto kv:exact)if(!displayed.HasKey(kv.Key())||displayed.GetNamedValue(kv.Key()).Stringify()!=kv.Value().Stringify())return false;
+    for(auto kv:request){auto key=std::wstring(kv.Key());if(is_cosmetic(key)){
++    if(key==L"shortcutChat"&&!preview_chat_shortcut(kv.Value()))return false;
+     if(kv.Value().Stringify()!=exact.GetNamedValue(kv.Key()).Stringify()&&!dotty_reviewed_settings::reviewable_scalar(key,kv.Value(),false))return false;
+     filtered.Insert(kv.Key(),kv.Value());}
+    else if(key==L"startup"){if(kv.Value().ValueType()!=JsonValueType::Boolean||kv.Value().GetBoolean())return false;}
+--- a/settings-panel-capabilities.hpp
++++ b/settings-panel-capabilities.hpp
+@@ -6,8 +6,8 @@
+ using winrt::Windows::Data::Json::JsonObject;using winrt::Windows::Data::Json::JsonArray;using winrt::Windows::Data::Json::JsonValue;
+ // Actual 233 UI effects only, not the native validator's wider 51 fields.
+ // chatSize is safely stored but has no native full-window size effect yet.
+-inline constexpr std::array<std::wstring_view,22> writable={L"theme",L"language",L"uiStyle",L"avatarStyle",L"size",L"bubbleTone",L"animations",L"hideToolsOnIdle",L"greeting",L"avatarTop",L"chatTop",L"replyBubbles",L"adaptiveBubbles",L"autoPopup",L"showWhileOpen",L"showText",L"badge",L"showVoice",L"showWrite",L"showBrain",L"showCoding",L"name"};
+-inline constexpr std::array<std::wstring_view,3> partial={L"chatTop",L"showVoice",L"showCoding"};
++inline constexpr std::array<std::wstring_view,23> writable={L"theme",L"language",L"uiStyle",L"avatarStyle",L"size",L"bubbleTone",L"animations",L"hideToolsOnIdle",L"greeting",L"avatarTop",L"chatTop",L"replyBubbles",L"adaptiveBubbles",L"autoPopup",L"showWhileOpen",L"showText",L"badge",L"showVoice",L"showWrite",L"showBrain",L"showCoding",L"name",L"shortcutChat"};
++inline constexpr std::array<std::wstring_view,4> partial={L"chatTop",L"showVoice",L"showCoding",L"shortcutChat"};
+ inline constexpr std::array<std::wstring_view,3> unavailable_actions={L"speech-test",L"change-voice",L"sleep-now"};
+ struct AudioFlags {
+  bool ttsLocalAvailable=false,ttsNanoAvailable=false,ttsOfficialAvailable=false;
+--- a/local-panel.cpp
++++ b/local-panel.cpp
+@@ -166,6 +166,10 @@
+  public:
+  explicit PanelState(wstring_view seed):state_(JsonObject::Parse(hstring(seed))){state_.Insert(L"replyRevision",JsonValue::CreateNumberValue(double(view_revision_)));}
+  JsonObject snapshot(bool exposeHop=true)const{if(exposeHop||state_.GetNamedValue(L"hop").ValueType()==JsonValueType::Null)return state_;auto copy=JsonObject::Parse(state_.Stringify());copy.Insert(L"hop",JsonValue::CreateNullValue());return copy;}
++ void set_chat_shortcut_status(std::wstring_view status){
++  JsonObject out;out.Insert(L"shortcutChat",JsonValue::CreateStringValue(hstring(status)));
++  out.Insert(L"shortcutVoice",JsonValue::CreateStringValue(L"disabled"));state_.Insert(L"shortcutStatus",out);
++ }
+  bool set_system_dark(bool dark){if(state_.GetNamedBoolean(L"systemDark",!dark)==dark)return false;state_.Insert(L"systemDark",JsonValue::CreateBooleanValue(dark));return true;}
+  wstring panel()const{return field(state_,L"panel",16);}
+  wstring locale()const{return field(state_.GetNamedObject(L"preferences"),L"language",2);}
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -10,6 +10,7 @@
+ #include "startup-reconnect.hpp"
+ #include "setup-selection-lease.hpp"
+ #include "manual-send-policy.hpp"
++#include "modifier-chord.hpp"
+ #include "navigation-status.hpp"
+ #include "connection-guidance.hpp"
+ #include "visible-auth-return.hpp"
+@@ -84,7 +85,7 @@
+ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
+  HWND window_=nullptr,route_=nullptr,connect_=nullptr,official_=nullptr,refresh_=nullptr,draft_=nullptr,send_=nullptr,reply_=nullptr,status_=nullptr,local_button_=nullptr,remember_=nullptr,approve_edit_=nullptr,approve_yes_=nullptr,approve_no_=nullptr;
+  HWND setup_title_=nullptr,setup_step_=nullptr,setup_advanced_button_=nullptr,setup_help_=nullptr,setup_other_signin_=nullptr,setup_signin_help_link_=nullptr,setup_remember_feedback_=nullptr;std::wstring setup_feedback_text_;bool setup_feedback_attention_=false;bool setup_chrome_visible_=true,setup_advanced_=false,setup_google_layout_=false,setup_growth_in_progress_=false,setup_body_unusable_=false;dotty_setup::Fonts setup_fonts_;dotty_setup::Plan setup_plan_;HBRUSH setup_bg_brush_=nullptr;
+- HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;
++ HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;dotty_preview::shortcut::GlobalChord chat_chord_;
+  ComPtr<ICoreWebView2Environment> env_;ComPtr<ICoreWebView2Controller> controller_;ComPtr<ICoreWebView2> web_;
+  std::optional<SelectedRoute> selected_;std::wstring initial_url_=L"https://chatgpt.com/dots";std::optional<Stamp> active_;std::wstring submitted_;bool official_visible_=false,creating_=false,started_=false,polling_=false,closing_=false,attached_=false,auth_setup_=false;
+  uint64_t next_status_=0,controller_id_=0,official_create_epoch_=0;
+@@ -418,11 +419,32 @@
+   if(status.kind==Kind::unavailable)return tr(L"Local settings storage is unavailable or could not be verified.",L"Lokaler Einstellungsspeicher nicht verf\u00fcgbar oder nicht verifiziert.");
+   return tr(L"Appearance not saved. Check supported appearance fields and use the visible Save button.",L"Darstellung nicht gespeichert. Unterst\u00fctzte Einstellungen pr\u00fcfen und direkt auf Speichern klicken.");
+  }
++ void refresh_chat_shortcut(){
++  if(!panel_||!cosmetic_)return;const bool enabled=cosmetic_->snapshot().text[0]==L"Control+Alt+Shift";
++  if(hidden_test_mode()){panel_->set_chat_shortcut_status(L"disabled");return;} // synthetic tests never install/read actual keys
++  const bool ok=chat_chord_.configure(window_,enabled);
++  panel_->set_chat_shortcut_status(!enabled?L"disabled":ok&&chat_chord_.registered()?L"registered":L"conflict");
++ }
++ bool toggle_chat_shortcut(){
++  if(!panel_||!cosmetic_||cosmetic_->snapshot().text[0]!=L"Control+Alt+Shift")return false;
++  bool allowed=!closing_&&!official_visible_&&!auth_setup_&&!approval_request_&&!confirming_&&!coordinator_.snapshot().review_required;
++#ifdef DOTTY_PREVIEW_AUDIO_OWNER
++  allowed=allowed&&!audio_close_pending_;
++#endif
++  const bool current=ownership_.localRequests()&&panel_->panel()==L"chat";
++  const bool opening=ownership_.current==dotty_preview::launch::Surface::pending_local&&pending_panel_==L"chat";
++  using S=dotty_preview::shortcut::Toggle;
++  switch(dotty_preview::shortcut::toggle(allowed,current,opening)){
++   case S::close:collapse();return true; // never focus background on closing
++   case S::open:local_panel(L"chat",true);return true; // explicit complete hardware chord, original focus epoch
++   default:return false;
++  }
++ }
+  bool save_appearance(JsonObject const& request,JsonObject const& displayed,bool direct=false){
+   if(!cosmetic_||settings_revision_==UINT64_MAX||settings_.uncertain()||(direct&&!settings_.ready()))return false;try{auto next=std::make_unique<CosmeticSettings>(cosmetic_->exposed());if(!next->apply(request,displayed))return false;
+    if(direct){if(!settings_.ready()||!settings_.save(next->exposed(),GetTickCount64(),false))return false;}else if(settings_.ready()&&!settings_.save(next->exposed(),GetTickCount64(),true))return false;
+    // Explicit owner prompt distinguishes a session-only change if storage unavailable.
+-   cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());return true;
++   cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());refresh_chat_shortcut();return true;
+   }catch(...){return false;}
+  }
+  void save_resize(uint64_t now){if(!resize_save_due_||now<resize_save_due_||approval_request_)return;resize_save_due_=0;
+@@ -436,7 +458,7 @@
+   auto seed=read_known(module_dir_/L"preview-state.json",32768),p=read_known(module_dir_/L"synthetic-presets.json",100000);if(seed.empty()||p.empty())return false;
+   panel_=std::make_unique<PanelState>(seed);cosmetic_=std::make_unique<CosmeticSettings>(panel_->snapshot().GetNamedObject(L"preferences"));if(!hidden_test_mode()){panel_->set_system_dark(dotty_theme::dark_background(dotty_theme::system_background()));load_appearance();}panel_->set_preview_cosmetics(cosmetic_->exposed());presets_=JsonObject::Parse(hstring(p));auto s=panel_->snapshot();if(s.GetNamedBoolean(L"connected")||s.GetNamedBoolean(L"ready")||!s.GetNamedString(L"reply").empty())return false;
+   auto w=weak_from_this();visual_ok_=visual_.init(instance_,module_dir_/L"atlas",[w](PreviewIntent const& intent){if(auto self=w.lock())self->visual_intent(intent);});
+-  remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};return true;
++  remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};refresh_chat_shortcut();return true;
+  }catch(...){return false;}}
+  void clear_private_services(){if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
+  void create_private_services(){
+@@ -1118,7 +1140,7 @@
+    if(!active_&&!approval_request_&&exact()&&now>=next_status_){next_status_=dotty_receive::due_after(now,5000);auto link=coordinator_.snapshot().link;if(link==Link::bound||link==Link::verified){start({official_visible_?Op::status:Op::follow,false,!official_visible_});if(active_)next_status_=dotty_receive::due_after(now,20000);}}
+    if(!active_&&!approval_request_&&now<next_status_)service_read_observer(now);
+  }
+- LRESULT message(UINT m,WPARAM w,LPARAM l){switch(m){case WM_CREATE:return create_controls()?0:-1;case WM_SIZE:layout();return 0;case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:refresh_system_theme();return DefWindowProcW(window_,m,w,l);case WM_TIMER:if(w==TICK)timer();return 0;case LocalRequestWake:process_local();return 0;case WM_APP+0x453:{auto t=std::exchange(close_requested_,std::nullopt);if(t&&*t==close_scope()&&close_admission(true).current&&local_owner_visible()){if(panel_->panel()==L"reply"||panel_->panel()==L"peek")panel_->mark_read(true);collapse();}return 0;}case WM_APP+0x452:if(ownership_.localWanted()&&panel_)place_local(std::wstring(panel_->panel()));return 0;case WM_PAINT:if(paint_setup())return 0;return DefWindowProcW(window_,m,w,l);
++ LRESULT message(UINT m,WPARAM w,LPARAM l){switch(m){case WM_CREATE:return create_controls()?0:-1;case WM_SIZE:layout();return 0;case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:refresh_system_theme();return DefWindowProcW(window_,m,w,l);case WM_TIMER:if(w==TICK)timer();return 0;case LocalRequestWake:process_local();return 0;case dotty_preview::shortcut::ChatWake:if(!hidden_test_mode()&&chat_chord_.take(w,l,GetTickCount64()))toggle_chat_shortcut();return 0;case WM_APP+0x453:{auto t=std::exchange(close_requested_,std::nullopt);if(t&&*t==close_scope()&&close_admission(true).current&&local_owner_visible()){if(panel_->panel()==L"reply"||panel_->panel()==L"peek")panel_->mark_read(true);collapse();}return 0;}case WM_APP+0x452:if(ownership_.localWanted()&&panel_)place_local(std::wstring(panel_->panel()));return 0;case WM_PAINT:if(paint_setup())return 0;return DefWindowProcW(window_,m,w,l);
+   case WM_ERASEBKGND:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests())return 1;return DefWindowProcW(window_,m,w,l);
+   case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&setup_button(d->hwndItem)){dotty_setup::draw_button(*d,GetDpiForWindow(window_),setup_fonts_.button,d->hwndItem==connect_||d->hwndItem==send_);return TRUE;}break;}
+   case WM_CTLCOLORSTATIC:case WM_CTLCOLORBTN:{auto h=reinterpret_cast<HWND>(l);if(setup_chrome_visible_&&!ownership_.localWanted()&&(h==setup_title_||h==setup_step_||h==status_||h==remember_||h==setup_help_||h==setup_remember_feedback_)){auto dc=reinterpret_cast<HDC>(w);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,h==setup_title_?dotty_setup::accent:h==setup_remember_feedback_?(setup_feedback_attention_?RGB(250,193,118):dotty_setup::muted):(h==status_||h==setup_help_)?dotty_setup::muted:dotty_setup::text);return reinterpret_cast<LRESULT>(setup_bg_brush_?setup_bg_brush_:GetStockObject(BLACK_BRUSH));}break;}
+@@ -1141,8 +1163,8 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
+ #endif
+- closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+-  case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
++ closing_=true;chat_chord_.stop();heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
++  case WM_DESTROY:chat_chord_.stop();if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+  public:
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  int hiddenSetupChromeFixture(HINSTANCE i){
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -10,6 +10,7 @@
+ #include "startup-reconnect.hpp"
+ #include "setup-selection-lease.hpp"
+ #include "manual-send-policy.hpp"
++#include "modifier-chord.hpp"
+ #include "navigation-status.hpp"
+ #include "connection-guidance.hpp"
+ #include "visible-auth-return.hpp"
+@@ -84,7 +85,7 @@
+ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
+  HWND window_=nullptr,route_=nullptr,connect_=nullptr,official_=nullptr,refresh_=nullptr,draft_=nullptr,send_=nullptr,reply_=nullptr,status_=nullptr,local_button_=nullptr,remember_=nullptr,approve_edit_=nullptr,approve_yes_=nullptr,approve_no_=nullptr;
+  HWND setup_title_=nullptr,setup_step_=nullptr,setup_advanced_button_=nullptr,setup_help_=nullptr,setup_other_signin_=nullptr,setup_signin_help_link_=nullptr,setup_remember_feedback_=nullptr;std::wstring setup_feedback_text_;bool setup_feedback_attention_=false;bool setup_chrome_visible_=true,setup_advanced_=false,setup_google_layout_=false,setup_growth_in_progress_=false,setup_body_unusable_=false;dotty_setup::Fonts setup_fonts_;dotty_setup::Plan setup_plan_;HBRUSH setup_bg_brush_=nullptr;
+- HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;
++ HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;dotty_preview::shortcut::GlobalChord chat_chord_;
+  ComPtr<ICoreWebView2Environment> env_;ComPtr<ICoreWebView2Controller> controller_;ComPtr<ICoreWebView2> web_;
+  std::optional<SelectedRoute> selected_;std::wstring initial_url_=L"https://chatgpt.com/dots";std::optional<Stamp> active_;std::wstring submitted_;bool official_visible_=false,creating_=false,started_=false,polling_=false,closing_=false,attached_=false,auth_setup_=false;
+  uint64_t next_status_=0,controller_id_=0,official_create_epoch_=0;
+@@ -428,11 +429,32 @@
+   if(status.kind==Kind::unavailable)return tr(L"Local settings storage is unavailable or could not be verified.",L"Lokaler Einstellungsspeicher nicht verf\u00fcgbar oder nicht verifiziert.");
+   return tr(L"Appearance not saved. Check supported appearance fields and use the visible Save button.",L"Darstellung nicht gespeichert. Unterst\u00fctzte Einstellungen pr\u00fcfen und direkt auf Speichern klicken.");
+  }
++ void refresh_chat_shortcut(){
++  if(!panel_||!cosmetic_)return;const bool enabled=cosmetic_->snapshot().text[0]==L"Control+Alt+Shift";
++  if(hidden_test_mode()){panel_->set_chat_shortcut_status(L"disabled");return;} // synthetic tests never install/read actual keys
++  const bool ok=chat_chord_.configure(window_,enabled);
++  panel_->set_chat_shortcut_status(!enabled?L"disabled":ok&&chat_chord_.registered()?L"registered":L"conflict");
++ }
++ bool toggle_chat_shortcut(){
++  if(!panel_||!cosmetic_||cosmetic_->snapshot().text[0]!=L"Control+Alt+Shift")return false;
++  bool allowed=!closing_&&!official_visible_&&!auth_setup_&&!approval_request_&&!confirming_&&!coordinator_.snapshot().review_required;
++#ifdef DOTTY_PREVIEW_AUDIO_OWNER
++  allowed=allowed&&!audio_close_pending_;
++#endif
++  const bool current=ownership_.localRequests()&&panel_->panel()==L"chat";
++  const bool opening=ownership_.current==dotty_preview::launch::Surface::pending_local&&pending_panel_==L"chat";
++  using S=dotty_preview::shortcut::Toggle;
++  switch(dotty_preview::shortcut::toggle(allowed,current,opening)){
++   case S::close:collapse();return true; // never focus background on closing
++   case S::open:local_panel(L"chat",true);return true; // explicit complete hardware chord, original focus epoch
++   default:return false;
++  }
++ }
+  bool save_appearance(JsonObject const& request,JsonObject const& displayed,bool direct=false){
+   if(!cosmetic_||settings_revision_==UINT64_MAX||settings_.uncertain()||(direct&&!settings_.ready()))return false;try{auto next=std::make_unique<CosmeticSettings>(cosmetic_->exposed());if(!next->apply(request,displayed))return false;
+    if(direct){if(!settings_.ready()||!settings_.save(next->exposed(),GetTickCount64(),false))return false;}else if(settings_.ready()&&!settings_.save(next->exposed(),GetTickCount64(),true))return false;
+    // Explicit owner prompt distinguishes a session-only change if storage unavailable.
+-   cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());return true;
++   cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());refresh_chat_shortcut();return true;
+   }catch(...){return false;}
+  }
+  void save_resize(uint64_t now){if(!resize_save_due_||now<resize_save_due_||approval_request_)return;resize_save_due_=0;
+@@ -446,7 +468,7 @@
+   auto seed=read_known(module_dir_/L"preview-state.json",32768),p=read_known(module_dir_/L"synthetic-presets.json",100000);if(seed.empty()||p.empty())return false;
+   panel_=std::make_unique<PanelState>(seed);cosmetic_=std::make_unique<CosmeticSettings>(panel_->snapshot().GetNamedObject(L"preferences"));if(!hidden_test_mode()){panel_->set_system_dark(dotty_theme::dark_background(dotty_theme::system_background()));load_appearance();}panel_->set_preview_cosmetics(cosmetic_->exposed());presets_=JsonObject::Parse(hstring(p));auto s=panel_->snapshot();if(s.GetNamedBoolean(L"connected")||s.GetNamedBoolean(L"ready")||!s.GetNamedString(L"reply").empty())return false;
+   auto w=weak_from_this();visual_ok_=visual_.init(instance_,module_dir_/L"atlas",[w](PreviewIntent const& intent){if(auto self=w.lock())self->visual_intent(intent);});
+-  remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};return true;
++  remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};refresh_chat_shortcut();return true;
+  }catch(...){return false;}}
+  void clear_private_services(){if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
+  void create_private_services(){
+@@ -1135,7 +1157,7 @@
+    if(!active_&&!approval_request_&&exact()&&now>=next_status_){next_status_=dotty_receive::due_after(now,5000);auto link=coordinator_.snapshot().link;if(link==Link::bound||link==Link::verified){start({official_visible_?Op::status:Op::follow,false,!official_visible_});if(active_)next_status_=dotty_receive::due_after(now,20000);}}
+    if(!active_&&!approval_request_&&now<next_status_)service_read_observer(now);
+  }
+- LRESULT message(UINT m,WPARAM w,LPARAM l){switch(m){case WM_CREATE:return create_controls()?0:-1;case WM_SIZE:layout();return 0;case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:refresh_system_theme();return DefWindowProcW(window_,m,w,l);case WM_TIMER:if(w==TICK)timer();return 0;case LocalRequestWake:process_local();return 0;case WM_APP+0x453:{auto t=std::exchange(close_requested_,std::nullopt);if(t&&*t==close_scope()&&close_admission(true).current&&local_owner_visible()){if(panel_->panel()==L"reply"||panel_->panel()==L"peek")panel_->mark_read(true);collapse();}return 0;}case WM_APP+0x452:if(ownership_.localWanted()&&panel_)place_local(std::wstring(panel_->panel()));return 0;case WM_PAINT:if(paint_setup())return 0;return DefWindowProcW(window_,m,w,l);
++ LRESULT message(UINT m,WPARAM w,LPARAM l){switch(m){case WM_CREATE:return create_controls()?0:-1;case WM_SIZE:layout();return 0;case WM_SETTINGCHANGE:case WM_THEMECHANGED:case WM_SYSCOLORCHANGE:refresh_system_theme();return DefWindowProcW(window_,m,w,l);case WM_TIMER:if(w==TICK)timer();return 0;case LocalRequestWake:process_local();return 0;case dotty_preview::shortcut::ChatWake:if(!hidden_test_mode()&&chat_chord_.take(w,l,GetTickCount64()))toggle_chat_shortcut();return 0;case WM_APP+0x453:{auto t=std::exchange(close_requested_,std::nullopt);if(t&&*t==close_scope()&&close_admission(true).current&&local_owner_visible()){if(panel_->panel()==L"reply"||panel_->panel()==L"peek")panel_->mark_read(true);collapse();}return 0;}case WM_APP+0x452:if(ownership_.localWanted()&&panel_)place_local(std::wstring(panel_->panel()));return 0;case WM_PAINT:if(paint_setup())return 0;return DefWindowProcW(window_,m,w,l);
+   case WM_ERASEBKGND:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests())return 1;return DefWindowProcW(window_,m,w,l);
+   case WM_DRAWITEM:{auto d=reinterpret_cast<DRAWITEMSTRUCT*>(l);if(d&&setup_button(d->hwndItem)){dotty_setup::draw_button(*d,GetDpiForWindow(window_),setup_fonts_.button,d->hwndItem==connect_||d->hwndItem==send_);return TRUE;}break;}
+   case WM_CTLCOLORSTATIC:case WM_CTLCOLORBTN:{auto h=reinterpret_cast<HWND>(l);if(setup_chrome_visible_&&!ownership_.localWanted()&&(h==setup_title_||h==setup_step_||h==status_||h==remember_||h==setup_help_||h==setup_remember_feedback_)){auto dc=reinterpret_cast<HDC>(w);SetBkMode(dc,TRANSPARENT);SetTextColor(dc,h==setup_title_?dotty_setup::accent:h==setup_remember_feedback_?(setup_feedback_attention_?RGB(250,193,118):dotty_setup::muted):(h==status_||h==setup_help_)?dotty_setup::muted:dotty_setup::text);return reinterpret_cast<LRESULT>(setup_bg_brush_?setup_bg_brush_:GetStockObject(BLACK_BRUSH));}break;}
+@@ -1158,8 +1180,8 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
+ #endif
+- closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+-  case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
++ closing_=true;chat_chord_.stop();heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
++  case WM_DESTROY:chat_chord_.stop();if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+  public:
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  // Actual PreviewHost and PanelState code with a fake coordinator source and
+@@ -1324,6 +1346,11 @@
+ if(!spin([&]{return fixture_opened_>opened_before;},8000)||local_.get()!=current)return 35;
+ if(!draft_action(false)||!safe())return 36;
+ std::wcout<<L"PASS interrupted retained pet prewarm does not discard source draft; reopened chat has DOM input focus, actual HWND never focused\n";
++ // Same actual host toggle as completed chord; no global hook, no OS
++ // keyboard injection, no real focus. Existing source draft is synthetic.
++ if(chat_chord_.registered()||!toggle_chat_shortcut()||!spin([&]{return panel_->panel()==L"none"&&!layout_dirty_&&!layout_pending_;},8000)||!safe()||local_.get()!=current)return 220;
++ if(!toggle_chat_shortcut()||!spin([&]{return panel_->panel()==L"chat"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_;},8000)||!draft_action(false)||!safe()||local_.get()!=current)return 221;
++ std::wcout<<L"PASS actual chord host toggle collapsed and reopened same controller with retained draft and DOM chat focus; no hook/no OS focus\n";
+   if(!runReceive){
+ // Insert in hiddenPanelFixture after retained-draft/DOM-focus regression.
+ // Existing spin(), safe(), draft_action(), current, local_ are from prior
+--- a/native-capability-form-fixture.cpp
++++ b/native-capability-form-fixture.cpp
+@@ -12,17 +12,26 @@
+  auto prefs=initial.GetNamedObject(L"preferences");prefs.Insert(L"localVoice",JsonValue::CreateStringValue(L"Synthetic saved voice"));initial.Insert(L"preferences",prefs);
+  PanelState panel(std::wstring(initial.Stringify()));CosmeticSettings c(prefs);panel.set_preview_cosmetics(c.exposed());
+  auto state=panel.snapshot();auto cap=state.GetNamedObject(L"nativeSettingsCapabilities");auto displayed=state.GetNamedObject(L"preferences");
+- int checks=0;auto v=[&](bool ok){assert(ok);++checks;};v(cap.GetNamedNumber(L"version")==1&&cap.GetNamedArray(L"writable").Size()==22&&cap.GetNamedArray(L"partial").Size()==3);
++ int checks=0;auto v=[&](bool ok){assert(ok);++checks;};v(cap.GetNamedNumber(L"version")==1&&cap.GetNamedArray(L"writable").Size()==23&&cap.GetNamedArray(L"partial").Size()==4);
+  for(auto flag:cap.GetNamedObject(L"audio"))v(flag.Value().ValueType()==JsonValueType::Boolean&&!flag.Value().GetBoolean());
+  auto voice=displayed.GetNamedString(L"localVoice"),engine=displayed.GetNamedString(L"speechEngine"),chatSize=displayed.GetNamedString(L"chatSize");
+  JsonObject req;for(auto k:cap.GetNamedArray(L"writable")){auto name=k.GetString();v(is_cosmetic(std::wstring(name))&&displayed.HasKey(name));req.Insert(name,displayed.GetNamedValue(name));}
+- v(req.Size()==22&&!req.HasKey(L"speechEngine")&&!req.HasKey(L"rememberMic")&&!req.HasKey(L"chatSize"));
++ v(req.Size()==23&&!req.HasKey(L"speechEngine")&&!req.HasKey(L"rememberMic")&&!req.HasKey(L"chatSize"));
+  req.Insert(L"size",JsonValue::CreateNumberValue(140));req.Insert(L"theme",JsonValue::CreateStringValue(L"mint"));req.Insert(L"bubbleTone",JsonValue::CreateStringValue(L"dark"));
+  v(c.apply(req,displayed));panel.set_preview_cosmetics(c.exposed());state=panel.snapshot();displayed=state.GetNamedObject(L"preferences");
+  v(displayed.GetNamedNumber(L"size")==140&&displayed.GetNamedString(L"theme")==L"mint"&&displayed.GetNamedString(L"bubbleTone")==L"dark");
+  v(displayed.GetNamedString(L"localVoice")==voice&&displayed.GetNamedString(L"speechEngine")==engine&&displayed.GetNamedString(L"chatSize")==chatSize);
+  v(!displayed.GetNamedBoolean(L"micApproved")&&!displayed.GetNamedBoolean(L"rememberMic"));
++ v(displayed.GetNamedString(L"shortcutChat")==L"Control+Alt+Shift");
++ auto noChord=JsonObject::Parse(L"{\"shortcutChat\":\"\"}");
++ v(c.apply(noChord,displayed)&&c.exposed().GetNamedString(L"shortcutChat").empty());
++ panel.set_preview_cosmetics(c.exposed());displayed=panel.snapshot().GetNamedObject(L"preferences");
++ auto chord=JsonObject::Parse(L"{\"shortcutChat\":\"Strg+Alt+Umschalt\"}");
++ v(c.apply(chord,displayed)&&c.exposed().GetNamedString(L"shortcutChat")==L"Control+Alt+Shift");
++ panel.set_preview_cosmetics(c.exposed());displayed=panel.snapshot().GetNamedObject(L"preferences");
+  auto stable=c.exposed().Stringify();
++ v(!c.apply(JsonObject::Parse(L"{\"shortcutChat\":\"Control+Alt+Shift+D\"}"),displayed)&&c.exposed().Stringify()==stable);
++ v(!c.apply(JsonObject::Parse(L"{\"shortcutChat\":\"Control+Shift+X\"}"),displayed)&&c.exposed().Stringify()==stable);
+  for(auto raw:{L"{\"speechEngine\":\"nano\"}",L"{\"rememberMic\":true}",L"{\"startup\":true}",L"{\"localVoice\":\"Forged voice\"}",L"{\"nativeSettingsCapabilities\":{}}",L"{\"size\":140.5}",L"{\"bubbleTone\":\"white\"}"}){
+   auto bad=JsonObject::Parse(raw);v(!c.apply(bad,displayed)&&c.exposed().Stringify()==stable);}
+  auto stale=JsonObject::Parse(displayed.Stringify());stale.Insert(L"theme",JsonValue::CreateStringValue(L"rose"));v(!c.apply(req,stale)&&c.exposed().Stringify()==stable);
+--- /dev/null
++++ b/modifier-chord-fixture.cpp
+@@ -0,0 +1,27 @@
++#include "modifier-chord.hpp"
++#include <cassert>
++#include <iostream>
++using namespace dotty_preview::shortcut;
++struct Legacy{unsigned held;bool armed,contaminated;uint64_t start;};
++static bool old(Legacy& s,unsigned key,bool down,uint64_t now){
++ if(!key){if(s.held)s.contaminated=true;return false;}
++ if(down){if(!s.held){s.start=now;s.armed=false;s.contaminated=false;}s.held|=key;
++ if(s.held&ra)s.contaminated=true;
++ if((s.held&(lc|rc))&&(s.held&la)&&(s.held&(ls|rs))&&!s.contaminated)s.armed=true;return false;}
++ s.held&=~key;if(s.held)return false;
++ const bool fire=s.armed&&!s.contaminated&&now>=s.start&&now-s.start<=1500;
++ s.armed=s.contaminated=false;s.start=0;return fire;
++}
++int main(){
++ uint32_t rng=0x5ca1ab1e;auto rand=[&](){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;};
++ constexpr unsigned keys[]={0,lc,rc,la,ra,ls,rs};unsigned fires=0;
++ for(unsigned trial=0;trial<10000;++trial){
++  ChordState x{};Legacy y{};uint64_t t=10;
++  for(unsigned event=0;event<30;++event){auto k=keys[rand()%7];auto down=bool(rand()&1);t+=rand()%250;auto a=x.step(k,down,t),b=old(y,k,down,t);
++   assert(a==b&&x.held==y.held&&x.armed==y.armed&&x.contaminated==y.contaminated&&x.start==y.start);fires+=a;}
++ }
++ ChordState x;assert(!x.step(lc,true,1)&&!x.step(la,true,2)&&!x.step(ls,true,3)&&!x.step(ls,false,4)&&!x.step(la,false,5)&&x.step(lc,false,6));
++ for(unsigned b=0;b<8;++b)assert(toggle(b&1,b&2,b&4)==(!(b&1)?Toggle::refuse:(b&6)?Toggle::close:Toggle::open));
++ GlobalChord neverRegistered;assert(!neverRegistered.registered()); // no configure/hook/keyboard/foreground calls
++ std::cout<<"PASS 300000 exact old chord state transitions, "<<fires<<" fires; toggle policy; no hook enabled\n";
++}
+--- a/preview-settings-binding-fixture.cpp
++++ b/preview-settings-binding-fixture.cpp
+@@ -12,15 +12,16 @@
+  auto seed=JsonObject::Parse(L"{\"name\":\"Synthetic dot\",\"size\":135,\"theme\":\"lilac\",\"language\":\"de\",\"url\":\"https://evil.invalid\",\"micApproved\":true,\"brainText\":\"never import\"}");
+  const std::wstring id=L"synthetic-id-01234567",route=L"https://chatgpt.com/dots/"+id,other=L"https://chatgpt.com/dots/other-id-01234567";
+  uint64_t now=100;{
+-  SettingsBinding b;auto init=b.initialize(anchor.wstring(),77,now++,seed);assert(init&&b.ready()&&!b.hint()&&init->GetNamedNumber(L"size")==135&&!init->HasKey(L"url")&&!init->HasKey(L"micApproved")&&!init->HasKey(L"brainText"));
++  SettingsBinding b;auto init=b.initialize(anchor.wstring(),77,now++,seed);assert(init&&b.ready()&&!b.hint()&&init->GetNamedNumber(L"size")==135&&init->GetNamedString(L"shortcutChat")==L"Control+Alt+Shift"&&!init->HasKey(L"url")&&!init->HasKey(L"micApproved")&&!init->HasKey(L"brainText"));
+   b.verified(id,route,true,true,now++);assert(!b.hint()); // no explicit Connect
+   b.begin(id,true,now++);b.verified(id,other,true,true,now++);assert(!b.hint()); // exact different identifier
+   b.begin(id,true,now++);b.verified(id,route,true,false,now++);assert(!b.hint());b.verified(id,route,true,true,now++);assert(b.hint()==route);
+-  assert(b.resize(140,now++));init->Insert(L"theme",JsonValue::CreateStringValue(L"mint"));init->Insert(L"size",JsonValue::CreateNumberValue(140));assert(b.save(*init,now++));b.close(now++);
++  assert(b.resize(140,now++));init->Insert(L"theme",JsonValue::CreateStringValue(L"mint"));init->Insert(L"size",JsonValue::CreateNumberValue(140));init->Insert(L"shortcutChat",JsonValue::CreateStringValue(L""));assert(b.save(*init,now++));b.close(now++);
+  }
+- {SettingsBinding b;auto init=b.initialize(anchor.wstring(),88,now++,seed);assert(init&&b.hint()==route&&init->GetNamedString(L"theme")==L"mint"&&init->GetNamedNumber(L"size")==140);
++ {SettingsBinding b;auto init=b.initialize(anchor.wstring(),88,now++,seed);assert(init&&b.hint()==route&&init->GetNamedString(L"theme")==L"mint"&&init->GetNamedNumber(L"size")==140&&init->GetNamedString(L"shortcutChat").empty());
+   b.checkbox(true,false,now++);assert(b.hint()==route); // loaded hint grants no live authority
+-  b.checkbox(false,false,now++);assert(!b.hint());b.verified(id,route,true,true,now++);assert(!b.hint());b.close(now++);
++  b.checkbox(false,false,now++);assert(!b.hint());b.verified(id,route,true,true,now++);assert(!b.hint());init->Insert(L"shortcutChat",JsonValue::CreateStringValue(L"Control+Alt+Shift"));assert(b.save(*init,now++));b.close(now++);
+  }
+- blood_thread_leave();std::cout<<"Native host settings binding: exact 23 cosmetics, durable resize/save/reopen, explicit verified route memory once, no scope escalation, clear hint, no browser/real profile.\n";
++ {SettingsBinding b;auto init=b.initialize(anchor.wstring(),99,now++,seed);assert(init&&init->GetNamedString(L"shortcutChat")==L"Control+Alt+Shift"&&!b.hint());b.close(now++);}
++ blood_thread_leave();std::cout<<"Native host settings binding: exact 24 reviewed appearance/chord fields, durable chord disable/re-enable and resize/save/reopen, explicit verified route memory once, no scope escalation, clear hint, no browser/real profile.\n";
+ }
+\ No newline at end of file

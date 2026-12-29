@@ -1,0 +1,55 @@
+{
+  "schema": "dotty-hidden-source-candidate-v1",
+  "base": "verified 0.14.0-preview.2.4.0",
+  "patch_sha256": "d8ef7cb796f742a175e36f610c4f3f14d71eeae6abde9a7aafb764df3eb0b0b8",
+  "source_manifest_sha256": "d4cb7d2493214a581dcf0abbe0ba405811f7a2ef6b52d4ea7dd478a7f030eac4",
+  "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "files": {
+    "modifier-chord.hpp": "b97945c8b66ba66ea2b16a63784aadd453dcb82064033355b03279509c28e2f7",
+    "preview-cosmetic.hpp": "ef2ec6e6d0684a2d2964937e801b33eb81c6470f65f67539a9dbc2a5a9e6409e",
+    "settings-panel-capabilities.hpp": "749705f57f3eb40b4b72005df5d8611d39947777e33b124b4f59b76837120ba4",
+    "local-panel.cpp": "4e52100b7fdaff05ed39946a6989a8885aa161ec023db42047622f9307267417",
+    "preview-main.cpp": "70392ff3a6e284c9930fbda67300fb40699cb2c0d23bfbc8c3d13d596fcad45b",
+    "preview-main-revision-fixture.cpp": "03be711adcf0790b89f25d2dad5fffb97d967c90a4a0a1d97418ae7d198ca3ec",
+    "native-capability-form-fixture.cpp": "53423b0575a60a0c1ff6cd6783b3d8f6d4d7d9f56c2f797e2a28566a79fe42dc",
+    "modifier-chord-fixture.cpp": "c7c7a6f056423ca150dcd0527fc8d228c9acec0f7d1731e4ea1cffaadc82dfc7",
+    "preview-settings-binding-fixture.cpp": "810ab67a81c55e96910c3070277cdc0eed8b7bd0929587031838ccdee375725a"
+  },
+  "pure": {
+    "compile_ms": 896,
+    "transitions": 300000,
+    "fires": 15,
+    "exit": 0,
+    "exe_sha256": "a8e2a139abde6439a816251ab85986689c71cec363cde8201a81fafe841814d0",
+    "log_sha256": "5b851ff6d9488403060fb0e61bbed0c5f5b8cf2a0a408e306886240be4252347"
+  },
+  "capability": {
+    "compile_ms": 5308,
+    "run_ms": 99,
+    "assertions": 54,
+    "exit": 0,
+    "exe_sha256": "f8168b73892a09ba026c77722dc39355c65f4d877832201be7d05d5064c88cf3",
+    "log_sha256": "a2c423eae0c06639e303356c65fd423323ca0ffacda88b054b193af3ab8f113f"
+  },
+  "durable_settings": {
+    "compile_ms": 5414,
+    "link_ms": 130,
+    "run_ms": 161,
+    "exit": 0,
+    "exe_sha256": "8e96e4535a7afd829706cd2e0df76a7dabc9cd8c0782f196c8efeee790de6e82",
+    "log_sha256": "294e134429af7b82ac58fc498d6185d66c0167cb5a0850d602ed6a102c446a8a"
+  },
+  "hidden_host": {
+    "compile_ms": 16760,
+    "run_ms": 12188,
+    "exit": 0,
+    "exe_sha256": "d4c4c484a895785eb37cf2cbfa6f75ebef1755f7ae0973af14dc23e401d9cd05",
+    "log_sha256": "bb52fa993591103074453cc9a676fb4b564fdd0aa2b4d1d4eab33de7125a9c84",
+    "global_hook_installed": false,
+    "actual_device": false,
+    "real_profile": false,
+    "actual_window_visible_or_focused": false,
+    "physical_chord_acceptance": "not tested"
+  },
+  "scope": "source candidate only, no production build/install or user account"
+}

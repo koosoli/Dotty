@@ -1,0 +1,44 @@
+{
+  "base": "verified240",
+  "compiled": false,
+  "files": {
+    "modifier-chord.hpp": {
+      "baseSha256": null,
+      "candidateSha256": "b97945c8b66ba66ea2b16a63784aadd453dcb82064033355b03279509c28e2f7"
+    },
+    "preview-cosmetic.hpp": {
+      "baseSha256": "841f3fabbd8eeb8d564af036065576df4cc65f7df65c57b3b0de97ee802de5ee",
+      "candidateSha256": "ef2ec6e6d0684a2d2964937e801b33eb81c6470f65f67539a9dbc2a5a9e6409e"
+    },
+    "settings-panel-capabilities.hpp": {
+      "baseSha256": "2a44e16bad47bf77078f109bebab38648410c07620bfe9f924a1822e8c410b7d",
+      "candidateSha256": "749705f57f3eb40b4b72005df5d8611d39947777e33b124b4f59b76837120ba4"
+    },
+    "local-panel.cpp": {
+      "baseSha256": "2c0f0cd265c90410c92bdcd505e1b28d3a076b99d1ca0d60463f94a2d938ed25",
+      "candidateSha256": "4e52100b7fdaff05ed39946a6989a8885aa161ec023db42047622f9307267417"
+    },
+    "preview-main.cpp": {
+      "baseSha256": "ea22a1dbfd5c7be86f684347a0974cc3c4589d8421568dc0e8846c5de04fff66",
+      "candidateSha256": "70392ff3a6e284c9930fbda67300fb40699cb2c0d23bfbc8c3d13d596fcad45b"
+    },
+    "preview-main-revision-fixture.cpp": {
+      "baseSha256": "b48cca2f505b09dfaba6d97f8df6db99f0049ccfeb812ce6a520d7ed890ae79f",
+      "candidateSha256": "03be711adcf0790b89f25d2dad5fffb97d967c90a4a0a1d97418ae7d198ca3ec"
+    },
+    "native-capability-form-fixture.cpp": {
+      "baseSha256": "cd88323dc8abaf342e009c6b3d9e9b2ef6b742b36782bb5088442f59e41c7cec",
+      "candidateSha256": "53423b0575a60a0c1ff6cd6783b3d8f6d4d7d9f56c2f797e2a28566a79fe42dc"
+    },
+    "modifier-chord-fixture.cpp": {
+      "baseSha256": null,
+      "candidateSha256": "c7c7a6f056423ca150dcd0527fc8d228c9acec0f7d1731e4ea1cffaadc82dfc7"
+    },
+    "preview-settings-binding-fixture.cpp": {
+      "baseSha256": "f0606dbe7a8d78fdf2d0cd8cf86c5c80364e11cdd11e91821c0c50944059d67e",
+      "candidateSha256": "810ab67a81c55e96910c3070277cdc0eed8b7bd0929587031838ccdee375725a"
+    }
+  },
+  "patchSha256": "d8ef7cb796f742a175e36f610c4f3f14d71eeae6abde9a7aafb764df3eb0b0b8",
+  "proof": "pending independent pure/hidden host/durable synthetic settings; no global hook installed; no asset/runtime changes"
+}
