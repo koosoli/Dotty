@@ -329,3 +329,117 @@ test "image crop is bounded, centered and uses integer dimensions" {
     assert image_crop(8192, 8192, 1) == 0
     assert image_dimensions(b"bad") == 0
 }
+
+
+// Deterministic stored ZIP writer for Dotty's bounded ASCII OOXML parts.
+// Input: repeated little-endian name length (u16), data length (u32), then
+// name and UTF-8 bytes. Caller owns separate input/output buffers.
+priv fn zip_put16(mut out: [u8], at: u64, value: u64) {
+    out[at] = (value & 255).to_u8()
+    out[at + 1] = ((value >> 8) & 255).to_u8()
+}
+priv fn zip_put32(mut out: [u8], at: u64, value: u64) {
+    zip_put16(mut out, at, value & 65535)
+    zip_put16(mut out, at + 2, value >> 16)
+}
+priv fn zip_get16(data: [u8], at: u64) -> u64 {
+    data[at].to_u64() + data[at + 1].to_u64() * 256
+}
+priv fn zip_get32(data: [u8], at: u64) -> u64 {
+    zip_get16(data, at) + zip_get16(data, at + 2) * 65536
+}
+pub fn zip_crc32(data: [u8]) -> u32 {
+    let table: [u32; 16] = [0, 0x1db71064, 0x3b6e20c8, 0x26d930ac, 0x76dc4190, 0x6b6b51f4, 0x4db26158, 0x5005713c, 0xedb88320, 0xf00f9344, 0xd6d6a3e8, 0xcb61b38c, 0x9b64c2b0, 0x86d3d2d4, 0xa00ae278, 0xbdbdf21c]
+    let crc: u32 = 0xffffffff
+    for byte in data {
+        crc ^= byte.to_u32()
+        crc = (crc >> 4) ^ table[(crc & 15).to_u64()]
+        crc = (crc >> 4) ^ table[(crc & 15).to_u64()]
+    }
+    crc ^ 0xffffffff
+}
+pub fn office_archive(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 65536 || out.len() > 65536 || out.len() < 22 { return 0 }
+    // Validate the frame completely before writing to the destination.
+    let at: u64 = 0
+    let entries: u64 = 0
+    let local: u64 = 0
+    let central: u64 = 0
+    while at < input.len() {
+        if at + 6 > input.len() || entries == 128 { return 0 }
+        let name = zip_get16(input, at)
+        let size = zip_get32(input, at + 2)
+        at += 6
+        if name == 0 || name > 256 || size > 65536 || at + name + size > input.len() { return 0 }
+        for c in input[at..at + name] {
+            if c < 32 || c > 126 { return 0 }
+        }
+        local += 30 + name + size
+        central += 46 + name
+        entries += 1
+        at += name + size
+        if local + central + 22 > out.len() { return 0 }
+    }
+    let total = local + central + 22
+    let i: u64 = 0
+    while i < total { out[i] = 0; i += 1 }
+    let pos: u64 = 0
+    let directory = local
+    at = 0
+    while at < input.len() {
+        let name = zip_get16(input, at)
+        let size = zip_get32(input, at + 2)
+        at += 6
+        let crc = zip_crc32(input[at + name..at + name + size]).to_u64()
+        zip_put32(mut out, pos, 0x04034b50)
+        zip_put16(mut out, pos + 4, 20)
+        zip_put16(mut out, pos + 12, 33)
+        zip_put32(mut out, pos + 14, crc)
+        zip_put32(mut out, pos + 18, size)
+        zip_put32(mut out, pos + 22, size)
+        zip_put16(mut out, pos + 26, name)
+        zip_put32(mut out, directory, 0x02014b50)
+        zip_put16(mut out, directory + 4, 20)
+        let j: u64 = 0
+        while j < 26 {
+            out[directory + 6 + j] = out[pos + 4 + j]
+            j += 1
+        }
+        zip_put32(mut out, directory + 42, pos)
+        j = 0
+        while j < name {
+            out[pos + 30 + j] = input[at + j]
+            out[directory + 46 + j] = input[at + j]
+            j += 1
+        }
+        j = 0
+        while j < size {
+            out[pos + 30 + name + j] = input[at + name + j]
+            j += 1
+        }
+        at += name + size
+        pos += 30 + name + size
+        directory += 46 + name
+    }
+    zip_put32(mut out, directory, 0x06054b50)
+    zip_put16(mut out, directory + 8, entries)
+    zip_put16(mut out, directory + 10, entries)
+    zip_put32(mut out, directory + 12, central)
+    zip_put32(mut out, directory + 16, local)
+    total
+}
+@export("dotty_office_archive") pub fn office_archive_export(input: [u8], mut out: [u8]) -> u64 { office_archive(input, mut out) }
+@export("dotty_zip_crc32") pub fn zip_crc32_export(data: [u8]) -> u32 { zip_crc32(data) }
+
+test "bounded office archive CRC and ZIP record framing" {
+    assert zip_crc32(b"123456789") == 0xcbf43926
+    assert zip_crc32(b"") == 0
+    let out = Vec.filled<u8>(128, 255)
+    assert office_archive(b"", mut out.items.slice_mut(0, 128)) == 22
+    assert out[0] == 80
+    assert out[1] == 75
+    assert out[2] == 5
+    assert out[3] == 6
+    assert out[21] == 0
+    assert office_archive(b"invalid", mut out.items.slice_mut(0, 128)) == 0
+}

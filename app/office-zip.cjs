@@ -1,39 +1,44 @@
 'use strict';
-const {crc32}=require('node:zlib');
+const reference=require('./office-zip-reference.cjs');
+const {loadCore,transientCore}=require('./core.cjs');
 
-
-// Fixed ASCII part names, stored ZIP entries, DOS date 1980-01-01.
+// Fixed ASCII OOXML names and a maximum 64 KiB stored ZIP. Validate the
+// existing byte size and retain the reference for out-of-contract callers.
 function archive(parts){
-  const local=[],central=[];
-  let offset=0;
-  for(const [name,xml] of Object.entries(parts)){
-    const data=Buffer.from(xml);
-    const header=Buffer.alloc(30);
-    header.writeUInt32LE(0x04034b50);
-    header.writeUInt16LE(20,4);
-    header.writeUInt16LE(33,12);
-    header.writeUInt32LE(crc32(data),14);
-    header.writeUInt32LE(data.length,18);
-    header.writeUInt32LE(data.length,22);
-    header.writeUInt16LE(name.length,26);
-    const record=Buffer.alloc(46);
-    record.writeUInt32LE(0x02014b50);
-    record.writeUInt16LE(20,4);
-    header.copy(record,6,4);
-    record.writeUInt32LE(offset,42);
-    central.push(record,Buffer.from(name));
-    local.push(header,Buffer.from(name),data);
-    offset+=30+name.length+data.length;
+  const entries=Object.entries(parts);
+  if(entries.length>128||entries.some(([name,xml])=>!name||name.length>256||/[^ -~]/u.test(name)||typeof xml!=='string'))return reference.archive(parts);
+  const items=entries.map(([name,xml])=>({name:Buffer.from(name,'ascii'),data:Buffer.from(xml)}));
+  let inputSize=0,outputSize=22;
+  for(const {name,data} of items){
+    inputSize+=6+name.length+data.length;
+    outputSize+=76+2*name.length+data.length;
+    if(outputSize>65536)throw Error('office size');
   }
-  const directory=Buffer.concat(central);
-  const end=Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50);
-  end.writeUInt16LE(central.length/2,8);
-  end.writeUInt16LE(central.length/2,10);
-  end.writeUInt32LE(directory.length,12);
-  end.writeUInt32LE(offset,16);
-  if(offset+directory.length+22>65536)throw Error('office size');
-  return Buffer.concat([...local,directory,end]);
+  let e;
+  // Do not permanently enlarge resident memory for document exports.
+  try{e=(inputSize+outputSize)<=32768?loadCore():transientCore();}
+  catch{return reference.archive(parts);}
+  if(typeof e.dotty_office_archive!=='function')return reference.archive(parts);
+  let src=0,dst=0;
+  try{
+    src=e.blood_alloc(Math.max(1,inputSize),16)>>>0;
+    dst=e.blood_alloc(outputSize,16)>>>0;
+    if(!src||!dst)throw Error('allocation');
+    const buf=Buffer.from(e.memory.buffer,src,inputSize);
+    let at=0;
+    for(const {name,data} of items){
+      buf.writeUInt16LE(name.length,at);
+      buf.writeUInt32LE(data.length,at+2);
+      at+=6;name.copy(buf,at);at+=name.length;data.copy(buf,at);at+=data.length;
+    }
+    const size=Number(e.dotty_office_archive(src,inputSize,dst,outputSize));
+    if(size!==outputSize)throw Error('office ABI');
+    return Buffer.from(new Uint8Array(e.memory.buffer,dst,size));
+  }catch{return reference.archive(parts);}
+  finally{
+    if(dst)e.blood_free(dst,outputSize);
+    if(src)e.blood_free(src,Math.max(1,inputSize));
+  }
 }
 
 module.exports={archive};

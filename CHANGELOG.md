@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.23-blood.5 (experimental)
+
+- Port the bounded stored ZIP archive writer and CRC32 used by editable XLSX and PPTX exports to Blood. Byte-for-byte parity, including Unicode, unchanged formula protection and fixed relationships.
+- Preserve the Electron host and the established pixel interface; document the benchmark and rollback checkpoint.
+
 ## 0.13.0-dev.22-blood.4 (experimental)
 
 - Bounded Blood PNG/JPEG header validation and centered crop geometry; benchmarked and optimized shared WASM reads.

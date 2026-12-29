@@ -48,3 +48,20 @@ First iteration (fresh WASM instance per image) exposed an avoidable regression:
 | Crop | 10,000 | 0.359 | 1.696 | 4.728 |
 
 WASM: 6,091 bytes (+1,871). Fresh/warm compile: 1.404/0.316 s (previous 1.111/0.246 s). Total check/test/lint/build 3.701/0.566 s (12 fresh tests, 12 cached). No second whole-shell memory claim; the host is unchanged and the header test verifies resident heap stability.
+
+
+## Checkpoint 5 (OOXML ZIP encoding, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Geometry | 100,000 | 3.162 | 5.454 | 1.725 |
+| Bubble sizing + fit | 15,000 | 150.023 | 149.565 | 0.997 |
+| Preferences clean | 5,000 | 77.619 | 78.918 | 1.017 |
+| Panel state | 100,000 | 19.925 | 25.232 | 1.266 |
+| PNG header | 200 | 0.164 | 0.148 | 0.904 |
+| Crop | 10,000 | 0.295 | 1.477 | 5.003 |
+| OOXML stored ZIP archive | 2,000 | 20.454 | 31.115 | 1.521 |
+
+The ZIP is equivalent byte-for-byte; the old JS implementation already uses native zlib CRC32. Blood is about 52% slower for this microbenchmark, but only 5.33 microseconds extra per export on these samples; the gain is making the packaging logic portable, not speed. Shared heap remains unchanged for large export repeats. No RAM saving asserted.
+
+WASM: 11,795 bytes (+5,704). Fresh/warm build 0.962/0.218 s (prior 1.404/0.316); total check/test/lint/build 2.958/0.411 s (13 fresh/cached tests). Timings vary with machine load; don't attribute this difference solely to the new module.

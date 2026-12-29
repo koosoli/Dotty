@@ -23,6 +23,12 @@ if(require('node:fs').existsSync(require('node:path').join(__dirname,'../app/ima
  bench.push(['PNG header (bounded shared WASM)',200,I,IR,(m,i)=>{const a=m.dimensions(headers[i%16]);return a.width+a.height;}]);
  bench.push(['image crop',10000,I,IR,(m,i)=>{const a=m.bounds({width:640+i%300,height:480+i%200},i%2?'square':'wide');return a.x+a.y+a.width+a.height;}]);
 }
+if(require('node:fs').existsSync(require('node:path').join(__dirname,'../app/office-zip-reference.cjs'))){
+ const Z=require('../app/office-zip.cjs'),ZR=require('../app/office-zip-reference.cjs');
+ const parts=Array.from({length:5},(_,i)=>Object.fromEntries(Array.from({length:5+i*4},(_,j)=>['part/'+j+'.xml','<data>'+('Sample & Unicode text '.repeat(5+j%7))+'</data>'])));
+ for(const p of parts)assert.deepEqual(Z.archive(p),ZR.archive(p));
+ bench.push(['OOXML stored ZIP archive',2000,Z,ZR,(m,i)=>{const a=m.archive(parts[i%5]);return a.length+a[14];}]);
+}
 function execute(m,run,count){let sum=0;const start=performance.now();for(let i=0;i<count;i++)sum+=run(m,i);return{ms:performance.now()-start,sum};}
 const median=a=>[...a].sort((a,b)=>a-b)[Math.floor(a.length/2)];
 const result=[];

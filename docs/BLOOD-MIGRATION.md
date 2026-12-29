@@ -1,7 +1,7 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state and bounded image metrics ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
-Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Never install this branch as an upgrade to the stable app before parity is demonstrated.
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics and OOXML ZIP/CRC32 ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
 
@@ -21,7 +21,7 @@ Pin [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and 
 ## Rules and release gates
 
 1. Small commits with one module and one verification step; use Blood test/check/lint/build and locked dependencies where available. Tests should include deterministic/property cases and ABI compatibility. Existing JS fallback until Blood parity is proven. Measure speed and resources rather than assume improvements from language choice.
-2. Keep the stable application and user's real profile untouched; use a separate worktree and isolated smoke profile for experimental runs. Never replace the installed stable version automatically.
+2. Keep the stable application and user's real profile untouched; use a separate worktree and isolated smoke profile for experimental runs. The opted-in tester requests installing each verified experimental checkpoint; keep a rollback copy, never replace upon a failed test, and never steal foreground focus.
 3. Preserve UI and feature parity: avatar scale across replies, dark/light themes, hover controls, compact bubble and compose, shortcuts and immediate input focus, unread label/badge, real reply and choice cards, image zoom, history, draft, dictation and TTS. Test actual keyboard focus and physical mic separately, not merely mocked APIs.
 4. No automatic execution of model-generated shell/code or circumvention of service quotas. Maintain path boundaries and local action approvals. No private session or secret access through diagnostics.
 5. Inspect parity screenshots, run the full stable regression suite, verify the packaged executable and measure actual memory/CPU/latency. Disclose remaining differences before merging. Revert one module without discarding unrelated fixes. Never force-push main.
@@ -51,3 +51,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Native Blood now validates PNG and baseline/progressive JPEG dimensions, enforces existing byte/pixel limits and calculates centered crops. Path checks, user approval, file I/O and Electron image decoding/encoding remain unchanged. PNG uses only the 33-byte header and small JPEGs use the shared WASM core; large JPEGs use a temporary instance so selected files do not permanently grow resident memory. The original JS reference remains a fail-safe on compiler/ABI failure.
 - 300 direct header cases, malformed/oversize/header marker limits and over 14,000 crop cases passed against the original. Twelve Blood tests, typecheck, lint and WASM build passed; desktop 131 passed, one optional speech test skipped, no failures, including the no-resident-growth check.
 - Next: use a bounded byte-oriented format parser or local document generation module. No arbitrary code execution or official ChatGPT connection changes.
+
+
+## Checkpoint 5: bounded editable Office ZIP exports (2026-12-29)
+
+- Blood writes complete stored ZIP files (local records, central directory, end record and CRC32) for the existing XLSX and PPTX exporters. Template XML, schema validation, safe literal strings, path confinement and user approval remain in the established host. Fixed ASCII part names, at most 128 entries, 64 KiB maximum output; the original JavaScript/zlib archive remains a compatibility fallback. Larger exports use a transient core to avoid permanently growing the resident heap.
+- 202 direct archive comparisons, over 140 CRC comparisons, malformed and insufficient destination frames, exact maximum archive size, full output tests and resident heap checks. Byte-for-byte identity with the prior writer, including Unicode.
+- The next useful unit is CSV/table serialization or other bounded data processing. Do not lose visual/functional parity to chase source-language percentages.
+
+- Full desktop suite: 135 passed, one optional speech test skipped; 13 Blood tests passed, check/lint/build clean. Packaged hidden/offscreen smoke includes actual XLSX/PPTX menu save/cancel, archive CRC/XML validation, and exact old/new avatar, mini-chat and reply screenshot comparisons (zero changed RGBA pixels). Reproduce with tools/visual-parity.py OLD_DOTTY_DIRECTORY NEW_DOTTY_DIRECTORY. Physical microphone, user focus behavior and live network remain separate checks.
