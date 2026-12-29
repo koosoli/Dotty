@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0-dev.22-blood.4 (experimental)
+
+- Bounded Blood PNG/JPEG header validation and centered crop geometry; benchmarked and optimized shared WASM reads.
+- Includes stable fixes for monitor-seam dragging, displaced panel hops and reply joy hops.
+
+## 0.13.0-dev.22 (local testing)
+
+- Animate the full viewport-clamped avatar displacement when any panel, including mini-chat, opens at the screen edge.
+- A small joyful hop accompanies new replies even when automatic speech bubbles are disabled.
+- Drag the avatar across monitor boundaries using the cursor-selected work area, including negative monitor coordinates.
+
 ## 0.13.0-dev.21 (local testing)
 
 - Show a visible work laptop while a new user turn awaits the official reply or an explicit working indicator is present, even when no stop button is shown.
