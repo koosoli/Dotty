@@ -177,6 +177,8 @@ struct Batch{Context context;DirectoryFacts dir;std::vector<Output> outputs;std:
 inline std::string_view extension(Kind k){
  switch(k){case Kind::txt:return "txt";case Kind::csv:return "csv";case Kind::xlsx:return "xlsx";case Kind::pptx:return "pptx";case Kind::pdf:return "pdf";case Kind::png:return "png";case Kind::jpg:return "jpg";case Kind::recipe:return "json";default:return "";}
 }
+// Legacy recipe.cjs validate() canonical output property order, data only.
+inline Bytes canonical_recipe(Recipe const& recipe){if(!recipe.valid())return {};const auto mode=recipe.crop==Crop::full?"full":recipe.crop==Crop::square?"square":"wide";std::string json="{\"v\":1,\"mode\":\""+std::string(mode)+"\",\"edge\":"+std::to_string(recipe.edge)+",\"format\":\""+std::string(extension(recipe.format))+"\"}";return Bytes(json.begin(),json.end());}
 inline bool app_filename(std::string_view n,Kind k){
  auto ext=extension(k);if(ext.empty()||!n.starts_with("Dotty-")||n.size()!=26+ext.size()||n[10]!='-'||n[13]!='-'||n[16]!='-'||n[25]!='.'||!n.ends_with(ext))return false;
  for(size_t i=6;i<16;i++)if(i!=10&&i!=13&&(n[i]<'0'||n[i]>'9'))return false;

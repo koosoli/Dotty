@@ -55,6 +55,7 @@ class Host{
  static bool image_group_current(ImageGroup const& group,View const& v,uint64_t id){return group.view==v&&group.id==id&&group.recipe.valid()&&!group.selected.empty()&&group.selected.size()<=4;}
  std::optional<std::vector<Hash>> current_evidence(Pending const& pending){
   try{if(!same_live())return {};
+   if(pending.proposal.format==Kind::recipe){auto bytes=canonical_recipe(pending.recipe);if(bytes.empty())return {};return std::vector<Hash>{sha(bytes)};}
    if(!pending.image){auto card=read_card_(pending.proposal.card_id);if(!card||card->view!=view_||card->id!=pending.proposal.card_id)return {};auto digest=card_digest(*card);if(!digest)return {};return std::vector<Hash>{*digest};}
    auto g=read_images_(pending.proposal.card_id);if(!g||!image_group_current(*g,view_,pending.proposal.card_id)||g->recipe.crop!=pending.recipe.crop||g->recipe.edge!=pending.recipe.edge||g->recipe.format!=pending.recipe.format||g->allow_approximate!=pending.approx)return {};
    std::vector<Hash> hashes;for(auto const& s:g->selected){if(s.context!=ctx_)return {};auto h=image_evidence(s);if(!h)return {};hashes.push_back(*h);}return hashes;
@@ -79,6 +80,25 @@ class Host{
    else{if(r.filenames.size()!=1)return {};auto card=read_card_(r.card_id);if(!card||card->view!=initial||card->id!=r.card_id)return {};auto hash=card_digest(*card);if(!hash)return {};auto bytes=card_output(*card,r.format,context,current,print_);if(!bytes||bytes->empty()||bytes->size()>MaxOutput)return {};batch={context,{},{{r.format,r.filenames.front(),std::move(*bytes)}},{*hash},"native exact card="+std::to_string(r.card_id)+":"+std::string(extension(r.format))};}
    if(!current(context))return {};auto token=publisher_.prepare(batch,now_,nonceA,nonceB);if(!token)return {};issued=true;auto review=publisher_.review(context,*token);if(!review){invalidate(now_,view_);return {};}
    Proposal proposal{view_,r.card_id,r.format,std::move(*review)};pending_=Pending{proposal,batch.trusted_manifest,batch.sources,image,recipe,approx};return proposal;
+  }catch(...){if(issued)invalidate(now_,view_);return {};}
+ }
+ // Legacy PNG copy is specifically WIDTH <=1280 (not longest edge). Reuse
+ // same image source digest and publisher; no silent recipe substitution.
+ std::optional<Proposal> prepare_png_copy(Gesture const& g,Request const& r,uint64_t ms,uint64_t nonceA,uint64_t nonceB){
+  if(!gesture(g,Op::prepare,ms)||preparing_||pending_||r.card_id!=g.card_id||g.format!=Kind::png||r.format!=Kind::png||r.filenames.size()!=1||!app_filename(r.filenames[0],Kind::png))return {};
+  struct Busy{bool& b;explicit Busy(bool& v):b(v){b=true;}~Busy(){b=false;}} busy(preparing_);const auto initial=view_;const auto context=ctx_;Current current=[&](Context const& c){return c==context&&ctx_==context&&view_==initial&&same_live();};bool issued=false;
+  try{auto group=read_images_(r.card_id);if(!group||!image_group_current(*group,initial,r.card_id)||group->selected.size()!=1||group->selected[0].kind!=Kind::png||group->recipe.crop!=Crop::full||group->recipe.edge!=1280||group->recipe.format!=Kind::png)return {};auto const& src=group->selected[0];auto hash=image_evidence(src);if(!hash||src.context!=context)return {};
+   auto png=convert(src,current,Crop::full,0,Kind::png,true,group->allow_approximate);if(!png||png->bytes.empty()||!current(context))return {};Batch batch{context,{},{{Kind::png,r.filenames[0],std::move(png->bytes)}},{*hash},"native PNG copy width<=1280 card="+std::to_string(r.card_id)+" quality="+std::to_string(group->allow_approximate)};auto token=publisher_.prepare(batch,now_,nonceA,nonceB);if(!token)return {};issued=true;auto review=publisher_.review(context,*token);if(!review){invalidate(now_,view_);return {};}
+   Proposal p{view_,r.card_id,Kind::png,std::move(*review)};pending_=Pending{p,batch.trusted_manifest,batch.sources,true,group->recipe,group->allow_approximate};return p;
+  }catch(...){if(issued)invalidate(now_,view_);return {};}
+ }
+ // Separate typed recipe creation, reuses same bound publisher and approval
+ // lifecycle. No arbitrary JSON/path, no directory creation before approval.
+ std::optional<Proposal> prepare_recipe(Gesture const& g,Request const& r,Recipe recipe,uint64_t ms,uint64_t nonceA,uint64_t nonceB){
+  if(!gesture(g,Op::prepare,ms)||preparing_||pending_||!recipe.valid()||r.card_id!=g.card_id||g.format!=Kind::recipe||r.format!=Kind::recipe||r.filenames.size()!=1||!app_filename(r.filenames[0],Kind::recipe))return {};
+  struct Busy{bool& b;explicit Busy(bool& v):b(v){b=true;}~Busy(){b=false;}} busy(preparing_);bool issued=false;
+  try{auto bytes=canonical_recipe(recipe);if(bytes.empty()||!same_live())return {};DirectoryFacts dir{};dir.kind=1;auto hash=sha(bytes);Batch batch{ctx_,dir,{{Kind::recipe,r.filenames[0],std::move(bytes)}},{hash},"native exact typed recipe="+std::to_string(uint32_t(recipe.crop))+":"+std::to_string(recipe.edge)+":"+std::string(extension(recipe.format))};auto token=publisher_.prepare(batch,now_,nonceA,nonceB);if(!token)return {};issued=true;auto review=publisher_.review(ctx_,*token);if(!review){invalidate(now_,view_);return {};}
+   Proposal p{view_,r.card_id,Kind::recipe,std::move(*review)};pending_=Pending{p,batch.trusted_manifest,batch.sources,false,recipe,false};return p;
   }catch(...){if(issued)invalidate(now_,view_);return {};}
  }
  // Caller must display exact Review via trusted local modal; this accepts only

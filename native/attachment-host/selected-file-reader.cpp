@@ -1,5 +1,5 @@
-// Compile-only private Windows selected file adapter. Never called by this
-// synthetic fixture. Caller must hold a trusted picker selection authority.
+// Private Windows selected file adapter. Selected identity must be bound by
+// trusted native picker authority before reading; no raw IPC paths.
 #include "attachment-host.hpp"
 #include <winternl.h>
 namespace dotty_attachment::windows_selected {
@@ -16,6 +16,8 @@ inline std::optional<Opened> open(std::wstring const& path,bool contents){if(!pa
  }catch(...){return {};}}
 inline std::optional<Meta> facts(Opened const& file){FILE_ATTRIBUTE_TAG_INFO attr{};FILE_STANDARD_INFO standard{};FILE_ID_INFO id{};FILE_BASIC_INFO basic{};auto h=file.file.h;if(!file.file.valid()||!exact_path(h,file.path)||!GetFileInformationByHandleEx(h,FileAttributeTagInfo,&attr,sizeof attr)||(attr.FileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))||!GetFileInformationByHandleEx(h,FileStandardInfo,&standard,sizeof standard)||standard.NumberOfLinks!=1||standard.DeletePending||standard.Directory||standard.EndOfFile.QuadPart<0||!GetFileInformationByHandleEx(h,FileIdInfo,&id,sizeof id)||!GetFileInformationByHandleEx(h,FileBasicInfo,&basic,sizeof basic))return {};
  for(auto const& parent:file.parents)if(!clean_dir(parent.h))return {};Identity ident{id.VolumeSerialNumber,0,0};std::memcpy(&ident.id_low,id.FileId.Identifier,8);std::memcpy(&ident.id_high,id.FileId.Identifier+8,8);Meta m{file.path,basename(file.path),ident,uint64_t(standard.EndOfFile.QuadPart),uint64_t(basic.LastWriteTime.QuadPart),uint64_t(basic.ChangeTime.QuadPart),true,true,true,true};return meta_ok(m,file.path)?std::optional<Meta>(std::move(m)):std::nullopt;}
-std::optional<Meta> probe(std::wstring const& selected_path){auto file=open(selected_path,false);return file?facts(*file):std::nullopt;}
-std::optional<ReadResult> read_png(Meta const& approved,size_t cap){if(cap>MaxRead||approved.size>cap||approved.size<33||!extension_is(approved.name,L"png")||!meta_ok(approved,approved.path))return {};try{auto file=open(approved.path,true);if(!file)return {};auto before=facts(*file);if(!before||*before!=approved)return {};Bytes bytes(size_t(approved.size));size_t at=0;while(at<bytes.size()){DWORD got=0,n=DWORD(std::min<size_t>(65536,bytes.size()-at));if(!ReadFile(file->file.h,bytes.data()+at,n,&got,nullptr)||!got||got>n)return {};at+=got;}auto after=facts(*file);if(!after||*after!=approved)return {};return ReadResult{*before,*after,std::move(bytes)};}catch(...){return {};}}
+inline std::optional<Meta> probe(std::wstring const& selected_path){auto file=open(selected_path,false);return file?facts(*file):std::nullopt;}
+inline std::optional<ReadResult> read_selected_image(Meta const& approved,size_t cap,bool png_only){if(cap>MaxRead||approved.size>cap||approved.size<4||(!extension_is(approved.name,L"png")&&(png_only||(!extension_is(approved.name,L"jpg")&&!extension_is(approved.name,L"jpeg"))))||(extension_is(approved.name,L"png")&&approved.size<33)||!meta_ok(approved,approved.path))return {};try{auto file=open(approved.path,true);if(!file)return {};auto before=facts(*file);if(!before||*before!=approved)return {};Bytes bytes(size_t(approved.size));size_t at=0;while(at<bytes.size()){DWORD got=0,n=DWORD(std::min<size_t>(65536,bytes.size()-at));if(!ReadFile(file->file.h,bytes.data()+at,n,&got,nullptr)||!got||got>n)return {};at+=got;}auto after=facts(*file);if(!after||*after!=approved)return {};return ReadResult{*before,*after,std::move(bytes)};}catch(...){return {};}}
+inline std::optional<ReadResult> read_png(Meta const& approved,size_t cap){return read_selected_image(approved,cap,true);}
+inline std::optional<ReadResult> read_image(Meta const& approved,size_t cap){return read_selected_image(approved,cap,false);}
 }
