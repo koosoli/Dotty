@@ -5,6 +5,9 @@
 #include "runtime-core.h"
 #include "webview_permission.cpp"
 #include <wrl.h>
+#include <dcomp.h>
+#include "composition-surface.hpp"
+#include <cmath>
 #include <WebView2EnvironmentOptions.h>
 #include <filesystem>
 #include <memory>
@@ -26,10 +29,12 @@ inline bool local_assets_ok(std::filesystem::path const& p){
 inline std::wstring local_read_source(ICoreWebView2* w){LPWSTR p=nullptr;if(!w||FAILED(w->get_Source(&p))||!p)return{};std::wstring s(p);CoTaskMemFree(p);return s;}
 class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
  LocalBoundary boundary_;ComPtr<ICoreWebView2Environment> env_;ComPtr<ICoreWebView2Controller> ctl_;ComPtr<ICoreWebView2> web_;ComPtr<ICoreWebView2_4> web4_;
+ ComPtr<ICoreWebView2CompositionController> composition_;ComPtr<IDCompositionDevice> dcomp_;ComPtr<IDCompositionTarget> target_;ComPtr<IDCompositionVisual> root_visual_;
  HWND hwnd_{};bool building_=false,ready_=false,closed_=false,first_navigation_=true;uint32_t generation_=0;std::wstring owner_;std::filesystem::path assets_,profile_;RECT bounds_{};
  std::shared_ptr<dotty_official_permission::PermissionEvents> deny_events_;bool deny_fault_=false,begin_nav_=false;uint64_t deny_deadline_=0;std::function<void(bool)> callback_;EventRegistrationToken nav_{},done_{},frame_{},message_{},resource_{},permission_{},popup_{},download_{},failed_{};
  void notify(bool ok){if(callback_)callback_(ok);}
  public:
+ bool compositionReady()const {return composition_&&dcomp_&&target_&&root_visual_;}
  bool hidden()const {BOOL visible=TRUE;return ctl_&&SUCCEEDED(ctl_->get_IsVisible(&visible))&&!visible;}
 #ifdef DOTTY_PREVIEW_FIXTURE
  // Fixed hidden-fixture-only DOM checks. Production cannot invoke arbitrary JS
@@ -40,6 +45,38 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
  bool fixture_layout_details(std::function<void(std::wstring)> done){if(!ready()||!hidden())return false;auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{done(SUCCEEDED(hr)&&json?std::wstring(json):L"failed");return S_OK;});return SUCCEEDED(web_->ExecuteScript(L"JSON.stringify({lang:document.documentElement.lang,panel:document.body.dataset.panel,avatar:document.body.dataset.avatar,theme:document.body.dataset.theme,scale:document.body.style.getPropertyValue('--mascot-scale'),inner:[innerWidth,innerHeight],mascot:document.querySelector('.mascot-wrap').getBoundingClientRect().toJSON(),panelRect:document.querySelector('.panel').getBoundingClientRect().toJSON(),button:document.querySelector('#connect-dot').textContent,hidden:document.querySelector('#connect-dot').hidden,display:getComputedStyle(document.querySelector('.panel')).display})",cb.Get()));}
  bool click_connect_fixture(std::function<void(bool)> done){if(!ready()||!hidden())return false;auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{done(SUCCEEDED(hr)&&json&&std::wstring_view(json)==L"true");return S_OK;});return SUCCEEDED(web_->ExecuteScript(L"(()=>{const b=document.querySelector('#connect-dot');if(!b||b.hidden)return false;b.click();return true})()",cb.Get()));}
 #endif
+ // Fixed source-only geometry contract, never arbitrary renderer eval. No
+ // screenshots or desktop input. Rectangles are conservative hit regions for
+ // expanded local panels; the exact native collapsed key has pixel hit masks.
+ struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0;};
+ bool sourceLayout(std::wstring panel,uint64_t epoch,std::function<void(std::optional<Layout>)> done){
+  if(!ready()||!composition_||!epoch)return false;
+  auto weak=weak_from_this();auto generation=boundary_.generation();auto expected=bounds_;
+  constexpr wchar_t script[]=LR"((()=>{const visible=n=>{if(!n||n.hidden)return false;const s=getComputedStyle(n),r=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;};const rects=[];for(const selector of ['.panel','.mascot-wrap','dialog[open]']){const n=document.querySelector(selector);if(!visible(n))continue;const r=n.getBoundingClientRect();rects.push([Math.max(0,r.left),Math.max(0,r.top),Math.min(innerWidth,r.right),Math.min(innerHeight,r.bottom)]);}return {panel:document.body.dataset.panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects};})())";
+  auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([weak,generation,expected,panel=std::move(panel),epoch,done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
+   std::optional<Layout> result;
+   if(auto self=weak.lock();self&&SUCCEEDED(hr)&&json&&self->ready()&&self->boundary_.generation()==generation&&EqualRect(&expected,&self->bounds_)){
+    try{
+     auto q=JsonObject::Parse(hstring(json));auto width=q.GetNamedNumber(L"w"),height=q.GetNamedNumber(L"h"),dpr=q.GetNamedNumber(L"dpr");
+     const double pw=expected.right-expected.left,ph=expected.bottom-expected.top;
+     if(q.GetNamedString(L"panel")==panel&&std::isfinite(width)&&std::isfinite(height)&&std::isfinite(dpr)&&width>0&&height>0&&dpr>=.5&&dpr<=8&&std::abs(width*dpr-pw)<=1.5&&std::abs(height*dpr-ph)<=1.5){
+      auto rects=q.GetNamedArray(L"rects");if(rects.Size()>0&&rects.Size()<=8){Layout l;l.epoch=epoch;bool valid=true;
+       for(auto value:rects){auto r=value.GetArray();if(r.Size()!=4){valid=false;break;}double x[4];for(unsigned j=0;j<4;++j){x[j]=r.GetNumberAt(j);if(!std::isfinite(x[j]))valid=false;}if(!valid)break;
+        RECT scaled{LONG(std::floor(x[0]*pw/width)),LONG(std::floor(x[1]*ph/height)),LONG(std::ceil(x[2]*pw/width)),LONG(std::ceil(x[3]*ph/height))};
+        if(scaled.left<0||scaled.top<0||scaled.right>pw||scaled.bottom>ph||scaled.right<=scaled.left||scaled.bottom<=scaled.top){valid=false;break;}l.regions[l.count++]=scaled;
+       }if(valid&&l.count)result=l;
+      }
+     }
+    }catch(...){}
+   }
+   done(result);return S_OK;
+  });return SUCCEEDED(web_->ExecuteScript(script,cb.Get()));
+ }
+ bool sendMouse(presentation::Mouse const& m){if(!ready()||!composition_||hidden())return false;
+  // Only the owner popup supplies these typed events, never renderer messages.
+  switch(m.kind){case COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_DOUBLE_CLICK:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_RIGHT_BUTTON_DOUBLE_CLICK:case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_DOWN:case COREWEBVIEW2_MOUSE_EVENT_KIND_MIDDLE_BUTTON_UP:case COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL:case COREWEBVIEW2_MOUSE_EVENT_KIND_HORIZONTAL_WHEEL:break;default:return false;}
+  return SUCCEEDED(composition_->SendMouseInput(m.kind,m.keys,m.data,m.point));
+ }
  bool ready()const{return ready_&&!closed_&&web_&&boundary_.matches(source());}
  LocalSource source()const{auto u=local_read_source(web_.Get());return {2,u,u,true};}
  LocalBoundary& boundary(){return boundary_;}
@@ -51,20 +88,37 @@ class LocalPreviewPort:public std::enable_shared_from_this<LocalPreviewPort>{
  void discard(){boundary_.discard();}
  void focusIntent(){if(ready()&&!hidden())ctl_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);}
  void poll(){if(closed_||!building_&&!deny_fault_)return;if(deny_fault_||(deny_deadline_&&GetTickCount64()>=deny_deadline_)){close();notify(false);return;}if(begin_nav_&&deny_events_&&deny_events_->ready_for_navigation()){begin_nav_=false;deny_deadline_=0;if(FAILED(web_->Navigate(LocalOrigin))){close();notify(false);}}}
- void close(){if(closed_)return;closed_=true;ready_=building_=false;boundary_.invalidate();if(web_){web_->remove_NavigationStarting(nav_);web_->remove_NavigationCompleted(done_);web_->remove_FrameNavigationStarting(frame_);web_->remove_WebMessageReceived(message_);web_->remove_WebResourceRequested(resource_);web_->remove_PermissionRequested(permission_);web_->remove_NewWindowRequested(popup_);web_->remove_ProcessFailed(failed_);if(web4_)web4_->remove_DownloadStarting(download_);}if(ctl_)ctl_->Close();if(deny_events_){deny_events_->detach_after_controller_closed();deny_events_.reset();}web4_.Reset();web_.Reset();ctl_.Reset();env_.Reset();}
+ void close(){if(closed_)return;closed_=true;ready_=building_=false;boundary_.invalidate();if(web_){web_->remove_NavigationStarting(nav_);web_->remove_NavigationCompleted(done_);web_->remove_FrameNavigationStarting(frame_);web_->remove_WebMessageReceived(message_);web_->remove_WebResourceRequested(resource_);web_->remove_PermissionRequested(permission_);web_->remove_NewWindowRequested(popup_);web_->remove_ProcessFailed(failed_);if(web4_)web4_->remove_DownloadStarting(download_);}if(composition_)composition_->put_RootVisualTarget(nullptr);if(target_)target_->SetRoot(nullptr);if(dcomp_)dcomp_->Commit();if(ctl_)ctl_->Close();composition_.Reset();root_visual_.Reset();target_.Reset();dcomp_.Reset();if(deny_events_){deny_events_->detach_after_controller_closed();deny_events_.reset();}web4_.Reset();web_.Reset();ctl_.Reset();env_.Reset();}
  bool open(HWND hwnd,std::filesystem::path assets,std::filesystem::path profile,std::wstring owner,std::function<void(bool)> cb){
-  if(building_||ready_||closed_||!hwnd||!local_assets_ok(assets)||!nonce_ok(owner))return false;
+  if(building_||ready_||closed_||!hwnd||!(GetWindowLongPtrW(hwnd,GWL_EXSTYLE)&WS_EX_NOREDIRECTIONBITMAP)||!local_assets_ok(assets)||!nonce_ok(owner))return false;
   hwnd_=hwnd;assets_=std::move(assets);profile_=std::move(profile);owner_=std::move(owner);callback_=std::move(cb);building_=true;auto w=weak_from_this();
   auto ec=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([w](HRESULT hr,ICoreWebView2Environment* value)->HRESULT{if(auto s=w.lock()){if(s->closed_)return S_OK;if(FAILED(hr)||!value){s->close();s->notify(false);return S_OK;}s->env_=value;
    // Separate named local UI profile; InPrivate, not the official account profile.
    ComPtr<ICoreWebView2Environment10> e10;if(FAILED(s->env_.As(&e10))){s->close();s->notify(false);return S_OK;}
    ComPtr<ICoreWebView2ControllerOptions> opt;if(FAILED(dotty_official_permission::make_preview_profile_options(s->env_.Get(),dotty_official_permission::Role::local_private,opt.GetAddressOf()))){s->close();s->notify(false);return S_OK;}
-   auto cc=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>([w](HRESULT h,ICoreWebView2Controller* ctl)->HRESULT{if(auto x=w.lock()){if(x->closed_){if(ctl)ctl->Close();return S_OK;}if(FAILED(h)||!ctl){x->close();x->notify(false);return S_OK;}x->install(ctl);}return S_OK;});
-   if(FAILED(e10->CreateCoreWebView2ControllerWithOptions(s->hwnd_,opt.Get(),cc.Get()))){s->close();s->notify(false);}}
+   auto cc=Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2CompositionControllerCompletedHandler>([w](HRESULT h,ICoreWebView2CompositionController* comp)->HRESULT{if(auto x=w.lock()){
+    ComPtr<ICoreWebView2Controller> ctl;
+    if(comp)comp->QueryInterface(IID_PPV_ARGS(ctl.GetAddressOf()));
+    if(x->closed_){if(ctl)ctl->Close();return S_OK;}
+    if(FAILED(h)||!comp||!ctl){x->close();x->notify(false);return S_OK;}
+    if(!x->installComposition(comp)){ctl->Close();x->close();x->notify(false);return S_OK;}
+    x->install(ctl.Get());}return S_OK;});
+   if(FAILED(e10->CreateCoreWebView2CompositionControllerWithOptions(s->hwnd_,opt.Get(),cc.Get()))){s->close();s->notify(false);}}
    return S_OK;});
   auto opts=Make<CoreWebView2EnvironmentOptions>();if(FAILED(CreateCoreWebView2EnvironmentWithOptions(nullptr,profile_.c_str(),opts.Get(),ec.Get()))){close();return false;}return true;
  }
  private:
+ bool installComposition(ICoreWebView2CompositionController* comp){
+  composition_=comp;
+  // No redirected parent bitmap; only the browser's clipped visual tree is
+  // attached to the top-level composition target. This never shows the HWND.
+  return SUCCEEDED(DCompositionCreateDevice(nullptr,IID_PPV_ARGS(dcomp_.GetAddressOf())))&&
+    SUCCEEDED(dcomp_->CreateTargetForHwnd(hwnd_,TRUE,target_.GetAddressOf()))&&
+    SUCCEEDED(dcomp_->CreateVisual(root_visual_.GetAddressOf()))&&
+    SUCCEEDED(target_->SetRoot(root_visual_.Get()))&&
+    SUCCEEDED(composition_->put_RootVisualTarget(root_visual_.Get()))&&
+    SUCCEEDED(dcomp_->Commit());
+ }
  void install(ICoreWebView2Controller* value){ctl_=value;ctl_->put_IsVisible(FALSE);ComPtr<ICoreWebView2Controller2> transparent;if(SUCCEEDED(ctl_.As(&transparent)))transparent->put_DefaultBackgroundColor({0,0,0,0});ctl_->put_Bounds(bounds_);if(FAILED(ctl_->get_CoreWebView2(web_.GetAddressOf()))){close();notify(false);return;}
   ComPtr<ICoreWebView2Settings> settings;ComPtr<ICoreWebView2_3> local3;ComPtr<ICoreWebView2_8> mute;
   if(FAILED(web_->get_Settings(settings.GetAddressOf()))||FAILED(settings->put_AreHostObjectsAllowed(FALSE))||FAILED(settings->put_IsWebMessageEnabled(TRUE))||FAILED(settings->put_AreDevToolsEnabled(FALSE))||FAILED(web_.As(&mute))||FAILED(mute->put_IsMuted(TRUE))||FAILED(web_.As(&local3))||FAILED(local3->SetVirtualHostNameToFolderMapping(L"dotty-ui.invalid",assets_.c_str(),COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS))){close();notify(false);return;}

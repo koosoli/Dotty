@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.2
+
+- Exact transparent native 135% idle/hover mascot with source-derived pixels and six typed tool hit intents at 96/144dpi, native same-window transitions.
+- Original source chat and expanded panels hosted in a dedicated transparent DirectComposition system WebView2 popup, not the opaque setup surface. Single visual owner, guarded input, explicit focus, original layout and no duplicate mascot. Official selection still explicitly opened by Connect.
+- Linked to verified 91-export unified Blood run-time with deterministic source/ABI/build-info binding. Independent hidden combined fixture and source hit geometry, control, owner and state tests passed. Real user account, actual cross-app transparency/input and complete feature parity remain unverified; preview test only.
+- Separate source work now verifies 92 native exports (225,280B, 46 unit tests) with pure attachment wire dedup; this preview uses the independently verified 91 runtime, not an unreviewed substitution.
 # Dotty Native Preview 0.14.0-preview.2
 
 - Pixel companion appears first, even before connection. Original compact local WebView2 fallback uses the actual selected appearance, language and scale instead of a substituted atlas key.

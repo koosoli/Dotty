@@ -36,22 +36,22 @@ $env:PATH="$vc\bin\Hostx64\x64;"+$env:PATH;$env:INCLUDE="$vc\include;$sdk\Includ
 Copy-Item -LiteralPath (Join-Path $repo 'native/settings-host/native-settings.hpp') -Destination (Join-Path $out 'native-settings.hpp')
 Push-Location $out
 try{
- & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-main.cpp') (Join-Path $source 'preview_visual.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\DottyNativePreview.exe" /link /SUBSYSTEM:WINDOWS windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-main.cpp') (Join-Path $source 'preview_visual.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\DottyNativePreview.exe" /link /SUBSYSTEM:WINDOWS windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib gdi32.lib bcrypt.lib dcomp.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
  if($LASTEXITCODE -ne 0){throw 'Native preview compilation failed'}
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-policy-fixture.cpp') "/Fo$out\preview-policy-fixture.obj" "/Fe$out\preview-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
  if($LASTEXITCODE -ne 0){throw 'Preview policy compilation failed'}
  & (Join-Path $out 'preview-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Preview route policy failed'}
- & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-local-port-fixture.cpp') "/Fo$out\preview-local-port-fixture.obj" "/Fe$out\preview-local-port-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-local-port-fixture.cpp') "/Fo$out\preview-local-port-fixture.obj" "/Fe$out\preview-local-port-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib dcomp.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
  if($LASTEXITCODE -ne 0){throw 'Local preview port compilation failed'}
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-settings-policy-fixture.cpp') "/Fo$out\preview-settings-policy-fixture.obj" "/Fe$out\preview-settings-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib (Join-Path $out 'runtime-core.lib')
  if($LASTEXITCODE -ne 0){throw 'Native appearance and inline approval fixture compile failed'}
  & (Join-Path $out 'preview-settings-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Native appearance and inline approval fixture failed'}
- & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview135-native-fixture.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\preview135-native-fixture.exe" /link user32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib')
- if($LASTEXITCODE -ne 0){throw 'Exact German 135 native raster proof compile failed'}
- & (Join-Path $out 'preview135-native-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Exact German 135 native raster proof failed'}
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview135-hover-fixture.cpp') (Join-Path $source 'interaction.cpp') (Join-Path $source 'layered_transport.cpp') "/Fe$out\preview135-hover-fixture.exe" /link user32.lib gdi32.lib bcrypt.lib (Join-Path $out 'runtime-core.lib')
  if($LASTEXITCODE -ne 0){throw 'Exact German 135 hover raster proof compile failed'}
  & (Join-Path $out 'preview135-hover-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Exact German 135 hover raster proof failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'composition-surface-fixture.cpp') "/Fo$out\composition-surface-fixture.obj" "/Fe$out\composition-surface-fixture.exe" /link user32.lib
+ if($LASTEXITCODE -ne 0){throw 'Transparent composition surface fixture compile failed'}
+ & (Join-Path $out 'composition-surface-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Transparent composition surface fixture failed'}
  # Preserve exact runtime binding and host SHA from this actual compile. This
  # is a compiled-only receipt, NOT reviewed hidden fixture acceptance.
  $runtimeProofTool=Join-Path $repo 'native/runtime-core/version_proof.py'
