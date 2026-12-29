@@ -1,0 +1,6 @@
+Package {
+    name: "settingsprobe"
+    version: "0.1.0"
+    entry: "settingsprobe.main"
+    ffi: Ffi { symbols: ["settings_snapshot_valid"] }
+}

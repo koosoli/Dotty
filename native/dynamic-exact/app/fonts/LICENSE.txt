@@ -1,0 +1,4 @@
+Dotty Pixels — original hand-drawn pixel font for Dotty.
+No third-party typeface or font assets used. The font artwork and generation
+source in this directory are made available under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/

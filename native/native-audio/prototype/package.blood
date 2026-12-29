@@ -1,0 +1,12 @@
+Package {
+ name: "dotty_native_audio"
+ version: "0.1.0"
+ entry: "dotty_native_audio.main"
+ ffi: Ffi {
+   symbols: ["dotty_audio_job_*", "dotty_sapi_list", "dotty_gate_*"]
+   windows: Link {
+      c_sources: ["audio_job.c","sapi_list.c"]
+      libs: ["bcrypt","ole32","sapi","uuid"]
+   }
+ }
+}

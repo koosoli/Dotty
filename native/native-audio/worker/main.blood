@@ -1,0 +1,21 @@
+namespace dotty_sapi_bounded
+extern service NativeSapi {
+    fn render(request: [u8], mut target: [u8]) -> i32 = "dotty_sapi_render"
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let request = std.sys.Stdio.read_all_bytes(1689)?
+    let data = request.view_of()
+    if data.len() < 24 || data.len() > 1688 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    let output = Vec.filled<u8>(2097198, 0)
+    let n: i32 = provide { NativeSapi } {
+        NativeSapi.render(data,mut output.items.slice_mut(0,2097198))
+    }
+    if n < 46 || n > 2097198 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    std.sys.Stdio.write_out(output.view_of()[0..n.to_u64()])?
+}

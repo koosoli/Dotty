@@ -1,0 +1,94 @@
+namespace settingsprobe
+
+// Typed frame validates the already-normalized host snapshot. The current
+// WHATWG URL/shortcut policy and authorization remain the host's authority.
+// No profile files, native credential stores or OS permissions touched.
+priv fn u16le(data: [u8], at: u64) -> u64 {
+    data[at].to_u64() + data[at + 1].to_u64() * 256
+}
+priv fn u64le(data: [u8], at: u64) -> u64 {
+    let v: u64 = 0
+    for i in 0..8 { v |= data[at+i].to_u64() << (i*8) }
+    v
+}
+// JS Number.isFinite + Math.trunc: validate IEEE754 bits, including signed
+// zero and finite huge integral doubles, without shortening to i64.
+priv fn integer_double(bits: u64) -> bool {
+    let exponent = (bits >> 52) & 2047
+    let fraction = bits & 0x000fffffffffffff
+    if exponent == 2047 { return false }
+    if exponent == 0 { return fraction == 0 }
+    if exponent < 1023 { return false }
+    if exponent >= 1075 { return true }
+    let mask = (1u64 << (1075-exponent)) - 1
+    (fraction & mask) == 0
+}
+
+@export("settings_snapshot_valid") pub fn snapshot_valid(data: [u8]) -> u32 {
+    // DPS1, 25 strict bools, 7 uint16 bounded numbers, 9 enum ordinals,
+    // 7 five-byte optional panels, 2 nullable integral doubles, 7 strings
+    // of exact UTF16 code units (including lone surrogates as JS allows).
+    if data.len() < 119 || data.len() > 90000 { return 0 }
+    if data[0..4] != b"DPS1" { return 0 }
+    let at: u64 = 4
+    for i in 0..25 { if data[at+i] > 1 { return 0 } }
+    // micApproved implies rememberMic. This invariant is NOT authorization.
+    if data[at+21] == 1 && data[at+22] == 0 { return 0 }
+    at += 25
+    let lows: [u64;6] = [50,0,0,0,0,2]
+    let highs: [u64;6] = [150,100,180,180,180,5]
+    for i in 0..6 {
+        let v = u16le(data,at)
+        if v < lows[i] || v > highs[i] { return 0 }
+        at += 2
+    }
+    let capture = u16le(data,at)
+    if capture != 720 && capture != 1080 && capture != 1440 && capture != 2160 { return 0 }
+    at += 2
+    let choices: [u8;9] = [2,5,7,6,3,3,3,3,4]
+    for i in 0..9 { if data[at+i] >= choices[i] { return 0 } }
+    at += 9
+    let widths: [u64;7] = [320,350,280,340,350,350,360]
+    let heights: [u64;7] = [350,420,300,420,430,400,470]
+    for i in 0..7 {
+        let tag = data[at]
+        let w = u16le(data,at+1)
+        let h = u16le(data,at+3)
+        if tag == 0 {
+            if w != 0 || h != 0 { return 0 }
+        } else if tag == 1 {
+            if w < widths[i] || w > 1100 || h < heights[i] || h > 1100 { return 0 }
+        } else { return 0 }
+        at += 5
+    }
+    for i in 0..2 {
+        let tag = data[at]
+        let bits = u64le(data,at+1)
+        if tag == 0 { if bits != 0 { return 0 } }
+        else if tag == 1 { if !integer_double(bits) { return 0 } }
+        else { return 0 }
+        at += 9
+    }
+    let max: [u64;7] = [40,40,32768,20,8000,160,1024]
+    for i in 0..7 {
+        if at+2 > data.len() { return 0 }
+        let count = u16le(data,at)
+        at += 2
+        if count > max[i] || at + 2*count > data.len() { return 0 }
+        if (i == 2 || i == 3) && count == 0 { return 0 }
+        at += 2*count
+    }
+    if at != data.len() { return 0 }
+    1
+}
+pub fn main() {}
+
+test "finite integral IEEE754 coordinate guard" {
+    assert integer_double(0)
+    assert integer_double(0x8000000000000000)
+    assert integer_double(0x3ff0000000000000)
+    assert integer_double(0xc09e000000000000)
+    assert !integer_double(0x3ff8000000000000)
+    assert !integer_double(0x7ff0000000000000)
+    assert !integer_double(1)
+}

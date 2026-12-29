@@ -1,0 +1,10 @@
+Package {
+ name:"dottydiag"
+ version:"0.1.0"
+ entry:"dottydiag.main"
+ caps:[.Stdio]
+ ffi:Ffi {
+ symbols:["dotty_fixture_readline","dotty_fixture_writeline","dotty_fixture_allow_tests","dotty_fixture_token_equal","dotty_fixture_parse_number","dotty_fixture_format_number"]
+ windows:Link { c_sources:["pipe.c"] }
+ }
+}

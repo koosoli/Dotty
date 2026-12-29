@@ -1,0 +1,12 @@
+Package {
+ name: "dotty_sapi_bounded"
+ version: "0.1.0"
+ entry: "dotty_sapi_bounded.main"
+ ffi: Ffi {
+   symbols: ["dotty_sapi_render"]
+   windows: Link {
+      c_sources: ["sapi_render.c"]
+      libs: ["ole32", "sapi", "uuid"]
+   }
+ }
+}

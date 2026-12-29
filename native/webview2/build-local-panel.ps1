@@ -1,0 +1,56 @@
+param(
+ [Parameter(Mandatory=$true)][string]$WebViewSdkDirectory,
+ [Parameter(Mandatory=$true)][string]$WebViewSdkArchive,
+ [Parameter(Mandatory=$true)][string]$VCToolsDirectory,
+ [Parameter(Mandatory=$true)][string]$WindowsSdkDirectory,
+ [string]$WindowsSdkVersion='10.0.26100.0',
+ [string]$AppSource,
+ [string]$OutputDirectory,
+ [switch]$RunHiddenRuntimeFixture
+)
+$ErrorActionPreference='Stop'
+$source=$PSScriptRoot;$repo=Split-Path (Split-Path $source -Parent) -Parent
+if(!$AppSource){$AppSource=Join-Path $repo 'app'}
+if(!$OutputDirectory){$OutputDirectory=Join-Path $repo ('dist\native-local-panel-fixture-'+[Guid]::NewGuid().ToString('N'))}
+$base=@{
+ WebViewSdkDirectory=$WebViewSdkDirectory;WebViewSdkArchive=$WebViewSdkArchive;
+ VCToolsDirectory=$VCToolsDirectory;WindowsSdkDirectory=$WindowsSdkDirectory;
+ WindowsSdkVersion=$WindowsSdkVersion;OutputDirectory=$OutputDirectory;AppSource=$AppSource
+}
+& (Join-Path $source 'build-shell.ps1') @base
+if($LASTEXITCODE -ne 0){throw 'Baseline native shell fixture failed'}
+$out=(Resolve-Path -LiteralPath $OutputDirectory).Path
+# Stage a closed whitelist of original local avatar UI assets, byte-for-byte.
+# Never map the app root, installed data or profile into local WebView.
+$assets=Join-Path $out 'ui-assets'
+New-Item -ItemType Directory -Path (Join-Path $assets 'fonts') -Force | Out-Null
+foreach($file in @('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts\DottyPixels.ttf')){
+ $from=Join-Path $AppSource $file;$to=Join-Path $assets $file
+ Copy-Item -LiteralPath $from -Destination $to
+ if((Get-FileHash -LiteralPath $from).Hash -ne (Get-FileHash -LiteralPath $to).Hash){throw 'Local asset copy mismatch'}
+}
+Copy-Item -LiteralPath (Join-Path $source 'synthetic-state.json') -Destination $out
+node (Join-Path $source 'local-ui-gen.cjs') (Join-Path $out 'local-ui-script.h')
+if($LASTEXITCODE -ne 0){throw 'Local facade generation failed'}
+$vc=$VCToolsDirectory;$sdk=$WindowsSdkDirectory;$ver=$WindowsSdkVersion
+$wv=Join-Path $WebViewSdkDirectory 'build\native'
+$cl=Join-Path $vc 'bin\Hostx64\x64\cl.exe'
+$env:PATH="$vc\bin\Hostx64\x64;"+$env:PATH
+$env:INCLUDE="$vc\include;$sdk\Include\$ver\ucrt;$sdk\Include\$ver\shared;$sdk\Include\$ver\um;$sdk\Include\$ver\winrt;$sdk\Include\$ver\cppwinrt;$wv\include"
+$env:LIB="$vc\lib\x64;$sdk\Lib\$ver\ucrt\x64;$sdk\Lib\$ver\um\x64"
+$env:BLOOD_JOBS='1'
+Push-Location $out
+try{
+ foreach($name in @('local-panel-fixture','runtime-local-panel-fixture')){
+  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source ($name+'.cpp')) "/Fo$out\$name.obj" "/Fe$out\$name.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
+  if($LASTEXITCODE -ne 0){throw "$name compile failed"}
+ }
+ & (Join-Path $out 'local-panel-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Local panel boundary fixture failed'}
+ if($RunHiddenRuntimeFixture){
+  $tag=[Guid]::NewGuid().ToString('N');$profile=Join-Path $out ('runtime-fixture-profile-'+$tag)
+  $stdout=Join-Path $out 'local-panel-runtime-stdout.txt';$stderr=Join-Path $out 'local-panel-runtime-stderr.txt'
+  $p=Start-Process -FilePath (Join-Path $out 'runtime-local-panel-fixture.exe') -ArgumentList ('"'+$profile+'"') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -Wait -PassThru
+  Get-Content -LiteralPath $stdout,$stderr
+  if($p.ExitCode -ne 0){throw 'Integrated local avatar hidden runtime incomplete'}
+ }
+}finally{Pop-Location}
