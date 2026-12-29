@@ -1,0 +1,5 @@
+INIT stage=composition controller elapsed_ms=0
+INIT stage=local bootstrap elapsed_ms=281
+INIT stage=local navigation elapsed_ms=343
+INIT stage=ready elapsed_ms=406
+PASS actual hidden native current source 32 independent source scene/HUD and full local renderer frames and semantic masks; comparison to old native oracle still required. No visible/focus/account.

@@ -1,0 +1,9 @@
+{
+  "target": "preview-dictation-fixture.exe",
+  "sha256": "30c5b13fcca6e5c0db764f71ada4b3026a640e8dd22682117ddea82df1205640",
+  "exit": 0,
+  "verified": true,
+  "milliseconds": 229.06,
+  "stdout": "OK:actual Preview240 dictation-only owner -> dedicated fake MTA actor -> exact Blood116 transcript/insert plan -> one unchanged local draft response; one-time consent/focus/route/invalid transcript/close gates, no call record, no HWND/browser/device or send\n",
+  "stderr": ""
+}

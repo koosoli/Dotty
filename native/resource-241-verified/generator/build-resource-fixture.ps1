@@ -1,0 +1,8 @@
+param([switch]$Execute,[Parameter(Mandatory=$true)][string]$Candidate,[Parameter(Mandatory=$true)][string]$SourceBinding)
+$ErrorActionPreference='Stop';if(!$Execute){throw 'Use only after compiler slot from parent'}
+$dir=(Resolve-Path -LiteralPath $Candidate).Path;$owner=(Resolve-Path -LiteralPath $PSScriptRoot).Path;$dist=Split-Path $owner -Parent
+if((Split-Path $dir -Parent) -ne $dist -or [IO.Path]::GetFileName($dir) -notmatch '^agent-own241-[a-f0-9]{12}$' -or $dir.Length -gt 110){throw 'Only short isolated hidden resource fixture permitted'}
+python (Join-Path $owner 'verify-resource-provenance.py') $dir $SourceBinding;if($LASTEXITCODE){throw 'Exact source provenance failed'}
+$vc='D:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207';$sdk='C:\Program Files (x86)\Windows Kits\10';$ver='10.0.26100.0';$cl=Join-Path $vc 'bin\Hostx64\x64\cl.exe';$wv='C:\Users\mail\OneDrive\Documents\Dotty\toolchain\wv2\build\native'
+$env:INCLUDE=(@("$vc\include")+@('ucrt','shared','um','winrt','cppwinrt'|%{"$sdk\Include\$ver\$_"})+@("$wv\include"))-join ';';$env:LIB=(@("$vc\lib\x64")+@('ucrt','um'|%{"$sdk\Lib\$ver\$_\x64"}))-join ';';$env:BLOOD_JOBS='1'
+Push-Location $dir;try{$out='fixture-hidden-resource.exe';if(Test-Path -LiteralPath $out){throw 'Fresh fixture candidate required'};& $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD preview-local-port-fixture.cpp "/Fe:$out" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib gdi32.lib bcrypt.lib crypt32.lib dcomp.lib psapi.lib runtime-core.lib "$wv\x64\WebView2LoaderStatic.lib";if($LASTEXITCODE){throw 'Compile failed'}; 'Native hidden resource fixture compiled; release compiler before actual run.'}finally{Pop-Location}

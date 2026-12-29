@@ -1,0 +1,425 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -39,6 +39,12 @@
+ #include <WebView2EnvironmentOptions.h>
+ #include <shlobj.h>
+ #include <shellapi.h>
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++#include "preview-dictation-binding.hpp"
++#endif
++#ifdef DOTTY_PREVIEW_DICTATION_FIXTURE
++#include "preview-dictation-fixture-fake.hpp"
++#endif
+ #include <memory>
+ #include <filesystem>
+ #include <utility>
+@@ -95,6 +101,10 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  bool audio_fixture_profile_{};
+ #endif
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++ // No real backend/store factory. Production default is null, microphone denied.
++ std::unique_ptr<dotty_preview_dictation::Binding> dictation_;bool dictation_cancel_pending_{},dictation_close_pending_{},dictation_quit_approved_{};
++#endif
+  std::shared_ptr<dotty_receive::OfficialObserver> read_observer_;
+  dotty_receive::ReadClock read_clock_;dotty_receive::Diagnostics receive_diag_;uint32_t remote_work_unknown_generation_=0;
+  StartupReconnect startup_resume_;bool resume_shutdown_=false;NavigationTracker navigation_;ConnectionDiagnostic connection_diag_;VisibleAuthReturn auth_return_;dotty_nav_diagnostic::Provider last_auth_provider_=dotty_nav_diagnostic::Provider::none;dotty_heartbeat::Writer heartbeat_;bool heartbeat_active_=false;uint64_t heartbeat_due_=0;SetupSelectionLease setup_selection_;dotty_manual_send::Outcome manual_outcome_=dotty_manual_send::Outcome::none;
+@@ -166,7 +176,11 @@
+  }
+  unsigned avatar_size()const{if(!panel_)return 75;return unsigned(panel_->snapshot().GetNamedObject(L"preferences").GetNamedNumber(L"size",75));}
+  void remember_setup(){if(window_&&ownership_.current==dotty_preview::launch::Surface::setup){have_setup_bounds_=GetWindowRect(window_,&setup_bounds_);setup_style_=GetWindowLongPtrW(window_,GWL_STYLE);setup_ex_=GetWindowLongPtrW(window_,GWL_EXSTYLE);}}
+- void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
++ void hide_local(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
+   if(panel_){panel_->invalidate_history();if(local_&&local_->ready())local_->publish(panel_->snapshot());}deferred_brain_state_.reset();brain_local_generation_=0;fit_notice_=source_measure_pending_=blur_notice_=false;measure_deadline_=0;placed_reply_dimensions_.reset();++measure_token_;motion_probe_pending_=false;++motion_probe_token_;++layout_epoch_;layout_dirty_=layout_pending_=false;layout_deadline_=0;popup_.hide();if(local_){local_->show(false);local_->discard();}local_visible_=false;}
+  void setup_surface(bool showOfficial=false){
+   cancel_approval();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+@@ -438,7 +452,11 @@
+   auto w=weak_from_this();visual_ok_=visual_.init(instance_,module_dir_/L"atlas",[w](PreviewIntent const& intent){if(auto self=w.lock())self->visual_intent(intent);});
+   remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};return true;
+  }catch(...){return false;}}
+- void clear_private_services(){if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
++ void clear_private_services(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
+  void create_private_services(){
+   if(private_services_||!local_||!local_->ready()||!panel_||!local_session_)return;
+   auto w=weak_from_this();private_binding_=std::make_unique<dotty_private_services::Binding>(local_->boundary(),*panel_,[w]()->std::optional<dotty_private_services::Scope>{
+@@ -449,11 +467,18 @@
+   // This is the actual typed local state boundary, not a fake successful picker.
+   private_services_=std::make_unique<dotty_private_services::Dispatcher>(*private_binding_,local_->boundary(),*panel_,nullptr,nullptr,dotty_private_services::TakeActivation{},dotty_private_services::Picker{},dotty_private_services::Nonce{},dotty_private_services::NativeMenu{},[](){return GetTickCount64();});
+  }
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++ void cancel_dictation(bool route){if(!dictation_)return;if(route)dictation_->invalidate_route();else{auto result=dictation_->stop();if(result.delivery)dotty_mic_host::wipe(result.delivery->transcript);}dictation_cancel_pending_=!dictation_->drained();}
++ void service_dictation_stop(){if(!dictation_||!dictation_cancel_pending_)return;auto out=dictation_->tick();if(out.delivery)dotty_mic_host::wipe(out.delivery->transcript);if(dictation_->drained())dictation_cancel_pending_=false;}
++#endif
+  bool local_owner_visible()const{return local_&&local_->ready()&&ownership_.localRequests()&&local_visible_&&(hidden_test_mode()||IsWindowVisible(popup_.hwnd()));}
+  dotty_reply::OwnerFacts reply_owner()const{
+   dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact()&&!(receive_diag_.reason==dotty_receive::Reason::read_failed&&!coordinator_.snapshot().connected);
+   f.remoteWorkUnknown=remote_work_unknown_generation_!=0&&remote_work_unknown_generation_==coordinator_.snapshot().generation;
+   f.sending=active_&&(active_->operation==uint32_t(Op::send)||active_->operation==uint32_t(Op::send_attached));auto s=coordinator_.last_status();f.calling=s&&s->call==Call::active;f.attachments=s&&s->attachments;
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  f.dictating=dictation_&&dictation_->active();
++#endif
+   if(panel_)f.attachments|=panel_->snapshot().GetNamedArray(L"attachments").Size()!=0;return f;
+  }
+ 
+@@ -657,7 +682,11 @@
+   auto key=visual_ok_&&!native_route_failed_&&exact_native_config(state)?visual_.idleKey(avatar,theme,size,m.dpi,!p.GetNamedBoolean(L"hideToolsOnIdle")):std::nullopt;
+   return key;
+  }
+- void collapse(bool allowLocal=true){cancel_layout_hold();
++ void collapse(bool allowLocal=true){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  cancel_layout_hold();
+   if(!panel_||closing_)return;const bool existingLocal=local_owner_visible();cancel_approval();remember_setup();panel_opened(L"none",false);synchronize_local();
+   auto key=native_idle_key();bool top=panel_->snapshot().GetNamedObject(L"preferences").GetNamedBoolean(L"avatarTop",true);
+   // Retain actual current composition owner when no exact idle native path
+@@ -744,6 +773,9 @@
+  bool consume_manual(LocalRequest const& req,dotty_manual::Kind kind){using O=dotty_manual_send::Outcome;manual_outcome_=O::none;if(req.args.Size()==(kind==dotty_manual::Kind::send?2u:1u)){manual_gate_.clear();manual_outcome_=O::sourceMissing;return false;}if(manual_kind()!=kind||field(req.args,L"panel",8)!=panel_->panel()){manual_gate_.clear();manual_outcome_=O::kindMismatch;return false;}auto g=field(req.args,L"manual",8);std::optional<POINT> point;if(g==L"click")point=POINT{long(bounded_integer(req.args,L"x",32768)),long(bounded_integer(req.args,L"y",32768))};auto gesture=g==L"click"?dotty_manual::Gesture::click:g==L"enter"?dotty_manual::Gesture::enter:dotty_manual::Gesture::none;
+   if(!manual_gate_.take(manual_scope(gesture),manual_admission(true),gesture,point,GetTickCount64())){manual_outcome_=O::nativeProof;return false;}auto permit=kind==dotty_manual::Kind::send?Permit::send:Permit::save;auto src=local_->source();auto now=GetTickCount64();if(!local_->boundary().arm(src,permit,now,true)||!local_->boundary().take(src,permit,now)){manual_outcome_=O::boundaryDenied;return false;}manual_outcome_=O::accepted;return true;}
+  void process_local(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_)return;
+ #endif
+@@ -774,7 +806,11 @@
+       history_stamp_=panel_->begin_history(req->id);if(!history_stamp_){deny(L"Current history scope changed.");break;}
+       local_pending_=*req;local_pending_gen_=local_->boundary().generation();start({Op::history});if(!active_)finish_local(Finish::refused);
+      }else{cancel_approval();capture_layout_hop(n,panel_->panel()!=n);panel_opened(std::wstring(n),true);local_reply(*req,dotty_local::result(true,L"Panel"));if(n==L"none")collapse();else{pending_panel_=std::wstring(n);if(!place_local(pending_panel_)){layout_hop_before_.reset();panel_failure(L"local popup geometry");}else synchronize_local();}}break;}
+-   case LocalOp::send:{auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
++   case LocalOp::send:{
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++      if(dictation_&&dictation_->active()){deny(L"Dictation is still active; draft kept.");break;}
++#endif
++      auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
+      // Ordinary local text never opens a redundant approval strip. The same
+      // explicit trusted source and native input lease is still mandatory.
+      if(!consume_manual(*req,dotty_manual::Kind::send)){deny(manual_outcome_==O::sourceMissing?tr(L"Message not sent. Use the visible Send button or the official chat.",L"Nachricht nicht gesendet. Benutze Senden oder den offiziellen Chat."):tr(L"Message not sent. The current input gesture could not be verified; click Send again.",L"Nachricht nicht gesendet. Eingabe konnte nicht verifiziert werden; klicke erneut Senden."));break;}
+@@ -835,6 +871,9 @@
+   else notice(settings_.warning()?L"Connected to selected personal Dot. Local appearance or remembered-route storage could not be verified; connection unaffected.":L"Connected to selected personal Dot. Text and current reply image; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected&&!coordinator_.snapshot().review_required){initial_local_=true;if(dotty_route_feedback::return_after_setup(returnAfterSetup,s->draft,s->attachments,settings_.route_feedback_attention()))collapse();else if(!returnAfterSetup)local_panel(L"chat");}
+  }
+  void on_navigation(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(true);
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   audio_invalidate();
+ #endif
+@@ -855,6 +894,9 @@
+   if(auth_return_.queued()){notice(tr(L"Returning to the previously selected personal Dot for verification...",L"Zur\u00fcck zum zuvor ausgew\u00e4hlten pers\u00f6nlichen Dot zur Verbindungspr\u00fcfung..."));refresh_controls();return;}
+  if(!selected_){auto candidate=selected_route(view_source(web_.Get()));notice(candidate?tr(L"Your personal Dot is open. If automatic verification did not start, click Bind this Dot.",L"Dein pers\u00f6nlicher Dot ist ge\u00f6ffnet. Falls die automatische Pr\u00fcfung nicht startet, klicke Diesen Dot verbinden."):tr(L"Sign in only if prompted, then choose your personal Dot here. Dotty verifies your selection automatically.",L"Nur bei Aufforderung anmelden, dann hier deinen pers\u00f6nlichen Dot ausw\u00e4hlen. Dotty pr\u00fcft die Auswahl automatisch."));refresh_controls();return;}if(coordinator_.bound_source(current)){refresh_controls();return;}auto ok=coordinator_.navigation_complete(current);if(ok){notice(tr(L"Checking this exact Dot connection\u2026",L"Diese Dot-Verbindung wird gepr\u00fcft\u2026"));next_status_=0;}else{navigation_.missing_route();connection_diag_.observed(navigation_,official_visible_&&known_signin_source(view_source(web_.Get())));notice(tr(L"Personal Dot not connected. Select it here or click Connect to retry the previously selected exact Dot. Sign in only if prompted.",L"Pers\u00f6nlicher Dot nicht verbunden. Hier ausw\u00e4hlen oder Verbinden f\u00fcr den zuvor ausgew\u00e4hlten Dot. Nur bei Aufforderung anmelden."));}refresh_controls();}
+  void shutdown_controller(bool crash){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(true);
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   audio_invalidate();
+ #endif
+@@ -1087,6 +1129,9 @@
+   start(std::move(a));if(!active_)observer_failed(now);
+  }
+  void start(Action a){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_||((a.op==Op::send||a.op==Op::send_attached)&&dictation_&&dictation_->active()))return;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_)return;
+ #endif
+@@ -1096,6 +1141,10 @@
+   ComPort port(coordinator_,web_.Get(),controller_id_);if(FAILED(port.start(stamp,cb.Get()))){clear_active();if(is_observer_install(stamp.operation)){observer_failed(GetTickCount64());return;}if(is_status_read(stamp.operation))status_failed(GetTickCount64());notice(L"Selected route or operation guard refused. No retry.");refresh_controls();}
+  }
+  void timer(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_){if(dictation_&&dictation_->shutdown()){dictation_.reset();dictation_close_pending_=dictation_cancel_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
++  service_dictation_stop();
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_){if(audio_&&audio_->joined()){audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
+   audio_tick(GetTickCount64());
+@@ -1125,6 +1174,9 @@
+   case WM_GETMINMAXINFO:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests()){auto mm=reinterpret_cast<MINMAXINFO*>(l);unsigned dpi=window_?GetDpiForWindow(window_):96;if(!dpi)dpi=96;if(mm){auto work=setup_workarea();RECT client{};if(work&&GetClientRect(window_,&client)){auto flags=setup_minimum_flags(!panel_&&!official_visible_&&exact());auto mt=dotty_setup::minimumTrack(dpi,flags,DWORD(GetWindowLongPtrW(window_,GWL_STYLE)),DWORD(GetWindowLongPtrW(window_,GWL_EXSTYLE)),client.right-client.left,work->right-work->left,work->bottom-work->top);if(mt.width>0&&mt.height>0){mm->ptMinTrackSize.x=mt.width;mm->ptMinTrackSize.y=mt.height;return 0;}}mm->ptMinTrackSize.x=dotty_setup::sc(410,dpi);mm->ptMinTrackSize.y=dotty_setup::sc(430,dpi);return 0;}}break;
+   case WM_DPICHANGED:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests()&&l){auto r=reinterpret_cast<RECT const*>(l);SetWindowPos(window_,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOACTIVATE|SWP_NOZORDER);layout();return 0;}break;
+   case WM_COMMAND:
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return 0;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  if(audio_close_pending_)return 0;
+ #endif
+@@ -1133,17 +1185,24 @@
+    else if(id==SEND&&child==send_&&IsWindowEnabled(send_)){auto text=get_text(draft_,8000);if(!text.empty()){Action a{Op::send,true,!official_visible_};a.text=std::move(text);start(std::move(a));}}}return 0;
+   case WM_CLOSE:{if(closing_)return 0;
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_close_pending_)return 0;const bool ask_quit=!audio_quit_approved_;
++  if(audio_close_pending_)return 0;bool ask_quit=!audio_quit_approved_;
+ #else
+- const bool ask_quit=true;
++  bool ask_quit=true;
++#endif
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return 0;ask_quit=ask_quit&&!dictation_quit_approved_;
+ #endif
+  if(ask_quit&&(active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;
+-#ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_){if(!dictation_->shutdown()){dictation_close_pending_=true;dictation_quit_approved_=true;notice(L"Stopping dictation before closing Dotty.");return 0;}dictation_.reset();}
++#endif
++#ifdef DOTTY_PREVIEW_AUDIO_OWNER
++  if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
+ #endif
+  closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+   case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+  public:
++#include "hidden-dictation-fixture.inc"
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  int hiddenSetupChromeFixture(HINSTANCE i){
+   hidden_fixture_=true;instance_=i;WNDCLASSW c{};c.lpfnWndProc=wndproc;c.hInstance=i;c.lpszClassName=L"DottyHiddenSetupChromeFixture";c.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));if(!RegisterClassW(&c))return 2;
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -39,6 +39,12 @@
+ #include <WebView2EnvironmentOptions.h>
+ #include <shlobj.h>
+ #include <shellapi.h>
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++#include "preview-dictation-binding.hpp"
++#endif
++#ifdef DOTTY_PREVIEW_DICTATION_FIXTURE
++#include "preview-dictation-fixture-fake.hpp"
++#endif
+ #include <memory>
+ #include <filesystem>
+ #include <utility>
+@@ -95,6 +101,10 @@
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  bool audio_fixture_profile_{};
+ #endif
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++ // No real backend/store factory. Production default is null, microphone denied.
++ std::unique_ptr<dotty_preview_dictation::Binding> dictation_;bool dictation_cancel_pending_{},dictation_close_pending_{},dictation_quit_approved_{};
++#endif
+  std::shared_ptr<dotty_receive::OfficialObserver> read_observer_;
+  dotty_receive::ReadClock read_clock_;dotty_receive::Diagnostics receive_diag_;uint32_t remote_work_unknown_generation_=0;
+  StartupReconnect startup_resume_;bool resume_shutdown_=false;NavigationTracker navigation_;ConnectionDiagnostic connection_diag_;VisibleAuthReturn auth_return_;dotty_nav_diagnostic::Provider last_auth_provider_=dotty_nav_diagnostic::Provider::none;dotty_heartbeat::Writer heartbeat_;bool heartbeat_active_=false;uint64_t heartbeat_due_=0;SetupSelectionLease setup_selection_;dotty_manual_send::Outcome manual_outcome_=dotty_manual_send::Outcome::none;
+@@ -176,7 +186,11 @@
+  }
+  unsigned avatar_size()const{if(!panel_)return 75;return unsigned(panel_->snapshot().GetNamedObject(L"preferences").GetNamedNumber(L"size",75));}
+  void remember_setup(){if(window_&&ownership_.current==dotty_preview::launch::Surface::setup){have_setup_bounds_=GetWindowRect(window_,&setup_bounds_);setup_style_=GetWindowLongPtrW(window_,GWL_STYLE);setup_ex_=GetWindowLongPtrW(window_,GWL_EXSTYLE);}}
+- void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
++ void hide_local(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
+   if(panel_){panel_->invalidate_history();if(local_&&local_->ready())local_->publish(panel_->snapshot());}deferred_brain_state_.reset();brain_local_generation_=0;fit_notice_=source_measure_pending_=blur_notice_=false;measure_deadline_=0;placed_reply_dimensions_.reset();++measure_token_;motion_probe_pending_=false;++motion_probe_token_;++layout_epoch_;layout_dirty_=layout_pending_=false;layout_deadline_=0;popup_.hide();if(local_){local_->show(false);local_->discard();}local_visible_=false;}
+  void setup_surface(bool showOfficial=false){
+   cancel_approval();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+@@ -448,7 +462,11 @@
+   auto w=weak_from_this();visual_ok_=visual_.init(instance_,module_dir_/L"atlas",[w](PreviewIntent const& intent){if(auto self=w.lock())self->visual_intent(intent);});
+   remember_setup();RECT placed{};GetWindowRect(window_,&placed);auto m=monitor({placed.left,placed.top});auto pos=dotty_preview::launch::dock(m.work,dotty_preview::launch::base(avatar_size(),m.dpi),m.dpi);collapsed_pos_={pos.x,pos.y};return true;
+  }catch(...){return false;}}
+- void clear_private_services(){if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
++ void clear_private_services(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  if(private_services_)private_services_->close(GetTickCount64());private_services_.reset();private_binding_.reset();}
+  void create_private_services(){
+   if(private_services_||!local_||!local_->ready()||!panel_||!local_session_)return;
+   auto w=weak_from_this();private_binding_=std::make_unique<dotty_private_services::Binding>(local_->boundary(),*panel_,[w]()->std::optional<dotty_private_services::Scope>{
+@@ -459,11 +477,18 @@
+   // This is the actual typed local state boundary, not a fake successful picker.
+   private_services_=std::make_unique<dotty_private_services::Dispatcher>(*private_binding_,local_->boundary(),*panel_,nullptr,nullptr,dotty_private_services::TakeActivation{},dotty_private_services::Picker{},dotty_private_services::Nonce{},dotty_private_services::NativeMenu{},[](){return GetTickCount64();});
+  }
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++ void cancel_dictation(bool route){if(!dictation_)return;if(route)dictation_->invalidate_route();else{auto result=dictation_->stop();if(result.delivery)dotty_mic_host::wipe(result.delivery->transcript);}dictation_cancel_pending_=!dictation_->drained();}
++ void service_dictation_stop(){if(!dictation_||!dictation_cancel_pending_)return;auto out=dictation_->tick();if(out.delivery)dotty_mic_host::wipe(out.delivery->transcript);if(dictation_->drained())dictation_cancel_pending_=false;}
++#endif
+  bool local_owner_visible()const{return local_&&local_->ready()&&ownership_.localRequests()&&local_visible_&&(hidden_test_mode()||IsWindowVisible(popup_.hwnd()));}
+  dotty_reply::OwnerFacts reply_owner()const{
+   dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact()&&!(receive_diag_.reason==dotty_receive::Reason::read_failed&&!coordinator_.snapshot().connected);
+   f.remoteWorkUnknown=remote_work_unknown_generation_!=0&&remote_work_unknown_generation_==coordinator_.snapshot().generation;
+   f.sending=active_&&(active_->operation==uint32_t(Op::send)||active_->operation==uint32_t(Op::send_attached));auto s=coordinator_.last_status();f.calling=s&&s->call==Call::active;f.attachments=s&&s->attachments;
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  f.dictating=dictation_&&dictation_->active();
++#endif
+   if(panel_)f.attachments|=panel_->snapshot().GetNamedArray(L"attachments").Size()!=0;return f;
+  }
+ 
+@@ -667,7 +692,11 @@
+   auto key=visual_ok_&&!native_route_failed_&&exact_native_config(state)?visual_.idleKey(avatar,theme,size,m.dpi,!p.GetNamedBoolean(L"hideToolsOnIdle")):std::nullopt;
+   return key;
+  }
+- void collapse(bool allowLocal=true){cancel_layout_hold();
++ void collapse(bool allowLocal=true){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(false);
++#endif
++  cancel_layout_hold();
+   if(!panel_||closing_)return;const bool existingLocal=local_owner_visible();cancel_approval();remember_setup();panel_opened(L"none",false);synchronize_local();
+   auto key=native_idle_key();bool top=panel_->snapshot().GetNamedObject(L"preferences").GetNamedBoolean(L"avatarTop",true);
+   // Retain actual current composition owner when no exact idle native path
+@@ -754,6 +783,9 @@
+  bool consume_manual(LocalRequest const& req,dotty_manual::Kind kind){using O=dotty_manual_send::Outcome;manual_outcome_=O::none;if(req.args.Size()==(kind==dotty_manual::Kind::send?2u:1u)){manual_gate_.clear();manual_outcome_=O::sourceMissing;return false;}if(manual_kind()!=kind||field(req.args,L"panel",8)!=panel_->panel()){manual_gate_.clear();manual_outcome_=O::kindMismatch;return false;}auto g=field(req.args,L"manual",8);std::optional<POINT> point;if(g==L"click")point=POINT{long(bounded_integer(req.args,L"x",32768)),long(bounded_integer(req.args,L"y",32768))};auto gesture=g==L"click"?dotty_manual::Gesture::click:g==L"enter"?dotty_manual::Gesture::enter:dotty_manual::Gesture::none;
+   if(!manual_gate_.take(manual_scope(gesture),manual_admission(true),gesture,point,GetTickCount64())){manual_outcome_=O::nativeProof;return false;}auto permit=kind==dotty_manual::Kind::send?Permit::send:Permit::save;auto src=local_->source();auto now=GetTickCount64();if(!local_->boundary().arm(src,permit,now,true)||!local_->boundary().take(src,permit,now)){manual_outcome_=O::boundaryDenied;return false;}manual_outcome_=O::accepted;return true;}
+  void process_local(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_)return;
+ #endif
+@@ -784,7 +816,11 @@
+       history_stamp_=panel_->begin_history(req->id);if(!history_stamp_){deny(L"Current history scope changed.");break;}
+       local_pending_=*req;local_pending_gen_=local_->boundary().generation();start({Op::history});if(!active_)finish_local(Finish::refused);
+      }else{cancel_approval();capture_layout_hop(n,panel_->panel()!=n);panel_opened(std::wstring(n),true);local_reply(*req,dotty_local::result(true,L"Panel"));if(n==L"none")collapse();else{pending_panel_=std::wstring(n);if(!place_local(pending_panel_)){layout_hop_before_.reset();panel_failure(L"local popup geometry");}else synchronize_local();}}break;}
+-   case LocalOp::send:{auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
++   case LocalOp::send:{
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++      if(dictation_&&dictation_->active()){deny(L"Dictation is still active; draft kept.");break;}
++#endif
++      auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE
+  if(hidden_fixture_&&fixture_capture_send_){fixture_send_seen_=field(req->args,L"text",8000)==L"fixture-send-marker-only"&&field(req->args,L"mode",8)==L"chat";fixture_send_marker_=fixture_send_seen_&&req->args.Size()==6&&field(req->args,L"manual",8)==L"click"&&field(req->args,L"panel",8)==panel_->panel();if(fixture_send_marker_)fixture_send_source_point_=POINT{LONG(bounded_integer(req->args,L"x",32768)),LONG(bounded_integer(req->args,L"y",32768))};deny(L"Fixture: no remote send or approval");break;}
+ #endif
+@@ -852,6 +888,9 @@
+   else notice(settings_.warning()?L"Connected to selected personal Dot. Local appearance or remembered-route storage could not be verified; connection unaffected.":L"Connected to selected personal Dot. Text and current reply image; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected&&!coordinator_.snapshot().review_required){initial_local_=true;if(dotty_route_feedback::return_after_setup(returnAfterSetup,s->draft,s->attachments,settings_.route_feedback_attention()))collapse();else if(!returnAfterSetup)local_panel(L"chat");}
+  }
+  void on_navigation(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(true);
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   audio_invalidate();
+ #endif
+@@ -872,6 +911,9 @@
+   if(auth_return_.queued()){notice(tr(L"Returning to the previously selected personal Dot for verification...",L"Zur\u00fcck zum zuvor ausgew\u00e4hlten pers\u00f6nlichen Dot zur Verbindungspr\u00fcfung..."));refresh_controls();return;}
+  if(!selected_){auto candidate=selected_route(view_source(web_.Get()));notice(candidate?tr(L"Your personal Dot is open. If automatic verification did not start, click Bind this Dot.",L"Dein pers\u00f6nlicher Dot ist ge\u00f6ffnet. Falls die automatische Pr\u00fcfung nicht startet, klicke Diesen Dot verbinden."):tr(L"Sign in only if prompted, then choose your personal Dot here. Dotty verifies your selection automatically.",L"Nur bei Aufforderung anmelden, dann hier deinen pers\u00f6nlichen Dot ausw\u00e4hlen. Dotty pr\u00fcft die Auswahl automatisch."));refresh_controls();return;}if(coordinator_.bound_source(current)){refresh_controls();return;}auto ok=coordinator_.navigation_complete(current);if(ok){notice(tr(L"Checking this exact Dot connection\u2026",L"Diese Dot-Verbindung wird gepr\u00fcft\u2026"));next_status_=0;}else{navigation_.missing_route();connection_diag_.observed(navigation_,official_visible_&&known_signin_source(view_source(web_.Get())));notice(tr(L"Personal Dot not connected. Select it here or click Connect to retry the previously selected exact Dot. Sign in only if prompted.",L"Pers\u00f6nlicher Dot nicht verbunden. Hier ausw\u00e4hlen oder Verbinden f\u00fcr den zuvor ausgew\u00e4hlten Dot. Nur bei Aufforderung anmelden."));}refresh_controls();}
+  void shutdown_controller(bool crash){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  cancel_dictation(true);
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   audio_invalidate();
+ #endif
+@@ -1104,6 +1146,9 @@
+   start(std::move(a));if(!active_)observer_failed(now);
+  }
+  void start(Action a){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_||((a.op==Op::send||a.op==Op::send_attached)&&dictation_&&dictation_->active()))return;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_)return;
+ #endif
+@@ -1113,6 +1158,10 @@
+   ComPort port(coordinator_,web_.Get(),controller_id_);if(FAILED(port.start(stamp,cb.Get()))){clear_active();if(is_observer_install(stamp.operation)){observer_failed(GetTickCount64());return;}if(is_status_read(stamp.operation))status_failed(GetTickCount64());notice(L"Selected route or operation guard refused. No retry.");refresh_controls();}
+  }
+  void timer(){
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_){if(dictation_&&dictation_->shutdown()){dictation_.reset();dictation_close_pending_=dictation_cancel_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
++  service_dictation_stop();
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+   if(audio_close_pending_){if(audio_&&audio_->joined()){audio_.reset();audio_close_pending_=false;PostMessageW(window_,WM_CLOSE,0,0);}return;}
+   audio_tick(GetTickCount64());
+@@ -1142,6 +1191,9 @@
+   case WM_GETMINMAXINFO:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests()){auto mm=reinterpret_cast<MINMAXINFO*>(l);unsigned dpi=window_?GetDpiForWindow(window_):96;if(!dpi)dpi=96;if(mm){auto work=setup_workarea();RECT client{};if(work&&GetClientRect(window_,&client)){auto flags=setup_minimum_flags(!panel_&&!official_visible_&&exact());auto mt=dotty_setup::minimumTrack(dpi,flags,DWORD(GetWindowLongPtrW(window_,GWL_STYLE)),DWORD(GetWindowLongPtrW(window_,GWL_EXSTYLE)),client.right-client.left,work->right-work->left,work->bottom-work->top);if(mt.width>0&&mt.height>0){mm->ptMinTrackSize.x=mt.width;mm->ptMinTrackSize.y=mt.height;return 0;}}mm->ptMinTrackSize.x=dotty_setup::sc(410,dpi);mm->ptMinTrackSize.y=dotty_setup::sc(430,dpi);return 0;}}break;
+   case WM_DPICHANGED:if(setup_chrome_visible_&&!ownership_.localWanted()&&!ownership_.nativeRequests()&&l){auto r=reinterpret_cast<RECT const*>(l);SetWindowPos(window_,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOACTIVATE|SWP_NOZORDER);layout();return 0;}break;
+   case WM_COMMAND:
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return 0;
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+  if(audio_close_pending_)return 0;
+ #endif
+@@ -1150,17 +1202,24 @@
+    else if(id==SEND&&child==send_&&IsWindowEnabled(send_)){auto text=get_text(draft_,8000);if(!text.empty()){Action a{Op::send,true,!official_visible_};a.text=std::move(text);start(std::move(a));}}}return 0;
+   case WM_CLOSE:{if(closing_)return 0;
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_close_pending_)return 0;const bool ask_quit=!audio_quit_approved_;
++  if(audio_close_pending_)return 0;bool ask_quit=!audio_quit_approved_;
+ #else
+- const bool ask_quit=true;
++  bool ask_quit=true;
++#endif
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_close_pending_)return 0;ask_quit=ask_quit&&!dictation_quit_approved_;
+ #endif
+  if(ask_quit&&(active_||local_pending_||local_draft_||!get_text(draft_,8000).empty())&&MessageBoxW(window_,L"An unsent draft or pending action may be lost. Quit Dotty? Submitted actions are never retried.",L"Quit Dotty",MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2)!=IDYES)return 0;
++#ifdef DOTTY_PREVIEW_DICTATION_OWNER
++  if(dictation_){if(!dictation_->shutdown()){dictation_close_pending_=true;dictation_quit_approved_=true;notice(L"Stopping dictation before closing Dotty.");return 0;}dictation_.reset();}
++#endif
+ #ifdef DOTTY_PREVIEW_AUDIO_OWNER
+- if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
++  if(audio_){audio_->shutdown();if(!audio_->joined()){audio_quit_approved_=true;audio_close_pending_=true;notice(L"Stopping audio before closing Dotty.");return 0;}audio_.reset();}
+ #endif
+  closing_=true;heartbeat_.close();heartbeat_active_=false;cancel_approval();if(resize_save_due_){resize_save_due_=1;save_resize(GetTickCount64());}ownership_.change(dotty_preview::launch::Surface::closed);visual_.destroy();popup_.hide();clear_private_services();if(local_)local_->close();popup_.destroy();KillTimer(window_,TICK);shutdown_controller(false);settings_.close(GetTickCount64());if(brain_store_){brain_store_->close(brain_owner_);brain_store_.reset();}DestroyWindow(window_);return 0;}
+   case WM_DESTROY:if(setup_bg_brush_){DeleteObject(setup_bg_brush_);setup_bg_brush_=nullptr;}PostQuitMessage(0);return 0;default:return DefWindowProcW(window_,m,w,l);}return DefWindowProcW(window_,m,w,l);}
+  public:
++#include "hidden-dictation-fixture.inc"
+ #ifdef DOTTY_PREVIEW_AUDIO_FIXTURE
+  // Actual PreviewHost and PanelState code with a fake coordinator source and
+  // fake workers/sink. No HWND, browser, profile, account or endpoint created.
+--- a/permission_policy.hpp
++++ b/permission_policy.hpp
+@@ -17,6 +17,7 @@
+ uint32_t mic_request(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
+ uint32_t mic_resolve(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint32_t,uint64_t,uint64_t);
+ uint32_t mic_closed(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
++uint32_t mic_poll(uint64_t*,size_t,uint64_t,uint64_t,uint64_t,uint32_t,uint32_t,uint64_t);
+ }
+ namespace dotty_official_permission {
+ using std::wstring;using std::wstring_view;
+@@ -73,9 +74,11 @@
+  bool initialized_=false,storage_fault_=false,invalidated_=false;
+  uint64_t last_request_=0;
+  std::optional<Event> pending_;
+- Persist persist_;
++ Persist persist_;std::function<bool()> available_,remember_allowed_;
++ bool adapter_available()const{try{return !available_||available_();}catch(...){return false;}}
++ bool may_remember()const{try{return !remember_allowed_||remember_allowed_();}catch(...){return false;}}
+  bool valid(Context const& c)const{
+-  return initialized_&&!storage_fault_&&!invalidated_&&c.enabled&&c.controller==binding_.controller&&c.generation==binding_.generation&&c.scope==binding_.scope&&
++  return initialized_&&!storage_fault_&&!invalidated_&&adapter_available()&&c.enabled&&c.controller==binding_.controller&&c.generation==binding_.generation&&c.scope==binding_.scope&&
+    c.principal==binding_.principal&&c.profile==binding_.profile&&c.selected_id==binding_.selected_id&&c.source==binding_.route&&exact_route(c.source,c.selected_id)&&
+    c.route_verified&&c.profile_verified&&c.no_saved_permissions&&c.frame_coverage&&c.os<=2&&c.now<=9007199254740991ULL;
+  }
+@@ -85,7 +88,7 @@
+  }
+  ConsentRecord record(bool remembered)const{return ConsentRecord{1,1,binding_.principal,binding_.profile,remembered,remembered};}
+ public:
+- explicit Policy(Binding binding,std::optional<ConsentRecord> stored={},Persist persist={}):binding_(std::move(binding)),persist_(std::move(persist)){
++ explicit Policy(Binding binding,std::optional<ConsentRecord> stored={},Persist persist={},std::function<bool()> available={},std::function<bool()> remember_allowed={}):binding_(std::move(binding)),persist_(std::move(persist)),available_(std::move(available)),remember_allowed_(std::move(remember_allowed)){
+   if(!valid_binding(binding_))return;
+   bool r=false,a=false;
+   if(stored&&stored->schema==1&&stored->purpose==1&&stored->principal==binding_.principal&&stored->profile==binding_.profile){r=stored->remember;a=r&&stored->approved;}
+@@ -93,6 +96,9 @@
+  }
+  Policy(Policy const&)=delete;Policy& operator=(Policy const&)=delete;
+  uint64_t owner()const{return s_[7];}
++ bool matches_binding(Binding const& b)const{return initialized_&&valid_binding(b)&&binding_.controller==b.controller&&binding_.generation==b.generation&&binding_.scope==b.scope&&binding_.principal==b.principal&&binding_.profile==b.profile&&binding_.selected_id==b.selected_id&&binding_.route==b.route;}
++ bool poll(Context const& c){if(!owner())return valid(c);if(!valid(c)){stop();return false;}if(mic_poll(s_.data(),s_.size(),binding_.scope,owner(),0,15,c.os,c.now)!=10){pending_.reset();return false;}return true;}
++ bool set_remember(bool enabled){if(!initialized_)return false;if(!enabled)return revoke();if(!may_remember())return false;return mic_remember(s_.data(),s_.size(),1)==10;}
+  bool remembered()const{return s_[3]==1&&s_[4]==1;}
+  bool storage_fault()const{return storage_fault_;}
+  bool has_pending()const{return bool(pending_);}
+@@ -111,7 +117,7 @@
+  }
+  Decision resolve(Context const& c,uint64_t request,bool accepted,bool remember,bool trusted_prompt_result){
+   if(!pending_||pending_->request!=request)return Decision::deny;
+-  Event e=std::move(*pending_);pending_.reset();
++  Event e=std::move(*pending_);pending_.reset();remember=remember&&may_remember();
+   if(!trusted_prompt_result||!event_valid(c,e)){
+    mic_stop(s_.data(),s_.size());return Decision::deny;
+   }
