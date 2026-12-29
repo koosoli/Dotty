@@ -1,5 +1,8 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.4.9 / Blood116 actually running:** [exact verification](preview/PREVIEW249-VERIFICATION.md). Actual one process4.10MiB private, no WebView child, visible194×261 own windows, no measurable CPU over8.19s. Full hidden19.16s exact cold/lazy/stale; real physical opening and account still pending. Warm panel retirement and other exact keys next.
+
+
 **2.4.8 / Blood116 actually running:** [exact verification](preview/PREVIEW248-VERIFICATION.md). Actual dark setup/Back verified; full hidden19.064s, native auth unresolved. Partial benchmark shows equal private memory with local WebView; native-only exact passive route next.
 
 

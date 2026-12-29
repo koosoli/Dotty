@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.9 (experimental)
+
+- Exact native disconnected quiet mascot cold route, safe lazy local owner handoff and stale rollback; actual idle 4.10MiB private, one process, no local WebView for eligible key. Unsupported appearance remains original UI fallback. No authenticated chat claim.
+
+
 ## 0.14.0-preview.2.4.8 (experimental)
 
 - Correct native compact setup dark status/warning palette and duplicate copy; actual visual/Back confirmed. Native idle resource route remains gated.

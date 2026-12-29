@@ -1,0 +1,54 @@
+{
+  "base": "verified-source-248",
+  "files": {
+    "build-249.ps1": {
+      "sha256": "87d78cd556b68395267777814761e846fa67dea0ffc1df6ce48449fc75878868",
+      "bytes": 10779
+    },
+    "lazy-native-owner-fixture.cpp": {
+      "sha256": "439abcd9b395bb51bd5baf27ebefafacbb9ec5455468d00a13ab2dfaf61e3dfe",
+      "bytes": 1294
+    },
+    "lazy-native-owner.hpp": {
+      "sha256": "67bab7e2777f1aff391d8328c5861c13d32d62c57391539e3287838fc3bee140",
+      "bytes": 1168
+    },
+    "preview-host-lifecycle-fixture.cpp": {
+      "sha256": "ab4c8f7e16962bc3c8c7edae7f5e987cafb1fcf93664db55b6b9994605416ea4",
+      "bytes": 2318
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "17a535a687f73616f1735bc38798d5496a78ed114d55e9f27cfc28013abbc186",
+      "bytes": 287350
+    },
+    "preview-main.cpp": {
+      "sha256": "fa6a0b5a139cf6efb71af2bbe12c88df0ee5723aa455e9d1d922c9f93624402f",
+      "bytes": 227110
+    },
+    "preview_visual.cpp": {
+      "sha256": "67d2d838631f21345ab995fb9c5db1f0ce0e64350e272f27b635bce5f7b5bb61",
+      "bytes": 30237
+    },
+    "preview_visual.hpp": {
+      "sha256": "fc96079b039e32307759b8f30b3b0cb70afc1bde56cd0696f506ff10c464afaa",
+      "bytes": 2885
+    },
+    "quiet-asset-store.inc": {
+      "sha256": "291725e62c125699fe4aa56e1d5564bc30ea338ba5839c8a7cf76318d523f3cd",
+      "bytes": 4682
+    },
+    "quiet-cold-gate-fixture.cpp": {
+      "sha256": "49591f037453bb174b267378bd7109fa46a757c41c4490ba42c6a46f5e678d6f",
+      "bytes": 1906
+    },
+    "quiet-cold-gate.hpp": {
+      "sha256": "00b2363683e8913f86d350d81a4dc2bd5e4bd4bb334773aca7a44b5526e39bb4",
+      "bytes": 1993
+    },
+    "quiet-source-binding.generated.hpp": {
+      "sha256": "4f6735c9c8d80153a2f7c133def3831c2e22a8e14cbc6d98f4d3623b682e6c22",
+      "bytes": 4283
+    }
+  },
+  "version": "0.14.0-preview.2.4.9"
+}
