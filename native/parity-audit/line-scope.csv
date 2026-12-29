@@ -44,7 +44,7 @@ app/image-metrics-reference.cjs,37,33,4,3,"Review module-level top-level declara
 app/live-reference.cjs,11,8,3,1,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/live.cjs,54,54,0,6,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/local-speech.cjs,78,50,28,12,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
-app/main.cjs,1034,999,35,269,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
+app/main.cjs,1034,1034,0,269,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/media-policy.cjs,57,51,6,9,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/microphone.cjs,7,4,3,1,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/navigation.js,2,2,0,3,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
@@ -67,7 +67,7 @@ app/pptx-slides.cjs,60,52,8,4,"Review module-level top-level declarations/CSS/ma
 app/pptx.cjs,72,60,12,14,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/preferences-reference.cjs,12,7,5,3,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/preferences.cjs,17,11,6,3,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
-app/preload.cjs,13,9,4,52,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
+app/preload.cjs,13,13,0,52,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/presets.cjs,24,1,23,1,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/print.html,1,1,0,0,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 app/project-actions.cjs,98,89,9,16,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
@@ -152,7 +152,7 @@ docs/screenshots/call.png,binary,0,binary asset/manual source identity,0,Retaine
 docs/screenshots/chat.png,binary,0,binary asset/manual source identity,0,Retained file identity only; not behaviour proof
 docs/screenshots/coding.png,binary,0,binary asset/manual source identity,0,Retained file identity only; not behaviour proof
 docs/screenshots/settings.png,binary,0,binary asset/manual source identity,0,Retained file identity only; not behaviour proof
-hotkey/chord.cpp,81,0,81,8,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
+hotkey/chord.cpp,81,81,0,8,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 licenses/Blood-MIT.txt,21,21,0,0,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 licenses/Blood-THIRD-PARTY-NOTICES.md,570,570,0,0,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
 licenses/Blood-UNICODE-LICENSE.txt,39,39,0,0,"Review module-level top-level declarations/CSS/markup/non-JS ranges separately; this is scope, not feature completion."
