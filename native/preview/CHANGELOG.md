@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.3 (verified candidate, not installed)
+
+- Unified 97-export Blood runtime, exact selected-Dot setup and existing official profile retained; protected native appearance and encrypted local Brain storage seams.
+- Authoritative reply baseline/sequence/read/unread/stream and guarded visible history; bounded direct reply PNG and stale-response cleanup. Native shared layout hop is deferred until exact visible owner; retained draft across interrupted pet prewarm and DOM input focus on reopen.
+- Independent hidden production suite passed all three stages, including five actual native panel opens, source state bootstrap, stale incoming image rejection, and no fixture foreground. Actual user login/send/receive, hover hearts, panel close, direct Save/Send UX, physical device, MCP, and full user acceptance remain separate gates.
+
 # Dotty Native Preview 0.14.0-preview.2.2.2 (login regression hotfix)
 
 - Explicit two-step official setup in English/German: sign in, open your personal Dot, then bind the exact current Dot. Stale route hints cannot override current selection.
