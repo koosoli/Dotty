@@ -1,0 +1,30 @@
+namespace dotty_connected_idle_native
+// Exact source pixelBreathe CSS 2.8s steps(2) plateau scheduler.
+// Canonical assets: source-derived DE135 bunny/lilac at 96 or 144 DPI,
+// phase6 key elapsed 0/700/1400 (2100 aliases700). No fixture screenshots,
+// no test-only sample IDs, no interpolation or hidden source clock guesses.
+// Host supplies actual pinned profile, owner-proof monotonic phase origin,
+// and current no-draft/no-hover/no-action safety facts.
+@export("dotty_connected_idle_schedule") pub fn schedule(source_token:u64,dpi:u32,elapsed_ms:u64,profile_exact:bool,phase_proven:bool,owner_clear:bool)->u64 {
+ if source_token!=17249245195359535899u64||(dpi!=96&&dpi!=144)||elapsed_ms==18446744073709551615u64||!profile_exact||!phase_proven||!owner_clear{return 0}
+ let r=elapsed_ms%2800
+ let key=if r<700 {0u64}else{if r<1400 {700u64}else{if r<2100 {1400u64}else{700u64}}}
+ let next=700-r%700
+ // upper word canonical elapsed+1; lower word next boundary milliseconds.
+ (key+1)*4294967296u64+next
+}
+test "connected idle exact source plateaus and alias" {
+ let token=17249245195359535899u64
+ assert schedule(token,96,0,true,true,true)==4294967996u64
+ assert schedule(token,96,699,true,true,true)==4294967297u64
+ assert schedule(token,144,700,true,true,true)==3010772075196u64
+ assert schedule(token,144,1400,true,true,true)==6017249182396u64
+ assert schedule(token,144,2100,true,true,true)==3010772075196u64
+ assert schedule(token,96,2800,true,true,true)==4294967996u64
+ assert schedule(token,96,18446744073709551615u64,true,true,true)==0
+ assert schedule(token,120,0,true,true,true)==0
+ assert schedule(token,96,0,false,true,true)==0
+ assert schedule(token,96,0,true,false,true)==0
+ assert schedule(token,96,0,true,true,false)==0
+ assert schedule(1,96,0,true,true,true)==0
+}

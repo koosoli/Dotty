@@ -1,0 +1,14 @@
+{
+  "connected-idle-schedule.blood": {
+    "sha256": "ed1b3f7dac918bb41c025e1a3098393f0eea164d8105471519cc389763edb04d",
+    "export": "dotty_connected_idle_schedule"
+  },
+  "image-delivery.blood": {
+    "sha256": "4a0e34f7c2eeb7de5993c7e13e0a75ef1e3b568bd47a2a17ac9862035c017bf3",
+    "export": "dotty_image_delivery"
+  },
+  "receive-reducer.blood": {
+    "sha256": "2f314062643ba4599a1355a404ef2d6d25177423ca6ed7ead65ef5ef99247a7e",
+    "export": "dotty_receive_reduce"
+  }
+}

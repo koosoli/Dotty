@@ -1,0 +1,39 @@
+{
+  "verified_build_info": true,
+  "runtime_binding": {
+    "abi_version": 1,
+    "build_info_sha256": "3dda5ebbcc37fab2224bde657a571d5d8c5ea8b7d2a082b4c43700b537b15696",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 100,
+    "export_inventory_sha256": "2d9b7c5cbd523e4e1f9d8e9c21cc83fc4c733e84a7fc0b4e2b5f6d00a84a72d1",
+    "header_bytes": 16752,
+    "header_sha256": "ba67a71446a48f5850a5ac06b495577427793202dfc495b76e254753ac3101bc",
+    "import_lib_bytes": 24630,
+    "import_lib_sha256": "128372b5df9a3d8fbc3f67be5d70ba1ac5b19ba8f77a21dadda6faa3106e2791",
+    "runtime_bytes": 238080,
+    "runtime_sha256": "ee347c3216682a4d7c66684d1ef31fdec828cd722042fb300648b167677c8b4d",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "1a35804a718d2f996d3fdd213f848fb1743edc050302e5410877a164ccb805d3"
+  },
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "schema": "dotty-runtime-proof-v1",
+  "artifacts": {
+    "runtime-core.dll": {
+      "bytes": 238080,
+      "sha256": "ee347c3216682a4d7c66684d1ef31fdec828cd722042fb300648b167677c8b4d"
+    },
+    "runtime-core.h": {
+      "bytes": 16752,
+      "sha256": "ba67a71446a48f5850a5ac06b495577427793202dfc495b76e254753ac3101bc"
+    },
+    "runtime-core.lib": {
+      "bytes": 24630,
+      "sha256": "128372b5df9a3d8fbc3f67be5d70ba1ac5b19ba8f77a21dadda6faa3106e2791"
+    },
+    "runtime-source-manifest.json": {
+      "bytes": 5597,
+      "sha256": "1a35804a718d2f996d3fdd213f848fb1743edc050302e5410877a164ccb805d3"
+    }
+  },
+  "verified_fixture_suite": true
+}

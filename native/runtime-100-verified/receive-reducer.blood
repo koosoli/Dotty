@@ -1,0 +1,160 @@
+namespace dotty_receive_reducer
+// Caller-owned six-u64 state: generation, sequence, unread, revision,
+// pending-since (host monotonic clock), flags. Initial [0,1,0,1,0,0].
+// Host retains actual strings, exact UTF-16 equality, validated route,
+// permissions and DOM. Only facts enter this bounded pure reducer.
+const MAX32:u64=4294967295
+const MAX64:u64=18446744073709551615u64
+const BASE:u64=1
+const REQUEST:u64=2
+const PENDING:u64=4
+const VALID:u64=8
+const PRESENT:u64=16
+const EXHAUSTED:u64=32
+const WORK:u64=64
+// Outcome fields: change 0..6; peek8 joy16 requested32 invalidate64.
+// Ordered string operations (host applies only after successful result):
+// clear-all128, set-id/text256, set-media512, clear-media1024,
+// set-pending-user2048, clear-pending-user4096; request-accepted8192.
+const CLEAR_ALL:u32=128
+const SET_ID_TEXT:u32=256
+const SET_MEDIA:u32=512
+const CLEAR_MEDIA:u32=1024
+const SET_USER:u32=2048
+const CLEAR_USER:u32=4096
+const ACCEPTED:u32=8192
+const BAD:u32=2147483648
+priv fn bit(v:u64,b:u64)->bool{(v&b)!=0}
+priv fn put(v:u64,b:u64,on:bool)->u64 {
+ if on {return v|b}
+ v-(v&b)
+}
+priv fn bump(mut s:[u64]){
+ if s[3]!=MAX64 {s[3]+=1}else{s[5]=s[5]|EXHAUSTED}
+}
+priv fn expose(mut s:[u64],yes:bool){
+ if bit(s[5],VALID)!=yes {s[5]=put(s[5],VALID,yes);bump(mut s)}
+}
+priv fn reset(mut s:[u64],gen:u64)->bool{
+ if s[0]==gen{return false}
+ s[0]=gen;s[2]=0;s[4]=0;s[5]=s[5]&EXHAUSTED;bump(mut s);true
+}
+priv fn working(busy:bool,working_hint:bool,requested:bool,pending_user:bool,since:u64,now:u64)->bool {
+ busy||working_hint||requested||(pending_user&&now>=since&&now-since<600000)
+}
+priv fn yes(v:bool,b:u32)->u32{if v{b}else{0}}
+priv fn valid_state(s:[u64])->bool{
+ s.len()==6&&s[0]<=MAX32&&s[1]>=1&&s[1]<=MAX32&&s[2]<=99&&s[3]>=1&&s[5]<=127
+}
+// Event 0 scope reset, 1 explicit mark read, 2 confirmed prior request,
+// 3 observation, 4 clear unread when badge preference disabled.
+// panel 0 other,1 chat,2 peek,3 reply,4 history,5 coding,6 none.
+// Obs mask: trusted1 latest2 bounded4 busy8 working16 pending-user32,
+// new-user-nonempty64 new-id-nonempty128 id-equal256 text-equal512
+// media-equal1024 old-media-nonempty2048 pending-user-equal4096
+// new-media-nonempty8192 explicit-read16384.
+// Pref mask badge1 reply-bubble2 auto-popup4 show-while-open8 animations16.
+// Owner mask official-visible1 draft2 modal4 dictating8 local-visible16
+// sending32 calling64 review128 attachments256.
+@export("dotty_receive_reduce") pub fn reduce(mut s:[u64],event:u32,gen:u64,obs:u64,pref:u32,owner:u32,panel:u32,now:u64)->u32 {
+ if !valid_state(s)||event>4||gen>MAX32||obs>32767||pref>31||owner>511||panel>6{return BAD}
+ if event==0 {
+  if reset(mut s,gen){return 6|CLEAR_ALL}
+  return 0
+ }
+ if event==1 {
+  if bit(obs,16384)&&panel>=1&&panel<=5{s[5]=put(s[5],PENDING,false);s[2]=dotty.unread_count(s[2].to_u32(),0,1).to_u64()}
+  return 0
+ }
+ if event==4 {
+  s[2]=0;return 0
+ }
+ let trusted=bit(obs,1)
+ let latest=bit(obs,2)
+ let bounded=bit(obs,4)&&gen!=0
+ let has_id=bit(obs,128)
+ if event==2 {
+  if bit(s[5],EXHAUSTED)||gen!=s[0]||!trusted||!latest||!bounded{return 0}
+  s[5]=put(s[5],PRESENT,has_id)|BASE|REQUEST|WORK
+  return ACCEPTED|SET_ID_TEXT
+ }
+ let changed=reset(mut s,gen)
+ let out=if changed{CLEAR_ALL}else{0}
+ if (pref&1)==0{s[2]=0}
+ let busy=bit(obs,8)
+ let working_hint=bit(obs,16)
+ let old_media=bit(obs,2048)&&!changed
+ let new_media=bit(obs,8192)
+ if bit(s[5],EXHAUSTED)||!trusted||!latest||!bounded {
+  let was=bit(s[5],VALID);expose(mut s,false);s[5]=put(s[5],PRESENT,false)
+  if old_media{bump(mut s);out=out|CLEAR_MEDIA}
+  s[5]=put(s[5],WORK,trusted&&(busy||working_hint||bit(s[5],REQUEST)))
+  s[4]=0;out=out|CLEAR_USER
+  return out|(if changed{6}else{5})|yes(was||changed,64)
+ }
+ expose(mut s,true);s[5]=put(s[5],PRESENT,has_id)
+ let pending_user=bit(obs,32)&&bit(obs,64)
+ if pending_user {
+  if changed||!bit(obs,4096){s[4]=now;out=out|SET_USER}
+ }else{s[4]=0;out=out|CLEAR_USER}
+ s[5]=put(s[5],WORK,working(busy,working_hint,bit(s[5],REQUEST),pending_user,s[4],now))
+ let media_changed=if changed{new_media}else{!bit(obs,1024)}
+ out=out|SET_MEDIA
+ if media_changed{bump(mut s)}
+ if !bit(s[5],BASE){
+  s[5]=s[5]|BASE;bump(mut s);return out|SET_ID_TEXT|1|yes(media_changed||changed,64)
+ }
+ if !has_id{return out|(if media_changed{4}else{0})|yes(media_changed,64)}
+ let arrival=!bit(obs,256)||(bit(s[5],REQUEST)&&!bit(obs,512))
+ let stream=!arrival&&!bit(obs,512)
+ if arrival {
+  if s[1]==MAX32 {
+   s[5]=s[5]|EXHAUSTED;expose(mut s,false)
+   if new_media{bump(mut s);out=out|CLEAR_MEDIA}
+   return out|5|64
+  }
+  s[1]+=1;out=out|SET_ID_TEXT;bump(mut s)
+  let was_requested=bit(s[5],REQUEST);s[5]=s[5]|PENDING
+  if (pref&1)!=0&&(owner&1)==0{s[2]=dotty.unread_count(s[2].to_u32(),1,0).to_u64()}
+  s[5]=put(s[5],REQUEST,false)
+  s[5]=put(s[5],WORK,working(busy,working_hint,false,pending_user,s[4],now))
+  let policy=dotty.show_reply(yes((pref&2)!=0,1),yes((owner&1)!=0,1),yes((pref&8)!=0||was_requested,1),1)!=0
+  let safe=(owner&494)==0
+  let popup=policy&&((pref&4)!=0||was_requested)&&safe&&(panel==6||panel==1)
+  let joy=(pref&16)!=0&&(owner&16)!=0
+  return out|2|yes(popup,8)|yes(joy,16)|yes(was_requested,32)|64
+ }
+ if stream {bump(mut s);return out|SET_ID_TEXT|3|yes(media_changed,64)}
+ out|(if media_changed{4}else{0})|yes(media_changed,64)
+}
+test "scope baseline arrival and exact same-row request"{
+ let s=Vec.filled<u64>(6,0)
+ s[1]=1;s[3]=1
+ let pref=31u32
+ let baseline=reduce(mut s.items.slice_mut(0,6),3,7,1|2|4|128,pref,16,6,1)
+ assert (baseline&7)==1
+ assert s[0]==7&&s[1]==1&&s[2]==0
+ let arrival=reduce(mut s.items.slice_mut(0,6),3,7,1|2|4|128|1024,pref,16,6,2)
+ assert (arrival&127)==(2|8|16|64)
+ assert s[1]==2&&s[2]==1
+ assert (reduce(mut s.items.slice_mut(0,6),2,7,1|2|4|128,pref,0,1,3)&ACCEPTED)!=0
+ let same=reduce(mut s.items.slice_mut(0,6),3,7,1|2|4|128|256|1024,pref,16,1,4)
+ assert (same&127)==(2|8|16|32|64)
+ assert s[1]==3
+}
+test "invalid trust hides but retains private request baseline"{
+ let s=Vec.filled<u64>(6,0)
+ s[0]=7;s[1]=10;s[2]=2;s[3]=5;s[5]=BASE|REQUEST|PENDING|VALID|PRESENT|WORK
+ let out=reduce(mut s.items.slice_mut(0,6),3,7,4|2048,31,0,6,10)
+ assert (out&127)==(5|64)
+ assert bit(s[5],REQUEST)&&!bit(s[5],VALID)&&!bit(s[5],WORK)&&s[1]==10
+}
+test "malformed wire and exhaustion"{
+ let s=Vec.filled<u64>(6,0)
+ s[0]=7;s[1]=MAX32;s[2]=99;s[3]=MAX64;s[5]=BASE|VALID|PRESENT
+ assert reduce(mut s.items.slice_mut(0,6),9,7,0,0,0,0,0)==BAD
+ assert s[1]==MAX32
+ let out=reduce(mut s.items.slice_mut(0,6),3,7,1|2|4|128|1024,31,0,6,1)
+ assert (out&7)==5
+ assert bit(s[5],EXHAUSTED)&&s[1]==MAX32
+}
