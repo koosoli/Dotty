@@ -1,5 +1,8 @@
 # Dotty Blood migration map
 
+**2.4.8 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW248-VERIFICATION.md). Actual compact dark setup correction and Back verified; 3-source delta, full hidden19.064s, 609 geometry/control checks. No new account or memory improvement. Four exact current quiet DE135 dark/light96/144 source captures with animation enabled passed; native-only idle/lazy WebView integration next.
+
+
 **Controlled partial local-renderer benchmark (29 Dec):** [exact source and two matched animation-off pairs](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/paired-local-renderer-246-partial/PARTIAL-RESULTS.md): old stock Electron149.09MiB private vs current local WebView148.76MiB, startup1.386s vs0.589s. No meaningful idle RAM saving while WebView runs. Third native helper-drain guard stopped, animation-on untested, not complete full production host benchmark. Native mascot/lazy WebView is next resource priority.
 
 

@@ -1,5 +1,8 @@
 # Experimental Blood migration
 
+**2.4.8 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW248-VERIFICATION.md). Actual compact dark setup correction and Back verified; 3-source delta, full hidden19.064s, 609 geometry/control checks. No new account or memory improvement. Four exact current quiet DE135 dark/light96/144 source captures with animation enabled passed; native-only idle/lazy WebView integration next.
+
+
 **2.4.7 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW247-VERIFICATION.md). Compact browser-first native setup and real Back verified, no native account. 4-source delta, full hidden 18.98s, 606 geometry checks. Actual Dotty group after Back 169.03MiB private, not directly comparable to 246 after browser handoff149.42MiB. Paired equivalent local renderer benchmark pending. Exact246 platform fake and document modal250 checks, exact244 reply-focus synthetic source proofs archived. Dotmail pure envelope proof separate, not production.
 
 
