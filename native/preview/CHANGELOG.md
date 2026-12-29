@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.0 (experimental)
+
+- Expanded 16 exact quiet native keys and selected-frame-only loading. Actual cold stays ~4.2MiB private, one process, visible. Prior same-instance local wake verified; warm retirement and cold quit routing next.
+
+
 ## 0.14.0-preview.2.4.9 (experimental)
 
 - Exact native disconnected quiet mascot cold route, safe lazy local owner handoff and stale rollback; actual idle 4.10MiB private, one process, no local WebView for eligible key. Unsupported appearance remains original UI fallback. No authenticated chat claim.

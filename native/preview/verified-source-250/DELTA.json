@@ -1,0 +1,46 @@
+{
+  "base": "verified-source-249",
+  "files": {
+    "build-250.ps1": {
+      "sha256": "dfe4c158be456c13f978ec56418db6851f16e5cad53002064b6ce5f8b566139d",
+      "bytes": 11995
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "387e979d946f00f019bc58ff9982f7e2407c256344373fd75ebc46e4a8ddc49b",
+      "bytes": 289181
+    },
+    "preview-main.cpp": {
+      "sha256": "430469d80bbfaff5c62d5564cd05d774f72fbf39e362901adab183b5f24c790b",
+      "bytes": 227513
+    },
+    "preview_visual.cpp": {
+      "sha256": "db486c1931f4c0336d0dfda15066b708c29c674e6def96d948be03619154205b",
+      "bytes": 30644
+    },
+    "preview_visual.hpp": {
+      "sha256": "6349803b2653e63aa6768ff50656a42e83e61310400f8cbdfb656742ae91a419",
+      "bytes": 3092
+    },
+    "quiet-asset-store.inc": {
+      "sha256": "2c14932748906f5681f5283153d6642c4e813be864b8ef225c1ff7f4c17cf81e",
+      "bytes": 5725
+    },
+    "quiet-cold-gate-fixture.cpp": {
+      "sha256": "dc180990b6f8bb90fea3255446104941bf41517bc4296af3822ede06cfd9fd08",
+      "bytes": 2523
+    },
+    "quiet-cold-gate.hpp": {
+      "sha256": "1a70539807072bf51610582a049569f542122aaebc2daebd578033ff820a96f9",
+      "bytes": 2553
+    },
+    "quiet-selected-loader-fixture.cpp": {
+      "sha256": "6649639936a8a360bf959403a7daab0e8ce2cbb34868b17be839d5b925199e46",
+      "bytes": 1304
+    },
+    "quiet-source-binding.generated.hpp": {
+      "sha256": "914ddd2e40b3cfdbb34d30aa632bda3c53b601a43b6a7bf3fee2364ae83e60c8",
+      "bytes": 11750
+    }
+  },
+  "version": "0.14.0-preview.2.5.0"
+}
