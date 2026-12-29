@@ -225,15 +225,26 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     return true;
   }
   if (statusOnly) {
+    // The real conversation is virtualized. When the original window is hidden
+    // and its own jump-to-bottom button is shown, follow that official UI once.
+    // Never use an unseen historic row as the latest message.
+    const bottomButtons=[...root.querySelectorAll('button,[role=button]')].filter(n=>{
+      const label=normal(n.getAttribute('aria-label')||n.getAttribute('title')||n.innerText);
+      return n.tagName==='BUTTON'&&isVisible(n)&&isEnabled(n)&&!n.form&&
+        !n.closest(excluded+',form,article.message-row,a,[role=alertdialog]')&&
+        /^(scroll to bottom|scroll to end|jump to latest|go to latest message|nach unten scrollen|zum ende scrollen|zu den neuesten nachrichten)$/i.test(label);
+    });
+    const atLatest=bottomButtons.length===0;
+    if(request.followLatest===true&&bottomButtons.length===1)bottomButtons[0].click();
     const editor = findEditor(), send = findSend(editor);
     const {assistant,user} = assistantAndUser();
-    const card=languagePicker()?.card??null;
+    const card=atLatest?languagePicker()?.card??null:null;
     const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.prompt||card.labels.join(' / ')}:assistant;
     return {
       connected:true, ready:!!editor && !!send,
       busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
       reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',
-      latestAssistant: latest, languageCard:card,
+      latestAssistant: atLatest?latest:null, languageCard:card, atLatest,
       latestUser:user ? {id:user.id} : null,
     };
   }
@@ -330,7 +341,7 @@ function sendMessageScript(text, expectedUrl=null, options=null) {
   return scriptFor({kind:'send',text:typeof text==='string'?text:'',expectedId});
 }
 const dotStatusScript = scriptFor({kind:'status'});
-function dotStatusScriptFor(expectedUrl){return scriptFor({kind:'status',expectedId:personalDotId(expectedUrl)||'!invalid-target'});}
+function dotStatusScriptFor(expectedUrl,followLatest=false){return scriptFor({kind:'status',expectedId:personalDotId(expectedUrl)||'!invalid-target',followLatest:followLatest===true});}
 // This observer is deliberately read-only. Its sole outbound effect is an inert,
 // nonce-qualified console marker; the host must re-read the verified official DOM.
 function observerUi(idFromUrl, expectedId, nonce, remove=false) {

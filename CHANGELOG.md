@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.15 (local testing)
+
+- Follow the original conversation's jump-to-latest button only while its window is hidden; do not identify historical virtualized rows as new replies. Never interrupt a visible conversation's scroll position.
+
 ## 0.13.0-dev.14 (local testing)
 
 - Recognise question-labelled native toggle groups as observed in the live official Dot chat, including card-only rows; approval groups still require the official UI.

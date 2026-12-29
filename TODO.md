@@ -1,5 +1,10 @@
 # Stable roadmap
 
+## dev.15
+- [x] Diagnosed stale virtualized history: the original conversation can open scrolled up, with an explicit jump-to-latest control. Added exact-route hidden-only follow and guarded historical rows.
+- [ ] Verify restart and real message/card latency without opening the full chat.
+- [ ] Live test image attachments in real Dot responses.
+
 ## dev.14
 - [x] Live inspection reproduced a question-labelled toggle group in official chat that was missing from Dotty. Extended recognition and event fingerprints; lower fallback polling latency.
 - [ ] Verify actual card appears and accepts a selection from the new installed build. Measure delivery latency; safe official handoff for approval cards.

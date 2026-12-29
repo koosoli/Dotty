@@ -2,10 +2,10 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
-const {isPersonalDotUrl,personalDotId,sendMessageScript,dotStatusScript}=require('../dot-bridge.cjs');
+const {isPersonalDotUrl,personalDotId,sendMessageScript,dotStatusScript,dotStatusScriptFor}=require('../dot-bridge.cjs');
 
 const good='https://chatgpt.com/dots/0123456789abcdef~abcdef01234567';
-function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,stop=false,conditionalSend=false,confirm=true,contenteditable=false,visibleRoot=true}={}){
+function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,stop=false,conditionalSend=false,confirm=true,contenteditable=false,visibleRoot=true,scrollUp=false,ambiguousScroll=false}={}){
   const events=[];
   class El {
     constructor(tag,attrs={},text=''){this.tagName=tag.toUpperCase();this.attrs=attrs;this.textContent=text;this.innerText=text;this.parentElement=null;this.children=[];this.hidden=false;this.disabled=false;this.readOnly=false;this.classList={contains:name=>(attrs.class||'').split(' ').includes(name)};}
@@ -57,6 +57,11 @@ function fixture({url=good,draft='',ambiguousEditor=false,ambiguousButton=false,
   }
   row('old-user','self message-row','Private previous request');
   row('old-assistant','message-row','Visible answer');
+  if(scrollUp){
+    const jump=root.append(new El('button',{'aria-label':'Nach unten scrollen'}));
+    jump.click=()=>{events.push('jump');jump.hidden=true;row('latest-assistant','message-row','Latest answer');};
+    if(ambiguousScroll)root.append(new El('button',{'aria-label':'Scroll to bottom'}));
+  }
   // Simulate renderer-hidden Electron page: CSS is laid out, document.visibilityState isn't visible.
   doc.visibilityState='hidden';
   class InputEvent {constructor(type,options){this.type=type;Object.assign(this,options);}}
@@ -105,4 +110,15 @@ test('preserves an existing draft and never submits ambiguous editor/button or o
 });
 test('unconfirmed click is marked submitted so host must never retry blindly',async()=>{
   const f=fixture({confirm:false}),r=await f.evaluate(sendMessageScript('Test',good));assert.equal(r.submitted,true);assert.equal(r.confirmed,false);assert.equal(r.ok,false);assert.equal(r.reason,'submitted-unconfirmed');assert.equal(f.events.filter(x=>x==='click').length,1);
+});
+
+test('historical rows are never returned as latest; only the hidden follow path can jump',async()=>{
+ const f=fixture({scrollUp:true});
+ const visible=await f.evaluate(dotStatusScriptFor(good));assert.equal(visible.atLatest,false);assert.equal(visible.latestAssistant,null);assert.deepEqual(f.events,[]);
+ const hidden=await f.evaluate(dotStatusScriptFor(good,true));assert.equal(hidden.atLatest,false);assert.equal(hidden.latestAssistant,null);assert.deepEqual(f.events,['jump']);
+ const atEnd=await f.evaluate(dotStatusScriptFor(good,true));assert.equal(atEnd.atLatest,true);assert.equal(atEnd.latestAssistant.id,'latest-assistant');assert.deepEqual(f.events,['jump']);
+});
+test('ambiguous jump controls are not clicked',async()=>{
+ const f=fixture({scrollUp:true,ambiguousScroll:true});const status=await f.evaluate(dotStatusScriptFor(good,true));
+ assert.equal(status.atLatest,false);assert.equal(status.latestAssistant,null);assert.deepEqual(f.events,[]);
 });
