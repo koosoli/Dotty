@@ -1,0 +1,185 @@
+// Isolated headless idle-art raster. No windows, WebView, external assets or
+// screen reads. Integer center sampling implements crisp axis-aligned cells.
+// Canvas uses release logical footprint and CSS wrapper/SVG placement.
+pub fn dimensions(size: u64) -> [u64; 2] {
+    [(144 * size + 50) / 100, (193 * size + 50) / 100]
+}
+pub fn raster(avatar: u32, theme: u32, size: u64, mut out: [u8]) -> u64 {
+    if avatar > 6 || theme > 6 || size < 50 || size > 150 { return 0 }
+    let grid = sprite(avatar)
+    let shape = dimensions(size)
+    let w = shape[0]
+    let h = shape[1]
+    let count = w * h * 4
+    if out.len() != count || grid.len() != 676 { return 0 }
+    // Logical origin numerator in units of 1/13600 of a physical pixel.
+    // 134/136 aspect-fit of 136x131 viewBox to 134x131; centered vertically.
+    let x0 = (w - 3) * 13600 - 136 * size * 136 + 3 * 134 * size
+    let y0 = (h - 1) * 13600 - 168 * size * 136 + (131 + 134) * size
+    let cell = 5 * 134 * size
+    let y: u64 = 0
+    while y < h {
+        let cy = (2 * y + 1) * 6800
+        let x: u64 = 0
+        while x < w {
+            let cx = (2 * x + 1) * 6800
+            let rgba: u32 = 0
+            if cx >= x0 && cy >= y0 {
+                let gx = (cx - x0) / cell
+                let gy = (cy - y0) / cell
+                if gx < 26 && gy < 26 { rgba = colour(grid.byte(gy * 26 + gx), theme) }
+            }
+            let at = (y * w + x) * 4
+            out[at] = ((rgba >> 24) & 255).to_u8()
+            out[at + 1] = ((rgba >> 16) & 255).to_u8()
+            out[at + 2] = ((rgba >> 8) & 255).to_u8()
+            out[at + 3] = (rgba & 255).to_u8()
+            x += 1
+        }
+        y += 1
+    }
+    count
+}
+@export("dotty_avatar_idle_raster") pub fn raster_export(avatar: u32, theme: u32, size: u64, mut out: [u8]) -> u64 {
+    raster(avatar, theme, size, mut out)
+}
+test "idle grids and footprint are bounded" {
+    for ava in 0u32..7u32 { assert sprite(ava).len() == 676 }
+    assert dimensions(50) == [72, 97]
+    assert dimensions(75) == [108, 145]
+    assert dimensions(150) == [216, 290]
+    let out = Vec.filled<u8>(27936, 0)
+    assert raster(0, 0, 50, mut out.items.slice_mut(0, 27936)) == 27936
+    assert raster(7, 0, 50, mut out.items.slice_mut(0, 27936)) == 0
+}
+
+// Work prop coordinates are separate original SVG layers: translate(28 82)
+// scale(1.16). Animated lines and paws remain distinct, never baked into body.
+priv fn laptop_sample(layer: u32, theme: u32, size: u64, w: u64, h: u64, x: u64, y: u64, phase: u64) -> u32 {
+    let svg_x = (w - 3) * 13600 - 136 * size * 136
+    let svg_y = (h - 1) * 13600 - 168 * size * 136 + 131 * size
+    let x0 = (svg_x + 28 * 134 * size) * 100
+    let y0 = (svg_y + 82 * 134 * size) * 100
+    let cell = 116 * 134 * size
+    let cx = (2 * x + 1) * 680000
+    let cy = (2 * y + 1) * 680000
+    if layer == 3 || layer == 4 {
+        let t = (phase + if layer == 4 { 250 } else { 0 }) % 1000
+        let half = if t < 500 { t } else { 1000 - t }
+        let step = half / 250
+        y0 -= (3 * cell * (2 - step)) / 2
+    }
+    if cx < x0 || cy < y0 { return 0 }
+    let gx = (cx - x0) / cell
+    let gy = (cy - y0) / cell
+    if gx >= 71 || gy >= 33 { return 0 }
+    let g = laptop_layer(layer)
+    let rgba = colour(g.byte(gy * 71 + gx), theme)
+    if layer == 1 && rgba != 0 {
+        let alpha = 77 + ((phase % 1400) / 350) * 178 / 4
+        return (rgba & 0xffffff00) | alpha.to_u32()
+    }
+    if layer == 2 && phase % 800 >= 400 { return 0 }
+    rgba
+}
+
+priv fn overlay(mut out: [u8], at: u64, rgba: u32) {
+    let alpha = (rgba & 255).to_u64()
+    if alpha == 0 { return }
+    let bg = out[at + 3].to_u64()
+    let total = alpha * 255 + bg * (255 - alpha)
+    let off: u64 = 0
+    while off < 3 {
+        let channel = ((rgba >> ((3 - off) * 8).to_u32()) & 255).to_u64()
+        let old = out[at + off].to_u64()
+        let mixed = (channel * alpha * 255 + old * bg * (255 - alpha) + total / 2) / total
+        out[at + off] = mixed.to_u8()
+        off += 1
+    }
+    out[at + 3] = ((total + 127) / 255).to_u8()
+}
+pub fn work_raster(avatar: u32, theme: u32, size: u64, phase: u64, mut out: [u8]) -> u64 {
+    let count = raster(avatar, theme, size, mut out)
+    if count == 0 { return 0 }
+    let shape = dimensions(size)
+    let w = shape[0]
+    let h = shape[1]
+    let y: u64 = 0
+    while y < h {
+        let x: u64 = 0
+        while x < w {
+            let at = (y * w + x) * 4
+            let layer: u32 = 0
+            while layer < 5 {
+                overlay(mut out, at, laptop_sample(layer, theme, size, w, h, x, y, phase))
+                layer += 1
+            }
+            x += 1
+        }
+        y += 1
+    }
+    count
+}
+@export("dotty_avatar_work_raster") pub fn work_export(avatar: u32, theme: u32, size: u64, phase: u64, mut out: [u8]) -> u64 {
+    work_raster(avatar, theme, size, phase, mut out)
+}
+test "separate laptop layers are bounded" {
+    for layer in 0u32..5u32 { assert laptop_layer(layer).len() == 2343 }
+    let out = Vec.filled<u8>(27936, 0)
+    assert work_raster(2, 0, 50, 110, mut out.items.slice_mut(0, 27936)) == 27936
+}
+
+// Original SVG ellipse shadow. Supersampled analytically; Chromium/Skia edge
+// coverage is not assumed identical. Keep this as an explicitly non-parity probe.
+priv fn div_round(a: u64, b: u64) -> u64 { (a + b / 2) / b }
+pub fn shadow_raster(avatar: u32, theme: u32, size: u64, mut out: [u8]) -> u64 {
+    let count = raster(avatar, theme, size, mut out)
+    if count == 0 { return 0 }
+    let shape = dimensions(size)
+    let w = shape[0]
+    let h = shape[1]
+    let zoom = size.to_f64() / 100.0
+    let fit = 134.0 / 136.0 * zoom
+    let ox = w.to_f64() - 3.0 - 136.0 * zoom
+    let oy = h.to_f64() - 1.0 - 168.0 * zoom + 131.0 * zoom / 136.0
+    let cx = ox + 68.0 * fit
+    let cy = oy + 122.0 * fit
+    let rx = 43.0 * fit
+    let ry = 5.6 * fit
+    let y: u64 = 0
+    while y < h {
+        let x: u64 = 0
+        while x < w {
+            let at = (y * w + x) * 4
+            if out[at + 3] == 0 && x.to_f64() + 1.0 >= cx - rx && x.to_f64() <= cx + rx &&
+                y.to_f64() + 1.0 >= cy - ry && y.to_f64() <= cy + ry {
+                let hits: u64 = 0
+                let sy: u64 = 0
+                while sy < 8 {
+                    let sx: u64 = 0
+                    while sx < 8 {
+                        let dx = (x.to_f64() + (sx.to_f64() + 0.5) / 8.0 - cx) / rx
+                        let dy = (y.to_f64() + (sy.to_f64() + 0.5) / 8.0 - cy) / ry
+                        if dx * dx + dy * dy <= 1.0 { hits += 1 }
+                        sx += 1
+                    }
+                    sy += 1
+                }
+                let a = div_round(hits * 59, 64)
+                if a > 0 {
+                    // Simulate 8-bit premultiply/unpremultiply as used by capture.
+                    out[at] = div_round(div_round(20 * a, 255) * 255, a).to_u8()
+                    out[at + 1] = div_round(div_round(16 * a, 255) * 255, a).to_u8()
+                    out[at + 2] = div_round(div_round(36 * a, 255) * 255, a).to_u8()
+                    out[at + 3] = a.to_u8()
+                }
+            }
+            x += 1
+        }
+        y += 1
+    }
+    count
+}
+@export("dotty_avatar_shadow_raster") pub fn shadow_export(avatar: u32, theme: u32, size: u64, mut out: [u8]) -> u64 {
+    shadow_raster(avatar, theme, size, mut out)
+}

@@ -11,7 +11,7 @@ if(Test-Path -LiteralPath $BuildDirectory){throw 'Choose a new disposable build 
 $source=$PSScriptRoot
 $BuildDirectory=[IO.Path]::GetFullPath($BuildDirectory)
 New-Item -ItemType Directory -Path "$BuildDirectory/prototype","$BuildDirectory/fixtures" | Out-Null
-foreach($f in @('prototype/adapter.c','prototype/main.blood','prototype/package.blood','test_atomic.py','test_atomic_blood.py','trusted_host_reference.py','test_trusted_host.py')){
+foreach($f in @('prototype/adapter.c','prototype/main.blood','prototype/package.blood','test_atomic.py','test_atomic_blood.py','trusted_host_reference.py','test_trusted_host.py','default_host_reference.py','test_default_host.py','test_default_blood.py','project_read_reference.py','test_project_read.py','test_project_blood.py','project-preview-reference.cjs','test_project_preview.cjs','test_project_preview.py')){
   Copy-Item -LiteralPath "$source/$f" -Destination "$BuildDirectory/$f"
 }
 function Assert-Exit { if($LASTEXITCODE -ne 0){throw "Native tool failed: $LASTEXITCODE"} }
@@ -25,6 +25,9 @@ try {
   Assert-Exit
   python test_atomic.py; Assert-Exit
   python test_trusted_host.py; Assert-Exit
+  python test_default_host.py; Assert-Exit
+  python test_project_read.py; Assert-Exit
+  python test_project_preview.py; Assert-Exit
   Push-Location prototype
   try {
     & $Blood --db "$BuildDirectory/db" check; Assert-Exit
@@ -33,4 +36,6 @@ try {
     & $Blood --db "$BuildDirectory/db" build --release --emit cdylib --emit-header "$BuildDirectory/atomicprobe.h" -o "$BuildDirectory/atomicprobe.dll"; Assert-Exit
   }finally{Pop-Location}
   python test_atomic_blood.py; Assert-Exit
+  python test_default_blood.py; Assert-Exit
+  python test_project_blood.py; Assert-Exit
 }finally{Pop-Location}

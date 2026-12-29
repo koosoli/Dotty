@@ -1,0 +1,35 @@
+namespace dotty
+pub fn main() {}
+// Premultiplied BGRA, source-over, checked bounds and canonical alpha.
+// This is an offscreen blend primitive; no timing, platform input or UI route.
+@export("dotty_dynamic_compose") pub fn compose(scene: [u8], hud: [u8], mut out: [u8]) -> u64 {
+    let n=scene.len()
+    if n==0 || n%4!=0 || n>268435456 || hud.len()!=n || out.len()!=n { return 0 }
+    let i:u64=0
+    while i<n {
+        let j:u64=0
+        while j<3 {
+            if scene[i+j]>scene[i+3] || hud[i+j]>hud[i+3] { return 0 }
+            j+=1
+        }
+        i+=4
+    }
+    i=0
+    while i<n {
+        let inv=255-hud[i+3].to_u64()
+        let c:u64=0
+        while c<4 {
+            out[i+c]=(hud[i+c].to_u64()+(scene[i+c].to_u64()*inv+127)/255).to_u8()
+            c+=1
+        }
+        i+=4
+    }
+    n
+}
+test "transparent and opaque source-over" {
+  let scene=[20u8,40u8,60u8,100u8,20u8,40u8,60u8,100u8]
+  let hud=[0u8,0u8,0u8,0u8,40u8,80u8,120u8,255u8]
+  let out=[0u8;8]
+  assert compose(scene[0..8],hud[0..8],mut out[0..8])==8
+  assert out==[20,40,60,100,40,80,120,255]
+}

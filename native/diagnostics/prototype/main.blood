@@ -1,0 +1,304 @@
+namespace dottydiag
+
+extern service Pipes {
+    fn read_line(mut out: [u8]) -> u32 = "dotty_fixture_readline"
+    fn write_line(bytes: [u8]) -> u32 = "dotty_fixture_writeline"
+}
+
+@derive(Copy)
+struct Span { start: u64, end: u64 }
+priv fn absent() -> Span { Span { start:0,end:0 } }
+priv fn ws(d: [u8], p: u64) -> u64 {
+    let i=p
+    while i<d.len() && (d[i]==32||d[i]==9||d[i]==13||d[i]==10) { i+=1 }
+    i
+}
+priv fn eq(d:[u8], s: Span, value:[u8]) -> bool {
+    s.end>s.start && std.bytes.cmp(d[s.start..s.end],value)==.Equal
+}
+priv fn hex(c:u8) -> bool { (c>=48&&c<=57)||(c>=65&&c<=70)||(c>=97&&c<=102) }
+priv fn digit(c:u8) -> bool { c>=48&&c<=57 }
+// Strict bounded ASCII JSON fixture (additional Unicode/escaped keys need
+// validated production JSON parser, never permit ambiguous key aliases).
+priv fn string_end(d:[u8],p:u64) -> u64 {
+    if p>=d.len()||d[p]!=34 { return 0 }
+    let i=p+1
+    while i<d.len() {
+        let c=d[i]
+        if c==34 { return i+1 }
+        if c<32||c>126 { return 0 }
+        if c==92 {
+            i+=1
+            if i>=d.len() { return 0 }
+            let e=d[i]
+            if e==117 {
+                if i+4>=d.len() { return 0 }
+                for j in i+1..i+5 { if !hex(d[j]) { return 0 } }
+                i+=4
+            } else if e!=34&&e!=92&&e!=47&&e!=98&&e!=102&&e!=110&&e!=114&&e!=116 { return 0 }
+        }
+        i+=1
+    }
+    0
+}
+priv fn number_end(d:[u8],p:u64) -> u64 {
+    let i=p
+    if i<d.len()&&d[i]==45 { i+=1 }
+    if i>=d.len()||!digit(d[i]) { return 0 }
+    if d[i]==48 { i+=1 }
+    else { while i<d.len()&&digit(d[i]) { i+=1 } }
+    if i<d.len()&&d[i]==46 {
+        i+=1
+        if i>=d.len()||!digit(d[i]) { return 0 }
+        while i<d.len()&&digit(d[i]) { i+=1 }
+    }
+    if i<d.len()&&(d[i]==101||d[i]==69) {
+        i+=1
+        if i<d.len()&&(d[i]==43||d[i]==45) { i+=1 }
+        if i>=d.len()||!digit(d[i]) { return 0 }
+        while i<d.len()&&digit(d[i]) { i+=1 }
+    }
+    i
+}
+priv fn key_valid(d:[u8],p:u64,e:u64)->bool {
+    for i in p+1..e-1 { if d[i]==92 { return false } }
+    true
+}
+priv fn value_end(d:[u8],p:u64,depth:u64)->u64 {
+    if depth>16 || p>=d.len() { return 0 }
+    let c=d[p]
+    if c==34 { return string_end(d,p) }
+    if c==123 || c==91 {
+        let close=if c==123 {125u8} else {93u8}
+        let i=ws(d,p+1)
+        if i<d.len()&&d[i]==close {return i+1}
+        let count:u64=0
+        let keys=Vec.with_capacity<Span>(8)
+        while i<d.len()&&count<128 {
+            if c==123 {
+                let key=i
+                let e=string_end(d,i)
+                if e==0||!key_valid(d,key,e) { return 0 }
+                for prior in keys {
+                    if std.bytes.cmp(d[prior.start..prior.end],d[key..e])==.Equal {return 0}
+                }
+                keys.push(Span{start:key,end:e})
+                i=ws(d,e)
+                if i>=d.len()||d[i]!=58 {return 0}
+                i=ws(d,i+1)
+            }
+            let e=value_end(d,i,depth+1)
+            if e==0{return 0}
+            i=ws(d,e)
+            if i>=d.len(){return 0}
+            if d[i]==close{return i+1}
+            if d[i]!=44{return 0}
+            i=ws(d,i+1)
+            count+=1
+        }
+        return 0
+    }
+    if c==116&&p+4<=d.len()&&std.bytes.cmp(d[p..p+4],b"true")==.Equal{return p+4}
+    if c==102&&p+5<=d.len()&&std.bytes.cmp(d[p..p+5],b"false")==.Equal{return p+5}
+    if c==110&&p+4<=d.len()&&std.bytes.cmp(d[p..p+4],b"null")==.Equal{return p+4}
+    number_end(d,p)
+}
+priv fn prop(d:[u8],obj:Span,name:[u8])->Span {
+    if obj.end<=obj.start||d[obj.start]!=123{return absent()}
+    let i=ws(d,obj.start+1)
+    while i<obj.end&&d[i]!=125{
+        let e=string_end(d,i)
+        if e==0{return absent()}
+        let v=ws(d,ws(d,e)+1)
+        let ve=value_end(d,v,1)
+        if ve==0{return absent()}
+        if std.bytes.cmp(d[i+1..e-1],name)==.Equal{return Span{start:v,end:ve}}
+        i=ws(d,ve)+1
+        i=ws(d,i)
+    }
+    absent()
+}
+priv fn empty_args(d:[u8],s:Span)->bool {
+    s.end==0 || (d[s.start]==123 && ws(d,s.start+1)==s.end-1 && d[s.end-1]==125)
+}
+priv fn request_id(d:[u8],s:Span)->bool {
+    if s.end==0||s.end-s.start>128{return false}
+    if d[s.start]==34 {return true}
+    let c=d[s.start]
+    if c!=45&&!digit(c){return false}
+    // Avoid precision ambiguity from non-integer/exponent IDs in native fixture.
+    for i in s.start+1..s.end {if !digit(d[i]){return false}}
+    s.end-s.start<=15
+}
+priv fn valid_token(d:[u8],s:Span,secret:[u8])->bool {
+    if secret.len()!=64||s.end-s.start!=66||d[s.start]!=34{return false}
+    let diff:u8=0
+    for i in 0..64 {
+        let a=d[s.start+1+i]
+        let b=secret[i]
+        if !((b>=48&&b<=57)||(b>=97&&b<=102)){return false}
+        diff |= a ^ b
+    }
+    diff==0
+}
+priv fn push(mut out:Vec<u8>,b:[u8]) {for c in b {out.push(c)}}
+priv fn reply(id:[u8],body:[u8])->Vec<u8> {
+    let out=Vec.with_capacity<u8>(1024)
+    push(mut out,b"{\"jsonrpc\":\"2.0\",\"id\":")
+    push(mut out,id)
+    push(mut out,b",")
+    push(mut out,body)
+    push(mut out,b"}\n")
+    out
+}
+priv fn error(id:[u8],code:u32)->Vec<u8>{
+    match code{
+        1=>reply(id,b"\"error\":{\"code\":-32001,\"message\":\"Unauthorized\"}")
+        2=>reply(id,b"\"error\":{\"code\":-32601,\"message\":\"Unsupported method\"}")
+        3=>reply(id,b"\"error\":{\"code\":-32602,\"message\":\"Unsupported tool or arguments\"}")
+        _=>reply(id,b"\"error\":{\"code\":-32600,\"message\":\"Invalid request\"}")
+    }
+}
+struct Decision { state:u32, bytes:Vec<u8> }
+priv fn silent(state:u32)->Decision{Decision{state:state,bytes:Vec.new<u8>()}}
+priv fn answered(state:u32,move bytes:Vec<u8>)->Decision{Decision{state:state,bytes:move bytes}}
+pub fn dispatch(state:u32,d:[u8],secret:[u8])->Decision {
+    if state>2||d.len()>8192{return silent(0)}
+    let start=ws(d,0)
+    if start==d.len(){return silent(state)}
+    let end=value_end(d,start,0)
+    if end==0||ws(d,end)!=d.len(){return answered(state,error(b"null",0))}
+    let root=Span{start:start,end:end}
+    if !eq(d,prop(d,root,b"jsonrpc"),b"\"2.0\""){return silent(state)}
+    let method=prop(d,root,b"method")
+    let params=prop(d,root,b"params")
+    let id=prop(d,root,b"id")
+    if eq(d,method,b"\"notifications/initialized\"")&&state!=0{return silent(2)}
+    if !request_id(d,id){return silent(state)}
+    let rid=d[id.start..id.end]
+    if eq(d,method,b"\"initialize\"")&&state==0{
+        if !valid_token(d,prop(d,prop(d,params,b"_meta"),b"dottyToken"),secret){return answered(state,error(rid,1))}
+        return answered(1,reply(rid,b"\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"dotty-local\",\"version\":\"0.0.0-fixture\"}}"))
+    }
+    if state!=2{return answered(state,error(rid,1))}
+    if eq(d,method,b"\"ping\""){return answered(state,reply(rid,b"\"result\":{}"))}
+    if eq(d,method,b"\"tools/list\""){
+        return answered(state,reply(rid,b"\"result\":{\"tools\":[{\"name\":\"dotty_info\",\"description\":\"Version, platform and local pack integrity. No live account data.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},{\"name\":\"dotty_fixture\",\"description\":\"Simulate long German text segmentation. No audio or network.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}}]}"))
+    }
+    if !eq(d,method,b"\"tools/call\""){return answered(state,error(rid,2))}
+    if !empty_args(d,prop(d,params,b"arguments")){return answered(state,error(rid,3))}
+    let name=prop(d,params,b"name")
+    if eq(d,name,b"\"dotty_info\""){
+        return answered(state,reply(rid,b"\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"version\\\":\\\"0.0.0-fixture\\\",\\\"platform\\\":\\\"win32\\\",\\\"nanoVerified\\\":false,\\\"liveState\\\":\\\"unavailable\\\"}\"}]}"))
+    }
+    if eq(d,name,b"\"dotty_fixture\""){
+        if fixture_speech() {
+            return answered(state,reply(rid,b"\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"parts\\\":5,\\\"eligible\\\":true}\"}]}"))
+        }
+        return answered(state,error(rid,0))
+    }
+    answered(state,error(rid,3))
+}
+pub fn main() {
+    let buf=Vec.with_capacity<u8>(8192)
+    for _i in 0..8192{buf.push(0)}
+    let state:u32=0
+    provide { Pipes } {
+        while true {
+            let n=Pipes.read_line(mut buf.items.slice_mut(0,8192))
+            if n==0{break}
+            if n>8193{continue}
+            let decision=dispatch(state,buf[..(n-1).to_u64()],b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+            state=decision.state
+            if decision.bytes.len()>0 {
+                if Pipes.write_line(decision.bytes[..])!=1{break}
+            }
+        }
+    }
+}
+test "syntax and authorization" {
+    let secret=b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    assert dispatch(0,b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",secret).state==0
+    assert dispatch(0,b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"_meta\":{\"dottyToken\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",secret).state==1
+    assert dispatch(0,b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"_meta\":{\"dottyToken\":\"bad\"}}}",secret).state==0
+    assert dispatch(1,b"{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",secret).state==2
+    assert dispatch(0,b"{\"a\":1,\"a\":2}",secret).bytes.len()>0
+}
+
+priv fn fixture_speech()->bool{
+    let phrase=b"Hallo. Test Nummer 42."
+    let input=Vec.with_capacity<u16>(phrase.len()*22+21)
+    for i in 0..22{
+        if i!=0{input.push(32)}
+        for c in phrase {input.push(c.to_u16())}
+    }
+    let out=Vec.filled<u32>(32,0)
+    let count=speech_segment_ends(input[..],mut out.items.slice_mut(0,32))
+    if count!=5{return false}
+    let start:u64=0
+    for i in 0..count.to_u64(){
+        let end=out[i].to_u64()
+        if end<=start||end>input.len()||!speech_text_eligible(input[start..end]){return false}
+        start=end+1
+    }
+    start==input.len()+1
+}
+test "real speech core fixture" {assert fixture_speech()}
+
+priv fn speech_space(c: u16) -> bool {
+    (c >= 9 && c <= 13) || c == 32 || c == 160 || c == 5760 ||
+    (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 ||
+    c == 8239 || c == 8287 || c == 12288 || c == 65279
+}
+
+pub fn speech_text_eligible(text: [u16]) -> bool {
+    if text.len() == 0 || text.len() > 350 { return false }
+    for c in text {
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) ||
+           (c >= 48 && c <= 57) || c == 228 || c == 246 ||
+           c == 252 || c == 196 || c == 214 || c == 220 ||
+           c == 223 || c == 63 || c == 33 || c == 46 ||
+           c == 44 || c == 58 || c == 59 || c == 45 ||
+           speech_space(c) { continue }
+        return false
+    }
+    true
+}
+
+// Input is the host's canonical preprocessed speech text (one ASCII space
+// between words; no leading/trailing spaces). Return exclusive segment ends.
+// A zero count means empty/invalid/insufficient output; the host can retain
+// its exact fallback for inputs not yet covered by the bounded native ABI.
+pub fn speech_segment_ends(text: [u16], mut out: [u32]) -> u32 {
+    let n = text.len()
+    if n == 0 || n > 36000 || out.len() == 0 || out.len() > 1024 { return 0 }
+    let start: u64 = 0
+    let part_start: u64 = 0
+    let count: u64 = 0
+    while start < n {
+        if text[start] == 32 { return 0 }
+        let end = start
+        while end < n && text[end] != 32 { end += 1 }
+        if start > part_start && end - part_start > 205 {
+            if count >= out.len() { return 0 }
+            out[count] = (start - 1).to_u32()
+            count += 1
+            part_start = start
+        }
+        let last = text[end-1]
+        if end - part_start >= 100 && (last == 46 || last == 33 || last == 63) {
+            if count >= out.len() { return 0 }
+            out[count] = end.to_u32()
+            count += 1
+            part_start = end + 1
+        }
+        if end < n && end + 1 == n { return 0 }
+        start = end + 1
+    }
+    if part_start < n {
+        if count >= out.len() { return 0 }
+        out[count] = n.to_u32()
+        count += 1
+    }
+    count.to_u32()
+}

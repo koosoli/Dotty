@@ -132,3 +132,28 @@ base but still within the one synthetic scratch. Native C and Blood ABI tests:
   security/portability contract proof, not justification for weakening current
   application safeguards. Use the existing JS publishing path until native
   host integration, explicit approval and cross-platform parity are complete.
+
+
+## Follow-up: fixed default root creation
+
+See README fixed default workspace proof for audited implementation and
+native tests. The earlier existing-base-only limitation is now addressed in
+this experimental source branch by dotty_os_default_probe and
+dotty_os_default_create. Production remains explicitly blocked on trusted
+native UI/OS known-folder resolver, ACL/platform parity and a bounded private
+one-shot ticket service. No generic recursive directory creation. Existing
+exact child is pinned before approval; a genuinely missing child is
+exclusively created only after approval. No overwrite or race-reuse fallback.
+
+## Follow-up: read-only project file boundary
+
+Separate read-only nested capability verified: full root/file ID and canonical
+path, held ancestors, nofollow, bounded 256KiB regular single-link source,
+case-insensitive allowed source formats, fatal Unicode/NUL validation, exact
+BOM/CRLF. See README project section and test manifest. Pure original patch
+reference tested against snapshot, changed content and same-content replaced
+ID rejected. No mutation exposed: Windows replacement-by-name API cannot
+atomically compare expected destination ID; synthetic lock proof demonstrates
+holding original without delete sharing blocks replace, releasing allows
+substitution. README gives transaction/backup/undo/recovery prerequisites and
+copy-only alternative. Current app authority/guards not altered.

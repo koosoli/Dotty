@@ -219,3 +219,176 @@ API uint32_t dotty_os_base_identity(uint64_t base,uint8_t *out,size_t cap){
     for(unsigned i=0;i<16;i++)out[8+i]=info.FileId.Identifier[i];
     return 0;
 }
+
+/* Fixed default-workspace child. Parent is the trusted OS Downloads selection,
+ * not a renderer-supplied path. Existing exact Dotty child is pinned before
+ * approval; missing child is created exclusively after approval. No generic
+ * mkdir, OPEN_IF, retry or path-based fallback.
+ *
+ * Return status: 0 existing child or created; 1 genuinely absent (probe only);
+ * 2 consent/invalid input; 3 parent identity/path mismatch; 4 unsafe child,
+ * collision, access error or unexpected filesystem outcome. Out always zero
+ * on non-success. Caller owns/ closes returned handles.
+ */
+static int default_parent(HANDLE root,const WCHAR *path,size_t n,const uint8_t *id,size_t idlen){
+    uint8_t actual[24];
+    if(!id||idlen!=24||!path_ok(path,n)||n+6>MAX_BASE||!exact_path(root,path,n))return 0;
+    if(dotty_os_base_identity((uint64_t)(uintptr_t)root,actual,24))return 0;
+    for(unsigned i=0;i<24;i++)if(actual[i]!=id[i])return 0;
+    return 1;
+}
+static uint32_t default_child(uint64_t parent,const uint16_t *parent_path,size_t plen,
+    const uint8_t *identity,size_t idlen,uint64_t *out,int create){
+    if(!out)return 2;
+    *out=0;
+    HANDLE root=(HANDLE)(uintptr_t)parent;
+    const WCHAR *pp=(const WCHAR*)parent_path;
+    if(!default_parent(root,pp,plen,identity,idlen))return 3;
+    WCHAR full[MAX_BASE+1];
+    for(size_t i=0;i<plen;i++)full[i]=pp[i];
+    const WCHAR *suffix=L"\\Dotty";
+    for(size_t i=0;i<6;i++)full[plen+i]=suffix[i];
+    full[plen+6]=0;
+    UNICODE_STRING us;
+    us.Buffer=(PWSTR)L"Dotty";us.Length=10;us.MaximumLength=10;
+    OBJECT_ATTRIBUTES oa;
+    InitializeObjectAttributes(&oa,&us,OBJ_CASE_INSENSITIVE|OBJ_DONT_REPARSE,root,NULL);
+    IO_STATUS_BLOCK iosb;
+    HANDLE h=NULL;
+    NTSTATUS st=NtCreateFile(&h,FILE_LIST_DIRECTORY|FILE_ADD_SUBDIRECTORY|FILE_READ_ATTRIBUTES|SYNCHRONIZE,&oa,&iosb,
+        NULL,FILE_ATTRIBUTE_NORMAL,FILE_SHARE_READ|FILE_SHARE_WRITE,create?FILE_CREATE:FILE_OPEN,
+        FILE_DIRECTORY_FILE|FILE_SYNCHRONOUS_IO_NONALERT|FILE_OPEN_REPARSE_POINT,NULL,0);
+    // Only the precise NT STATUS_OBJECT_NAME_NOT_FOUND may mean absence.
+    // Wrong type, reparse, ACL, sharing or path errors are NOT absence.
+    if(st<0||!valid_handle(h))return !create&&(uint32_t)st==0xc0000034u?1:4;
+    if(!clean_dir(h)||!exact_path(h,full,plen+6)||
+       !default_parent(root,pp,plen,identity,idlen)){
+        CloseHandle(h);return 4;
+    }
+    *out=(uint64_t)(uintptr_t)h;return 0;
+}
+API uint32_t dotty_os_default_probe(uint64_t parent,const uint16_t *path,size_t plen,
+    const uint8_t *identity,size_t idlen,uint64_t *out){
+    return default_child(parent,path,plen,identity,idlen,out,0);
+}
+API uint32_t dotty_os_default_create(uint64_t parent,const uint16_t *path,size_t plen,
+    const uint8_t *identity,size_t idlen,uint64_t *out,uint32_t consent){
+    if(!out)return 2;*out=0;
+    if(consent!=1)return 2;
+    return default_child(parent,path,plen,identity,idlen,out,1);
+}
+
+/* Read-only project capability. Not the output base (which requests mkdir
+ * permission). Only trusted host-selected canonical root and file permitted.
+ * Relative components slash-separated; no dot paths, node_modules, ADS or
+ * non-source extensions. Hold every ancestor until complete, bounded read.
+ */
+API uint64_t dotty_os_project_open(const uint16_t *path,size_t n){
+    const WCHAR *s=(const WCHAR*)path;
+    if(!path_ok(s,n))return 0;
+    WCHAR base[MAX_BASE+1];
+    for(size_t i=0;i<n;++i)base[i]=s[i];
+    base[n]=0;
+    HANDLE h=CreateFileW(base,FILE_LIST_DIRECTORY|FILE_READ_ATTRIBUTES|SYNCHRONIZE,
+        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+    if(!clean_dir(h)||!exact_path(h,s,n)){if(valid_handle(h))CloseHandle(h);return 0;}
+    return (uint64_t)(uintptr_t)h;
+}
+static WCHAR fold_ascii(WCHAR c){return c>=L'A'&&c<=L'Z'?c+32:c;}
+static int same_fold(const WCHAR *s,size_t n,const WCHAR *lit){
+    if(n!=units(lit))return 0;
+    for(size_t i=0;i<n;i++)if(fold_ascii(s[i])!=fold_ascii(lit[i]))return 0;
+    return 1;
+}
+static int component_ok(const WCHAR *s,size_t n,int leaf){
+    if(!n||n>128||s[0]==L'.'||s[n-1]==L'.'||s[n-1]==L' '||same_fold(s,n,L"node_modules"))return 0;
+    size_t dot=n;
+    for(size_t i=0;i<n;i++){
+        WCHAR c=s[i];
+        if(invalid_unit(c)||c==L'\\')return 0;
+        if(c==L'.')dot=i;
+        if(c>=0xd800&&c<=0xdbff){if(i+1>=n||s[i+1]<0xdc00||s[i+1]>0xdfff)return 0;i++;}
+        else if(c>=0xdc00&&c<=0xdfff)return 0;
+    }
+    if(!leaf)return 1;
+    if(dot==0||dot==n)return 0;
+    const WCHAR *ext=s+dot+1;size_t len=n-dot-1;
+    return same_fold(ext,len,L"js")||same_fold(ext,len,L"cjs")||same_fold(ext,len,L"mjs")||same_fold(ext,len,L"ts")||same_fold(ext,len,L"json");
+}
+static int utf8_source(const uint8_t *s,size_t n){
+    for(size_t i=0;i<n;){
+        uint8_t a=s[i++];if(!a)return 0;
+        if(a<0x80)continue;
+        unsigned rest;uint8_t lo=0x80,hi=0xbf;
+        if(a>=0xc2&&a<=0xdf)rest=1;
+        else if(a>=0xe0&&a<=0xef){rest=2;if(a==0xe0)lo=0xa0;if(a==0xed)hi=0x9f;}
+        else if(a>=0xf0&&a<=0xf4){rest=3;if(a==0xf0)lo=0x90;if(a==0xf4)hi=0x8f;}
+        else return 0;
+        if(n-i<rest||s[i]<lo||s[i]>hi)return 0;
+        for(unsigned j=0;j<rest;j++)if((s[i++]&0xc0)!=0x80)return 0;
+    }
+    return 1;
+}
+static void serialize_id(const FILE_ID_INFO *i,uint8_t *out){
+    for(unsigned n=0;n<8;n++)out[n]=(uint8_t)(i->VolumeSerialNumber>>(8*n));
+    for(unsigned n=0;n<16;n++)out[8+n]=i->FileId.Identifier[n];
+}
+API uint32_t dotty_os_project_read(uint64_t base,const uint16_t *root_path,size_t rlen,
+    const uint8_t *root_id,size_t ilen,const uint16_t *relative,size_t n,
+    uint8_t *out,size_t cap,uint32_t *length,uint8_t *file_id,size_t fidlen){
+    if(!length)return 2;*length=0;
+    if(!file_id||fidlen!=24)return 2;for(unsigned i=0;i<24;i++)file_id[i]=0;
+    if(!out||cap>MAX_READ||!relative||!n||rlen>MAX_BASE||n>MAX_BASE||rlen+1+n>MAX_BASE)return 2;
+    HANDLE root=(HANDLE)(uintptr_t)base;
+    uint8_t actual[24];
+    if(!path_ok((const WCHAR*)root_path,rlen)||!exact_path(root,(const WCHAR*)root_path,rlen)||!root_id||ilen!=24||
+       dotty_os_base_identity(base,actual,24))return 3;
+    for(unsigned i=0;i<24;i++)if(actual[i]!=root_id[i])return 3;
+    const WCHAR *rel=(const WCHAR*)relative;
+    // Validate the entire lexical request before the first relative open.
+    size_t begin=0,count=0;
+    for(size_t i=0;i<=n;i++)if(i==n||rel[i]==L'/'){
+        if(!component_ok(rel+begin,i-begin,i==n)||++count>32)return 2;
+        begin=i+1;
+    }
+    HANDLE parents[32];size_t held=0;HANDLE dir=root,file=INVALID_HANDLE_VALUE;
+    WCHAR full[MAX_BASE+1];
+    for(size_t i=0;i<rlen;i++)full[i]=root_path[i];
+    size_t fulln=rlen;uint32_t status=4;
+    begin=0;
+    for(size_t i=0;i<=n;i++)if(i==n||rel[i]==L'/'){
+        size_t k=i-begin;
+        full[fulln++]=L'\\';
+        for(size_t j=0;j<k;j++)full[fulln++]=rel[begin+j];
+        full[fulln]=0;
+        if(i==n){
+            file=rel_open(dir,rel+begin,k,FILE_READ_DATA|FILE_READ_ATTRIBUTES|SYNCHRONIZE,
+                FILE_SHARE_READ,FILE_OPEN,FILE_NON_DIRECTORY_FILE);
+            if(!valid_handle(file)||!exact_path(file,full,fulln))goto finish;
+        }else{
+            HANDLE h=rel_open(dir,rel+begin,k,FILE_LIST_DIRECTORY|FILE_READ_ATTRIBUTES|SYNCHRONIZE,
+                FILE_SHARE_READ|FILE_SHARE_WRITE,FILE_OPEN,FILE_DIRECTORY_FILE);
+            if(!clean_dir(h)||!exact_path(h,full,fulln)){if(valid_handle(h))CloseHandle(h);goto finish;}
+            parents[held++]=h;dir=h;
+        }
+        begin=i+1;
+    }
+    FILE_STANDARD_INFO before,after;FILE_ID_INFO first,last;
+    status=6;
+    if(file_meta(file,&before,&first)&&before.EndOfFile.QuadPart>=0&&before.EndOfFile.QuadPart<=(LONGLONG)cap){
+        DWORD total=(DWORD)before.EndOfFile.QuadPart,at=0;
+        while(at<total){DWORD got=0;if(!ReadFile(file,out+at,total-at,&got,NULL)||!got)break;at+=got;}
+        if(at==total&&file_meta(file,&after,&last)&&same_id(&first,&last)&&before.EndOfFile.QuadPart==after.EndOfFile.QuadPart&&
+            exact_path(file,full,fulln)&&exact_path(root,(const WCHAR*)root_path,rlen)&&clean_dir(root)){
+            for(size_t j=0;j<held;j++)if(!clean_dir(parents[j]))goto finish;
+            if(!utf8_source(out,total)){status=7;goto finish;}
+            *length=total;serialize_id(&last,file_id);status=0;
+        }
+    }
+finish:
+    if(valid_handle(file))CloseHandle(file);
+    while(held)CloseHandle(parents[--held]);
+    if(status){for(size_t i=0;i<cap;i++)out[i]=0;}
+    return status;
+}

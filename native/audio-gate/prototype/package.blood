@@ -1,0 +1,6 @@
+Package {
+ name: "dotty_audio_gate"
+ version: "0.1.0"
+ entry: "dotty_audio_gate.main"
+ ffi: Ffi { symbols: ["dotty_gate_*"] }
+}

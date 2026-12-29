@@ -4,6 +4,11 @@ extern service AtomicFs {
     fn open_base(path: [u16]) -> u64 = "dotty_os_open_base"
     fn close_base(base: u64) = "dotty_os_close_base"
     fn publish(base: u64, kind: u32, name: [u16], bytes: [u8], consent: u32) -> u32 = "dotty_os_publish"
+    fn base_identity(base: u64, mut out: [u8]) -> u32 = "dotty_os_base_identity"
+    fn default_probe(parent: u64, path: [u16], identity: [u8], mut child: u64) -> u32 = "dotty_os_default_probe"
+    fn default_create(parent: u64, path: [u16], identity: [u8], mut child: u64, consent: u32) -> u32 = "dotty_os_default_create"
+    fn project_open(path: [u16]) -> u64 = "dotty_os_project_open"
+    fn project_read(base: u64, root_path: [u16], root_id: [u8], relative: [u16], mut out: [u8], mut length: u32, mut file_id: [u8]) -> u32 = "dotty_os_project_read"
     fn read_leaf(base: u64, name: [u16], mut out: [u8], mut length: u32) -> u32 = "dotty_os_read_leaf"
 }
 
@@ -31,4 +36,41 @@ test "trusted publication gate rejects missing consent before FFI" {
     let name = [65u16]
     assert publish(0, 0, name, b"x", 0) == 1
     assert publish(0, 0, name, b"", 1) == 2
+}
+
+
+@export("atomic_base_identity") pub fn base_identity(base: u64, mut out: [u8]) -> u32 {
+    if out.len() != 24 { return 2 }
+    provide { AtomicFs } { AtomicFs.base_identity(base, mut out) }
+}
+
+@export("atomic_default_probe") pub fn default_probe(parent: u64, path: [u16], identity: [u8], mut child: u64) -> u32 {
+    child = 0
+    if identity.len() != 24 { return 2 }
+    provide { AtomicFs } { AtomicFs.default_probe(parent, path, identity, mut child) }
+}
+
+@export("atomic_default_create") pub fn default_create(parent: u64, path: [u16], identity: [u8], mut child: u64, consent: u32) -> u32 {
+    child = 0
+    if consent != 1 || identity.len() != 24 { return 2 }
+    provide { AtomicFs } { AtomicFs.default_create(parent, path, identity, mut child, consent) }
+}
+
+test "fixed default folder gate rejects consent or identity before FFI" {
+    let path = [65u16]
+    let id = [0u8, 1u8]
+    let child = 123u64
+    assert default_create(0, path, id, mut child, 0) == 2
+    assert child == 0
+    assert default_probe(0, path, id, mut child) == 2
+}
+
+@export("atomic_project_open") pub fn project_open(path: [u16]) -> u64 {
+    provide { AtomicFs } { AtomicFs.project_open(path) }
+}
+
+@export("atomic_project_read") pub fn project_read(base: u64, root_path: [u16], root_id: [u8], relative: [u16], mut out: [u8], mut length: u32, mut file_id: [u8]) -> u32 {
+    length = 0
+    if root_id.len() != 24 || file_id.len() != 24 || out.len() > 262144 { return 2 }
+    provide { AtomicFs } { AtomicFs.project_read(base, root_path, root_id, relative, mut out, mut length, mut file_id) }
 }
