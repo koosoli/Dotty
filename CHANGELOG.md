@@ -4,6 +4,7 @@
 
 - Animate the full viewport-clamped avatar displacement when any panel, including mini-chat, opens at the screen edge.
 - A small joyful hop accompanies new replies even when automatic speech bubbles are disabled.
+- Drag the avatar across monitor boundaries using the cursor-selected work area, including negative monitor coordinates.
 
 ## 0.13.0-dev.21 (local testing)
 

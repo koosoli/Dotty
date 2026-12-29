@@ -16,4 +16,10 @@ function hopOffset(before,after){
  const x=limit(dx,after.width-before.width),y=limit(dy,after.height-before.height);
  return{x,y};
 }
-module.exports={BASE_WIDTH,BASE_HEIGHT,LEGACY_FOOTER,footprint,windowDimensions,maxPanelHeight,hopOffset};
+// Cursor-selected work area, not current top-left: allow crossing monitor seams.
+function dragBounds(before,dimensions,delta,work){
+ const width=Math.min(dimensions.width,work.width),height=Math.min(dimensions.height,work.height);
+ const axis=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ return{width,height,x:axis(before.x+before.width+Math.round(delta.x)-width,work.x,work.x+work.width-width),y:axis(before.y+before.height+Math.round(delta.y)-height,work.y,work.y+work.height-height)};
+}
+module.exports={BASE_WIDTH,BASE_HEIGHT,LEGACY_FOOTER,footprint,windowDimensions,maxPanelHeight,hopOffset,dragBounds};
