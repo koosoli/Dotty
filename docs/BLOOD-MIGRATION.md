@@ -1,5 +1,11 @@
 # Experimental Blood migration
 
+**2.5.5 / Blood117 staged only (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW255-VERIFICATION.md). Actual 253 Google refusal reproduced; bounded recovery and clearer labels tested in new hidden host,65 lease checks and617 setup checks. 253 actual kept running during sign-in; direct account still unresolved.
+
+**2.5.4 / Blood117 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW254-VERIFICATION.md). Own read-only geometry, fake platform drain and terminal capacity release tests, full hidden31.17s. No live memory or device claim.
+
+**Blood118 independently verified:** [runtime](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/runtime-118-verified/VERIFIED-118.md) and [actual host settings frame](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/dps1-host254-verified/VERIFIED-PROOF.md). 72 tests, 11,447 DPS1 differential, full4,180 original DTO +3,660 frame cases exact; ordinary local encode478.364ns vs C++1037.07ns / reserve572.379ns (2.17x/1.20x); max vs reserved about15us slower. Portability benefit; no installed runtime118 yet.
+
 **2.5.3 / Blood117 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW253-VERIFICATION.md). Actual one process4.14MiB private,17.60MiB working set, CPU delta0/8.18s, visible two194x261 native windows. No WebView child. Prior252 normal quit. Blood117 local settings text conversion 2.27x local host benchmark incl marshalling/return allocation; 4,180 full DTO and 115,213 host conversions exact, not whole-app speed. Fresh16-key source proof/full hidden30.63s PASS, no actual native HAL account. Actual prior2524.08MiB, no material idle change.
 
 
