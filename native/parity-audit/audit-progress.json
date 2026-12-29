@@ -1,14 +1,15 @@
 {
   "total_inventory_rows": 1784,
-  "reviewed_rows": 1513,
+  "reviewed_rows": 1657,
   "status_counts": {
-    "partial": 947,
-    "exact": 120,
-    "regressed": 337,
-    "missing": 109,
-    "unreviewed": 271
+    "partial": 987,
+    "exact": 210,
+    "regressed": 341,
+    "missing": 119,
+    "unreviewed": 127
   },
   "review_files": [
+    "bridge-oracles-inventory-reviewed.csv",
     "docs-extra-inventory-reviewed.csv",
     "docs-inventory-reviewed.csv",
     "docs-shared-reviewed.csv",
