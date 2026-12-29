@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.3.6 (actual login timeout recovery)
+
+- Fixes source causes of observed 235 live route mismatch (HTTP200 then 90s waiting): exact same-document mismatch/auth immediately fails hidden startup, exact duplicate bound route stays idempotent, creation/permission failures end pending startup and retain honest typed reason.
+- Normal explicit Connect can take over only its exact safe in-progress hidden read, preserve remembered selection, and bring official setup into view; no silent automatic account choice, credential/profile copying or approval bypass. Primary-only `--preview --setup` gives deliberate official setup during authorized login, independent of default remembered resume.
+- Exact Blood100 runtime and original nine UI assets unchanged; all three synthetic policy tests and full hidden host regression exit0 in 17.695s, including earlier working/receive/heartbeat/Send/Save/hop/X/hover and new source mismatch/duplicate/preemption. Actual account sign-in and user acceptance remain to test, no live endpoint opened in fixture.
+
 # Dotty Native Preview 0.14.0-preview.2.3.5 (100-export core, receive and local diagnostics)
 
 - Unified Blood runtime 97 to 100 exports, 54/54 native tests, build 7.367s, DLL 238,080 B (+7,680). New pure schedule, image-delivery and receive reducer pass complete prior and new parity suites; native connected-idle remains gated on current visual proof. Exact hidden combined owner uses Blood image and receive lifecycle; image median 40.81→37.88ns in isolated test, receiver slower but negligible at status cadence.

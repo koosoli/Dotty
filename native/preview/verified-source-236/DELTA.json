@@ -1,0 +1,34 @@
+{
+  "base": "verified-source-235",
+  "files": {
+    "build-236.ps1": {
+      "sha256": "044d1daf6c57a4ba3fa25b4b89bad3400b920939b5b9d9e82df105801c813f82",
+      "bytes": 3859
+    },
+    "coordinator.cpp": {
+      "sha256": "3568c4f9013c3399d095437d5226f5e8c0b07475ec3426076a1b4ddbe80bab7d",
+      "bytes": 19381
+    },
+    "navigation-status.hpp": {
+      "sha256": "24734d8c2adf5be39ad62a724a875ccb43f5cf0af2d895b064446d3bdda41228",
+      "bytes": 3574
+    },
+    "prepare-startup-recovery.py": {
+      "sha256": "bfcf9dfff7a0c5e80115bf4a94d3003bd09e560574d947e1c2991db5b30ef77a",
+      "bytes": 12931
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "750ef029a359e417ef70c682418bf23c947c3db364c4146fd71e85f44f59919b",
+      "bytes": 192236
+    },
+    "preview-main.cpp": {
+      "sha256": "320e5522e763615e922fe6041efe77094500f61f0208d7eae7817c4342a6529c",
+      "bytes": 159104
+    },
+    "startup-reconnect.hpp": {
+      "sha256": "5680008b1cae09c898950e02c7af862e5d4cae7af659452705bf5d4fa25999b3",
+      "bytes": 2171
+    }
+  },
+  "version": "0.14.0-preview.2.3.6"
+}
