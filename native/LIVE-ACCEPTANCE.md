@@ -1,6 +1,6 @@
 # Native Dotty: live acceptance and regression test matrix
 
-As of 29 Dec 2026: 2.3.1 now installed with independent actual hidden close/receive fixture exit0; 2.2.2 user observations are retained until live verification of the corrected build. User-confirmed facts are separate from synthetic fixtures. A test failure is not a request to downgrade; fix it incrementally and preserve original source behavior. The exact 192-file, 12,886-line, 1,784-entry original audit is in `parity-audit/`. No use of private account data or live messages for automated synthetic tests. Physical/device/account tests require explicit real user interaction and observation.
+As of 29 Dec 2026: 2.3.1 now installed with independent actual hidden close/receive fixture exit0; 2.2.2 user observations are retained until live verification of the corrected build. Permanent 2.3.1 installation and corrected Start Menu shortcut verified; old instance was stopped and rollback preserved. User-confirmed facts are separate from synthetic fixtures. A test failure is not a request to downgrade; fix it incrementally and preserve original source behavior. The exact 192-file, 12,886-line, 1,784-entry original audit is in `parity-audit/`. No use of private account data or live messages for automated synthetic tests. Physical/device/account tests require explicit real user interaction and observation.
 
 | Feature / path | Actual 2.2.2 user report | 2.3 / 2.3.1 verification and remaining action |
 |---|---|---|
