@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**Latest installed 2.3.2 (17:44 CET):** independently verified hidden navigation/receive fixtures; actual user reports repeated login, persistent redundant Approve, white bubble and hop glitch. These are blocking regressions; no full live parity or persistent reconnect claim. See [exact verification](preview/PREVIEW232-VERIFICATION.md). Parallel source-only fixes and Blood migration continue.
+
 Goal: the original transparent pixel-manga companion, complete behaviour, no bundled Electron/Node/Chromium. Native Blood for portable logic/rendering where it genuinely helps; thin Windows APIs and system WebView2 for the official account UI and exact source-compatible complex panels. A passing fixture is not a working installed feature.
 
 ## Native module map
@@ -29,7 +31,7 @@ flowchart TB
     class P,P1,P2,P3,P4 pending;
 ```
 
-Green = verified Blood core/isolated kernels, purple = native/OS host or existing source renderer, amber = live parity or performance gates. The active 2.3.1 build uses the independently verified 97-export runtime; exact production hidden close/receive suite passes, actual user acceptance pending. Green does **not** mean all corresponding UI features are installed.
+Green = verified Blood core/isolated kernels, purple = native/OS host or existing source renderer, amber = live parity or performance gates. The active 2.3.2 build uses the independently verified 97-export runtime; exact production hidden close/receive suite passes, actual user acceptance pending. Green does **not** mean all corresponding UI features are installed.
 
 | Module | Current engine | Verification / remaining gate |
 |---|---|---|
@@ -66,4 +68,4 @@ See [live acceptance and regression test matrix](LIVE-ACCEPTANCE.md) for user-ob
 
 ## Ship gate
 
-Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The installed test app is the standalone native Preview2.3.1; the old Electron reference is preserved but not running. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
+Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The installed test app is the standalone native Preview2.3.2; the old Electron reference is preserved but not running. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.

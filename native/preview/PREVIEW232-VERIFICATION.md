@@ -1,0 +1,9 @@
+# Preview 2.3.2 verification (29 December 2026)
+
+- Source: verified-source-231 plus verified-source-232 exact 17-file delta.
+- Host SHA-256 `ff5a0b90463c478f8a60286be8dac4dab9b14653d6f222034a2b5d9aeceda885` (1,456,640 bytes); 97-export runtime `991c54fc234c9bd3626b1f6d6337607c44056044f5f63e53947f14737ebfa22f` (230,400 bytes).
+- Package SHA-256 `a748e3cdb5903c9293daec17ddb7964dc8d8ebc03b2ad60448b20ad21e33aa83` (928,212 bytes, 139 verified files), independent host proof receipt SHA `b4b812407b91e703eeb16b8da85caba7b2bee8bbff463dff5334fa8e10a696db`.
+- Independent hidden actual local close/receive lifecycle and typed navigation checks passed. Additional exact hidden receive fixture passed (working indicator, actual original laptop/typing CSS tracks, idle return, reply/peek/stale DOM and observer cadence). No credentials, account contents, physical input or live remote transactions used in automated fixtures.
+- Installed permanently as 2.3.2 with Start Menu pointing at exact version and explicit remembered resume opt-in. Previous executable preserved for rollback, not launched.
+- **Actual user acceptance FAIL:** remembered route and checked preference present, but startup not connected; user reports sign-in again, hop glitch unchanged and redundant Approve still occurring. White bubble regression reported. Previous manual Connect produced outbound user test; no proof of persistent auth or automatic bind. No claim these are fixed. Continue visible official one-time selection/bind, same regular profile, skin-aware theme, source-authenticated manual Send/Save and animation-before-reveal. Never copy credentials or bypass protected action approval.
+- No new Blood exports in this hotfix; continue modular migration in parallel, integrate only verified functionality. Full comparable connected RAM/CPU measurement remains open.
