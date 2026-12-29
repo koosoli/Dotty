@@ -1,0 +1,5 @@
+#include "route-memory.hpp"
+#include <cassert>
+#include <iostream>
+using namespace dotty_preview;
+int main(){RouteMemoryLatch x;assert(!x.verified(L"id",L"route",true,true,1));assert(!x.begin(L"id",true,false,1));assert(x.begin(L"id",true,true,10));assert(!x.verified(L"id",L"route",false,true,11));assert(!x.verified(L"id",L"route",true,false,12));x.checkbox(false,false);auto a=x.verified(L"id",L"route",true,true,13);assert(a&&a->remember&&a->route==L"route");assert(!x.verified(L"id",L"route",true,true,14));assert(x.begin(L"id",true,true,20));x.checkbox(false,true);a=x.verified(L"id",L"route",true,true,21);assert(a&&!a->remember);assert(x.begin(L"a",true,true,30));assert(!x.verified(L"b",L"route",true,true,31)&&!x.pending());assert(x.begin(L"id",true,true,40));assert(!x.verified(L"id",L"route",true,true,600040)&&!x.pending());assert(!x.begin(L"id",true,true,UINT64_MAX));assert(x.begin(L"id",false,true,50));x.cancel();assert(!x.pending());std::cout<<"Exact one-shot explicit verified route memory latch passed.\n";}

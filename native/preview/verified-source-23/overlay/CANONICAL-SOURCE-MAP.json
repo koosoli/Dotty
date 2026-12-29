@@ -1,0 +1,566 @@
+[
+  {
+    "source": "adapter.c",
+    "exact_existing": [
+      "native/atomic-io/prototype/adapter.c"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "adapter.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/bridge/adapter.cpp",
+      "native/host-controller/bridge/adapter.cpp",
+      "native/webview2/adapter.cpp"
+    ]
+  },
+  {
+    "source": "attachment-host.hpp",
+    "exact_existing": [
+      "native/attachment-host/attachment-host.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "auth-popup-policy-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/auth-popup-policy-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "auth-popup-policy.hpp",
+    "exact_existing": [
+      "native/webview2/auth-popup-policy.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "bound-batch.hpp",
+    "exact_existing": [
+      "native/bound-batch/bound-batch.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "brain-draft.hpp",
+    "exact_existing": [
+      "native/brain-draft/brain-draft.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "brain-fixture.cpp",
+    "exact_existing": [
+      "native/brain-draft/brain-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "brain-root.c",
+    "exact_existing": [
+      "native/brain-draft/brain-root.c"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "brain-root.fragment.c",
+    "exact_existing": [
+      "native/brain-draft/brain-root.fragment.c"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "composition-surface-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/composition-surface-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "composition-surface.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/composition-surface.hpp"
+    ]
+  },
+  {
+    "source": "coordinator.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/bridge/coordinator.cpp",
+      "native/host-controller/bridge/coordinator.cpp",
+      "native/webview2/coordinator.cpp"
+    ]
+  },
+  {
+    "source": "display-lease-fixture.cpp",
+    "exact_existing": [
+      "native/local-scene-wire/display-lease-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "interaction.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/interaction.cpp",
+      "native/host-controller/interaction.cpp",
+      "native/native-hit/interaction.cpp",
+      "native/webview2/interaction.cpp"
+    ]
+  },
+  {
+    "source": "interaction.hpp",
+    "exact_existing": [
+      "native/gesture-service/interaction.hpp",
+      "native/host-controller/interaction.hpp",
+      "native/native-hit/interaction.hpp",
+      "native/webview2/interaction.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "layered_transport.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/collapsed-avatar/layered_transport.cpp",
+      "native/dynamic-atlas/layered_transport.cpp",
+      "native/dynamic-exact/layered_transport.cpp",
+      "native/gesture-service/layered_transport.cpp",
+      "native/host-controller/layered_transport.cpp",
+      "native/native-hit/layered_transport.cpp",
+      "native/static-atlas/native/layered_transport.cpp",
+      "native/webview2/layered_transport.cpp"
+    ]
+  },
+  {
+    "source": "layered_transport.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/collapsed-avatar/layered_transport.hpp",
+      "native/dynamic-atlas/layered_transport.hpp",
+      "native/dynamic-exact/layered_transport.hpp",
+      "native/gesture-service/layered_transport.hpp",
+      "native/host-controller/layered_transport.hpp",
+      "native/native-hit/layered_transport.hpp",
+      "native/static-atlas/native/layered_transport.hpp",
+      "native/webview2/layered_transport.hpp"
+    ]
+  },
+  {
+    "source": "local-panel.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/bridge/local-panel.cpp",
+      "native/host-controller/bridge/local-panel.cpp",
+      "native/webview2/local-panel.cpp"
+    ]
+  },
+  {
+    "source": "local-preview-port.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/local-preview-port.hpp"
+    ]
+  },
+  {
+    "source": "local-reply-image.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/local-reply-image.hpp"
+    ]
+  },
+  {
+    "source": "local-ui-bridge.js",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/local-ui-bridge.js"
+    ]
+  },
+  {
+    "source": "local-ui-script.h",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/bridge/local-ui-script.h",
+      "native/host-controller/bridge/local-ui-script.h"
+    ]
+  },
+  {
+    "source": "motion-presentation.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/motion-owner/motion-presentation.hpp"
+    ]
+  },
+  {
+    "source": "motion-source-probe.hpp",
+    "exact_existing": [
+      "native/motion-owner/motion-source-probe.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "native-export-service.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/export-service/native-export-service.hpp"
+    ]
+  },
+  {
+    "source": "native-office-templates.hpp",
+    "exact_existing": [
+      "native/typed-export-host/native-office-templates.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "native-pet-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "native-preview-service.hpp",
+    "exact_existing": [
+      "native/typed-export-host/native-preview-service.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "native-settings.hpp",
+    "exact_existing": [
+      "native/settings-host/native-settings.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "native-tap-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/native-tap-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "official-auth-popup.hpp",
+    "exact_existing": [
+      "native/webview2/official-auth-popup.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "pdf-stream.hpp",
+    "exact_existing": [
+      "native/pdf-webview/pdf-stream.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "permission_policy.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/permission_policy.hpp"
+    ]
+  },
+  {
+    "source": "petting-gate.hpp",
+    "exact_existing": [
+      "native/motion-owner/petting-gate.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-app-root.c",
+    "exact_existing": [
+      "native/preview-settings-service/preview-app-root.c"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-cosmetic.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/settings-uncertainty/preview-cosmetic.hpp",
+      "native/webview2/preview-cosmetic.hpp"
+    ]
+  },
+  {
+    "source": "preview-host-lifecycle-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/preview-host-lifecycle-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-local-port-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/preview-local-port-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-main.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview-main.cpp"
+    ]
+  },
+  {
+    "source": "preview-placement.hpp",
+    "exact_existing": [
+      "native/webview2/preview-placement.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-policy-fixture.cpp",
+    "exact_existing": [
+      "native/webview2/preview-policy-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-policy.hpp",
+    "exact_existing": [
+      "native/webview2/preview-policy.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-settings-binding-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-settings-binding.hpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-settings-policy-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview-settings-policy-fixture.cpp"
+    ]
+  },
+  {
+    "source": "preview-settings-service-fixture.cpp",
+    "exact_existing": [
+      "native/preview-settings-service/preview-settings-service-fixture.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-settings-service.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/preview-settings-service/preview-settings-service.hpp",
+      "native/settings-uncertainty/preview-settings-service.hpp"
+    ]
+  },
+  {
+    "source": "preview-settings-store.hpp",
+    "exact_existing": [
+      "native/private-settings/preview-settings-store.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview-state.json",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview-state.json"
+    ]
+  },
+  {
+    "source": "preview135-hover-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview135-hover-fixture.cpp"
+    ]
+  },
+  {
+    "source": "preview_asset_manifest.hpp",
+    "exact_existing": [
+      "native/webview2/preview_asset_manifest.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "preview_visual.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview_visual.cpp"
+    ]
+  },
+  {
+    "source": "preview_visual.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/preview_visual.hpp"
+    ]
+  },
+  {
+    "source": "private-local-services-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "private-local-services.hpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "private-record-log.hpp",
+    "exact_existing": [
+      "native/brain-draft/private-record-log.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "private-settings-static.hpp",
+    "exact_existing": [
+      "native/private-settings-static/private-settings-static.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "private-settings.c",
+    "exact_existing": [
+      "native/private-settings/private-settings.c"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "reply-fit.hpp",
+    "exact_existing": [
+      "native/reply-lifecycle/reply-fit.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "reply-lifecycle-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/reply-lifecycle/reply-lifecycle-fixture.cpp"
+    ]
+  },
+  {
+    "source": "reply-lifecycle.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/reply-lifecycle/reply-lifecycle.hpp"
+    ]
+  },
+  {
+    "source": "route-memory-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "route-memory.hpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "runtime-local-panel-fixture.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/runtime-local-panel-fixture.cpp"
+    ]
+  },
+  {
+    "source": "scripts.h",
+    "exact_existing": [
+      "native/gesture-service/bridge/scripts.h",
+      "native/host-controller/bridge/scripts.h"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "service-dispatch.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/service-dispatch.hpp"
+    ]
+  },
+  {
+    "source": "settings-lifecycle.hpp",
+    "exact_existing": [
+      "native/settings-lifecycle/settings-lifecycle.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "settings-reviewed-scalar.hpp",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "settings-store.hpp",
+    "exact_existing": [
+      "native/settings-host/settings-store.hpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "shell.cpp",
+    "exact_existing": [
+      "native/gesture-service/bridge/shell.cpp",
+      "native/host-controller/bridge/shell.cpp",
+      "native/webview2/shell.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "synthetic-presets.json",
+    "exact_existing": [],
+    "same_name_other": []
+  },
+  {
+    "source": "synthetic-state.json",
+    "exact_existing": [
+      "native/gesture-service/bridge/synthetic-state.json",
+      "native/host-controller/bridge/synthetic-state.json",
+      "native/webview2/synthetic-state.json"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "transport.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/gesture-service/bridge/transport.cpp",
+      "native/host-controller/bridge/transport.cpp",
+      "native/webview2/transport.cpp"
+    ]
+  },
+  {
+    "source": "typed-export-host.hpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/typed-export-host/typed-export-host.hpp"
+    ]
+  },
+  {
+    "source": "webview_permission.cpp",
+    "exact_existing": [],
+    "same_name_other": [
+      "native/webview2/webview_permission.cpp"
+    ]
+  },
+  {
+    "source": "wic-codec.cpp",
+    "exact_existing": [
+      "native/wic-codec/wic-codec.cpp"
+    ],
+    "same_name_other": []
+  },
+  {
+    "source": "wic-codec.h",
+    "exact_existing": [
+      "native/wic-codec/wic-codec.h"
+    ],
+    "same_name_other": []
+  }
+]

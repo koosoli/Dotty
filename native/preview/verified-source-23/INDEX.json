@@ -1,0 +1,411 @@
+{
+  "base_commit": "74e36b4263875cb7486ef3ca4e332351f1d35cab",
+  "source_manifest_sha256": "1e43404ac92c8f313d6aa63e75f2d4d13f6b51f7049e7b6349d3d3f652d7e858",
+  "files": {
+    "adapter.c": {
+      "sha256": "457a4fa569b3956151ebdfad8bc3579f26aff969ea662877d32fd6ff352c632b",
+      "bytes": 24521,
+      "git_path": "native/atomic-io/prototype/adapter.c"
+    },
+    "adapter.cpp": {
+      "sha256": "f91441ae1e12920cc7ed8be19457b15f699a9deed56a2ed419152b11e9e8b11d",
+      "bytes": 17369,
+      "overlay": "adapter.cpp"
+    },
+    "attachment-host.hpp": {
+      "sha256": "6c72a8ca87c92e50063017843638513bff701ecf84bd1c8a0ee37becda714b8d",
+      "bytes": 14087,
+      "git_path": "native/attachment-host/attachment-host.hpp"
+    },
+    "auth-popup-policy-fixture.cpp": {
+      "sha256": "cdd183b0d989551bcbca299950ccb9560d9b0ae40f3a4e1febe04cebf38bee03",
+      "bytes": 1288,
+      "git_path": "native/webview2/auth-popup-policy-fixture.cpp"
+    },
+    "auth-popup-policy.hpp": {
+      "sha256": "4c9a568cda96addce1a557c43f4c4e7924115742b44e031b3be4aed70c9227fb",
+      "bytes": 1449,
+      "git_path": "native/webview2/auth-popup-policy.hpp"
+    },
+    "bound-batch.hpp": {
+      "sha256": "4cb0e47bedc6741b2c342125ccabd3ecc041f9e1d9b3f7690eee2e47dced253f",
+      "bytes": 13268,
+      "git_path": "native/bound-batch/bound-batch.hpp"
+    },
+    "brain-draft.hpp": {
+      "sha256": "e92a39004685a313db32988ae44f46f0c0feefcaf1dfb0e41c4aa5bc79490782",
+      "bytes": 7831,
+      "overlay": "brain-draft.hpp"
+    },
+    "brain-fixture.cpp": {
+      "sha256": "71d8c39800455c44c06333be1081eff0fdd4651b7fd78f33294d230f4d4fbb1e",
+      "bytes": 6308,
+      "overlay": "brain-fixture.cpp"
+    },
+    "brain-root.c": {
+      "sha256": "eac3dfd43cba932ef356bef93f1107ac661a9f17fe943267541917231524fed3",
+      "bytes": 215,
+      "overlay": "brain-root.c"
+    },
+    "brain-root.fragment.c": {
+      "sha256": "53b4b2b2ef15d39459cbe1ae782e03ee27d2090a83d08850a5590a7062c81ab8",
+      "bytes": 1919,
+      "overlay": "brain-root.fragment.c"
+    },
+    "build-preview23-candidate.ps1": {
+      "sha256": "a4d3a9276e594ca86d85dfaca76fed9710c22f6a618a69e490d9e1163566ca4f",
+      "bytes": 3625,
+      "overlay": "build-preview23-candidate.ps1"
+    },
+    "CANONICAL-SOURCE-MAP.json": {
+      "sha256": "2ba97039a3573da96df7c26a26939a5b05eabbd40ea62e192c5e0fda88944508",
+      "bytes": 14015,
+      "overlay": "CANONICAL-SOURCE-MAP.json"
+    },
+    "composition-surface-fixture.cpp": {
+      "sha256": "a9d1e57511989b332bc5377feac170f56e1b5fe164ca816901012598cb66c3c8",
+      "bytes": 2931,
+      "overlay": "composition-surface-fixture.cpp"
+    },
+    "composition-surface.hpp": {
+      "sha256": "bd0179a86793cc4ea719680f8d02a2f2a92c8e2b5fccb5d1bb086d75e1ca6431",
+      "bytes": 7593,
+      "overlay": "composition-surface.hpp"
+    },
+    "coordinator.cpp": {
+      "sha256": "38a06cd31a68645de56dec543314c4db35412a90b580137caad23697294fbaed",
+      "bytes": 19313,
+      "overlay": "coordinator.cpp"
+    },
+    "display-lease-fixture.cpp": {
+      "sha256": "f60f0cc874a3ff5823e5b613f230eebdef2c9baff48e181b082331c06f6e2903",
+      "bytes": 3109,
+      "overlay": "display-lease-fixture.cpp"
+    },
+    "interaction.cpp": {
+      "sha256": "c1f980d91ef942db456cdf9f79125d76e7e98689c0e9201af1664fdbc7f59271",
+      "bytes": 4642,
+      "overlay": "interaction.cpp"
+    },
+    "interaction.hpp": {
+      "sha256": "e2344edb0a4f4e3a87d89d5e213840c76f0d1bdd5982832251bc6718c38738ed",
+      "bytes": 981,
+      "overlay": "interaction.hpp"
+    },
+    "layered_transport.cpp": {
+      "sha256": "6e8fbcf910a3e10e169ee66ef3c14778b1db23365b2627ff45b76c985f351aad",
+      "bytes": 6408,
+      "overlay": "layered_transport.cpp"
+    },
+    "layered_transport.hpp": {
+      "sha256": "e1521a9f2298fbd7f2f5e304990c8bba3811e9acd088b26c16e52113d4865571",
+      "bytes": 2256,
+      "overlay": "layered_transport.hpp"
+    },
+    "local-panel.cpp": {
+      "sha256": "70dda5ff838a5b94eedeb925c89d602051da697d7d45defe4932ffb12f839eb7",
+      "bytes": 25640,
+      "overlay": "local-panel.cpp"
+    },
+    "local-preview-port.hpp": {
+      "sha256": "aba944e8c064a56a34ead58c828a31dd046245906ed0f76a26d702e714f27507",
+      "bytes": 25842,
+      "overlay": "local-preview-port.hpp"
+    },
+    "local-reply-image.hpp": {
+      "sha256": "f4fc2798570d56aede5b7aad7f23317fe71d7db13d8d8b6d8d90bda5b8d10e1c",
+      "bytes": 3793,
+      "overlay": "local-reply-image.hpp"
+    },
+    "local-ui-bridge.js": {
+      "sha256": "b6acbaeca482a36a68064656741f0b784a3bdeeacd0a65972c06178deee9c53f",
+      "bytes": 11451,
+      "overlay": "local-ui-bridge.js"
+    },
+    "local-ui-script.h": {
+      "sha256": "f5cb6ac0bbde9f0a82e1e478ec27f2c07a0b99acbdfdad637f91490021313446",
+      "bytes": 11592,
+      "overlay": "local-ui-script.h"
+    },
+    "motion-presentation.hpp": {
+      "sha256": "d5b19d086ef52d5db5c01132c002cad4be7c406ada433b7f215a4dc5f2dc9e0f",
+      "bytes": 7599,
+      "overlay": "motion-presentation.hpp"
+    },
+    "motion-source-probe.hpp": {
+      "sha256": "44d465060bfef2c4d49039b9ebec75affc5ba8fd69eec90ab8e06e0af237f101",
+      "bytes": 2328,
+      "git_path": "native/motion-owner/motion-source-probe.hpp"
+    },
+    "native-export-service.hpp": {
+      "sha256": "4212c6221c2a8fd32fe288096ca5afd2c40ab4afdb3772e044d6d12c48f6f262",
+      "bytes": 16097,
+      "overlay": "native-export-service.hpp"
+    },
+    "native-office-templates.hpp": {
+      "sha256": "c21b71d6ac7826d9c21062ee42fba5a5c15e215f4a168b39f2c86e69df4504cc",
+      "bytes": 6961,
+      "git_path": "native/typed-export-host/native-office-templates.hpp"
+    },
+    "native-pet-fixture.cpp": {
+      "sha256": "90acd823e298a2706e2ef381f90adb1693d3541e328b9b0f8d9c635f62188e57",
+      "bytes": 1387,
+      "overlay": "native-pet-fixture.cpp"
+    },
+    "native-preview-service.hpp": {
+      "sha256": "8967f6de44c23bc5b59aea0ab387fca5860c02f02ab763efdf2989ddcc577201",
+      "bytes": 6830,
+      "git_path": "native/typed-export-host/native-preview-service.hpp"
+    },
+    "native-settings.hpp": {
+      "sha256": "49fbddd3279651414e6c5286d2937f4c14c3292e988201bdb7e1f027c1ff0110",
+      "bytes": 19412,
+      "overlay": "native-settings.hpp"
+    },
+    "native-tap-fixture.cpp": {
+      "sha256": "5548e343e80aaf8fb90e303d3ad3233e374f5778697e8cab519a19f980e50057",
+      "bytes": 1446,
+      "overlay": "native-tap-fixture.cpp"
+    },
+    "official-auth-popup.hpp": {
+      "sha256": "9c014f8df9aa50c5e8176f9adfc8c8a1d392eb523bf8c72e61359d52586ea701",
+      "bytes": 13422,
+      "git_path": "native/webview2/official-auth-popup.hpp"
+    },
+    "pdf-stream.hpp": {
+      "sha256": "65a831ee5d1483285be5e9138abb119b1637a95b90b91b1999b144889996e1ba",
+      "bytes": 3938,
+      "git_path": "native/pdf-webview/pdf-stream.hpp"
+    },
+    "permission_policy.hpp": {
+      "sha256": "52f915c9bbddb15a37c6f47c32685b50e6ed54eeafb60b0da7e60d62b08d6051",
+      "bytes": 7411,
+      "overlay": "permission_policy.hpp"
+    },
+    "petting-gate.hpp": {
+      "sha256": "c77d0ebf53e8b7994a8f7449ff30f8772ceaaa57513618716611a07c44f5fdfa",
+      "bytes": 2038,
+      "git_path": "native/motion-owner/petting-gate.hpp"
+    },
+    "preview-app-root.c": {
+      "sha256": "a24453ae3976bff252f607c77c0f266f9df6c5bbec6ab26e4922456254b0217c",
+      "bytes": 2127,
+      "overlay": "preview-app-root.c"
+    },
+    "preview-cosmetic.hpp": {
+      "sha256": "841f3fabbd8eeb8d564af036065576df4cc65f7df65c57b3b0de97ee802de5ee",
+      "bytes": 4426,
+      "overlay": "preview-cosmetic.hpp"
+    },
+    "preview-host-lifecycle-fixture.cpp": {
+      "sha256": "28bc99d1e42f48a0449968cc4117ed0c054f1b9c4469f16839f0ba913a034070",
+      "bytes": 417,
+      "overlay": "preview-host-lifecycle-fixture.cpp"
+    },
+    "preview-local-port-fixture.cpp": {
+      "sha256": "aa63ec78a204aeaa3ca87fc3f87ebcc65f79c0c310cb87d319e3d68277ae7658",
+      "bytes": 6707,
+      "overlay": "preview-local-port-fixture.cpp"
+    },
+    "preview-main.cpp": {
+      "sha256": "12e92e062f1cb4b864bdc444938d706f770de2a5721026d33085fa93008a5427",
+      "bytes": 103012,
+      "overlay": "preview-main.cpp"
+    },
+    "preview-placement.hpp": {
+      "sha256": "09cb3e08a6c7f894d35e23608453dfdf7e338406d12bbf89a968bbc68af5b10d",
+      "bytes": 3427,
+      "overlay": "preview-placement.hpp"
+    },
+    "preview-policy-fixture.cpp": {
+      "sha256": "8cfa5aba5c6b9974c46c8673ace2f641b91aab81be5a825903acd7de1fe0c598",
+      "bytes": 2899,
+      "git_path": "native/webview2/preview-policy-fixture.cpp"
+    },
+    "preview-policy.hpp": {
+      "sha256": "35c0b09bff1af72026fabfca5bb2087506a505a6a2b725c6c401d437cf44d752",
+      "bytes": 3164,
+      "git_path": "native/webview2/preview-policy.hpp"
+    },
+    "preview-settings-binding-fixture.cpp": {
+      "sha256": "f0606dbe7a8d78fdf2d0cd8cf86c5c80364e11cdd11e91821c0c50944059d67e",
+      "bytes": 2251,
+      "overlay": "preview-settings-binding-fixture.cpp"
+    },
+    "preview-settings-binding.hpp": {
+      "sha256": "b50cbdf98c24b6f1675f8c4b686bf2e5ab7afc6e46ffceeaec6879b1efddd05b",
+      "bytes": 3442,
+      "overlay": "preview-settings-binding.hpp"
+    },
+    "preview-settings-policy-fixture.cpp": {
+      "sha256": "f0fdbfe96838413a93258ed179203614dd2026e83e911d25c4e9ecbbafa625c3",
+      "bytes": 2395,
+      "overlay": "preview-settings-policy-fixture.cpp"
+    },
+    "preview-settings-service-fixture.cpp": {
+      "sha256": "f9ffe38f5a4696d7446098a52bcdeddbe177afa92ba5d927e379a0c80ef2588a",
+      "bytes": 8235,
+      "overlay": "preview-settings-service-fixture.cpp"
+    },
+    "preview-settings-service.hpp": {
+      "sha256": "e19810af274223952afba56672abfed957f80a7ebd8905f05852d5b2628e2b1c",
+      "bytes": 11942,
+      "overlay": "preview-settings-service.hpp"
+    },
+    "preview-settings-store.hpp": {
+      "sha256": "b66fba41d80c9ae19fc87f1aa42277744a1345a52b14d6b5573fa74673a017e7",
+      "bytes": 13708,
+      "git_path": "native/private-settings/preview-settings-store.hpp"
+    },
+    "preview-state.json": {
+      "sha256": "225bf4b09f2daf5159d12b8764c838fdef217811bc002a12ddfc316ec5476631",
+      "bytes": 1591,
+      "overlay": "preview-state.json"
+    },
+    "preview135-hover-fixture.cpp": {
+      "sha256": "dcc968e2a20615d851e097c54ef29bcaf418c0e3cfab139784612b9847bbcec6",
+      "bytes": 4732,
+      "overlay": "preview135-hover-fixture.cpp"
+    },
+    "preview_asset_manifest.hpp": {
+      "sha256": "3c8e1097eee1c3b11572d20dad601d2dfaf9ae0470cd015736a3b6fa56e1640f",
+      "bytes": 12769,
+      "git_path": "native/webview2/preview_asset_manifest.hpp"
+    },
+    "preview_visual.cpp": {
+      "sha256": "6aea2f5a93f4367e276fa4def4cee04a3b74fd0646e0b291714581801e6d06af",
+      "bytes": 25192,
+      "overlay": "preview_visual.cpp"
+    },
+    "preview_visual.hpp": {
+      "sha256": "7e09e12ea2e602e1896b0d3dc442ebf8965c8db4f66d22c18d69b0ae2b676bd1",
+      "bytes": 2410,
+      "overlay": "preview_visual.hpp"
+    },
+    "private-local-services-fixture.cpp": {
+      "sha256": "bf2f82dfd36ba0f56ca5b3a5e02df3ea99d6bb79fe9420f4dffabbb094ca131a",
+      "bytes": 11500,
+      "overlay": "private-local-services-fixture.cpp"
+    },
+    "private-local-services.hpp": {
+      "sha256": "ab29a7e82f72b25bce36164d3ed2b9e0bb254eed9d74a05c5cfd76584a17a8e9",
+      "bytes": 11756,
+      "overlay": "private-local-services.hpp"
+    },
+    "private-record-log.hpp": {
+      "sha256": "4685f5779d4bc8697a8e15e0261e52f2fb774f6d98201ab01cb4c9dfd94863f5",
+      "bytes": 8126,
+      "overlay": "private-record-log.hpp"
+    },
+    "private-settings-static.hpp": {
+      "sha256": "42bda32bb4a8559b99d0891bde4cda253e3b08604cb7354dc1eeb72beeb2049c",
+      "bytes": 1921,
+      "overlay": "private-settings-static.hpp"
+    },
+    "private-settings.c": {
+      "sha256": "d556189e3d0938bbc061a0ed57952b80cb2abfe08c32fbb4d3fd63238285c42f",
+      "bytes": 19847,
+      "git_path": "native/private-settings/private-settings.c"
+    },
+    "README-PREVIEW23.md": {
+      "sha256": "3d1ef344f7e6da4e3cf59dac81b3a42d2f372250af632ea203d322c29d08229a",
+      "bytes": 2314,
+      "overlay": "README-PREVIEW23.md"
+    },
+    "reply-fit.hpp": {
+      "sha256": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+      "bytes": 7462,
+      "git_path": "native/reply-lifecycle/reply-fit.hpp"
+    },
+    "reply-lifecycle-fixture.cpp": {
+      "sha256": "1de2bbdbd95ba3f63497154c5e4318ef4e3c2cafda67f73380974f5a4f8bea93",
+      "bytes": 6021,
+      "overlay": "reply-lifecycle-fixture.cpp"
+    },
+    "reply-lifecycle.hpp": {
+      "sha256": "8e97106189d0f5b17f7ebf08d2d2d9cf389d4308b4317b4259198bd88e8282d1",
+      "bytes": 8880,
+      "overlay": "reply-lifecycle.hpp"
+    },
+    "route-memory-fixture.cpp": {
+      "sha256": "3305ba731c1d2b62b08aef579079544895d699bcdf7b294ac56fa07a96e48551",
+      "bytes": 1031,
+      "overlay": "route-memory-fixture.cpp"
+    },
+    "route-memory.hpp": {
+      "sha256": "cd4fd6c4cb5b1f5a632dc1d8683acddc5e408b6192236f027b78738a9c64625e",
+      "bytes": 1489,
+      "overlay": "route-memory.hpp"
+    },
+    "runtime-local-panel-fixture.cpp": {
+      "sha256": "6b5e3fc0dc3f6f200f6688ed11658c8d2a9d72a371f89825cb48348c78c5ffcc",
+      "bytes": 66539,
+      "overlay": "runtime-local-panel-fixture.cpp"
+    },
+    "scripts.h": {
+      "sha256": "ed994670fd6afb14cff93251b1e47ffb2a8400194b0120e610272f7b24c9a4a7",
+      "bytes": 164277,
+      "git_path": "native/gesture-service/bridge/scripts.h"
+    },
+    "service-dispatch.hpp": {
+      "sha256": "b5978378d7a2a6c82926dfec4e70a2e28945517269ea159e9c7f56c99b16cdc8",
+      "bytes": 10534,
+      "overlay": "service-dispatch.hpp"
+    },
+    "settings-lifecycle.hpp": {
+      "sha256": "a83f1727468f3334991fdac452e54f5397750ea4e8d1feb13934cb829466bf3e",
+      "bytes": 15288,
+      "overlay": "settings-lifecycle.hpp"
+    },
+    "settings-reviewed-scalar.hpp": {
+      "sha256": "aa420d10e662737822ecfaa8404b1db17910fd41bacee75c8eebb50ce96803d2",
+      "bytes": 1197,
+      "overlay": "settings-reviewed-scalar.hpp"
+    },
+    "settings-store.hpp": {
+      "sha256": "285a0c9cbe391857e86afde0e8a9165da8260e2dc44cded7d8d05aaa885d1fea",
+      "bytes": 6885,
+      "git_path": "native/settings-host/settings-store.hpp"
+    },
+    "shell.cpp": {
+      "sha256": "10172a642123432d8443cf5942e054b5feb552986e9da35bd0a59932f3ca8780",
+      "bytes": 11283,
+      "git_path": "native/gesture-service/bridge/shell.cpp"
+    },
+    "synthetic-presets.json": {
+      "sha256": "4c85975b016662a14ce1325e7f9317187a677f1371bc38d5cefd62e9dda35831",
+      "bytes": 4653,
+      "overlay": "synthetic-presets.json"
+    },
+    "synthetic-state.json": {
+      "sha256": "5a787888c2f124cf4854a025cc9f8dddc8a4ac8002b836b9ac12ed26b8759c13",
+      "bytes": 1579,
+      "git_path": "native/gesture-service/bridge/synthetic-state.json"
+    },
+    "transport.cpp": {
+      "sha256": "c1c71e37641432a8ee806d9b0a2e3903b5ae0881f18fd2b3f1c0a1ea915bc18c",
+      "bytes": 14139,
+      "overlay": "transport.cpp"
+    },
+    "typed-export-host.hpp": {
+      "sha256": "881aec9bbce36efe2a9c3a903e9214b6f68d1f8bae033449cacb5d55cf3927ef",
+      "bytes": 11566,
+      "overlay": "typed-export-host.hpp"
+    },
+    "webview_permission.cpp": {
+      "sha256": "1abae3c8c101668c92e1a903ed1381c78cae98c299da55c1786d678029ec2066",
+      "bytes": 18015,
+      "overlay": "webview_permission.cpp"
+    },
+    "wic-codec.cpp": {
+      "sha256": "2fe61a59c0a7e0f8018096fee99451dfccaf913847299a2ea4849aed06c57316",
+      "bytes": 20980,
+      "git_path": "native/wic-codec/wic-codec.cpp"
+    },
+    "wic-codec.h": {
+      "sha256": "f2e98c9d030e0aa268db4ce71a23695bc37a8a60874913e2f31c46e287b71656",
+      "bytes": 1796,
+      "git_path": "native/wic-codec/wic-codec.h"
+    }
+  }
+}

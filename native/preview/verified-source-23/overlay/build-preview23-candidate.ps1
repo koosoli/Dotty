@@ -1,0 +1,19 @@
+param([Parameter(Mandatory=$true)][string]$VCToolsDirectory,[Parameter(Mandatory=$true)][string]$WindowsSdkDirectory,[Parameter(Mandatory=$true)][string]$WebViewSdkDirectory,[Parameter(Mandatory=$true)][string]$RuntimeCoreDirectory,[Parameter(Mandatory=$true)][string]$VersionProofTool,[string]$WindowsSdkVersion='10.0.26100.0')
+$ErrorActionPreference='Stop';$r=$PSScriptRoot;$env:BLOOD_JOBS='1'
+# Run only in fresh writable isolated source-copy with explicitly staged closed
+# fixture asset tree and atlas. Never operate on installed/live profile.
+foreach($n in @('runtime-core.dll','runtime-core.lib','runtime-core.h','verified-runtime.json','runtime-source-manifest.json')){Copy-Item -LiteralPath (Join-Path $RuntimeCoreDirectory $n) -Destination (Join-Path $r $n)}
+$binding=python $VersionProofTool verify-copy $RuntimeCoreDirectory $r;if($LASTEXITCODE){throw 'runtime verification'}
+New-Item -ItemType Directory -Path (Join-Path $r 'build') -Force|Out-Null;Copy-Item -LiteralPath (Join-Path $r 'runtime-core.h') -Destination (Join-Path $r 'build\hit.h')
+$vc=$VCToolsDirectory;$sdk=$WindowsSdkDirectory;$v=$WindowsSdkVersion;$wv=Join-Path $WebViewSdkDirectory 'build\native';$cl=Join-Path $vc 'bin\Hostx64\x64\cl.exe'
+$env:PATH="$vc\bin\Hostx64\x64;"+$env:PATH;$env:INCLUDE="$vc\include;$sdk\Include\$v\ucrt;$sdk\Include\$v\shared;$sdk\Include\$v\um;$sdk\Include\$v\winrt;$sdk\Include\$v\cppwinrt;$wv\include";$env:LIB="$vc\lib\x64;$sdk\Lib\$v\ucrt\x64;$sdk\Lib\$v\um\x64"
+$flags=@('/nologo','/std:c++20','/EHsc','/utf-8','/O1','/MD');$libs=@('windowsapp.lib','ole32.lib','runtimeobject.lib','user32.lib','shell32.lib','advapi32.lib','gdi32.lib','bcrypt.lib','dcomp.lib','runtime-core.lib','kernel32.lib','ntdll.lib','crypt32.lib','windowscodecs.lib',(Join-Path $wv 'x64\WebView2LoaderStatic.lib'))
+Push-Location $r
+try{& clang-cl /nologo /c /Od /MD /GS- /DAPI= /clang:-ffreestanding /clang:-fno-builtin /clang:-std=gnu17 /Fobrain-root.obj brain-root.c;if($LASTEXITCODE){throw 'static private adapter compile'}
+ & $cl @flags preview-main.cpp preview_visual.cpp interaction.cpp layered_transport.cpp wic-codec.cpp brain-root.obj /FeDottyNativePreview.exe /link /SUBSYSTEM:WINDOWS @libs;if($LASTEXITCODE){throw 'host compile'}
+ & $cl @flags /DDOTTY_VISUAL_TAP_FIXTURE /c preview_visual.cpp /Fopreview-visual-fixture.obj;if($LASTEXITCODE){throw 'tap object compile'}
+ & $cl @flags preview-host-lifecycle-fixture.cpp preview-visual-fixture.obj interaction.obj layered_transport.obj wic-codec.obj brain-root.obj /Fepreview-host-lifecycle-fixture.exe /link @libs;if($LASTEXITCODE){throw 'actual hidden host lifecycle compile'}
+ & $cl @flags runtime-local-panel-fixture.cpp wic-codec.obj /Feruntime-local-panel-fixture.exe /link @libs;if($LASTEXITCODE){throw 'runtime local-panel compile'}
+ & $cl @flags preview-local-port-fixture.cpp /Fepreview-local-port-fixture.exe /link @libs;if($LASTEXITCODE){throw 'local-port fixture compile'}
+ $binding=python $VersionProofTool verify-copy $RuntimeCoreDirectory $r;if($LASTEXITCODE){throw 'runtime binding'};$binding=($binding -join "`n").Trim();[IO.File]::WriteAllText((Join-Path $r 'runtime-binding.json'),$binding,[Text.UTF8Encoding]::new($false));$receipt=@{schema='dotty-native-preview-build-v1';status='compiled-only';host_sha256=(Get-FileHash -LiteralPath (Join-Path $r 'DottyNativePreview.exe')).Hash.ToLowerInvariant();runtime_binding=($binding|ConvertFrom-Json)}|ConvertTo-Json -Depth 8;[IO.File]::WriteAllText((Join-Path $r 'host-build-receipt.json'),$receipt,[Text.UTF8Encoding]::new($false));Write-Output 'Compiled only. No app or fixtures launched.'
+}finally{Pop-Location}
