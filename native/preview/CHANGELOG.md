@@ -2,7 +2,7 @@
 
 ## 0.14.0-preview.2.3.8 (staged experimental)
 
-- Unified Blood113 native core; bounded reply fit and timeout, compiled read-only scene/CardFrame integration, persistent Remember write feedback. Full hidden host regression passes; media execution and real connected login remain pending. Staged without interrupting the open prior version.
+- Unified Blood113 native core; bounded reply fit and timeout, compiled read-only scene/CardFrame integration, persistent Remember write feedback. Full hidden host regression passes; independent read-only media fixtures passed; real connected login remains pending. Installed for next launch without interrupting the open prior version.
 
 - Lavender pixel-style native setup header, localized steps/status, deliberate alternative sign-in, Connect/Back/Remember/Advanced; raw URL and technical controls hidden by default, legacy composer only emergency fallback, no overlay over actual official WebView. DPI-scaled default client size and actual current non-minimized owned visible controller/valid exact bounds required for auth scope; invalid body hidden safely. Hidden actual 78 layout/visibility/tab checks pass at 96/144dpi with explicit no hidden auth authority.
 - Google provider limitation documented in native guidance: existing-account email/password or passkey if available; Password Add in normal browser only if offered. No Google policy bypass, account creation, token transfer or credential capture. Known auth versus route mismatch and bounded blocked category diagnostic v2. Repeat Connect preserves actual in-progress official sign-in, one deliberate visible remembered-route return after official auth. Real account acceptance remains pending.
