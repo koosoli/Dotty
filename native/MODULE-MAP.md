@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.5.4 / Blood117 staged only:** [verification](preview/PREVIEW254-VERIFICATION.md). Own read-only layout diagnostics and fake platform drain/terminal allocation proof, full hidden31.17s. No additional idle timer, device factories remain off. 253 actual kept running during user's sign-in test; no resource claim for 254 yet.
+
 **2.5.3 / Blood117 actually running:** [verification](preview/PREVIEW253-VERIFICATION.md). Local UTF-16 settings port exact with 2.27x local conversion speed (not whole-app); fresh 16-key source proof/full hidden lifecycle passed. Actual 1 process4.14MiB private, CPU delta0/8.18s, two visible native windows. No WebView child; personal HAL native connection still unresolved.
 
 **2.5.2 / Blood116 actually running:** [verification](preview/PREVIEW252-VERIFICATION.md). Real native-only normal quit/relaunch PASS; one process4.08MiB private and CPU delta0/8.17s. No WebView wake for quit. Runtime117 host rebind and local read-only diagnostics next.

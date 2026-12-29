@@ -13,3 +13,7 @@ Native 246 actually opened normal system browser and ChatGPT/HAL via fixed offic
 No documented existing personal Dot chat callback/API was identified. Future supported integrations should preserve the separate channel and its real limitations, not claim browser handoff alone creates connection.
 
 - [Pure Dotmail envelope and correlation synthetic proof](dotmail-envelope-synthetic-verified/README.md) passed. This is not a functioning transport, measured performance, or account setup.
+
+## Actual 253 failure reproduction (29 Dec 2026)
+
+In the user's visible native login window, a fabricated `example.invalid` address was typed into the official ChatGPT email field before choosing Google, verified visibly, then cleared without submission. Clicking Google on the recovered official sign-in page caused all provider controls and email field to become disabled and the page stayed at “Wird verbunden…”; native refusal correctly displayed “Google-Anmeldung ist in Dotty nicht verfügbar”. No Google credential form appeared; no real credentials were entered. Explicit Other Method navigated to the fixed official `/auth/login` page and restored empty enabled fields. This is a provider/navigation restriction, not a keyboard or focus failure. Fix the stuck UI by a bounded owner-bound one-shot reset after confirmed refusal; never retry the Google flow automatically or imply browser sign-in establishes native connection. A separate old-app fallback can use only its own existing profile with explicit sequential user launch; no credential transfer.

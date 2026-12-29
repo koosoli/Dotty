@@ -1,0 +1,146 @@
+{
+  "base": "verified-source-253",
+  "files": {
+    "actual-short-capacity-fixture.cpp": {
+      "sha256": "694e6e65718cbc0096d69c3c4f7f44196eea21b06567d03f3437a59cefb02b02",
+      "bytes": 3787
+    },
+    "adapters/fake_recognizer.c": {
+      "sha256": "c69dc9f263c2b662f3ca1f389b808f03422d63ed2d73b6ef594fbfda1dfc24e2",
+      "bytes": 2995
+    },
+    "adapters/recognizer_adapter.h": {
+      "sha256": "7da1a8bc0f79bb93e63e39aaf4e8ee3e460945222f2a3a31a377fec6858072f8",
+      "bytes": 1067
+    },
+    "adapters/transcript_policy.h": {
+      "sha256": "a6c5bdeb0a9ab77c1f39f6be5b9279e72b259daf7b981a8435d939827ca71553",
+      "bytes": 1107
+    },
+    "audio-capability-projection.hpp": {
+      "sha256": "caa5a2daad88b01c92f0b8b1fe49bf75e143eda83d6b79a8000233b7795bd269",
+      "bytes": 3028
+    },
+    "audio-control-gesture.hpp": {
+      "sha256": "0c2409beebf350461dc9b26d44cba7cd64ec29e4f9d4be73484f86ca7c2e342a",
+      "bytes": 4178
+    },
+    "audio-enable-ledger.hpp": {
+      "sha256": "9fa47878cd6875315ec017ee896e710ab335e2cfe9680d791e78ca405d5619be",
+      "bytes": 2319
+    },
+    "audio-preference-transaction.hpp": {
+      "sha256": "8543e9c66b9f6253e545721cd0fd8a508affd710ff6cc8f4c14742ec4679be2c",
+      "bytes": 9799
+    },
+    "build-254.ps1": {
+      "sha256": "2bae4e1dd7c2b8ff8d42b7310ebd3059f4f41f0d9b2c4f85dfcbf1d562084916",
+      "bytes": 15088
+    },
+    "fixture-audio-settings-frame.hpp": {
+      "sha256": "01b8a04284414207b13088962ca14d53696e68751b78f402bc862439877fab8a",
+      "bytes": 820
+    },
+    "hidden-audio-preferences-fixture.inc": {
+      "sha256": "9d36a5aa7c9bebf243bebbd08180a96ac47ea1223f32424077a00b4ef25af670",
+      "bytes": 10826
+    },
+    "hidden-dictation-fixture.inc": {
+      "sha256": "13b69cf918e599c88ead31170b349516550dae863488e8a7f47e919e46354750",
+      "bytes": 6664
+    },
+    "layout-broker-adapter-fixture.cpp": {
+      "sha256": "2013931d7143809544d0265703abb2c74ff6ec371ab1642f13711de87536ec4d",
+      "bytes": 964
+    },
+    "layout-broker-adapter.cpp": {
+      "sha256": "c61f900733899aa30c6ffd0a2a445c00ebb32d9ad186f1578760e35093d34ecb",
+      "bytes": 973
+    },
+    "local-layout-diagnostic-fixture.cpp": {
+      "sha256": "274561da048cb05e91980d172de0eb85f599b9fd2eb23141bffde9b70ff13ac1",
+      "bytes": 3046
+    },
+    "local-layout-diagnostic.hpp": {
+      "sha256": "9d3620060ea92d3518cb0da2969bbeb2b56fc8902e4772681dca16c7e86d9f63",
+      "bytes": 7790
+    },
+    "local-panel-selftest-policy.hpp": {
+      "sha256": "826a9515f495073dec0d6a0e23dc92b85ce12417d8bc0f2aff7dc3ced0661030",
+      "bytes": 3664
+    },
+    "mic-bridge.hpp": {
+      "sha256": "284df4a97041b7c8d9a829370079b94b2714ac8f8bfffa7dc9e9610d55af491b",
+      "bytes": 7107
+    },
+    "mic-coordinator.hpp": {
+      "sha256": "868707595e1e7be20a6254671651b9d97faf56ece62437c859d0b1e784ccf887",
+      "bytes": 19814
+    },
+    "permission_policy.hpp": {
+      "sha256": "40c8f68b8ff3590bf20887687757c48073714abe6bfe84a2c4b5578eaf635dbc",
+      "bytes": 8656
+    },
+    "preview-audio-binding.hpp": {
+      "sha256": "88a5dba4b996d4a30f64023f843a2a1566219f2e8ee22d2622869fd6eff98175",
+      "bytes": 4283
+    },
+    "preview-audio-preference-binding.hpp": {
+      "sha256": "c82648e6260a3f7edb94058d9b23204ed258824fd627437c6a143441d5969440",
+      "bytes": 7072
+    },
+    "preview-audio-preferences-fixture.cpp": {
+      "sha256": "eea851942c2df7f093356bd96cc35c19e070633d86d260a6fbb064cda3d8373e",
+      "bytes": 2104
+    },
+    "preview-dictation-binding.hpp": {
+      "sha256": "1bc2ff50ad1954b6aec94bd0c2dc442627685f55b17b856ce60606984bdacc5a",
+      "bytes": 3891
+    },
+    "preview-dictation-fixture-fake.hpp": {
+      "sha256": "1f4409ed8d452de4d725be9d768bf507c8c7e1eb339946b5e251103f4cc4686a",
+      "bytes": 2114
+    },
+    "preview-dictation-fixture.cpp": {
+      "sha256": "0262d73ecde311887443df33427ea5acd64a18f3941805c5098c92735635ab67",
+      "bytes": 2107
+    },
+    "preview-host-lifecycle-fixture.cpp": {
+      "sha256": "0228ee4342224ba8e9d7d789ca7be954606782364fdcde509f6ffe8437b0511b",
+      "bytes": 3084
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "a66140dfda46f3c4275b092a4785cfca8bae6662be4ecffc16630192c4c42c48",
+      "bytes": 311065
+    },
+    "preview-main.cpp": {
+      "sha256": "73200517679d360033852d5c73240337476ae0e70f611c12f4dae4d8f48f208b",
+      "bytes": 241618
+    },
+    "preview-timing-owner.inc": {
+      "sha256": "b1cc61abeb4c53fd2372cc2bf76c1ccd21094e620d49d9688229ee99e8fc368a",
+      "bytes": 10212
+    },
+    "recognizer-actor.hpp": {
+      "sha256": "322fb10bf2f40b4b3c3134e4df72b74b1fda83394d0030c40813beb7c728e27e",
+      "bytes": 5662
+    },
+    "reply-audio-actor.hpp": {
+      "sha256": "2f8b51bb1e8fcc665b06d444d982fbaee671c35f3eb642931857df5cec8da956",
+      "bytes": 12501
+    },
+    "tts-session-capacity-fixture.hpp": {
+      "sha256": "7dfdba05cd4cec46d9e5a68f2fc8b85c67069c1ee0cd4dca5161f35c2c861051",
+      "bytes": 12284
+    },
+    "tts-session.hpp": {
+      "sha256": "e02ed074e7905526a50da8400a3286987b70a4422c09bd83999a7a0d5d21307f",
+      "bytes": 11965
+    },
+    "voice-provider-identity.hpp": {
+      "sha256": "ca9551435933f10eb7abc0a85cd4b91ed61494bd51fbbf434c227bfdc98aaa16",
+      "bytes": 4330
+    }
+  },
+  "version": "0.14.0-preview.2.5.4"
+}

@@ -1,0 +1,20 @@
+{
+  "runtime_binding": {
+    "abi_version": 1,
+    "build_info_sha256": "e62b28537348410fde391f0b37fffdada6a54d87a2634a2f4256f7960985c6c8",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 117,
+    "export_inventory_sha256": "1f2ebb78dcb5014f4d8e48fd2508d0694cc1eb7103933824cd590ad15a2bbec9",
+    "header_bytes": 19140,
+    "header_sha256": "44f9872a877d9fc46494055c161ac3ead6c17bcfc473e987ee3472ea97e1b260",
+    "import_lib_bytes": 28652,
+    "import_lib_sha256": "7c82a2146773671cd2f42f24711d31accb09d8293bb7062b249a02b9d81980bd",
+    "runtime_bytes": 285184,
+    "runtime_sha256": "1c11809bb893ece82631ee65fdfc333e56511f7439e228cf4914bb40cea13212",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "90d9c0652c4d35e84bdb30ff32795de664448da1510503baf6b31a489eb13bed"
+  },
+  "host_sha256": "54c7fe329499d2940445356a9370b98478edd042e9580f62d459be42d2a6c712",
+  "schema": "dotty-native-preview-build-v1",
+  "status": "compiled-only"
+}

@@ -1,5 +1,12 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.4 (experimental)
+
+- Fixed read-only own-window layout diagnostics at four-second existing heartbeat cadence: scope, bounds, DPI, owner and visibility only; no generic action or MCP endpoint. No new timer or renderer.
+- Optional audio and dictation owner drain guards, plus terminal short PCM allocation release. Synthetic owner tests passed; actual device factories remain disabled. Runtime117/visual assets unchanged.
+- Full hidden cold/warm, quit, previous settings and original source UI regressions passed. Staged without disrupting active user sign-in; direct account remains unresolved.
+
+
 ## 0.14.0-preview.2.5.3 (experimental)
 
 - Blood runtime117 now implements bounded local UTF-16 settings text conversion. Original DTO/permission gates preserved; 4,180 full settings cases and 115,213 host conversions exact. Conversion microbenchmark 2.27x faster including marshalling/return allocation, not whole-app speed.
