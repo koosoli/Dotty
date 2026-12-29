@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preference validation and panel timing/dismissal implemented and parity-tested on Windows; broader visual parity, resource benchmarks and remaining modules are pending.
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state and bounded image metrics ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Never install this branch as an upgrade to the stable app before parity is demonstrated.
 
 ## Toolchain and references
@@ -45,3 +45,9 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Numeric preferences now clamp and round through Blood, including values near half-integer and invalid input boundaries. String/enum validation, route identity, permission checks and persistence remain in their existing host code. Both original JS references retained for comparisons; JS fallback retained.
 - Blood owns pure panel timeout selection, fade and dismissal decisions, including all nine blocker flags. Host converts current state to flags without accessing or changing browser internals. No change to credentials, network or permissions.
 - Eleven Blood tests passed; check/lint clean; WASM rebuilt. Desktop suite: 127 passed, one optional speech test skipped, zero failures. Over 40,000 direct numeric and panel-state comparisons plus full settings-object tests passed. No additional visible test window was opened for this deterministic checkpoint.
+
+## Checkpoint 4: image headers and crop bounds (2026-12-29)
+
+- Native Blood now validates PNG and baseline/progressive JPEG dimensions, enforces existing byte/pixel limits and calculates centered crops. Path checks, user approval, file I/O and Electron image decoding/encoding remain unchanged. PNG uses only the 33-byte header and small JPEGs use the shared WASM core; large JPEGs use a temporary instance so selected files do not permanently grow resident memory. The original JS reference remains a fail-safe on compiler/ABI failure.
+- 300 direct header cases, malformed/oversize/header marker limits and over 14,000 crop cases passed against the original. Twelve Blood tests, typecheck, lint and WASM build passed; desktop 131 passed, one optional speech test skipped, no failures, including the no-resident-growth check.
+- Next: use a bounded byte-oriented format parser or local document generation module. No arbitrary code execution or official ChatGPT connection changes.

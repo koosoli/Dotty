@@ -1,0 +1,50 @@
+# Dotty Blood migration benchmarks
+
+Measure each checkpoint on the same local Windows PC; avoid assuming a language change automatically improves performance. The prototype still uses Electron. Resource figures are not a full connected-chat comparison.
+
+## Reproduction
+
+- `node tools/benchmark-core.cjs`: the same deterministic inputs and operations for the original JS reference and actual Blood-over-WASM host implementation, alternating order and taking the median of seven runs after warm-up, checksums compared. Node 22.17.0, Intel i7-11700F (16 logical CPUs). Relative time < 1 is faster Blood; > 1 is slower.
+- `powershell -File tools/benchmark-build.ps1`: Blood 0.0.26, two workers; fresh isolated database and then warm database (cached passing tests explicitly labelled). Times are wall-clock seconds, not full Electron packaging. Do not compare with an unrelated TypeScript compile.
+- Hidden/unconnected avatar-shell memory/CPU: same Electron 45.8.2 runtime and corresponding stable/experimental app files, fresh unselected profile, no network chat, no tray, no global shortcut and no visible test window. Five seconds warmup, sample after eight more seconds, four processes. Sum working sets may double-count shared pages; private commit is committed private memory, not physical RAM. CPU is percentage of one logical core. Actual connected workload differs. One run each; repeat before interpreting small differences. The installed real profile is never touched by these benchmarks.
+
+## Checkpoint 3 (Dev.21-blood.3, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Geometry | 100,000 | 3.748 | 6.954 | 1.855 |
+| Bubble sizing + fit | 15,000 | 184.748 | 183.150 | 0.991 |
+| Preferences clean | 5,000 | 102.959 | 109.641 | 1.065 |
+| Panel state | 100,000 | 25.412 | 33.316 | 1.311 |
+
+| Blood step | Cold database (s) | Warm DB (s) |
+|---|---:|---:|
+| check | 0.316 | 0.037 |
+| test | 1.621 | 0.144 (11 cached) |
+| lint | 0.355 | 0.035 |
+| build WASM | 1.111 | 0.246 |
+| Total | 3.403 | 0.462 |
+
+WASM: 4,220 bytes (stable original 2,754).
+
+| Hidden unconnected shell | Working set MiB | Private commit MiB | CPU % one core |
+|---|---:|---:|---:|
+| Stable Dev.21 | 313.1 | 152.6 | 0.19 |
+| Dev.21-blood.3 | 316.4 | 156.4 | 0.19 |
+
+The tiny scalar native calls are often slower across the WASM boundary; absolute overhead is small. There is not yet a memory saving. Removing Electron's host overhead is the likely major gain, once functional and visual parity has been proven.
+
+## Checkpoint 4 (image header and crop, 2026-12-29)
+
+First iteration (fresh WASM instance per image) exposed an avoidable regression: 200 PNG headers took 16.984 ms vs 0.204 ms JS. Switched PNG reads to only the 33-byte header in the shared bounded instance (small JPEGs too; large JPEGs retain a transient instance). After optimization, 200 PNG headers took **0.178 ms vs 0.207 ms JS**, ~14% less elapsed time and no persistent heap growth across 100 large-PNG reads. The crop path remains slower in this microbenchmark, but only ~0.17 microseconds per operation.
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Geometry | 100,000 | 4.084 | 7.473 | 1.830 |
+| Bubble sizing + fit | 15,000 | 187.010 | 180.644 | 0.966 |
+| Preferences clean | 5,000 | 94.771 | 98.455 | 1.039 |
+| Panel state | 100,000 | 25.372 | 33.088 | 1.304 |
+| PNG header | 200 | 0.207 | 0.178 | 0.858 |
+| Crop | 10,000 | 0.359 | 1.696 | 4.728 |
+
+WASM: 6,091 bytes (+1,871). Fresh/warm compile: 1.404/0.316 s (previous 1.111/0.246 s). Total check/test/lint/build 3.701/0.566 s (12 fresh tests, 12 cached). No second whole-shell memory claim; the host is unchanged and the header test verifies resident heap stability.

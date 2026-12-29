@@ -1,39 +1,31 @@
 'use strict';
 const fs=require('node:fs/promises');
 
+const reference=require('./image-metrics-reference.cjs');
+const {loadCore,transientCore}=require('./core.cjs');
 function dimensions(data){
-  if(!Buffer.isBuffer(data)||data.length<33||data.length>12000000)throw Error('size');
-  let width,height;
-  if(data.subarray(0,16).toString('hex')==='89504e470d0a1a0a0000000d49484452'){
-    width=data.readUInt32BE(16);height=data.readUInt32BE(20);
-  }else if(data.readUInt16BE(0)===0xffd8){
-    // Support the common baseline and progressive JPEG frames only.
-    let i=2;
-    for(let n=0;n<256&&i+4<=data.length;n++){
-      if(data[i++]!==255)break;
-      const marker=data[i++],size=data.readUInt16BE(i);
-      if(size<2||i+size>data.length)break;
-      if(marker===0xc0||marker===0xc2){
-        if(size<11||data[i+2]!==8)break;
-        height=data.readUInt16BE(i+3);width=data.readUInt16BE(i+5);break;
-      }
-      if(!(marker>=0xe0&&marker<=0xef||[0xdb,0xc4,0xdd,0xfe].includes(marker)))break;
-      i+=size;
-    }
-  }
-  if(!width||!height||width>8192||height>8192||width*height>12000000)throw Error('dimensions');
-  return {width,height};
+ if(!Buffer.isBuffer(data)||data.length<33||data.length>12000000)throw Error('size');
+ // PNG only requires 33 header bytes after validating the original file length.
+ // Keep small header reads in the existing core; large JPEGs use a temporary
+ // instance so selected files cannot permanently grow the resident WASM memory.
+ const input=data[0]===137?data.subarray(0,33):data;
+ let e;try{e=input.length<=65536?loadCore():transientCore();}catch{return reference.dimensions(data);}
+ if(typeof e.dotty_image_dimensions!=='function')return reference.dimensions(data);
+ let result,ptr=0;
+ try{ptr=e.blood_alloc(input.length,16)>>>0;if(!ptr)throw Error('allocation');new Uint8Array(e.memory.buffer,ptr,input.length).set(input);result=e.dotty_image_dimensions(ptr,input.length);}
+ catch{return reference.dimensions(data);}
+ finally{if(ptr)e.blood_free(ptr,input.length);}
+ if(result===0n)throw Error('dimensions');
+ return{width:Number(result>>32n),height:Number(result&0xffffffffn)};
 }
-
 function bounds({width,height},mode){
-  if(![width,height].every(n=>Number.isInteger(n)&&n>0&&n<=8192)||width*height>12000000)throw Error('bounds');
-  if(mode==='full')return {x:0,y:0,width,height};
-  if(!['square','wide'].includes(mode))throw Error('crop');
-  const [a,b]=mode==='square'?[1,1]:[16,9];
-  const unit=Math.floor(Math.min(width/a,height/b));
-  if(!unit)throw Error('crop');
-  const w=a*unit,h=b*unit;
-  return {x:Math.floor((width-w)/2),y:Math.floor((height-h)/2),width:w,height:h};
+ if(![width,height].every(n=>Number.isInteger(n)&&n>0&&n<=8192)||width*height>12000000)throw Error('bounds');
+ const id=mode==='full'?0:mode==='square'?1:mode==='wide'?2:-1;if(id<0)throw Error('crop');
+ let e;try{e=loadCore();}catch{return reference.bounds({width,height},mode);}
+ if(typeof e.dotty_image_crop!=='function')return reference.bounds({width,height},mode);
+ const result=e.dotty_image_crop(BigInt(width),BigInt(height),id);
+ if(result===0n)throw Error('crop');
+ const mask=65535n;return{x:Number((result>>48n)&mask),y:Number((result>>32n)&mask),width:Number((result>>16n)&mask),height:Number(result&mask)};
 }
 
 async function readImage(file){
