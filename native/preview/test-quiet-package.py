@@ -13,8 +13,8 @@ def main():
  uid=uuid.uuid4().hex;out=ROOT/'dist'/('quiet-package-test-only-'+uid);out.mkdir()
  proof=json.loads((candidate/'root-host-proof.json').read_bytes());proof['quiet_asset_manifest_sha256']=digest((quiet/'manifest.json').read_bytes());proof_file=out/'proof.json';proof_file.write_text(json.dumps(proof),encoding='utf-8');z=out/'fixture.zip'
  r=pack.package(candidate/'DottyNativePreview.exe',proof_file,runtime,candidate/'atlas',HERE/'atlas-manifest.json',z,quiet)
- version=json.loads((candidate/'preview-state.json').read_bytes())['appVersion'];v,data=stage.checked_archive(z,r['sha256'],version);assert len(data)==156 and v==version
- _,old=stage.checked_archive(legacy,digest(legacy.read_bytes()),version);assert len(old)==139
+ version=json.loads((candidate/'preview-state.json').read_bytes())['appVersion'];v,data=stage.checked_archive(z,r['sha256'],version);expected=139+len(json.loads((quiet/'manifest.json').read_bytes())['files'])+1;assert len(data)==expected and v==version
+ _,old=stage.checked_archive(legacy,digest(legacy.read_bytes()),version);assert len(old)==139 or (len(old)==156 and 'disconnected-quiet-assets/manifest.json' in old)
  with zipfile.ZipFile(z) as f:raw={n:f.read(n) for n in f.namelist()}
  for i in range(3):
   entries=dict(raw);meta=json.loads(entries['manifest.json'])
@@ -28,5 +28,5 @@ def main():
   try:stage.checked_archive(bad,digest(bad.read_bytes()),version)
   except ValueError:continue
   raise AssertionError('bad quiet archive accepted')
- print('legacy 139 and optional 156 archive files exact; missing/mismatched pin and mutated quiet data denied. Fixture ZIP only, never staged/launched.')
+ print(f'prior {len(old)} and optional {expected} archive files exact; missing/mismatched pin and mutated quiet data denied. Fixture ZIP only, never staged/launched.')
 if __name__=='__main__':main()

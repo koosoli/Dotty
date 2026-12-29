@@ -53,9 +53,11 @@ def bound_runtime(executable,proof,receipt_raw,runtime):
  if hashbytes(core)!=binding['runtime_sha256'] or len(core)!=binding['runtime_bytes']:raise ValueError('packaged runtime changed')
  return core,binding,receipt_sha
 QUIET_SCHEMA='dotty-current-webview-disconnected-quiet-atlas-v1'
+QUIET_COMBINED_SCHEMA='dotty-current-webview-disconnected-quiet-combined-atlas-v1'
 QUIET_FOLDER='disconnected-quiet-assets/'
 QUIET_SUFFIXES=('.scene.pbgra','.hud.pbgra','.alpha','.dom')
-QUIET_CASE=re.compile(r'disconnected-quiet-bunny-(?:96|144)-135-lilac-de-(?:dark|light)-webview\Z')
+QUIET_PROFILES={(135,'de'),(125,'de'),(100,'en'),(75,'en')}
+def quiet_ids(profiles):return {f'disconnected-quiet-bunny-{dpi}-{size}-lilac-{lang}-{theme}-webview' for size,lang in profiles for dpi in (96,144) for theme in ('dark','light')}
 def quiet_package(root,proof,binding,ui_assets):
  # Optional exact current-source passive atlas, never a generic extra asset folder.
  # Root-reviewed host proof must explicitly pin the closed manifest.
@@ -72,16 +74,21 @@ def quiet_package(root,proof,binding,ui_assets):
  raw=one('manifest.json',256*1024)
  if hashbytes(raw)!=pin:raise ValueError('quiet atlas manifest digest')
  m=version_proof.json_unique(raw);pv=m.get('provenance',{});cases=m.get('cases');files=m.get('files')
- if m.get('schema')!=QUIET_SCHEMA or pv.get('runtime_sha256')!=binding['runtime_sha256'] or pv.get('runtime_export_count')!=binding['export_count'] or pv.get('source_sha256')!={n:hashbytes(ui_assets['ui-assets/'+n]) for n in UI} or pv.get('reduced_motion_alias_exact') is not True or pv.get('independent_runs')!=2:raise ValueError('quiet atlas source/runtime/motion binding')
- if not isinstance(cases,list) or len(cases)!=4 or not isinstance(files,dict):raise ValueError('quiet atlas closed case count')
+ schema=m.get('schema');combined=schema==QUIET_COMBINED_SCHEMA
+ if schema not in (QUIET_SCHEMA,QUIET_COMBINED_SCHEMA) or pv.get('runtime_sha256')!=binding['runtime_sha256'] or pv.get('runtime_export_count')!=binding['export_count'] or pv.get('source_sha256')!={n:hashbytes(ui_assets['ui-assets/'+n]) for n in UI} or pv.get('reduced_motion_alias_exact') is not True :raise ValueError('quiet atlas source/runtime/motion binding')
+ if combined:
+  if pv.get('schema')!='dotty-248-quiet-combined-source-proof-v1' or pv.get('profiles')!=[[75,'en'],[100,'en'],[125,'de'],[135,'de']] or pv.get('full_frame_count')!=64 or not isinstance(pv.get('source_receipts'),list) or [r.get('manifest_sha256') for r in pv['source_receipts']]!=['efaea7cdf0f4445e7686c7baa4fb6c8b15a38e693690c5d2a39dba00184bc84e','52582fd8908924735b738e791337e42c10f3752d31c31334f2e92143512a68f7']:raise ValueError('combined quiet provenance')
+ elif pv.get('independent_runs')!=2:raise ValueError('quiet independent captures')
+ allowed=quiet_ids(QUIET_PROFILES if combined else {(135,'de')})
+ if not isinstance(cases,list) or len(cases)!=len(allowed) or not isinstance(files,dict):raise ValueError('quiet atlas closed case count')
  ids=[]
  for c in cases:
   if not isinstance(c,dict):raise ValueError('quiet case record')
   n=c.get('id');
-  if not isinstance(n,str) or not QUIET_CASE.fullmatch(n) or c.get('reducedMotion')!='both' or c.get('sampleOnly') is not True or c.get('animations') is not True:raise ValueError('quiet case scope')
+  if not isinstance(n,str) or n not in allowed or c.get('reducedMotion')!='both' or c.get('sampleOnly') is not True or c.get('animations') is not True:raise ValueError('quiet case scope')
   ids.append(n)
  expected={n+s for n in ids for s in QUIET_SUFFIXES}
- if len(ids)!=len(set(ids)) or set(files)!=expected or {f.name for f in root.iterdir()}!=expected|{'manifest.json'}:raise ValueError('quiet atlas closed file list')
+ if set(ids)!=allowed or len(ids)!=len(set(ids)) or set(files)!=expected or {f.name for f in root.iterdir()}!=expected|{'manifest.json'}:raise ValueError('quiet atlas closed file list')
  result={QUIET_FOLDER+'manifest.json':raw};size=len(raw)
  for n,sha in files.items():
   if not isinstance(sha,str) or not re.fullmatch(r'[a-f0-9]{64}',sha):raise ValueError('quiet file digest syntax')

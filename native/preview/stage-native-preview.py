@@ -70,15 +70,19 @@ def checked_archive(path,expected_sha,expected_version):
         if quiet_names or quiet_pin is not None:
             require(isinstance(quiet_pin,str) and SHA.fullmatch(quiet_pin) and quiet_prefix+'manifest.json' in quiet_names,'quiet atlas pin/manifest missing')
             raw=data[quiet_prefix+'manifest.json'];require(digest(raw)==quiet_pin and len(raw)<=256*1024,'quiet atlas pin mismatch')
-            qm=json.loads(raw,object_pairs_hook=pairs);require(type(qm) is dict and qm.get('schema')=='dotty-current-webview-disconnected-quiet-atlas-v1','quiet atlas schema')
+            qm=json.loads(raw,object_pairs_hook=pairs);require(type(qm) is dict and qm.get('schema') in ('dotty-current-webview-disconnected-quiet-atlas-v1','dotty-current-webview-disconnected-quiet-combined-atlas-v1'),'quiet atlas schema');combined=qm['schema']=='dotty-current-webview-disconnected-quiet-combined-atlas-v1'
             pv=qm.get('provenance');require(type(pv) is dict and pv.get('runtime_sha256')==m['runtime_binding']['runtime_sha256'] and pv.get('runtime_export_count')==m['runtime_binding']['export_count'] and pv.get('source_sha256')=={n:digest(data['ui-assets/'+n]) for n in UI} and pv.get('reduced_motion_alias_exact') is True,'quiet atlas binding mismatch')
-            cases=qm.get('cases');files=qm.get('files');require(type(cases) is list and len(cases)==4 and type(files) is dict and len(files)==16,'quiet atlas closed case/file count')
+            profiles={(75,'en'),(100,'en'),(125,'de'),(135,'de')} if combined else {(135,'de')}
+            allowed={f'disconnected-quiet-bunny-{dpi}-{size}-lilac-{lang}-{theme}-webview' for size,lang in profiles for dpi in (96,144) for theme in ('dark','light')}
+            if combined:require(pv.get('schema')=='dotty-248-quiet-combined-source-proof-v1' and pv.get('profiles')==[[75,'en'],[100,'en'],[125,'de'],[135,'de']] and pv.get('full_frame_count')==64 and isinstance(pv.get('source_receipts'),list) and [r.get('manifest_sha256') for r in pv['source_receipts']]==['efaea7cdf0f4445e7686c7baa4fb6c8b15a38e693690c5d2a39dba00184bc84e','52582fd8908924735b738e791337e42c10f3752d31c31334f2e92143512a68f7'],'combined quiet source receipts')
+            else:require(pv.get('independent_runs')==2,'quiet independent captures')
+            cases=qm.get('cases');files=qm.get('files');require(type(cases) is list and len(cases)==len(allowed) and type(files) is dict and len(files)==len(allowed)*4,'quiet atlas closed case/file count')
             ids=[]
             for c in cases:
-                require(type(c) is dict and isinstance(c.get('id'),str) and re.fullmatch(r'disconnected-quiet-bunny-(?:96|144)-135-lilac-de-(?:dark|light)-webview',c['id']) and c.get('reducedMotion')=='both' and c.get('sampleOnly') is True and c.get('animations') is True,'quiet case scope')
+                require(type(c) is dict and isinstance(c.get('id'),str) and c['id'] in allowed and c.get('reducedMotion')=='both' and c.get('sampleOnly') is True and c.get('animations') is True,'quiet case scope')
                 ids.append(c['id'])
             expected={n+s for n in ids for s in ('.scene.pbgra','.hud.pbgra','.alpha','.dom')}
-            require(len(set(ids))==4 and set(files)==expected and quiet_names=={quiet_prefix+n for n in expected}|{quiet_prefix+'manifest.json'},'quiet atlas closed members')
+            require(set(ids)==allowed and len(set(ids))==len(ids) and set(files)==expected and quiet_names=={quiet_prefix+n for n in expected}|{quiet_prefix+'manifest.json'},'quiet atlas closed members')
             for n,h in files.items():require(isinstance(h,str) and SHA.fullmatch(h) and digest(data[quiet_prefix+n])==h,'quiet member digest mismatch')
 
         data['manifest.json']=arc.read('manifest.json')
