@@ -2,7 +2,9 @@
 
 **2.5.2 / Blood116 actually running:** [verification](preview/PREVIEW252-VERIFICATION.md). Real native-only normal quit/relaunch PASS; one process4.08MiB private and CPU delta0/8.17s. No WebView wake for quit. Runtime117 host rebind and local read-only diagnostics next.
 
-**Native cold normal quit:** [exact251 independent hidden proof](native-quit251-synthetic-verified/README.md) passed, prior actual249 partial WM_CLOSE regression fixed source-only, integrated252 pending.
+**Runtime117 host wrapper independently verified (not installed):** [settings DTO and conversion proof](settings-u16-host252-verified/VERIFIED-252-WRAPPER.md), 4,180 full DTO/gate cases and 115,213 host conversions exact. Median local conversion with marshalling/return allocation 95.93ns vs 217.42ns (2.27×); not whole-app speed. Fresh exact runtime117 visual and full host gate pending for 2.5.3.
+
+**Native cold normal quit:** [exact251 independent hidden proof](native-quit251-synthetic-verified/README.md) passed, prior actual249 partial WM_CLOSE regression fixed source-only, integrated252 actual graceful quit passed.
 
 **2.5.1 / Blood116 actually running:** [verification](preview/PREVIEW251-VERIFICATION.md). Actual cold4.10MiB private,1 process, visible. Full hidden warm native retirement/helper natural drain/reopen/draft denial passed. Real physical user collapse unverified; native account open. Cold graceful quit fix separate.
 
