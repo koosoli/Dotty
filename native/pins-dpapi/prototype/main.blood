@@ -1,0 +1,87 @@
+namespace dottypins
+
+extern service Dpapi {
+    fn protect(input: [u8], entropy: [u8], mut output: [u8]) -> u64 = "dotty_pin_dpapi_protect"
+    fn unprotect(input: [u8], entropy: [u8], mut output: [u8]) -> u64 = "dotty_pin_dpapi_unprotect"
+}
+
+priv fn clear(mut output: [u8]) {
+    if output.len() <= 1048576 {
+        for i in 0..output.len() { output[i] = 0 }
+    }
+}
+
+priv fn pin_entropy(context: [u8]) -> Vec<u8> {
+    let result = Vec.with_capacity<u8>(35)
+    for c in b"Dotty.Pins.DPAPI.v2" { result.push(c) }
+    for c in context { result.push(c) }
+    result
+}
+
+// Versioned native pins envelope, distinct from Electron safeStorage v1.
+// Context must be a stable, host-selected 16-byte profile context ID. It is
+// not an account/session key and not secret; same-user privileges still apply.
+pub fn protect(input: [u8], context: [u8], mut output: [u8]) -> u64 needs { Dpapi } {
+    clear(mut output)
+    if input.len() == 0 || input.len() > 1048576 || context.len() != 16 || output.len() <= 8 || output.len() > 1048576 { return 0 }
+    let entropy = pin_entropy(context)
+    let n = Dpapi.protect(input,entropy,mut output[8..])
+    if n == 0 || n > output.len()-8 { clear(mut output); return 0 }
+    let magic = b"DTPIN2\r\n"
+    for i in 0..8 { output[i] = magic[i] }
+    n+8
+}
+
+pub fn unprotect(input: [u8], context: [u8], mut output: [u8]) -> u64 needs { Dpapi } {
+    clear(mut output)
+    if input.len() <= 8 || input.len() > 1048576 || context.len() != 16 || output.len() == 0 || output.len() > 1048576 { return 0 }
+    let magic = b"DTPIN2\r\n"
+    for i in 0..8 { if input[i] != magic[i] { return 0 } }
+    let entropy = pin_entropy(context)
+    let n = Dpapi.unprotect(input[8..],entropy,mut output)
+    if n == 0 || n > output.len() { clear(mut output); return 0 }
+    n
+}
+
+@export("dotty_pins_protect") pub fn protect_export(input: [u8], context: [u8], mut output: [u8]) -> u64 {
+    provide { Dpapi } { protect(input,context,mut output) }
+}
+@export("dotty_pins_unprotect") pub fn unprotect_export(input: [u8], context: [u8], mut output: [u8]) -> u64 {
+    provide { Dpapi } { unprotect(input,context,mut output) }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Synthetic pins DPAPI fixture only\n")?
+}
+
+test "synthetic pin v2 protection, wrong context and corrupt input fail closed" {
+    let message = b"{\x22v\x22:1,\x22items\x22:[\x22synthetic pin\\nUnicode: \xc3\xa4 \xf0\x9f\x98\x80\x22]}"
+    let context = b"fixture-context1"
+    let wrong = b"fixture-context2"
+    let encrypted = Vec.filled<u8>(2048,0)
+    let decrypted = Vec.filled<u8>(2048,255)
+    provide { Dpapi } {
+        let n = protect(message,context,mut encrypted.items.slice_mut(0,2048))
+        assert n > 8
+        assert std.bytes.find(encrypted,0,n,message) == n
+        assert std.bytes.cmp(encrypted[..8],b"DTPIN2\r\n") == .Equal
+        let len = unprotect(encrypted[..n],context,mut decrypted.items.slice_mut(0,2048))
+        assert len == message.len()
+        assert std.bytes.cmp(decrypted[..len],message) == .Equal
+        assert unprotect(encrypted[..n],wrong,mut decrypted.items.slice_mut(0,2048)) == 0
+        assert decrypted[0] == 0
+        assert decrypted[2047] == 0
+        let tail = encrypted[n-1]
+        encrypted[n-1] = if tail == 0 { 1 } else { tail-1 }
+        assert unprotect(encrypted[..n],context,mut decrypted.items.slice_mut(0,2048)) == 0
+        assert decrypted[0] == 0
+        encrypted[n-1] = tail
+        assert unprotect(encrypted[..n],context,mut decrypted.items.slice_mut(0,2)) == 0
+        assert decrypted[0] == 0
+        assert unprotect(encrypted[..n],b"bad context",mut decrypted.items.slice_mut(0,2048)) == 0
+        encrypted[0] = 0
+        assert unprotect(encrypted[..n],context,mut decrypted.items.slice_mut(0,2048)) == 0
+        assert protect(b"",context,mut encrypted.items.slice_mut(0,2048)) == 0
+        assert encrypted[0] == 0
+    }
+}

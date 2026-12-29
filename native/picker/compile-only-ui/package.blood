@@ -1,0 +1,14 @@
+Package {
+    name: "dottypicker"
+    version: "0.1.0"
+    entry: "dottypicker.main"
+    caps: [.Stdio]
+    ffi: Ffi {
+      symbols: ["dotty_win_picker_flags", "dotty_win_picker_hresult", "dotty_win_pick", "dotty_picker_open", "dotty_picker_wire_valid"]
+      windows: Link {
+        c_sources: ["picker.c"]
+        c_flags: ["-DDOTTY_PICKER_ENABLE_UI=1"]
+        libs: ["ole32", "shell32", "uuid", "user32", "kernel32"]
+      }
+    }
+}

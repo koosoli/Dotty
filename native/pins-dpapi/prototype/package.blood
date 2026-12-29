@@ -1,0 +1,13 @@
+Package {
+    name: "dottypins"
+    version: "0.1.0"
+    entry: "dottypins.main"
+    caps: [.Stdio]
+    ffi: Ffi {
+      symbols: ["dotty_pin_dpapi_protect", "dotty_pin_dpapi_unprotect", "dotty_pins_protect", "dotty_pins_unprotect"]
+      windows: Link {
+        c_sources: ["dpapi.c"]
+        libs: ["crypt32", "kernel32"]
+      }
+    }
+}

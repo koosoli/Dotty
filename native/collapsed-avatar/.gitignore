@@ -1,0 +1,7 @@
+build/
+isolated-db/
+prototype/main.blood
+grid-source.json
+native-collapsed-source.zip
+__pycache__/
+*.log

@@ -1,0 +1,34 @@
+namespace atomicprobe
+
+extern service AtomicFs {
+    fn open_base(path: [u16]) -> u64 = "dotty_os_open_base"
+    fn close_base(base: u64) = "dotty_os_close_base"
+    fn publish(base: u64, kind: u32, name: [u16], bytes: [u8], consent: u32) -> u32 = "dotty_os_publish"
+    fn read_leaf(base: u64, name: [u16], mut out: [u8], mut length: u32) -> u32 = "dotty_os_read_leaf"
+}
+
+// Probe ABI only. A trusted host owns base handles and the one-shot UI
+// approval. Never expose these raw integer handles/consent flag to renderer
+// scripts, model output or remote MCP. See adapter audit for production contract.
+@export("atomic_base_open") pub fn base_open(path: [u16]) -> u64 {
+    provide { AtomicFs } { AtomicFs.open_base(path) }
+}
+@export("atomic_base_close") pub fn base_close(base: u64) {
+    provide { AtomicFs } { AtomicFs.close_base(base) }
+}
+@export("atomic_publish") pub fn publish(base: u64, kind: u32, name: [u16], bytes: [u8], consent: u32) -> u32 {
+    if consent != 1 { return 1 }
+    if bytes.len() == 0 || bytes.len() > 16777216 || kind > 1 { return 2 }
+    provide { AtomicFs } { AtomicFs.publish(base, kind, name, bytes, consent) }
+}
+@export("atomic_read_leaf") pub fn read_leaf(base: u64, name: [u16], mut out: [u8], mut length: u32) -> u32 {
+    if out.len() > 262144 { length = 0; return 2 }
+    provide { AtomicFs } { AtomicFs.read_leaf(base, name, mut out, mut length) }
+}
+pub fn main() {}
+
+test "trusted publication gate rejects missing consent before FFI" {
+    let name = [65u16]
+    assert publish(0, 0, name, b"x", 0) == 1
+    assert publish(0, 0, name, b"", 1) == 2
+}

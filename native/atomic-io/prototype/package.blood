@@ -1,0 +1,12 @@
+Package {
+    name: "atomicprobe"
+    version: "0.1.0"
+    entry: "atomicprobe.main"
+    ffi: Ffi {
+        symbols: ["dotty_os_*", "atomic_*"]
+        windows: Link {
+            c_sources: ["adapter.c"]
+            libs: ["kernel32", "ntdll"]
+        }
+    }
+}

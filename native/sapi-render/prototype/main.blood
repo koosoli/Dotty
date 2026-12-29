@@ -1,0 +1,26 @@
+namespace dotty_sapi_probe
+extern service NativeSapi {
+    fn render(mode: u32, mut target: [u8]) -> i32 = "dotty_sapi_fixture"
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let request = std.sys.Stdio.read_all_bytes(1)?
+    let data = request.view_of()
+    if data.len() != 1 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    let mode: u32 = if data[0] == 68 { 0 } else if data[0] == 69 { 1 } else if data[0] == 84 { 2 } else if data[0] == 100 { 3 } else if data[0] == 101 { 4 } else { 99 }
+    if mode == 99 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    let output = Vec.filled<u8>(2097152, 0)
+    let n: i32 = provide { NativeSapi } {
+        NativeSapi.render(mode,mut output.items.slice_mut(0,2097152))
+    }
+    if n < 46 || n > 2097152 {
+        std.sys.Stdio.write_out(b"ERR!")?
+        return
+    }
+    std.sys.Stdio.write_out(output.view_of()[0..n.to_u64()])?
+}
