@@ -144,3 +144,68 @@ test "geometry rounds logical pixels and clamps panel to work area" {
     assert window_height(193, 0, 400, 1) == 193
     assert max_panel_height(290, 1080) == 896
 }
+
+// Adaptive speech-bubble metrics. JavaScript normalises/segments UTF-16 text
+// using its existing trim, slice and code-point semantics at the browser boundary.
+pub fn bubble_width(peek: i32, len: i32) -> i32 {
+    if peek != 0 {
+        if len < 75 { 290 } else if len < 200 { 338 } else if len < 500 { 370 } else { 410 }
+    } else {
+        if len < 75 { 350 } else if len < 200 { 380 } else if len < 500 { 410 } else { 455 }
+    }
+}
+
+pub fn bubble_columns(width: i32) -> i32 {
+    let columns = ((width - 48) * 10) / 76
+    if columns < 16 { 16 } else { columns }
+}
+
+pub fn bubble_lines(len: i32, columns: i32) -> i32 {
+    if len == 0 || columns <= 0 { 1 } else { (len + columns - 1) / columns }
+}
+
+pub fn bubble_height(peek: i32, lines: i32, image: i32) -> i32 {
+    let minimum = if peek != 0 { 215 } else { 330 }
+    let maximum = if peek != 0 { 480 } else { 745 }
+    let estimate = (if peek != 0 { 188 } else { 260 }) + lines * 22
+    let rounded = ((estimate + 21) / 22) * 22
+    let bottom = if rounded > minimum { rounded } else { minimum }
+    let height = if bottom < maximum { bottom } else { maximum }
+    if image == 0 { return height }
+    let image_max = if peek != 0 { 640 } else { 850 }
+    if height + 168 < image_max { height + 168 } else { image_max }
+}
+
+pub fn fitted_bubble(peek: i32, current: f64, viewport: f64, content: f64, screen: f64) -> f64 {
+    if viewport < 12.0 || content < 0.0 { return current }
+    let minimum = if peek != 0 { 215.0 } else { 320.0 }
+    let limit = if peek != 0 { 620.0 } else { 800.0 }
+    let rounded = std.f64.floor(screen)
+    let cap = if rounded < limit { rounded } else { limit }
+    let maximum = if cap > minimum { cap } else { minimum }
+    let delta = content + 8.0 - viewport
+    if std.f64.abs(delta) < 12.0 { return current }
+    let next = std.f64.ceil((current + delta) / 8.0) * 8.0
+    let upper = if next < maximum { next } else { maximum }
+    if upper > minimum { upper } else { minimum }
+}
+
+@export("dotty_bubble_width") pub fn bubble_width_export(peek: i32, len: i32) -> i32 { bubble_width(peek, len) }
+@export("dotty_bubble_columns") pub fn bubble_columns_export(width: i32) -> i32 { bubble_columns(width) }
+@export("dotty_bubble_lines") pub fn bubble_lines_export(len: i32, columns: i32) -> i32 { bubble_lines(len, columns) }
+@export("dotty_bubble_height") pub fn bubble_height_export(peek: i32, lines: i32, image: i32) -> i32 { bubble_height(peek, lines, image) }
+@export("dotty_fitted_bubble") pub fn fitted_bubble_export(peek: i32, current: f64, viewport: f64, content: f64, screen: f64) -> f64 { fitted_bubble(peek, current, viewport, content, screen) }
+
+test "speech bubble width buckets, wrapping, images and adaptive fit" {
+    assert bubble_width(1, 74) == 290
+    assert bubble_width(1, 75) == 338
+    assert bubble_width(0, 500) == 455
+    assert bubble_columns(290) == 31
+    assert bubble_lines(0, 31) == 1
+    assert bubble_lines(32, 31) == 2
+    assert bubble_height(0, 1, 0) == 330
+    assert bubble_height(0, 1, 1) == 498
+    assert bubble_height(1, 100, 1) == 640
+    assert fitted_bubble(0, 650.0, 100.0, 900.0, 700.0) == 700.0
+    assert fitted_bubble(1, 220.0, 30.0, 22.0, 400.0) == 220.0
+}

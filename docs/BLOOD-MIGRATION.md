@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** first geometry module implemented and parity-tested on Windows; bubble sizing, visual parity, active/idle resource benchmarks and the remaining modules are pending.
+**Status:** geometry and adaptive bubble metrics implemented and parity-tested on Windows; broader visual parity, active/idle resource benchmarks and remaining modules are pending.
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Never install this branch as an upgrade to the stable app before parity is demonstrated.
 
 ## Toolchain and references
@@ -33,3 +33,9 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Isolated verified official Windows compiler: Blood 0.0.26; SHA-256 `99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb`. Extract into `toolchain/blood-0.0.26/release`. `prototype/build-core.ps1` verifies the archive and version, uses a dedicated compiler database and rebuilds the WASM. Package has no third-party deps. No global installation or PATH changes.
 - Migrated mascot footprint rounding, panel width/height clamping and maximum height to four exported Blood integer functions. JavaScript reference remains for fallback and fractional/unbounded input. One shared WASM instance. No change to layout or sprite assets.
 - Baseline seven Blood tests passed; after port eight Blood tests passed; check and lint clean. Desktop 123 passed, one optional speech test skipped; 16,160 deterministic geometry cross-checks including direct WASM exports. WASM grew from 2,754 to 3,190 bytes. No performance claim yet; shell remains Electron. Bubble sizing is the next module.
+
+## Checkpoint 2: speech-bubble metrics (2026-12-29)
+
+- The Blood core now calculates compact/expanded width buckets, wrapping columns and line counts, height with image reserve, and measured fit with fractional dimensions. The browser boundary keeps its existing UTF-16 trim/truncation, newline splitting and code-point counting; the exact JavaScript reference remains the fallback.
+- 4,460 text/Unicode/image input combinations and 2,940 measured fits checked against the original implementation and direct WASM exports, plus invalid input checks. Blood check, nine tests, lint and WebAssembly build passed. Full desktop tests: 125 passed, one optional speech test skipped, no failures.
+- Next: migrate bounded validated preference/state calculations, then the declarative data parsers. Keep the official ChatGPT connection and pixel UI unchanged. No memory benefit claimed until measured.
