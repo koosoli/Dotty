@@ -95,3 +95,14 @@ WASM: 13,209 bytes (+1,414). Fresh/warm build 1.221/0.283 s (previous 0.962/0.21
 Independent first run: worksheet 29.122/17.914 ms (38.5% reduction), complete XLSX 90.160/82.213 ms (8.8%). Root repeated the benchmark with the integrated code: 37.2% less time for worksheet XML and 13.8% less for full export. Same output bytes, same validated inputs. Run node tools/benchmark-xlsx.cjs to reproduce. No whole-app RAM saving claimed.
 
 WASM: 16,738 bytes (+3,529). Fresh/warm build 1.171/0.243 seconds (previous 1.221/0.283); total check/test/lint/build 5.132/0.445 s (15 fresh/cached tests). Cold check/test varied during parallel local work, not a pure compiler speed comparison.
+
+
+## Checkpoint 8 (3D scene raster, 2026-12-29)
+
+| Workload | Median per frame | Original JS | Blood |
+|---|---:|---:|---:|
+| Two four-object 360x200 test scenes (seven runs) | Wall time | 9.644 ms | 1.977 ms |
+
+Root's integrated benchmark (Node 22, same-realm old JS renderer, Blood transient WASM allocation/copy/output included) gives **4.88x faster raster calculation** (79.5% less elapsed time). Independent initial result 8.681/1.821 ms/frame; repeated under load 12.503/2.489 ms/frame. All 17,280,000 reference RGBA bytes equal. IPC and compositing are not included in the microbenchmark; actual application functionality and nine canvas snapshots are independently checked. No whole-app RAM saving claimed. Reproduce: node tools/benchmark-scene.cjs.
+
+WASM: 21,477 bytes (+4,739). Fresh/warm build 1.387/0.254 s (previous 1.171/0.243); total check/test/lint/build 3.707/0.503 s (16 fresh/cached tests).

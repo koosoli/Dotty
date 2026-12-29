@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.26-blood.8 (experimental)
+
+- Port the 360 x 200 analytic 3D raster kernel to Blood. Keep the original axis/label and control drawing, exact RGBA output, bounded local-only frame IPC, asynchronous orbit request coalescing and JavaScript fallback.
+- Extend hidden regression checks with nine actual canvas frames (four orbits and resets), preserving focus and keeping compact screenshot evidence.
+
 ## 0.13.0-dev.25-blood.7 (experimental)
 
 - Move dynamic Excel worksheet XML rows, cell references, Unicode validation and literal OOXML escape handling into Blood. Keep the existing validated table schema and static package templates unchanged.

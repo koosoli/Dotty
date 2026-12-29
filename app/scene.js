@@ -25,13 +25,16 @@ const dottyScene=(()=>{
     }
     return near<=far?near:Infinity;
   }
-  function draw(canvas,objects,yaw,pitch){
+  function draw(canvas,objects,yaw,pitch,raster=null){
     const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
     const frame=ctx.createImageData(w,h),pixels=frame.data;
     const s=Math.sin(yaw),c=Math.cos(yaw),u=Math.sin(pitch),v=Math.cos(pitch);
     const dir=[-s*v,-u,-c*v];
     const extent=Math.max(...objects.map(o=>Math.hypot(...o.at)+o.size*0.87));
     const scale=2.12*extent/h;
+    if(ArrayBuffer.isView(raster)&&raster.BYTES_PER_ELEMENT===1&&raster.length===pixels.length){
+      pixels.set(raster);
+    }else{
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
       const right=(i-w/2)*scale,up=(h/2-j)*scale;
       const x=right*c-up*s*u,y=up*v,z=-right*s-up*c*u;
@@ -60,6 +63,7 @@ const dottyScene=(()=>{
     for(let i=0;i<pixels.length;i+=4)if(!pixels[i+3]){
       pixels[i]=25;pixels[i+1]=23;pixels[i+2]=43;pixels[i+3]=255;
     }
+    }
     ctx.putImageData(frame,0,0);
     ctx.font='bold 13px sans-serif';
     for(const [label,dx,dy,color] of [['X',c,s*u,'#ff9999'],['Y',0,-v,'#92eed4'],['Z',-s,c*u,'#b0caff']]){
@@ -71,7 +75,9 @@ const dottyScene=(()=>{
     const make=name=>document.createElement(name);
     const toggle=make('button'),host=make('section');
     toggle.type='button';toggle.className='text-btn';figure.append(toggle,host);
+    let generation=0;
     function close(){
+      generation++;
       host.replaceChildren();toggle.setAttribute('aria-expanded','false');
       toggle.textContent=de?'3D öffnen':'Open 3D';
     }
@@ -81,9 +87,36 @@ const dottyScene=(()=>{
       const canvas=make('canvas'),controls=make('div');
       canvas.width=360;canvas.height=200;canvas.setAttribute('role','img');
       canvas.setAttribute('aria-label',item.title);
-      let yaw=.6,pitch=.35;
-      const paint=()=>draw(canvas,item.objects,yaw,pitch);
-      try{paint();}catch{host.textContent=de?'3D nicht verfügbar':'3D unavailable';return;}
+      let yaw=.6,pitch=.35,pending=false,painting=false,frames=0;
+      const epoch=++generation;
+      // Coalesce rapid orbit requests and ignore obsolete async results when
+      // the scene closes or the reply is replaced. No second call in flight.
+      const paint=async()=>{
+        pending=true;
+        if(painting)return;
+        painting=true;
+        try{
+          while(pending&&epoch===generation&&canvas.isConnected){
+            pending=false;
+            const y=yaw,p=pitch;
+            let raster=null;
+            try{
+              if(typeof window.dotty?.sceneRaster==='function'){
+                const objects=item.objects.map(({shape,at,size})=>({shape,at,size}));
+                raster=await window.dotty.sceneRaster(objects,y,p);
+              }
+            }catch{}
+            if(epoch!==generation||!canvas.isConnected)break;
+            if(pending)continue;
+            const native=ArrayBuffer.isView(raster)&&raster.BYTES_PER_ELEMENT===1&&raster.length===360*200*4;
+            draw(canvas,item.objects,y,p,native?raster:null);
+            canvas.dataset.sceneEngine=native?'blood':'js';
+            canvas.dataset.sceneFrame=String(++frames);
+          }
+        }catch{
+          if(epoch===generation&&canvas.isConnected){host.textContent=de?'3D nicht verf\u00fcgbar':'3D unavailable';}
+        }finally{painting=false;}
+      };
       toggle.textContent=de?'3D schließen':'Close 3D';toggle.setAttribute('aria-expanded','true');
       host.className='scene-preview';host.append(canvas,controls);
       for(const [symbol,label,dx,dy] of [
@@ -103,6 +136,7 @@ const dottyScene=(()=>{
         mark.textContent='● ';mark.style.color='rgb('+colors[i].join(',')+')';
         row.append(mark,o.label);host.append(row);
       });
+      paint();
     };
   };
 })();

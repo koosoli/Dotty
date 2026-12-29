@@ -585,6 +585,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
   ipcMain.on('dotty:vision',e=>{if(own(e,avatar))openVision();});ipcMain.handle('dotty:sources',e=>{if(!own(e,captureWindow))throw Error('Not allowed');return listSources();});ipcMain.handle('dotty:select-source',(e,id)=>own(e,captureWindow)&&chooseSource(id));ipcMain.handle('dotty:capture-ready',(e,ready)=>{if(!own(e,captureWindow))throw Error('Not allowed');return readyCapture(ready);});ipcMain.handle('dotty:share-capture',(e,val)=>{if(!own(e,captureWindow))throw Error('Not allowed');return shareCapture(val);});ipcMain.on('dotty:cancel-capture',e=>{if(own(e,captureWindow)){captureWindow.close();stopVision();}});
   ipcMain.on('dotty:menu',e=>{if(own(e,avatar)){++modalDepth;++dismissEpoch;menu().popup({window:avatar,callback:()=>--modalDepth});}});ipcMain.on('dotty:external',e=>{if(own(e,avatar))external();});ipcMain.on('dotty:dismiss',e=>{if(own(e,avatar))dismissBubble();});ipcMain.on('dotty:copy-reply',e=>{if(own(e,avatar)&&replyText)clipboard.writeText(replyText);});ipcMain.on('dotty:preview',e=>{if(own(e,avatar))preview();});ipcMain.handle('dotty:save',(e,v)=>{if(!own(e,avatar))throw Error('Not allowed');return applyPrefs(v);});ipcMain.on('dotty:stop-recording',e=>{if(own(e,avatar))stopRecording();});
   ipcMain.handle('dotty:dictate',e=>{if(!own(e,avatar))throw Error('Not allowed');return dictate();});ipcMain.handle('dotty:state',e=>own(e,avatar,captureWindow)?snapshot(own(e,avatar)):null);
+  ipcMain.handle('dotty:scene-raster',(e,objects,yaw,pitch)=>own(e,avatar)?require('./scene-raster.cjs').raster(objects,yaw,pitch):null);
   // Idle animation is CSS; JS publishes only when the pose changes, not at frame rate.
   schedulePoll();screen.on('display-removed',()=>{if(alive(avatar))layout();});
   if(process.argv.includes('--smoke')){avatar.webContents.once('did-finish-load',async()=>{try{const ok=await avatar.webContents.executeJavaScript("!!document.getElementById('voice-btn') && !!document.getElementById('chat-input') && typeof window.dotty.sendText==='function'");if(!ok)throw Error('Avatar unavailable');
@@ -652,7 +653,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
    })()`);
    console.log('DOTTY_SMOKE local chart OK');
    if(process.argv.includes('--check-scene')){
-     const report=await avatar.webContents.executeJavaScript(`(()=>{
+     const report=await avatar.webContents.executeJavaScript(`(async()=>{
        const host=document.getElementById('reply');
        dottyProtocol.render(host,${JSON.stringify(englishPresets.scene3d.text)});
        const toggle=host.querySelector('figure button');
@@ -660,6 +661,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        toggle.click();
        const canvas=host.querySelector('canvas');
        if(!canvas?.offsetWidth||!canvas.offsetHeight)return 'canvas hidden';
+       const waitFrame=async(c,after=0)=>{
+         const deadline=Date.now()+1500;
+         while(Number(c.dataset.sceneFrame||0)<=after&&Date.now()<deadline)await new Promise(r=>setTimeout(r,10));
+         if(Number(c.dataset.sceneFrame||0)<=after)throw Error('scene frame timeout');
+         if(c.dataset.sceneEngine!=='blood')throw Error('scene native frame missing');
+       };
+       await waitFrame(canvas);
        const snapshot=()=>canvas.toDataURL();
        const initial=snapshot(),controls=host.querySelectorAll('.scene-preview button');
        const pixels=canvas.getContext('2d').getImageData(75,0,285,200).data;
@@ -667,12 +675,15 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
        for(let i=0;i<pixels.length;i+=4)if(pixels[i]!==25)colored++;
        if(controls.length!==5||colored<500)return 'controls '+controls.length+' pixels '+colored;
        for(let i=0;i<4;i++){
-         controls[i].click();if(snapshot()===initial)return 'orbit unchanged';
-         controls[4].click();if(snapshot()!==initial)return 'reset mismatch';
+         let seq=Number(canvas.dataset.sceneFrame);controls[i].click();await waitFrame(canvas,seq);
+         if(snapshot()===initial)return 'orbit unchanged';
+         seq=Number(canvas.dataset.sceneFrame);controls[4].click();await waitFrame(canvas,seq);
+         if(snapshot()!==initial)return 'reset mismatch';
        }
        toggle.click();if(canvas.isConnected||host.querySelector('canvas'))return 'canvas still mounted';
        toggle.click();
        dottyProtocol.render(host,'plain reply');
+       await new Promise(r=>setTimeout(r,30));
        return !host.querySelector('canvas')&&host.textContent==='plain reply';
      })()`);
           if(report!==true)throw Error(String(report));

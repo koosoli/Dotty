@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization and XLSX worksheet XML ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML and native 3D raster ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -78,3 +78,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Next: use the prepared isolated scene, speech and protocol candidates after review and meaningful benchmark/feature verification. Preserve actual OS/platform adapters until native host parity.
 
 - Packaged hidden CSV, XLSX and PPTX actual save/cancel smoke passed; three screenshot fixtures were pixel-identical. Installed with Blood.6 rollback, one Dotty main process, foreground handle unchanged at restart.
+
+
+## Checkpoint 8: analytic 3D raster kernel (2026-12-29)
+
+- Blood renders bounded 360x200 RGBA frames for up to four cube/sphere/cylinder objects with original lighting, depth ties and rounding. Exact camera trig and labels/axes stay in JS. One narrow local-avatar-only IPC invocation per rendered frame, transient heap with shared compiled module, coalescing of rapid orbit changes and stale/detached result rejection. Original JS fallback preserved; no CSP/network/auth changes.
+- Independent agent and root parity tests: 60 synthetic scenes, 17,280,000 exact RGBA bytes, malformed inputs and fallback, actual entry-point asynchronous orbit/reset/close tests. 141 desktop tests passed, one optional speech test skipped, 16 Blood tests, typecheck/lint/build passed. Independent actual offscreen Electron comparison matched all nine full 360x200 canvas snapshots including axes. The release visual runner now adds these snapshots and cleans only its own successful test-runtime copies, retaining PNG/log evidence.
+- Image decode/resize/encode trial was not promoted: pinned pure Blood image library matched 25/46 reference pixel outputs, with alpha, Lanczos and JPEG differences; keep nativeImage. This is a demonstrated parity blocker, not a reason to halt other migration work.
+
+- Root packaged old/new repeat: 12 exact RGBA snapshots (avatar/chat/chart plus nine scene canvas frames), actual CSV/XLSX/PPTX save smoke passed, foreground handles unchanged in both isolated runs and installed restart. Scratch runtime cleanup verified; compact synthetic evidence retained. Blood.7 rollback preserved.

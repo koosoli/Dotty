@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.25-blood.7 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.26-blood.8 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates seven incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates eight incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -26,7 +26,8 @@ flowchart TB
     D --> D5["Pending: declarative data / recipes"]
     D --> D6["Pending: project operations / files"]
     U --> U1["Pending: pixel avatar & panels"]
-    U --> U2["Pending: 2D motion / 3D diagrams"]
+    U --> U2["Blood: 3D scene raster"]
+    U --> U3["Pending: 2D motion / chart UI"]
     P --> P1["Pending: audio, TTS, dictation"]
     P --> P2["Pending: shortcuts / window / MCP"]
     P --> P3["Pending: native shell replacing Electron"]
@@ -36,9 +37,9 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D3,D4 blood;
+    class C1,C2,C3,C4,D1,D2,D3,D4,U2 blood;
     class C5,D8 mixed;
-    class D5,D6,D7,U1,U2,P1,P2,P3 pending;
+    class D5,D6,D7,U1,U3,P1,P2,P3 pending;
     class W1,W2 boundary;
 ```
 
@@ -52,19 +53,20 @@ flowchart TB
 | Numeric preferences, fade and dismissal | 🟢 Blood.3 | [preferences.cjs](../app/preferences.cjs), [panel-timeout.cjs](../app/panel-timeout.cjs); pure numeric rules and blocker flags. |
 | Complete preferences, profile and app session | 🟡 Hybrid | [preferences.cjs](../app/preferences.cjs), [session.cjs](../app/session.cjs), [main.cjs](../app/main.cjs); enum/string rules, persistence, route/lifecycle still host. |
 | Image headers and centred crop geometry | 🟢 Blood.4 | [image-copy.cjs](../app/image-copy.cjs); PNG/JPEG header validation and crop coordinates. |
-| Image decode, resize, encode and file I/O | 🔵 Pending | [image-copy.cjs](../app/image-copy.cjs), [outputs.cjs](../app/outputs.cjs); Electron nativeImage and confined file access. Test a Blood image library before replacing. |
+| Image decode, resize, encode and file I/O | 🔵 Pending | [image-copy.cjs](../app/image-copy.cjs), [outputs.cjs](../app/outputs.cjs); Electron nativeImage and confined file access. Pinned Blood image library was tested: 25/46 pixels-identical outputs, alpha/resize/JPEG differences remain. Keep established codec until equivalence is proven. |
 | Stored Office ZIP and CRC32 | 🟢 Blood.5 | [office-zip.cjs](../app/office-zip.cjs); complete byte-identical ZIP packaging for XLSX/PPTX. |
 | XLSX dynamic worksheet XML | 🟢 Blood.7 | [xlsx-rows.cjs](../app/xlsx-rows.cjs); cell references, numeric markup, UTF-8 validation, XML escaping and literal OOXML sequences. Static package relationships remain JS. |
 | PPTX document templates | 🟡 Hybrid | [pptx.cjs](../app/pptx.cjs); validated XML templates use native Blood ZIP. Slide XML construction remains JS. |
 | CSV tables | 🟢 Blood.6 | [csv.cjs](../app/csv.cjs); native UTF-8, BOM/CRLF, quote doubling and exact Unicode formula protection; JS validates the schema and converts numbers to text. |
 | Plain document text | 🔵 Pending | [outputs.cjs](../app/outputs.cjs); semantic formatting of validated cards into plain text. |
 | PDF and printing | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [print.html](../app/print.html); hidden Chromium print; replace only if font/layout parity. |
-| Local visual/patch/slide protocol | 🔵 Pending | [protocol.js](../app/protocol.js), [presets.cjs](../app/presets.cjs); bounded JSON validation, interactive cards, examples. |
+| Local visual/patch/slide protocol | 🔵 Pending | [protocol.js](../app/protocol.js), [presets.cjs](../app/presets.cjs); bounded JSON validation, interactive cards, examples. An isolated Blood framing candidate passed 6,609 differential cases but was slower; keep reference until native-host reuse makes it worthwhile. |
 | Reusable workflows and recipes | 🔵 Pending | [recipe.cjs](../app/recipe.cjs); bounded declarative transformations; file approvals stay explicit. |
 | Coding request and project operations | 🔵 Pending | [coding-request.cjs](../app/coding-request.cjs), [project-actions.cjs](../app/project-actions.cjs), [project-check.cjs](../app/project-check.cjs), [parse-input.cjs](../app/parse-input.cjs); validation, diff/undo and local checks. Never execute arbitrary chat payloads. |
 | Local file output and protected pins | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [pins.cjs](../app/pins.cjs); atomic file publishing, path confinement, OS-backed private storage. |
 | Pixel avatar and all panels | 🔵 Pending | [avatar.js](../app/avatar.js), [avatar.html](../app/avatar.html), [avatar.css](../app/avatar.css), [panels.css](../app/panels.css), mini chat, settings, brain, capture pages. Preserve existing fonts, sprites, interaction and layout first. |
-| 2D motion, 3D illustrations, interactive chart rendering | 🔵 Pending | [film.js](../app/film.js), [scene.js](../app/scene.js), [protocol.js](../app/protocol.js); port declarative calculation/rendering without running arbitrary generated code. |
+| 3D scene raster | 🟢 Blood.8 | [scene.blood](../prototype/scene.blood), [scene-raster.cjs](../app/scene-raster.cjs); native analytic ray intersections, shading and RGBA frame. Existing local canvas labels, controls and fallback remain JS. |
+| 2D motion and interactive chart UI | 🔵 Pending | [film.js](../app/film.js), [protocol.js](../app/protocol.js); port declarative calculations/rendering where worthwhile, never execute arbitrary generated code. |
 | Voice playback and effects | 🔵 Pending | [local-speech.cjs](../app/local-speech.cjs), [neural.cjs](../app/neural.cjs), [sound-presets.js](../app/sound-presets.js), [speech/player.cpp](../speech/player.cpp). Preserve HD/PC voices, stop and auto-read. |
 | Dictation and microphone consent | 🔵 Pending | [dictation.cjs](../app/dictation.cjs), [microphone.cjs](../app/microphone.cjs); actual hardware and persistent/revocable permissions need testing. |
 | Global shortcuts, monitor/window controls | 🔵 Pending | [shortcuts.cjs](../app/shortcuts.cjs), [chord-process.cjs](../app/chord-process.cjs), [hotkey/chord.cpp](../hotkey/chord.cpp), host; OS adapters remain necessary. |

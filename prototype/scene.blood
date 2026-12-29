@@ -1,0 +1,156 @@
+namespace dotty
+
+// Fixed-size 360 x 200 analytic orthographic scene raster. The caller computes
+// camera trigonometry and scale using the existing JS Math.* expressions to
+// preserve their exact rounding, and retains labels/axis rendering.
+priv fn scene_hit(shape: f64, x: f64, y: f64, z: f64, r: f64, a: f64, b: f64, c: f64) -> f64 {
+    let radius = r * r
+    // Valid scene coordinates and directions cannot produce a distance this large.
+    let miss: f64 = 1.0e99
+    if shape == 1.0 {
+        let t = x * a + y * b + z * c
+        let d = t * t + radius - x * x - y * y - z * z
+        if d < 0.0 { return miss }
+        return -t - std.f64.sqrt(d)
+    }
+    let near = -miss
+    let far = miss
+    if shape == 2.0 {
+        let k = a * a + c * c
+        let t = x * a + z * c
+        let d = t * t - k * (x * x + z * z - radius)
+        if d < 0.0 { return miss }
+        near = (-t - std.f64.sqrt(d)) / k
+        far = (-t + std.f64.sqrt(d)) / k
+    }
+    for axis in 0..3 {
+        if shape == 2.0 && axis != 1 { continue }
+        let pos = if axis == 0 { x } else if axis == 1 { y } else { z }
+        let dr = if axis == 0 { a } else if axis == 1 { b } else { c }
+        if std.f64.abs(dr) < 1.0e-8 {
+            if std.f64.abs(pos) > r { return miss }
+            continue
+        }
+        let center = -pos / dr
+        let half = r / std.f64.abs(dr)
+        let n = center - half
+        let f = center + half
+        if n > near { near = n }
+        if f < far { far = f }
+    }
+    if near <= far { near } else { miss }
+}
+
+priv fn scene_normal_cube(x: f64) -> f64 {
+    if std.f64.abs(x) > 0.99999 {
+        if x < 0.0 { -1.0 } else { 1.0 }
+    } else { 0.0 }
+}
+
+// JavaScript Uint8ClampedArray uses ties-to-even (not round half-up).
+priv fn scene_color(x: f64) -> u8 {
+    if !(x > 0.0) { return 0 }
+    if x >= 255.0 { return 255 }
+    let floor = std.f64.floor(x)
+    let n = floor.to_u64()
+    let frac = x - floor
+    if frac > 0.5 || (frac == 0.5 && n % 2 == 1) { (n + 1).to_u8() }
+    else { n.to_u8() }
+}
+
+pub fn scene_raster(params: [f64], mut pixels: [u8]) -> u64 {
+    // All inputs are bounded even if an untrusted caller invokes the ABI.
+    // Header: sin(yaw),cos(yaw),sin(pitch),cos(pitch),scale.
+    // Each object: shape enum (cube=0,sphere=1,cylinder=2),x,y,z,radius.
+    if params.len() < 10 || params.len() > 25 || (params.len() - 5) % 5 != 0 || pixels.len() != 288000 { return 0 }
+    let count = (params.len() - 5) / 5
+    let s = params[0]
+    let c = params[1]
+    let u = params[2]
+    let v = params[3]
+    let scale = params[4]
+    if !(s >= -1.0 && s <= 1.0 && c >= -1.0 && c <= 1.0 && u >= -1.0 && u <= 1.0 && v >= 0.2 && v <= 1.0 && scale > 0.0 && scale <= 0.1) { return 0 }
+    let yaw_norm = s*s+c*c
+    let pitch_norm = u*u+v*v
+    if !(yaw_norm >= 0.999999 && yaw_norm <= 1.000001 && pitch_norm >= 0.999999 && pitch_norm <= 1.000001) { return 0 }
+    for n in 0..count {
+        let at = 5+n*5
+        let shape = params[at]
+        let x = params[at+1]
+        let y = params[at+2]
+        let z = params[at+3]
+        let r = params[at+4]
+        if !(shape == 0.0 || shape == 1.0 || shape == 2.0) { return 0 }
+        if !(x >= -3.0 && x <= 3.0 && y >= -3.0 && y <= 3.0 && z >= -3.0 && z <= 3.0 && r >= 0.25 && r <= 1.5) { return 0 }
+    }
+    let a = -s*v
+    let b = -u
+    let d = -c*v
+    for j in 0..200 {
+        let up = (100.0 - j.to_f64()) * scale
+        for i in 0..360 {
+            let right = (i.to_f64() - 180.0) * scale
+            let x = right*c-up*s*u
+            let y = up*v
+            let z = -right*s-up*c*u
+            let best: f64 = 1.0e99
+            let index = count
+            for n in 0..count {
+                let at = 5+n*5
+                let t = scene_hit(params[at],x-params[at+1],y-params[at+2],z-params[at+3],params[at+4],a,b,d)
+                if t < best { best = t; index = n }
+            }
+            let at = (j*360+i)*4
+            if index == count {
+                pixels[at] = 25
+                pixels[at+1] = 23
+                pixels[at+2] = 43
+                pixels[at+3] = 255
+                continue
+            }
+            let off = 5+index*5
+            let shape = params[off]
+            let r = params[off+4]
+            let nx = (x+best*a-params[off+1])/r
+            let ny = (y+best*b-params[off+2])/r
+            let nz = (z+best*d-params[off+3])/r
+            if shape == 0.0 {
+                nx = scene_normal_cube(nx)
+                ny = scene_normal_cube(ny)
+                nz = scene_normal_cube(nz)
+            } else if shape == 2.0 {
+                if std.f64.abs(ny) > 0.99999 { nx = 0.0; nz = 0.0 }
+                else { ny = 0.0 }
+            }
+            let light = 0.65+0.36*(-0.42*nx+0.8*ny+0.41*nz)-0.15*(nx*a+ny*b+nz*d)
+            let color: (f64, f64, f64) = match index {
+                0 => (133.0,105.0,239.0)
+                1 => (20.0,177.0,161.0)
+                2 => (249.0,139.0,62.0)
+                _ => (223.0,88.0,142.0)
+            }
+            pixels[at] = scene_color(color.0*light)
+            pixels[at+1] = scene_color(color.1*light)
+            pixels[at+2] = scene_color(color.2*light)
+            pixels[at+3] = 255
+        }
+    }
+    pixels.len()
+}
+
+@export("dotty_scene_raster") pub fn scene_raster_export(params: [f64], mut pixels: [u8]) -> u64 {
+    scene_raster(params, mut pixels)
+}
+
+test "analytic scene intersections and clamped pixel ties" {
+    assert scene_hit(1.0,0.0,0.0,0.0,1.0,0.0,0.0,-1.0) == -1.0
+    assert scene_hit(0.0,0.0,0.0,0.0,1.0,0.0,0.0,-1.0) == -1.0
+    assert scene_hit(2.0,0.0,0.0,0.0,1.0,0.0,0.0,-1.0) == -1.0
+    assert scene_hit(1.0,3.0,0.0,0.0,1.0,0.0,0.0,-1.0) == 1.0e99
+    assert scene_color(2.5) == 2
+    assert scene_color(3.5) == 4
+    assert scene_color(0.5) == 0
+    assert scene_color(254.5) == 254
+    assert scene_color(255.5) == 255
+    assert scene_color(-1.0) == 0
+}

@@ -1,6 +1,7 @@
 'use strict';
 const {contextBridge, ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('dotty',Object.freeze({
+  sceneRaster:(objects,yaw,pitch)=>ipcRenderer.invoke('dotty:scene-raster',objects,yaw,pitch),
   replyImage:capture=>ipcRenderer.invoke('dotty:reply-image',capture===true),onReplyPreview:fn=>ipcRenderer.on('dotty:reply-preview',(_e,url)=>fn(url)),pngPreview:id=>ipcRenderer.invoke('dotty:png-preview',id),state:()=>ipcRenderer.invoke('dotty:state'),stopRecording:()=>ipcRenderer.send('dotty:stop-recording'),
   onListening:fn=>ipcRenderer.on('dotty:listening',()=>fn()),dictate:()=>ipcRenderer.invoke('dotty:dictate'),onState:fn=>{if(typeof fn==='function')ipcRenderer.on('dotty:state',(_e,v)=>fn(v));},
   panel:name=>ipcRenderer.send('dotty:panel',name),panelActivity:()=>ipcRenderer.send('dotty:panel-activity'),markRead:()=>ipcRenderer.send('dotty:mark-read'),fitBubble:v=>ipcRenderer.send('dotty:fit-bubble',v),sendText:(text,mode='chat')=>ipcRenderer.invoke('dotty:send-text',text,mode),localCheck:action=>ipcRenderer.invoke("dotty:local-check",action),cancelLocal:()=>ipcRenderer.send("dotty:cancel-local"),chooseFolder:()=>ipcRenderer.invoke('dotty:choose-folder'),chooseAttachments:()=>ipcRenderer.invoke('dotty:choose-attachments'),removeAttachment:id=>ipcRenderer.invoke('dotty:remove-attachment',id),
