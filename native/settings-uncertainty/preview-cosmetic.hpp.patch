@@ -1,0 +1,24 @@
+--- a/preview-cosmetic.hpp
++++ b/preview-cosmetic.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "native-settings.hpp"
++#include "runtime-preferences.hpp"
+ #include <array>
+ namespace dotty_preview {
+ namespace ds=dotty_settings;using winrt::hstring;using winrt::Windows::Data::Json::JsonObject;using winrt::Windows::Data::Json::JsonValueType;
+@@ -20,7 +21,13 @@
+  // Only persisted cosmetics, not route, auth, local files or permissions.
+  bool restore(ds::Snapshot const& disk){try{auto cosmetics=preview_cosmetics(safe_preview_snapshot(disk));auto trial=safe_preview_snapshot(ds::form_update(current_,std::wstring(cosmetics.Stringify())));ds::frame(trial);current_=std::move(trial);return true;}catch(...){return false;}}
+  bool apply(JsonObject const& request,JsonObject const& displayed){
+-  try{JsonObject filtered;for(auto kv:request){auto key=std::wstring(kv.Key());if(is_cosmetic(key))filtered.Insert(kv.Key(),kv.Value());
++  try{auto exact=exposed();JsonObject filtered;
++   // Validate RAW reviewed local input before normalization. Service receives
++   // canonical values, so it cannot detect invalid raw input normalized upstream.
++   for(auto kv:exact)if(!displayed.HasKey(kv.Key())||displayed.GetNamedValue(kv.Key()).Stringify()!=kv.Value().Stringify())return false;
++   for(auto kv:request){auto key=std::wstring(kv.Key());if(is_cosmetic(key)){
++    if(kv.Value().Stringify()!=exact.GetNamedValue(kv.Key()).Stringify()&&!dotty_runtime_prefs::reviewable_scalar(key,kv.Value(),false))return false;
++    filtered.Insert(kv.Key(),kv.Value());}
+    else if(key==L"startup"){if(kv.Value().ValueType()!=JsonValueType::Boolean||kv.Value().GetBoolean())return false;}
+    else if(!displayed.HasKey(kv.Key())||displayed.GetNamedValue(kv.Key()).Stringify()!=kv.Value().Stringify())return false;}
+    auto trial=safe_preview_snapshot(ds::form_update(current_,std::wstring(filtered.Stringify())));ds::frame(trial);current_=std::move(trial);return true;

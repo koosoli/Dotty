@@ -1,0 +1,103 @@
+--- a/preview-settings-service.hpp
++++ b/preview-settings-service.hpp
+@@ -1,6 +1,7 @@
+ #pragma once
+ #include "private-settings-static.hpp"
+ #include "preview-cosmetic.hpp"
++#include "runtime-geometry-shortcuts.hpp"
+ namespace dotty_preview_storage {
+ using dotty_preview_settings::PrivateApi;
+ using dotty_preview_settings::Owned;
+@@ -49,7 +50,7 @@
+ struct Outcome{Transition transition;StoreState storage;bool retained=false;};
+ class PreviewSettingsService {
+  std::unique_ptr<AppRoot> root_;std::unique_ptr<Lifecycle> lifecycle_;uint64_t owner_;DWORD thread_;StoreState storage_=StoreState::blocked;
+- bool closed_=false,approved_retention_=false;RouteValidator validate_route_;std::optional<Text> live_route_;
++ bool closed_=false,approved_retention_=false,write_uncertain_=false;RouteValidator validate_route_;std::optional<Text> live_route_;
+  bool owner(uint64_t o)const{return !closed_&&o==owner_&&thread_==GetCurrentThreadId();}
+  bool healthy(uint64_t o)const{return owner(o)&&lifecycle_&&root_&&root_->healthy();}
+  Outcome refused()const{Outcome r;r.storage=root_&&!root_->healthy()?StoreState::blocked:storage_;if(lifecycle_)r.transition.generation=lifecycle_->generation();return r;}
+@@ -57,6 +58,14 @@
+   Outcome r{t,storage_,false};
+   if(!root_->healthy()){
+    storage_=StoreState::blocked;r.storage=storage_;r.transition.uncertain=r.transition.persisted||r.transition.uncertain;
++   write_uncertain_=write_uncertain_||r.transition.uncertain;
++   r.transition.persisted=false;r.transition.persistence_failed=true;return r;
++  }
++  // Readable latest record is not proof of a known commit receipt or aligned
++  // runtime state. No subsequent settings write, repair or prune until the
++  // privileged owner explicitly closes/reopens and verifies actual effects.
++  if(write_uncertain_||t.uncertain){
++   write_uncertain_=true;storage_=StoreState::blocked;r.storage=storage_;
+    r.transition.persisted=false;r.transition.persistence_failed=true;return r;
+   }
+   auto rs=lifecycle_->recovery_status(o);
+@@ -90,12 +99,14 @@
+   CosmeticSettings initial(filtered);
+   auto seeded=initial.snapshot();
+   auto t=lifecycle_->form(owner,now,ds::utf8_strict(ds::json_bytes(safe_preview_snapshot(seeded))),true);
++  auto root_healthy=root_->healthy();write_uncertain_=t.uncertain||(t.persisted&&!root_healthy);
+   storage_=t.persisted?StoreState::ready:StoreState::empty_seed_failed;
+-  if(!root_->healthy())storage_=StoreState::blocked;
++  if(!root_healthy||write_uncertain_)storage_=StoreState::blocked;
+  }
+  PreviewSettingsService(PreviewSettingsService const&)=delete;PreviewSettingsService& operator=(PreviewSettingsService const&)=delete;
+  uint64_t generation()const{return lifecycle_?lifecycle_->generation():0;}
+- StoreState storage_state()const{return root_&&!root_->healthy()?StoreState::blocked:storage_;}
++ StoreState storage_state()const{return write_uncertain_||(root_&&!root_->healthy())?StoreState::blocked:storage_;}
++ bool write_uncertain(uint64_t o)const{return owner(o)&&write_uncertain_;}
+  JsonObject cosmetics(uint64_t o)const{
+   if(!owner(o)||!lifecycle_)throw std::runtime_error("settings owner");
+   return preview_cosmetics(safe_preview_snapshot(lifecycle_->snapshot(o)));
+@@ -109,6 +120,11 @@
+    // displayed model or mutation through noncosmetic keys.
+    auto current=cosmetics(o);
+    for(auto kv:current){if(!displayed.HasKey(kv.Key())||displayed.GetNamedValue(kv.Key()).Stringify()!=kv.Value().Stringify())return refused();}
++    // Existing 23 cosmetic allowlist, strict changed native scalar validation.
++   // Old unchanged read-only controls can remain displayed; they grant no authority.
++   for(auto kv:request){auto k=std::wstring(kv.Key());if(dotty_preview::is_cosmetic(k)&&
++      kv.Value().Stringify()!=current.GetNamedValue(kv.Key()).Stringify()&&
++      !dotty_runtime_prefs::reviewable_scalar(k,kv.Value(),false))return refused();}
+    CosmeticSettings trial(current);if(!trial.apply(request,displayed))return refused();
+    return finish(o,now,lifecycle_->form(o,now,Text(trial.exposed().Stringify()),true));
+   }catch(...){return refused();}
+@@ -154,9 +170,38 @@
+  // Scope-limited local retention policy; no deletion occurs when toggled.
+  // Host may only invoke on exact native checkbox and display latest-three.
+  bool set_rolling_retention(uint64_t o,bool enabled,bool exact_native_checkbox){
+-  if(!owner(o)||!exact_native_checkbox)return false;approved_retention_=enabled;return true;
++  if(!owner(o)||!exact_native_checkbox||write_uncertain_)return false;approved_retention_=enabled;return true;
+  }
+  bool rolling_retention(uint64_t o)const{return owner(o)&&approved_retention_;}
++// Include runtime-geometry-shortcuts.hpp before PreviewSettingsService class.
++// Add these privileged methods inside PreviewSettingsService. They use its
++// already-owned single Lifecycle and app-root ACL health guard; no raw state
++// pointer, no second settings store or model/renderer capability.
++ struct RuntimeFormResult{dotty_runtime_prefs::FormOutcome effects;Outcome durable;};
++ JsonObject runtime_view(uint64_t o,dotty_runtime_prefs::Capabilities const& caps)const{
++  if(!owner(o)||!lifecycle_)throw std::runtime_error("runtime settings owner");
++  JsonObject out;out.Insert(L"preferences",dotty_runtime_prefs::exposed(lifecycle_->snapshot(o)));
++  out.Insert(L"capabilities",caps.describe());return out;
++ }
++ RuntimeFormResult apply_runtime_form(uint64_t o,uint64_t now,dotty_runtime_prefs::Capabilities const& caps,
++      JsonObject const& request,JsonObject const& displayed,bool exact_native_approval,
++      dotty_runtime_prefs::Effect const& apply,dotty_runtime_prefs::Effect const& rollback){
++  if(!healthy(o)||storage_!=StoreState::ready)return {{},refused()};
++  auto r=dotty_runtime_prefs::apply_form(*lifecycle_,o,now,caps,request,displayed,exact_native_approval,apply,rollback);
++  auto durable=finish(o,now,r.storage);
++  if(durable.transition.uncertain||!durable.transition.persisted&&r.storage.persisted)r.effect_diverged=true;
++  return {r,durable};
++ }
++ std::optional<dotty_runtime_prefs::Geometry> restore_geometry(uint64_t o,dotty_runtime_prefs::Capabilities const& caps)const{
++  if(!healthy(o)||storage_!=StoreState::ready)return {};
++  return dotty_runtime_prefs::geometry_from(lifecycle_->snapshot(o),caps);
++ }
++ Outcome save_geometry(uint64_t o,uint64_t now,dotty_runtime_prefs::Capabilities const& caps,
++      dotty_runtime_prefs::Geometry const& observed,bool exact_native_gesture,bool actual_effect_verified){
++  if(!healthy(o)||storage_!=StoreState::ready)return refused();
++  return finish(o,now,dotty_runtime_prefs::persist_geometry(*lifecycle_,o,now,caps,observed,exact_native_gesture,actual_effect_verified));
++ }
++
+  void close(uint64_t o,uint64_t now){if(owner(o)){lifecycle_->close(o,now);lifecycle_.reset();root_.reset();live_route_.reset();closed_=true;}}
+ };
+ }

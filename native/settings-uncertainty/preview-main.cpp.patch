@@ -1,0 +1,37 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -245,6 +245,7 @@
+  }
+  void resize_avatar(int dx,int dy){
+   using namespace dotty_preview::launch;if(!panel_||panel_->panel()!=L"none")return;
++  if(settings_.uncertain()){notice(L"Appearance storage needs reconciliation before another size change.");return;}
+   auto old=avatar_size(),next=dotty_avatar_resize(old,dx,dy);if(old==next)return;
+   auto m=monitor(collapsed_pos_);auto pos=resizeTopRight({collapsed_pos_.x,collapsed_pos_.y},base(old,m.dpi),base(next,m.dpi),m.work);
+   JsonObject update;update.Insert(L"size",JsonValue::CreateNumberValue(next));if(!cosmetic_||settings_revision_==UINT64_MAX||!cosmetic_->apply(update,panel_->snapshot().GetNamedObject(L"preferences")))return;settings_revision_++;resize_save_due_=GetTickCount64()+900;panel_->set_preview_cosmetics(cosmetic_->exposed());
+@@ -288,13 +289,15 @@
+   if(auto hint=settings_.hint();hint&&selected_route(*hint)){SetWindowTextW(route_,hint->c_str());SendMessageW(remember_,BM_SETCHECK,BST_CHECKED,0);}
+  }
+  bool save_appearance(JsonObject const& request,JsonObject const& displayed){
+-  if(!cosmetic_||settings_revision_==UINT64_MAX)return false;try{auto next=std::make_unique<CosmeticSettings>(cosmetic_->exposed());if(!next->apply(request,displayed))return false;
++  if(!cosmetic_||settings_revision_==UINT64_MAX||settings_.uncertain())return false;try{auto next=std::make_unique<CosmeticSettings>(cosmetic_->exposed());if(!next->apply(request,displayed))return false;
+    if(settings_.ready()&&!settings_.save(next->exposed(),GetTickCount64()))return false;
+    // Explicit owner prompt distinguishes a session-only change if storage unavailable.
+    cosmetic_=std::move(next);++settings_revision_;resize_save_due_=0;panel_->set_preview_cosmetics(cosmetic_->exposed());return true;
+   }catch(...){return false;}
+  }
+- void save_resize(uint64_t now){if(!resize_save_due_||now<resize_save_due_||approval_request_)return;resize_save_due_=0;if(settings_.ready()&&cosmetic_&&!settings_.resize(cosmetic_->exposed().GetNamedNumber(L"size"),now))notice(L"Avatar size changed for this session; local save could not be verified.");}
++ void save_resize(uint64_t now){if(!resize_save_due_||now<resize_save_due_||approval_request_)return;resize_save_due_=0;
++  if(settings_.uncertain()){notice(L"Appearance save is uncertain; reopen and verify local settings before further changes.");return;}
++  if(settings_.ready()&&cosmetic_&&!settings_.resize(cosmetic_->exposed().GetNamedNumber(L"size"),now))notice(L"Avatar size changed for this session; local save could not be verified.");}
+  void remember_checkbox(){if(!IsWindowVisible(window_)||!IsWindowVisible(remember_)||!IsWindowEnabled(remember_))return;settings_.checkbox(SendMessageW(remember_,BM_GETCHECK,0,0)==BST_CHECKED,exact()&&coordinator_.snapshot().connected,GetTickCount64());if(settings_.warning())notice(L"Remembered Dot setting could not be saved; connection unaffected.");}
+  void verified_route_memory(){if(!selected_||!exact()||coordinator_.snapshot().link!=Link::verified||!coordinator_.snapshot().connected)return;auto actual=selected_route(view_source(web_.Get()));if(actual&&actual->id==selected_->id)settings_.verified(actual->id,actual->url,true,true,GetTickCount64());}
+  bool initialize_local(){try{
+@@ -523,7 +526,7 @@
+    case LocalOp::send:{auto text=field(req->args,L"text",8000);bool reviewable=text.size()<=1000&&std::none_of(text.begin(),text.end(),[](wchar_t c){return (c<32&&c!=L'\r'&&c!=L'\n'&&c!=L'\t')||(c>=127&&c<=159)||(c>=0x202a&&c<=0x202e)||(c>=0x2066&&c<=0x2069);});if(!reviewable){deny(L"Preview confirmation accepts up to 1000 visible characters. Please use official chat for longer or non-visible content.");break;}
+      if(active_||!exact()||!(panel_->panel()==L"chat"||panel_->panel()==L"reply")||!inline_approval(*req,Permit::send,L"Send this exact message to the selected personal Dot?\n\n"+text))deny(L"Message not sent; no authorization or selected connection.");break;}
+    case LocalOp::choice:{auto id=field(req->args,L"id",512),label=field(req->args,L"label",160);auto s=coordinator_.last_status();if(active_||!s||!s->card||s->card->id!=id||!inline_approval(*req,Permit::choice,L"Select this exact option on the current Dot card?\n\n"+label))local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
+-   case LocalOp::save:if(panel_->panel()!=L"settings"||!inline_approval(*req,Permit::save,settings_.ready()?L"Save appearance locally? Keep the latest three verified settings revisions. Permissions and account settings remain disabled.":L"Apply appearance for this session only? Local storage unavailable; permissions and account settings remain disabled."))deny(L"Settings not saved; storage and permissions are not enabled in preview.");break;
++   case LocalOp::save:if(settings_.uncertain()){deny(L"Local appearance save is uncertain. Reopen Dotty and verify settings before further changes.");break;}if(panel_->panel()!=L"settings"||!inline_approval(*req,Permit::save,settings_.ready()?L"Save appearance locally? Keep the latest three verified settings revisions. Permissions and account settings remain disabled.":L"Apply appearance for this session only? Local storage unavailable; permissions and account settings remain disabled."))deny(L"Settings not saved; storage and permissions are not enabled in preview.");break;
+    case LocalOp::brain_state:brain_state(*req);break;
+    case LocalOp::brain_save:case LocalOp::brain_share:if(!review_brain(*req,req->op==LocalOp::brain_share))deny(L"Brain operation unavailable or changed. Nothing was sent or saved.");break;
+    case LocalOp::voices:local_reply(*req,JsonArray{});break;
