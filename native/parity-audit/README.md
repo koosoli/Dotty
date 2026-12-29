@@ -34,3 +34,5 @@ The reference is the last working installed experimental Electron Dotty Blood.16
 ## Release rule
 
 No stable or main promotion until line/function review catches differences and actual user-visible/functional tests meet original behavior. Keep the port moving through verified small changes, never claim remaining regressions solved because code exists. The native preview is still experimental. User explicitly wants the native port continued, not a downgrade.
+
+First review slices: [Host and IPC](LEGACY-HOST-PARITY-AUDIT.md), [Visual and interaction](VISUAL-PARITY-AUDIT.md), [Settings/coding/IO](SETTINGS-CODING-IO-AUDIT.md), [Chat and data](CHAT-PARITY-AUDIT.md). Scene includes 149 exact inventory-row reviews and 72 shared chat/reply rows; overlap stays conservative, do not claim a function fully reviewed on one slice alone. Platform and image audit slices pending. Current native panel-open hotfix has actual host hidden lifecycle and packaged asset parity proof; user-visible acceptance pending.
