@@ -1,0 +1,30 @@
+{
+  "status": "standalone verified; unified runtime and actual UI host integration pending",
+  "blood": "0.0.26 #2be6ca2d",
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "export": "dotty_receive_reduce",
+  "check_ms": 457,
+  "native_tests": 24,
+  "native_fail": 0,
+  "lint": 0,
+  "total_blood_build_ms": 5192,
+  "cpp_compile_ms": 1428,
+  "synthetic_transitions_exact": 100000,
+  "benchmark_iterations": 200000,
+  "benchmark_checksum": 7927258968,
+  "cpp_ms": 7.4995,
+  "blood_ms": 11.9957,
+  "note": "No performance claim; absolute extra 22.5ns/observation negligible at 1-5s poll. Strings/permissions remain host-owned.",
+  "sha256": {
+    "receive-reducer.blood": "2f314062643ba4599a1355a404ef2d6d25177423ca6ed7ead65ef5ef99247a7e",
+    "blood-reply-lifecycle.hpp": "3f17fb968b43fe5f27baae7bdf2916b00523ca1fe9216a5c52a1a68e09e23c6b",
+    "legacy-reply-lifecycle.hpp": "8e97106189d0f5b17f7ebf08d2d2d9cf389d4308b4317b4259198bd88e8282d1",
+    "receive-reducer-fixture.cpp": "42e4842613cc91e4579e083412b0f2747f793063a843cabfffeaf16aefd80cd9",
+    "receive-core.h": "e021a66995a41fd9745bdbace65942d37d1c315cc28f08efc41022e92fb2784c",
+    "receive-core.dll": "6b9a9fed1b494212ff3d7b768bcd233c18778557c70df23999aaaf355ef599e5",
+    "receive-core.lib": "d428f0b93efe122c70ee0f1eca10d4878328325e25d3f7a6cfb44cdc9402d7c0",
+    "receive-reducer-fixture.exe": "26a04559390fd8e333caf7a35a4abec77a8000b1fd1ff7af00f8cdae312c22ae",
+    "prototype/main.blood": "4f269f7cffdcb61c29aab4b017f6600bd4b00ac0ef07bdf981831847349edb0e",
+    "prototype/package.blood": "27d4a8c87a61b69fb7996921c2f840686c81786786273bce35f80d0bfa176a56"
+  }
+}

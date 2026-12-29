@@ -1,0 +1,53 @@
+{
+  "status": "pass hidden synthetic host receive fixture + pure gate; production host integration compile pending bridge",
+  "base": "exact 0.14.0-preview.2.3.4 hop verified host (97 runtime exports)",
+  "compile_ms": 13946,
+  "run_ms": 8030,
+  "exit_code": 0,
+  "pure_intent_compile_ms": 1335,
+  "pure_intent_exit": 0,
+  "scope": "no official WebView/user account/profile, all fixture-owned HWNDs hidden/unfocused; actual source geometry and host typed status, synthetic pointer gate separately",
+  "original_guarded_hop_sha256": "3760fe11f275528cab7133f8524378a85621222258e1289445cc6dce836c17ba",
+  "base_sha256": {
+    "preview-main.cpp": "94c69fb38ecaa1721fe1830647e8327a9d52bd0dc1f058a71c5875fe2bf9caf2",
+    "preview-main-revision-fixture.cpp": "23400101c419c8aadeecd16c743092d1829c818ea042cebbdb837b7d862eaaea",
+    "local-preview-port.hpp": "2f8b31bd7ebee7d6a3452a64b228a78da5b925586153458cedb4a1b1b3c4b78a",
+    "local-preview-port-fixture.hpp": "a0a1c0a03909ea9597eec3f61c19d8b440f0e51fa6a3c59c2448b3b6191ec394",
+    "local-panel.cpp": "9bbfda4f28cf1c4c60e1202c06fb3ca4fed174e092b611cd60a8f5b17e4ddf87",
+    "local-ui-bridge.js": "2860460d7cd3d13e7e5fb9491ea8cc43b2c628fd34527e552d105a60b4ae3d20"
+  },
+  "candidate_sha256": {
+    "preview-main.cpp": "98d836deba1ee17899948218c58dd3f3c9a3e15c86f64d6ed24da3ca75f8f6a3",
+    "preview-main-revision-fixture.cpp": "095b3d29dd333eb7f7cc5161e7ede8e236d69a7414c8706c91165d019dc2294c",
+    "local-preview-port.hpp": "b22ee30e70d4f7ae8d2aef47e2b7420b24dbb135b8b986ff7ba6df1d7115c1eb",
+    "local-preview-port-fixture.hpp": "ae837d2af3c5d71e8ad7143de4f1977771aaf89dbf8f86c5182b2e068f145df9",
+    "local-panel.cpp": "70082f6cff33f45d282b2151d3267a893bb871d918dd2fe1a9c95207b3ba6d20",
+    "local-ui-bridge.js": "ca7c5abddbb4cf2c09151df29416b861d6e6033624bed7ed89277d6938a27fd8",
+    "local-ui-script.h": "f337a90e0cb181a096b78db5e500d93ee590197631fbe0699a1d91c4cd29aec6",
+    "receive-intent.hpp": "b3419ed95839180f378138dad3f268dbdc942065e70c00353082c40a18992358",
+    "receive-intent-fixture.cpp": "b21f74d59463947556d8559d334cc12648e9779b51d8e5e70fde86bb2e595312",
+    "receive-combined-234.patch": "b60fc788eb276e58a59b06538145c1d54dba18fe05022ee6d487752dadfc396a",
+    "preview-working-status-fixture.exe": "2bbac1dba3523c2602f0c12f036c03e63298a654ff03d57fcb5b6d5725f1ad88",
+    "receive-intent-fixture.exe": "9ea10cf9ced550fe55c4319226273f3b7e6df62a59bcff0ae88bcca8d590e8b5",
+    "runtime-core.dll": "991c54fc234c9bd3626b1f6d6337607c44056044f5f63e53947f14737ebfa22f",
+    "receive-5e8cc9b8913c47ae8189a26289d4d1da.log": "74675ae36a4dafbb576938d534f4e2212efa4921314557094065f820f46def23"
+  },
+  "assertions": [
+    "PASS hidden initial api.state hop=null; pending local offline epoch consumed only after synthetic exact owner accepted; HWND stays hidden",
+    "PASS actual native hit -> host -> DComp hidden chat",
+    "PASS actual native hit -> host -> DComp hidden settings",
+    "PASS actual native hit -> host -> DComp hidden brain",
+    "PASS actual native hit -> host -> DComp hidden coding",
+    "PASS actual native hit -> host -> DComp hidden chat",
+    "PASS interrupted retained pet prewarm does not discard source draft; reopened chat has DOM input focus, actual HWND never focused",
+    "PASS actual workingIndicator and pendingUser trigger original local laptop, clear/arrival restores idle; no fake busy or extra arrival; source typing track=1 reduced-motion=0",
+    "PASS actual source Send button emits exact one-use click metadata matching hidden DComp relay; synthetic origin cannot authorize remote send",
+    "PASS actual host queued peek respects changed preferences, read dismissal, requested bypass only autoPopup",
+    "PASS actual source choice geometry/labels exact, hidden fixture cannot produce production click authority",
+    "PASS actual fixed sourceLayout rejects stale applied DOM revision in fit and hit-plan paths; fresh applied state accepted",
+    "PASS actual host read cadence working 1s/idle 5s, accepted hint coalesces, failure floor, redacted diagnostic, stale/wrong observer contexts denied",
+    "PASS malformed selected-route status immediately removes stale trusted UI, clears media and queued peek; same-generation recovery does not repeat reply",
+    "PASS confirmed-send bound waiting is retained until actual malformed read; no false green/laptop while untrusted; recovery same-row arrival exactly once",
+    "PASS actual explicit history source geometry, no hidden fixture authority"
+  ]
+}

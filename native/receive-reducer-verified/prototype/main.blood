@@ -1,0 +1,1055 @@
+namespace dotty
+
+// Stable integer ABI for the desktop shell: closed, opening, ready, error.
+pub fn transition(state: u32, event: u32) -> u32 {
+    match event {
+        1 => 1
+        2 => if state == 0 { 0 } else { 2 }
+        3 => 0
+        4 => if state == 0 { 0 } else { 3 }
+        _ => state
+    }
+}
+
+// Avatar poses: idle, blink, wave, thinking, attentive, concerned.
+pub fn pose(state: u32, millis: u32, unread: u32) -> u32 {
+    if unread > 0 { return 2 }
+    if state == 1 { return 3 }
+    if state == 2 { return 4 }
+    if state == 3 { return 5 }
+    let t = millis % 5400
+    if t >= 5100 { 1 } else { 0 }
+}
+
+pub fn unread_count(current: u32, arrived: u32, opened: u32) -> u32 {
+    if opened != 0 { return 0 }
+    if current >= 99 { return 99 }
+    if arrived >= 99 - current { 99 } else { current + arrived }
+}
+
+pub fn clamp_axis(value: i32, minimum: i32, maximum: i32) -> i32 {
+    if maximum < minimum { return minimum }
+    if value < minimum { return minimum }
+    if value > maximum { return maximum }
+    value
+}
+
+@export("dotty_transition") pub fn transition_export(state: u32, event: u32) -> u32 { transition(state, event) }
+@export("dotty_pose") pub fn pose_export(state: u32, millis: u32, unread: u32) -> u32 { pose(state, millis, unread) }
+@export("dotty_unread") pub fn unread_export(current: u32, arrived: u32, opened: u32) -> u32 { unread_count(current, arrived, opened) }
+@export("dotty_clamp") pub fn clamp_export(value: i32, minimum: i32, maximum: i32) -> i32 { clamp_axis(value, minimum, maximum) }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Dotty core ready\n")?
+}
+
+test "open load close" {
+    assert transition(0, 1) == 1
+    assert transition(1, 2) == 2
+    assert transition(2, 3) == 0
+    assert transition(0, 2) == 0
+}
+
+test "error and retry" {
+    assert transition(1, 4) == 3
+    assert transition(3, 1) == 1
+}
+
+test "poses and blinking" {
+    assert pose(0, 0, 0) == 0
+    assert pose(0, 5200, 0) == 1
+    assert pose(0, 5400, 0) == 0
+    assert pose(1, 0, 0) == 3
+    assert pose(2, 0, 0) == 4
+    assert pose(3, 0, 0) == 5
+    assert pose(0, 0, 1) == 2
+}
+
+test "badge saturates and clears" {
+    assert unread_count(9, 3, 0) == 12
+    assert unread_count(98, 100, 0) == 99
+    assert unread_count(99, 2, 1) == 0
+}
+
+test "placement respects monitor bounds" {
+    assert clamp_axis(-2000, -1920, -90) == -1920
+    assert clamp_axis(100, 0, 1000) == 100
+    assert clamp_axis(2000, 0, 1000) == 1000
+    assert clamp_axis(50, 100, 0) == 100
+}
+
+pub fn show_reply(enabled: u32, chat_open: u32, while_open: u32, is_new: u32) -> u32 {
+    if enabled != 0 && is_new != 0 && (chat_open == 0 || while_open != 0) { 1 } else { 0 }
+}
+
+@export("dotty_show_reply") pub fn show_reply_export(enabled: u32, chat_open: u32, while_open: u32, is_new: u32) -> u32 { show_reply(enabled, chat_open, while_open, is_new) }
+
+test "reply popup policy" {
+    assert show_reply(1, 0, 0, 1) == 1
+    assert show_reply(1, 1, 0, 1) == 0
+    assert show_reply(1, 1, 1, 1) == 1
+    assert show_reply(0, 0, 1, 1) == 0
+    assert show_reply(1, 0, 1, 0) == 0
+}
+
+pub fn allow_capture(enabled: u32, local: u32, selected: u32, gesture: u32, video: u32, audio: u32) -> u32 {
+    if enabled != 0 && local != 0 && selected != 0 && gesture != 0 && video != 0 && audio == 0 { 1 } else { 0 }
+}
+
+@export("dotty_allow_capture") pub fn allow_capture_export(enabled: u32, local: u32, selected: u32, gesture: u32, video: u32, audio: u32) -> u32 { allow_capture(enabled, local, selected, gesture, video, audio) }
+
+test "one-shot vision is local only with user gesture and video selection" {
+    assert allow_capture(1, 1, 1, 1, 1, 0) == 1
+    assert allow_capture(0, 1, 1, 1, 1, 0) == 0
+    assert allow_capture(1, 0, 1, 1, 1, 0) == 0
+    assert allow_capture(1, 1, 0, 1, 1, 0) == 0
+    assert allow_capture(1, 1, 1, 0, 1, 0) == 0
+    assert allow_capture(1, 1, 1, 1, 0, 0) == 0
+    assert allow_capture(1, 1, 1, 1, 1, 1) == 0
+}
+
+// Geometry uses bounded integer logical pixels. The JS caller retains the
+// reference implementation for non-integer or out-of-domain inputs.
+pub fn footprint_axis(size: i32, base: i32) -> i32 {
+    (base * size + 50) / 100
+}
+
+pub fn window_width(avatar: i32, panel: i32, area: i32, open: i32) -> i32 {
+    let desired = if open == 0 || avatar > panel { avatar } else { panel }
+    if desired < area { desired } else { area }
+}
+
+pub fn window_height(avatar: i32, panel: i32, area: i32, open: i32) -> i32 {
+    let expanded = panel - 106 + avatar
+    let desired = if open == 0 || avatar > expanded { avatar } else { expanded }
+    if desired < area { desired } else { area }
+}
+
+pub fn max_panel_height(avatar: i32, area: i32) -> i32 {
+    area - avatar + 106
+}
+
+@export("dotty_footprint_axis") pub fn footprint_axis_export(size: i32, base: i32) -> i32 { footprint_axis(size, base) }
+@export("dotty_window_width") pub fn window_width_export(avatar: i32, panel: i32, area: i32, open: i32) -> i32 { window_width(avatar, panel, area, open) }
+@export("dotty_window_height") pub fn window_height_export(avatar: i32, panel: i32, area: i32, open: i32) -> i32 { window_height(avatar, panel, area, open) }
+@export("dotty_max_panel_height") pub fn max_panel_height_export(avatar: i32, area: i32) -> i32 { max_panel_height(avatar, area) }
+
+test "geometry rounds logical pixels and clamps panel to work area" {
+    assert footprint_axis(75, 144) == 108
+    assert footprint_axis(75, 193) == 145
+    assert footprint_axis(150, 193) == 290
+    assert window_width(144, 410, 320, 1) == 320
+    assert window_width(144, 410, 320, 0) == 144
+    assert window_height(193, 625, 400, 1) == 400
+    assert window_height(193, 0, 400, 1) == 193
+    assert max_panel_height(290, 1080) == 896
+}
+
+// Adaptive speech-bubble metrics. JavaScript normalises/segments UTF-16 text
+// using its existing trim, slice and code-point semantics at the browser boundary.
+pub fn bubble_width(peek: i32, len: i32) -> i32 {
+    if peek != 0 {
+        if len < 75 { 290 } else if len < 200 { 338 } else if len < 500 { 370 } else { 410 }
+    } else {
+        if len < 75 { 350 } else if len < 200 { 380 } else if len < 500 { 410 } else { 455 }
+    }
+}
+
+pub fn bubble_columns(width: i32) -> i32 {
+    let columns = ((width - 48) * 10) / 76
+    if columns < 16 { 16 } else { columns }
+}
+
+pub fn bubble_lines(len: i32, columns: i32) -> i32 {
+    if len == 0 || columns <= 0 { 1 } else { (len + columns - 1) / columns }
+}
+
+pub fn bubble_height(peek: i32, lines: i32, image: i32) -> i32 {
+    let minimum = if peek != 0 { 215 } else { 330 }
+    let maximum = if peek != 0 { 480 } else { 745 }
+    let estimate = (if peek != 0 { 188 } else { 260 }) + lines * 22
+    let rounded = ((estimate + 21) / 22) * 22
+    let bottom = if rounded > minimum { rounded } else { minimum }
+    let height = if bottom < maximum { bottom } else { maximum }
+    if image == 0 { return height }
+    let image_max = if peek != 0 { 640 } else { 850 }
+    if height + 168 < image_max { height + 168 } else { image_max }
+}
+
+pub fn fitted_bubble(peek: i32, current: f64, viewport: f64, content: f64, screen: f64) -> f64 {
+    if viewport < 12.0 || content < 0.0 { return current }
+    let minimum = if peek != 0 { 215.0 } else { 320.0 }
+    let limit = if peek != 0 { 620.0 } else { 800.0 }
+    let rounded = std.f64.floor(screen)
+    let cap = if rounded < limit { rounded } else { limit }
+    let maximum = if cap > minimum { cap } else { minimum }
+    let delta = content + 8.0 - viewport
+    if std.f64.abs(delta) < 12.0 { return current }
+    let next = std.f64.ceil((current + delta) / 8.0) * 8.0
+    let upper = if next < maximum { next } else { maximum }
+    if upper > minimum { upper } else { minimum }
+}
+
+@export("dotty_bubble_width") pub fn bubble_width_export(peek: i32, len: i32) -> i32 { bubble_width(peek, len) }
+@export("dotty_bubble_columns") pub fn bubble_columns_export(width: i32) -> i32 { bubble_columns(width) }
+@export("dotty_bubble_lines") pub fn bubble_lines_export(len: i32, columns: i32) -> i32 { bubble_lines(len, columns) }
+@export("dotty_bubble_height") pub fn bubble_height_export(peek: i32, lines: i32, image: i32) -> i32 { bubble_height(peek, lines, image) }
+@export("dotty_fitted_bubble") pub fn fitted_bubble_export(peek: i32, current: f64, viewport: f64, content: f64, screen: f64) -> f64 { fitted_bubble(peek, current, viewport, content, screen) }
+
+test "speech bubble width buckets, wrapping, images and adaptive fit" {
+    assert bubble_width(1, 74) == 290
+    assert bubble_width(1, 75) == 338
+    assert bubble_width(0, 500) == 455
+    assert bubble_columns(290) == 31
+    assert bubble_lines(0, 31) == 1
+    assert bubble_lines(32, 31) == 2
+    assert bubble_height(0, 1, 0) == 330
+    assert bubble_height(0, 1, 1) == 498
+    assert bubble_height(1, 100, 1) == 640
+    assert fitted_bubble(0, 650.0, 100.0, 900.0, 700.0) == 700.0
+    assert fitted_bubble(1, 220.0, 30.0, 22.0, 400.0) == 220.0
+}
+
+// Preference bounds (all currently supported numeric settings have nonnegative
+// limits). The host supplies the finite-value flag and retains the JS reference.
+pub fn preference_number(value: f64, lo: f64, hi: f64, fallback: f64, valid: i32) -> f64 {
+    if valid == 0 { return fallback }
+    if value <= lo { return lo }
+    if value >= hi { return hi }
+    let integral = std.f64.floor(value)
+    let rounded = if value - integral >= 0.5 { integral + 1.0 } else { integral }
+    if rounded < lo { lo } else if rounded > hi { hi } else { rounded }
+}
+
+// Panel ids are internal stable ABI values 0=other, 1=chat, 2=peek, 3=reply.
+pub fn panel_seconds(panel: i32, chat: i32, peek: i32, reply: i32) -> i32 {
+    match panel {
+        1 => chat
+        2 => peek
+        3 => reply
+        _ => 0
+    }
+}
+
+pub fn panel_can_fade(blockers: u32) -> i32 {
+    if blockers == 0 { 1 } else { 0 }
+}
+
+pub fn panel_can_dismiss(panel: i32, explicit: i32, blockers: u32) -> i32 {
+    if panel == 3 && explicit != 0 && panel_can_fade(blockers) != 0 { 1 } else { 0 }
+}
+
+@export("dotty_preference_number") pub fn preference_number_export(value: f64, lo: f64, hi: f64, fallback: f64, valid: i32) -> f64 { preference_number(value, lo, hi, fallback, valid) }
+@export("dotty_panel_seconds") pub fn panel_seconds_export(panel: i32, chat: i32, peek: i32, reply: i32) -> i32 { panel_seconds(panel, chat, peek, reply) }
+@export("dotty_panel_can_fade") pub fn panel_can_fade_export(blockers: u32) -> i32 { panel_can_fade(blockers) }
+@export("dotty_panel_can_dismiss") pub fn panel_can_dismiss_export(panel: i32, explicit: i32, blockers: u32) -> i32 { panel_can_dismiss(panel, explicit, blockers) }
+
+test "settings rounding and bounded values" {
+    assert preference_number(49.9, 50.0, 150.0, 75.0, 1) == 50.0
+    assert preference_number(100.5, 50.0, 150.0, 75.0, 1) == 101.0
+    assert preference_number(0.49999999999999994, 0.0, 100.0, 30.0, 1) == 0.0
+    assert preference_number(9000.0, 50.0, 150.0, 75.0, 1) == 150.0
+    assert preference_number(0.0, 50.0, 150.0, 75.0, 0) == 75.0
+}
+
+test "panel timeout respects drafts and focus blockers" {
+    assert panel_seconds(1, 0, 18, 30) == 0
+    assert panel_seconds(2, 0, 18, 30) == 18
+    assert panel_seconds(3, 0, 18, 30) == 30
+    assert panel_seconds(0, 0, 18, 30) == 0
+    assert panel_can_fade(0) == 1
+    assert panel_can_fade(1) == 0
+    assert panel_can_dismiss(3, 1, 0) == 1
+    assert panel_can_dismiss(3, 1, 256) == 0
+    assert panel_can_dismiss(2, 1, 0) == 0
+    assert panel_can_dismiss(3, 0, 0) == 0
+}
+
+// Bounded PNG/JPEG header reader. This intentionally supports the same common
+// baseline/progressive JPEG frames as the old JS parser, not general decoding.
+priv fn image_u16(data: [u8], at: u64) -> u64 {
+    data[at].to_u64() * 256 + data[at + 1].to_u64()
+}
+priv fn image_u32(data: [u8], at: u64) -> u64 {
+    image_u16(data, at) * 65536 + image_u16(data, at + 2)
+}
+priv fn image_pair(width: u64, height: u64) -> u64 {
+    if width == 0 || height == 0 || width > 8192 || height > 8192 || width * height > 12000000 { return 0 }
+    width * 4294967296 + height
+}
+
+pub fn image_dimensions(data: [u8]) -> u64 {
+    if data.len() < 33 || data.len() > 12000000 { return 0 }
+    if image_u32(data, 0) == 2303741511 && image_u32(data, 4) == 218765834 && image_u32(data, 8) == 13 && image_u32(data, 12) == 1229472850 {
+        return image_pair(image_u32(data, 16), image_u32(data, 20))
+    }
+    if image_u16(data, 0) != 65496 { return 0 }
+    let at: u64 = 2
+    let count: u64 = 0
+    while count < 256 && at + 4 <= data.len() {
+        if data[at] != 255 { return 0 }
+        let marker = data[at + 1]
+        at += 2
+        let size = image_u16(data, at)
+        if size < 2 || at + size > data.len() { return 0 }
+        if marker == 192 || marker == 194 {
+            if size < 11 || data[at + 2] != 8 { return 0 }
+            return image_pair(image_u16(data, at + 5), image_u16(data, at + 3))
+        }
+        if !((marker >= 224 && marker <= 239) || marker == 219 || marker == 196 || marker == 221 || marker == 254) { return 0 }
+        at += size
+        count += 1
+    }
+    0
+}
+
+// Four integer crop coordinates packed in a u64, 16 bits each. Zero means invalid.
+pub fn image_crop(width: u64, height: u64, mode: i32) -> u64 {
+    if image_pair(width, height) == 0 { return 0 }
+    if mode == 0 { return width * 65536 + height }
+    if mode != 1 && mode != 2 { return 0 }
+    let a: u64 = if mode == 1 { 1 } else { 16 }
+    let b: u64 = if mode == 1 { 1 } else { 9 }
+    let unit = if width / a < height / b { width / a } else { height / b }
+    if unit == 0 { return 0 }
+    let w = a * unit
+    let h = b * unit
+    let x = (width - w) / 2
+    let y = (height - h) / 2
+    x * 281474976710656 + y * 4294967296 + w * 65536 + h
+}
+
+@export("dotty_image_dimensions") pub fn image_dimensions_export(data: [u8]) -> u64 { image_dimensions(data) }
+@export("dotty_image_crop") pub fn image_crop_export(width: u64, height: u64, mode: i32) -> u64 { image_crop(width, height, mode) }
+
+test "image crop is bounded, centered and uses integer dimensions" {
+    assert image_crop(64, 32, 2) == 8 * 281474976710656 + 2 * 4294967296 + 48 * 65536 + 27
+    assert image_crop(64, 32, 0) == 64 * 65536 + 32
+    assert image_crop(8, 8, 2) == 0
+    assert image_crop(8192, 8192, 1) == 0
+    assert image_dimensions(b"bad") == 0
+}
+
+
+// Deterministic stored ZIP writer for Dotty's bounded ASCII OOXML parts.
+// Input: repeated little-endian name length (u16), data length (u32), then
+// name and UTF-8 bytes. Caller owns separate input/output buffers.
+priv fn zip_put16(mut out: [u8], at: u64, value: u64) {
+    out[at] = (value & 255).to_u8()
+    out[at + 1] = ((value >> 8) & 255).to_u8()
+}
+priv fn zip_put32(mut out: [u8], at: u64, value: u64) {
+    zip_put16(mut out, at, value & 65535)
+    zip_put16(mut out, at + 2, value >> 16)
+}
+priv fn zip_get16(data: [u8], at: u64) -> u64 {
+    data[at].to_u64() + data[at + 1].to_u64() * 256
+}
+priv fn zip_get32(data: [u8], at: u64) -> u64 {
+    zip_get16(data, at) + zip_get16(data, at + 2) * 65536
+}
+pub fn zip_crc32(data: [u8]) -> u32 {
+    let table: [u32; 16] = [0, 0x1db71064, 0x3b6e20c8, 0x26d930ac, 0x76dc4190, 0x6b6b51f4, 0x4db26158, 0x5005713c, 0xedb88320, 0xf00f9344, 0xd6d6a3e8, 0xcb61b38c, 0x9b64c2b0, 0x86d3d2d4, 0xa00ae278, 0xbdbdf21c]
+    let crc: u32 = 0xffffffff
+    for byte in data {
+        crc ^= byte.to_u32()
+        crc = (crc >> 4) ^ table[(crc & 15).to_u64()]
+        crc = (crc >> 4) ^ table[(crc & 15).to_u64()]
+    }
+    crc ^ 0xffffffff
+}
+pub fn office_archive(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 65536 || out.len() > 65536 || out.len() < 22 { return 0 }
+    // Validate the frame completely before writing to the destination.
+    let at: u64 = 0
+    let entries: u64 = 0
+    let local: u64 = 0
+    let central: u64 = 0
+    while at < input.len() {
+        if at + 6 > input.len() || entries == 128 { return 0 }
+        let name = zip_get16(input, at)
+        let size = zip_get32(input, at + 2)
+        at += 6
+        if name == 0 || name > 256 || size > 65536 || at + name + size > input.len() { return 0 }
+        for c in input[at..at + name] {
+            if c < 32 || c > 126 { return 0 }
+        }
+        local += 30 + name + size
+        central += 46 + name
+        entries += 1
+        at += name + size
+        if local + central + 22 > out.len() { return 0 }
+    }
+    let total = local + central + 22
+    let i: u64 = 0
+    while i < total { out[i] = 0; i += 1 }
+    let pos: u64 = 0
+    let directory = local
+    at = 0
+    while at < input.len() {
+        let name = zip_get16(input, at)
+        let size = zip_get32(input, at + 2)
+        at += 6
+        let crc = zip_crc32(input[at + name..at + name + size]).to_u64()
+        zip_put32(mut out, pos, 0x04034b50)
+        zip_put16(mut out, pos + 4, 20)
+        zip_put16(mut out, pos + 12, 33)
+        zip_put32(mut out, pos + 14, crc)
+        zip_put32(mut out, pos + 18, size)
+        zip_put32(mut out, pos + 22, size)
+        zip_put16(mut out, pos + 26, name)
+        zip_put32(mut out, directory, 0x02014b50)
+        zip_put16(mut out, directory + 4, 20)
+        let j: u64 = 0
+        while j < 26 {
+            out[directory + 6 + j] = out[pos + 4 + j]
+            j += 1
+        }
+        zip_put32(mut out, directory + 42, pos)
+        j = 0
+        while j < name {
+            out[pos + 30 + j] = input[at + j]
+            out[directory + 46 + j] = input[at + j]
+            j += 1
+        }
+        j = 0
+        while j < size {
+            out[pos + 30 + name + j] = input[at + name + j]
+            j += 1
+        }
+        at += name + size
+        pos += 30 + name + size
+        directory += 46 + name
+    }
+    zip_put32(mut out, directory, 0x06054b50)
+    zip_put16(mut out, directory + 8, entries)
+    zip_put16(mut out, directory + 10, entries)
+    zip_put32(mut out, directory + 12, central)
+    zip_put32(mut out, directory + 16, local)
+    total
+}
+@export("dotty_office_archive") pub fn office_archive_export(input: [u8], mut out: [u8]) -> u64 { office_archive(input, mut out) }
+@export("dotty_zip_crc32") pub fn zip_crc32_export(data: [u8]) -> u32 { zip_crc32(data) }
+
+test "bounded office archive CRC and ZIP record framing" {
+    assert zip_crc32(b"123456789") == 0xcbf43926
+    assert zip_crc32(b"") == 0
+    let out = Vec.filled<u8>(128, 255)
+    assert office_archive(b"", mut out.items.slice_mut(0, 128)) == 22
+    assert out[0] == 80
+    assert out[1] == 75
+    assert out[2] == 5
+    assert out[3] == 6
+    assert out[21] == 0
+    assert office_archive(b"invalid", mut out.items.slice_mut(0, 128)) == 0
+}
+
+
+// Bounded RFC-style CSV encoding. JS keeps the validated JSON/table boundary
+// and JavaScript number-to-string semantics; Blood owns literal formula
+// protection, quote doubling, separators and UTF-8 BOM.
+priv fn csv_whitespace(data: [u8], at: u64) -> u64 {
+    let a = data[at]
+    if a == 32 || (a >= 9 && a <= 13) { return 1 }
+    if at + 2 <= data.len() && a == 194 && data[at + 1] == 160 { return 2 }
+    if at + 3 > data.len() { return 0 }
+    let b = data[at + 1]
+    let c = data[at + 2]
+    if (a == 225 && b == 154 && c == 128) || (a == 226 && b == 128 && ((c >= 128 && c <= 138) || c == 168 || c == 169 || c == 175)) || (a == 226 && b == 129 && c == 159) || (a == 227 && b == 128 && c == 128) || (a == 239 && b == 187 && c == 191) { return 3 }
+    0
+}
+pub fn csv_formula(data: [u8]) -> bool {
+    let at: u64 = 0
+    while at < data.len() {
+        let n = csv_whitespace(data, at)
+        if n == 0 {
+            let c = data[at]
+            // The old JS expression protects ASCII and fullwidth formula markers.
+            if c == 61 || c == 43 || c == 45 || c == 64 { return true }
+            if at + 3 <= data.len() && c == 239 && data[at + 1] == 188 {
+                let d = data[at + 2]
+                return d == 157 || d == 139 || d == 141 || d == 160
+            }
+            return false
+        }
+        at += n
+    }
+    false
+}
+pub fn csv_table(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 32768 || out.len() > 65536 || out.len() < 3 { return 0 }
+    out[0] = 239
+    out[1] = 187
+    out[2] = 191
+    let at: u64 = 0
+    let pos: u64 = 3
+    let row: u64 = 0
+    let col: u64 = 0
+    let width: u64 = 0
+    while at < input.len() {
+        if at + 3 > input.len() || row >= 21 || col >= 5 { return 0 }
+        let flags = input[at]
+        let len = zip_get16(input, at + 1)
+        at += 3
+        if flags > 3 || len == 0 || len > 400 || at + len > input.len() { return 0 }
+        let last = (flags & 2) != 0
+        let text = input[at..at + len]
+        let protect = (flags & 1) != 0 && csv_formula(text)
+        if pos + len * 2 + 5 > out.len() { return 0 }
+        out[pos] = 34
+        pos += 1
+        if protect { out[pos] = 39; pos += 1 }
+        for c in text {
+            out[pos] = c
+            pos += 1
+            if c == 34 { out[pos] = 34; pos += 1 }
+        }
+        out[pos] = 34
+        pos += 1
+        col += 1
+        if last {
+            if row == 0 { width = col } else if col != width { return 0 }
+            out[pos] = 13
+            out[pos + 1] = 10
+            pos += 2
+            row += 1
+            col = 0
+        } else {
+            out[pos] = 44
+            pos += 1
+        }
+        at += len
+    }
+    if row < 2 || col != 0 { return 0 }
+    pos
+}
+@export("dotty_csv_table") pub fn csv_table_export(input: [u8], mut out: [u8]) -> u64 { csv_table(input, mut out) }
+
+test "CSV protects spreadsheet strings but not numeric representation" {
+    assert csv_formula(b" =SUM")
+    assert csv_formula(b"\xef\xbb\xbf@test")
+    assert !csv_formula(b"foo =SUM")
+    assert !csv_formula(b"    ")
+    let input = [3u8, 1, 0, 61, 2, 2, 0, 45, 56]
+    let out = Vec.filled<u8>(64, 0)
+    assert csv_table(input, mut out.items.slice_mut(0, 64)) == 15
+    assert out[4] == 39
+    assert out[10] == 45
+    assert csv_table(b"invalid", mut out.items.slice_mut(0, 64)) == 0
+}
+// Dynamic OOXML worksheet rows. The host retains the existing JSON/table
+// validation and Number-to-String conversion; Blood serializes the validated
+// byte records, XML attributes/tags and literal OOXML escape protection.
+priv fn sheet_write(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    if pos > out.len() || text.len() > out.len() - pos { return out.len() + 1 }
+    let i: u64 = 0
+    while i < text.len() { out[pos + i] = text[i]; i += 1 }
+    pos + text.len()
+}
+priv fn sheet_byte(mut out: [u8], pos: u64, byte: u8) -> u64 {
+    if pos >= out.len() { return out.len() + 1 }
+    out[pos] = byte
+    pos + 1
+}
+priv fn sheet_row_number(mut out: [u8], pos: u64, row: u64) -> u64 {
+    let next = pos
+    if row >= 10 { next = sheet_byte(mut out, next, (48 + row / 10).to_u8()) }
+    sheet_byte(mut out, next, (48 + row % 10).to_u8())
+}
+priv fn sheet_digit(c: u8) -> bool { c >= 48 && c <= 57 }
+priv fn sheet_hex(c: u8) -> bool {
+    sheet_digit(c) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
+}
+// The ABI also rejects malformed UTF-8, surrogate encodings, controls and
+// forbidden XML noncharacters (exactly the existing JS text check for BMP).
+priv fn sheet_text_valid(text: [u8]) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        if c < 32 { return false }
+        if c < 128 { i += 1; continue }
+        let count: u64 = if c >= 194 && c <= 223 { 2 } else if c >= 224 && c <= 239 { 3 } else if c >= 240 && c <= 244 { 4 } else { return false }
+        if count > text.len() - i { return false }
+        let j: u64 = 1
+        while j < count {
+            let b = text[i + j]
+            if b < 128 || b > 191 { return false }
+            j += 1
+        }
+        let b = text[i + 1]
+        if (c == 224 && b < 160) || (c == 237 && b >= 160) || (c == 240 && b < 144) || (c == 244 && b > 143) { return false }
+        if c == 239 && b == 191 && (text[i + 2] == 190 || text[i + 2] == 191) { return false }
+        i += count
+    }
+    true
+}
+// Validated JS finite numeric representation (all ASCII; no XML markup).
+priv fn sheet_number_valid(text: [u8]) -> bool {
+    let n = text.len()
+    if n == 0 || n > 32 { return false }
+    let i: u64 = 0
+    if text[i] == 45 { i += 1 }
+    if i == n || !sheet_digit(text[i]) { return false }
+    if text[i] == 48 { i += 1 } else {
+        while i < n && sheet_digit(text[i]) { i += 1 }
+    }
+    if i < n && text[i] == 46 {
+        i += 1
+        let start = i
+        while i < n && sheet_digit(text[i]) { i += 1 }
+        if i == start { return false }
+    }
+    if i < n && text[i] == 101 {
+        i += 1
+        if i < n && (text[i] == 43 || text[i] == 45) { i += 1 }
+        let start = i
+        while i < n && sheet_digit(text[i]) { i += 1 }
+        if i == start { return false }
+    }
+    i == n
+}
+priv fn sheet_escape(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        // Each underscore is processed independently, including shared ends.
+        if c == 95 && i + 6 < text.len() && (text[i + 1] == 120 || text[i + 1] == 88) && sheet_hex(text[i + 2]) && sheet_hex(text[i + 3]) && sheet_hex(text[i + 4]) && sheet_hex(text[i + 5]) && text[i + 6] == 95 {
+            next = sheet_write(mut out, next, b"_x005F_")
+        } else if c == 38 {
+            next = sheet_write(mut out, next, b"&amp;")
+        } else if c == 60 {
+            next = sheet_write(mut out, next, b"&lt;")
+        } else if c == 62 {
+            next = sheet_write(mut out, next, b"&gt;")
+        } else {
+            next = sheet_byte(mut out, next, c)
+        }
+        if next > out.len() { return next }
+        i += 1
+    }
+    next
+}
+pub fn xlsx_rows(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 32768 || out.len() > 65536 { return 0 }
+    let at: u64 = 0
+    let pos: u64 = 0
+    let row: u64 = 1
+    let col: u64 = 0
+    let width: u64 = 0
+    while at < input.len() {
+        if at + 3 > input.len() || row > 21 || col >= 5 { return 0 }
+        let flags = input[at]
+        let len = zip_get16(input, at + 1)
+        at += 3
+        if flags > 3 || len == 0 || len > 400 || len > input.len() - at { return 0 }
+        let data = input[at..at + len]
+        let string = (flags & 1) != 0
+        if row == 1 && !string { return 0 }
+        if string {
+            if !sheet_text_valid(data) { return 0 }
+        } else if !sheet_number_valid(data) { return 0 }
+        if col == 0 {
+            pos = sheet_write(mut out, pos, b"<row r=\"")
+            pos = sheet_row_number(mut out, pos, row)
+            pos = sheet_write(mut out, pos, b"\">")
+        }
+        pos = sheet_write(mut out, pos, b"<c r=\"")
+        pos = sheet_byte(mut out, pos, (65 + col).to_u8())
+        pos = sheet_row_number(mut out, pos, row)
+        if string {
+            pos = sheet_write(mut out, pos, b"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+            pos = sheet_escape(mut out, pos, data)
+            pos = sheet_write(mut out, pos, b"</t></is></c>")
+        } else {
+            pos = sheet_write(mut out, pos, b"\"><v>")
+            pos = sheet_write(mut out, pos, data)
+            pos = sheet_write(mut out, pos, b"</v></c>")
+        }
+        if pos > out.len() { return 0 }
+        col += 1
+        if (flags & 2) != 0 {
+            if row == 1 { width = col } else if col != width { return 0 }
+            pos = sheet_write(mut out, pos, b"</row>")
+            if pos > out.len() { return 0 }
+            col = 0
+            row += 1
+        }
+        at += len
+    }
+    if row < 3 || col != 0 { return 0 }
+    pos
+}
+@export("dotty_xlsx_rows") pub fn xlsx_rows_export(input: [u8], mut out: [u8]) -> u64 { xlsx_rows(input, mut out) }
+
+test "worksheet rows preserve literal strings and reject XML injection" {
+    let input = [3u8, 1, 0, 38, 2, 2, 0, 45, 56]
+    let out = Vec.filled<u8>(512, 0)
+    let n = xlsx_rows(input, mut out.items.slice_mut(0, 512))
+    let expected = b"<row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">&amp;</t></is></c></row><row r=\"2\"><c r=\"A2\"><v>-8</v></c></row>"
+    assert n == expected.len()
+    let i: u64 = 0
+    while i < n { assert out[i] == expected[i]; i += 1 }
+    assert sheet_text_valid(b"\xf0\x9f\x98\x80")
+    assert !sheet_text_valid(b"\xed\xa0\x80")
+    assert !sheet_text_valid(b"\xef\xbf\xbf")
+    assert sheet_number_valid(b"-1.23e-8")
+    assert !sheet_number_valid(b"8</v>")
+    assert xlsx_rows(input, mut out.items.slice_mut(0, 5)) == 0
+}
+// Standalone speech-text policy. The ABI uses UTF-16 code units rather than
+// UTF-8 so JavaScript string lengths and slicing (including lone surrogates)
+// retain exactly the existing contract. The host still decides provider,
+// preferences, model availability, consent and all actual audio I/O.
+priv fn speech_space(c: u16) -> bool {
+    (c >= 9 && c <= 13) || c == 32 || c == 160 || c == 5760 ||
+    (c >= 8192 && c <= 8202) || c == 8232 || c == 8233 ||
+    c == 8239 || c == 8287 || c == 12288 || c == 65279
+}
+
+pub fn speech_text_eligible(text: [u16]) -> bool {
+    if text.len() == 0 || text.len() > 350 { return false }
+    for c in text {
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) ||
+           (c >= 48 && c <= 57) || c == 228 || c == 246 ||
+           c == 252 || c == 196 || c == 214 || c == 220 ||
+           c == 223 || c == 63 || c == 33 || c == 46 ||
+           c == 44 || c == 58 || c == 59 || c == 45 ||
+           speech_space(c) { continue }
+        return false
+    }
+    true
+}
+
+// Input is the host's canonical preprocessed speech text (one ASCII space
+// between words; no leading/trailing spaces). Return exclusive segment ends.
+// A zero count means empty/invalid/insufficient output; the host can retain
+// its exact fallback for inputs not yet covered by the bounded native ABI.
+pub fn speech_segment_ends(text: [u16], mut out: [u32]) -> u32 {
+    let n = text.len()
+    if n == 0 || n > 36000 || out.len() == 0 || out.len() > 1024 { return 0 }
+    let start: u64 = 0
+    let part_start: u64 = 0
+    let count: u64 = 0
+    while start < n {
+        if text[start] == 32 { return 0 }
+        let end = start
+        while end < n && text[end] != 32 { end += 1 }
+        if start > part_start && end - part_start > 205 {
+            if count >= out.len() { return 0 }
+            out[count] = (start - 1).to_u32()
+            count += 1
+            part_start = start
+        }
+        let last = text[end-1]
+        if end - part_start >= 100 && (last == 46 || last == 33 || last == 63) {
+            if count >= out.len() { return 0 }
+            out[count] = end.to_u32()
+            count += 1
+            part_start = end + 1
+        }
+        if end < n && end + 1 == n { return 0 }
+        start = end + 1
+    }
+    if part_start < n {
+        if count >= out.len() { return 0 }
+        out[count] = n.to_u32()
+        count += 1
+    }
+    count.to_u32()
+}
+
+@export("dotty_speech_text_eligible") pub fn speech_eligible_export(text: [u16]) -> i32 { if speech_text_eligible(text) { 1 } else { 0 } }
+@export("dotty_speech_segments") pub fn speech_segments_export(text: [u16], mut out: [u32]) -> u32 { speech_segment_ends(text, mut out) }
+
+test "speech text eligibility follows German alphabet and ECMAScript whitespace" {
+    assert speech_text_eligible([72u16,97,108,108,111,46,32,220,223])
+    assert speech_text_eligible([65279u16,8232,9,160,63])
+    assert !speech_text_eligible([72u16,0,97])
+    assert !speech_text_eligible([55296u16,56320])
+    assert !speech_text_eligible([72u16,133,97])
+    assert !speech_text_eligible([0u16])
+}
+
+test "speech segments preserve code-unit boundaries and canonical input" {
+    let out = Vec.filled<u32>(8,0)
+    assert speech_segment_ends([65u16,32,66,33],mut out.items.slice_mut(0,8)) == 1
+    assert out[0] == 4
+    assert speech_segment_ends([32u16,65],mut out.items.slice_mut(0,8)) == 0
+    assert speech_segment_ends([65u16,32],mut out.items.slice_mut(0,8)) == 0
+    assert speech_segment_ends([65u16,32,32,66],mut out.items.slice_mut(0,8)) == 0
+}
+// Dynamic OOXML presentation slide parts. The JS boundary still validates the
+// declarative slide schema and link/path restrictions. Emit one bounded deck
+// frame containing u32 XML-byte lengths followed by complete slide XML parts.
+// The previous XLSX checkpoint provides safe byte writes and UTF-8 validation.
+priv fn slide_decimal(mut out: [u8], pos: u64, value: u64) -> u64 {
+    let divisor: u64 = 1
+    while value / divisor >= 10 { divisor *= 10 }
+    let next = pos
+    while divisor > 0 {
+        next = sheet_byte(mut out, next, (48 + (value / divisor) % 10).to_u8())
+        divisor /= 10
+    }
+    next
+}
+priv fn slide_text_valid(text: [u8]) -> bool {
+    if !sheet_text_valid(text) { return false }
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        if c == 60 || c == 62 || c == 92 { return false }
+        if i + 2 < text.len() && c == 226 {
+            let b = text[i + 1]
+            let d = text[i + 2]
+            if (b == 128 && d >= 170 && d <= 174) || (b == 129 && d >= 166 && d <= 169) { return false }
+        }
+        i += 1
+    }
+    true
+}
+priv fn slide_escape(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    for byte in text {
+        if byte == 38 { next = sheet_write(mut out, next, b"&amp;") } else { next = sheet_byte(mut out, next, byte) }
+        if next > out.len() { return next }
+    }
+    next
+}
+priv fn slide_box_begin(mut out: [u8], pos: u64, id: u64, y: u64, size: u64, color: [u8]) -> u64 {
+    let next = sheet_write(mut out, pos, b"<p:sp><p:nvSpPr><p:cNvPr id=\"")
+    next = slide_decimal(mut out, next, id)
+    next = sheet_write(mut out, next, b"\" name=\"Text ")
+    next = slide_decimal(mut out, next, id)
+    next = sheet_write(mut out, next, b"\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"730000\" y=\"")
+    next = slide_decimal(mut out, next, y)
+    next = sheet_write(mut out, next, b"\"/><a:ext cx=\"10700000\" cy=\"")
+    next = slide_decimal(mut out, next, if id == 2 { 440000 } else { 1160000 })
+    next = sheet_write(mut out, next, b"\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap=\"square\"><a:normAutofit/></a:bodyPr><a:p><a:r><a:rPr sz=\"")
+    next = slide_decimal(mut out, next, size)
+    next = sheet_write(mut out, next, b"\" b=\"")
+    next = sheet_byte(mut out, next, if id == 3 { 49 } else { 48 })
+    next = sheet_write(mut out, next, b"\"><a:solidFill><a:srgbClr val=\"")
+    next = sheet_write(mut out, next, color)
+    sheet_write(mut out, next, b"\"/></a:solidFill><a:latin typeface=\"Arial\"/></a:rPr><a:t>")
+}
+priv fn slide_box_end(mut out: [u8], pos: u64) -> u64 {
+    sheet_write(mut out, pos, b"</a:t></a:r></a:p></p:txBody></p:sp>")
+}
+priv fn slide_header(mut out: [u8], pos: u64, page: u64, count: u64) -> u64 {
+    let next = sheet_write(mut out, pos, b"<p:sld xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"F7F5FF\"/></a:solidFill></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"Group\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>")
+    next = slide_box_begin(mut out, next, 2, 230000, 1400, b"6443AB")
+    next = sheet_write(mut out, next, b"DOTTY     /     ")
+    next = slide_decimal(mut out, next, page)
+    next = sheet_write(mut out, next, b" of ")
+    next = slide_decimal(mut out, next, count)
+    slide_box_end(mut out, next)
+}
+pub fn pptx_slide_parts(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() < 1 || input.len() > 8192 || out.len() > 65536 { return 0 }
+    let count = input[0].to_u64()
+    if count < 1 || count > 8 { return 0 }
+    let at: u64 = 1
+    let pos: u64 = 0
+    let page: u64 = 1
+    while page <= count {
+        if at + 3 > input.len() || pos + 4 > out.len() { return 0 }
+        let points = input[at].to_u64()
+        if points < 1 || points > 4 { return 0 }
+        let title_len = zip_get16(input, at + 1)
+        at += 3
+        if title_len < 1 || title_len > 126 || title_len > input.len() - at { return 0 }
+        let title = input[at..at + title_len]
+        if !slide_text_valid(title) { return 0 }
+        at += title_len
+        let start = pos
+        pos = slide_header(mut out, pos + 4, page, count)
+        pos = slide_box_begin(mut out, pos, 3, 730000, 3000, b"211B39")
+        pos = slide_escape(mut out, pos, title)
+        pos = slide_box_end(mut out, pos)
+        if pos > out.len() { return 0 }
+        let point: u64 = 0
+        while point < points {
+            if at + 2 > input.len() { return 0 }
+            let len = zip_get16(input, at)
+            at += 2
+            if len < 1 || len > 204 || len > input.len() - at { return 0 }
+            let text = input[at..at + len]
+            if !slide_text_valid(text) { return 0 }
+            pos = slide_box_begin(mut out, pos, point + 4, 1950000 + point * 1160000, 2100, b"43375B")
+            pos = sheet_write(mut out, pos, b"\xe2\x80\xa2  ")
+            pos = slide_escape(mut out, pos, text)
+            pos = slide_box_end(mut out, pos)
+            if pos > out.len() { return 0 }
+            at += len
+            point += 1
+        }
+        pos = sheet_write(mut out, pos, b"</p:spTree></p:cSld></p:sld>")
+        if pos > out.len() { return 0 }
+        zip_put32(mut out, start, pos - start - 4)
+        page += 1
+    }
+    if at != input.len() { return 0 }
+    pos
+}
+@export("dotty_pptx_slides") pub fn pptx_slide_parts_export(input: [u8], mut out: [u8]) -> u64 { pptx_slide_parts(input, mut out) }
+
+test "bounded deck slide bytes have lengths and reject native XML markup" {
+    let input = [1u8, 1, 1, 0, 38, 1, 0, 65]
+    let out = Vec.filled<u8>(4096, 0)
+    let n = pptx_slide_parts(input, mut out.items.slice_mut(0, 4096))
+    assert n > 1500
+    assert zip_get32(out.items.slice(0, 4), 0) == n - 4
+    assert out[4] == 60
+    assert out[n - 1] == 62
+    assert !slide_text_valid(b"<tag>")
+    assert !slide_text_valid(b"\xe2\x80\xaa")
+    assert !slide_text_valid(b"\xff")
+    assert pptx_slide_parts(input, mut out.items.slice_mut(0, 10)) == 0
+}
+// Plain document rendering shared by text files and the existing PDF page.
+// Keep UTF-16LE code units exactly, including lone surrogates: converting via
+// UTF-8 would alter JavaScript String semantics before the export boundary.
+// Host validates the declarative card and preserves JS Number-to-String.
+priv fn doc_ascii(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    for byte in text {
+        next = sheet_byte(mut out, next, byte)
+        next = sheet_byte(mut out, next, 0)
+        if next > out.len() { return next }
+    }
+    next
+}
+pub fn document_text(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() < 10 || input.len() > 32768 || out.len() > 65536 || input.len() % 2 != 0 { return 0 }
+    let kind = zip_get16(input, 0)
+    if kind < 1 || kind > 5 { return 0 }
+    let at: u64 = 2
+    let pos: u64 = 0
+    // Lengths are code units for before, title and after; retain their exact
+    // content and only omit the before/after when the original JS was falsy.
+    let starts = [0u64, 0, 0]
+    let lengths = [0u64, 0, 0]
+    let i: u64 = 0
+    while i < 3 {
+        if at + 2 > input.len() { return 0 }
+        let len = zip_get16(input, at)
+        at += 2
+        if len > 12000 || (i == 1 && (len < 1 || len > 80)) || 2 * len > input.len() - at { return 0 }
+        starts[i] = at
+        lengths[i] = len * 2
+        at += len * 2
+        i += 1
+    }
+    if at + 2 > input.len() { return 0 }
+    let rows = zip_get16(input, at)
+    at += 2
+    if rows < 1 || rows > 21 || (kind == 1 && rows > 4) || (kind == 2 && rows > 12) || (kind == 3 && rows < 2) || (kind == 4 && rows != 1) || (kind == 5 && rows > 12) { return 0 }
+    if lengths[0] != 0 {
+        pos = sheet_write(mut out, pos, input[starts[0]..starts[0] + lengths[0]])
+        pos = doc_ascii(mut out, pos, b"\n")
+    }
+    pos = sheet_write(mut out, pos, input[starts[1]..starts[1] + lengths[1]])
+    if pos > out.len() { return 0 }
+    let r: u64 = 0
+    let columns: u64 = 0
+    while r < rows {
+        if at + 2 > input.len() { return 0 }
+        let fields = zip_get16(input, at)
+        at += 2
+        if fields == 0 || fields > 5 || (kind == 1 && fields != 5) || (kind == 2 && fields != 2) || (kind == 4 && fields != 3) || (kind == 5 && fields != 1) { return 0 }
+        if kind == 3 {
+            if r == 0 { columns = fields } else if columns != fields { return 0 }
+        }
+        pos = doc_ascii(mut out, pos, b"\n")
+        if kind == 5 { pos = doc_ascii(mut out, pos, b"[ ] ") }
+        let f: u64 = 0
+        while f < fields {
+            if at + 2 > input.len() { return 0 }
+            let len = zip_get16(input, at)
+            at += 2
+            if len < 1 || len > 100 || len * 2 > input.len() - at { return 0 }
+            if f > 0 {
+                if kind == 1 {
+                    if f == 1 { pos = doc_ascii(mut out, pos, b" (") } else if f == 2 { pos = doc_ascii(mut out, pos, b") ") } else { pos = doc_ascii(mut out, pos, b", ") }
+                } else if kind == 2 { pos = doc_ascii(mut out, pos, b"   ") }
+                else if kind == 3 { pos = doc_ascii(mut out, pos, b"   |   ") }
+                else if kind == 4 { pos = doc_ascii(mut out, pos, b" ") }
+            }
+            pos = sheet_write(mut out, pos, input[at..at + 2 * len])
+            if pos > out.len() { return 0 }
+            at += 2 * len
+            f += 1
+        }
+        r += 1
+    }
+    if at != input.len() { return 0 }
+    if lengths[2] != 0 {
+        pos = doc_ascii(mut out, pos, b"\n")
+        pos = sheet_write(mut out, pos, input[starts[2]..starts[2] + lengths[2]])
+    }
+    if pos > out.len() { return 0 }
+    pos
+}
+@export("dotty_document_text") pub fn document_text_export(input: [u8], mut out: [u8]) -> u64 { document_text(input, mut out) }
+
+test "plain document formatting preserves UTF-16LE code units including unpaired surrogates" {
+    let input = [5u8, 0, 0, 0, 1, 0, 84, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 216]
+    let out = Vec.filled<u8>(128, 0)
+    assert document_text(input, mut out.items.slice_mut(0, 128)) == 14
+    assert out[0] == 84
+    assert out[2] == 10
+    assert out[4] == 91
+    assert out[6] == 32
+    assert out[8] == 93
+    assert out[10] == 32
+    assert out[12] == 0
+    assert out[13] == 216
+    assert document_text(input, mut out.items.slice_mut(0, 5)) == 0
+}
+// Host-state classification only; platform route validation remains in JavaScript.
+// flags: route=1, connected=2, active=4, previouslyConnected=8, draft=16, ready=32.
+@export("dotty_session_assess")
+pub fn session_assess_export(flags: u32) -> u32 {
+    if (flags & 3) != 3 { return 0 }
+    if (flags & 4) != 0 { return if (flags & 8) != 0 { 3 } else { 0 } }
+    if (flags & 16) != 0 { return 2 }
+    if (flags & 32) != 0 { return 1 }
+    0
+}
+
+// Diagnostic heartbeat category only; never returns URLs, message or account data.
+// flags: selected=1, open=2, exact=4, loading=8, call=16, busy=32, draft=64, ready=128.
+@export("dotty_live_classify")
+pub fn live_classify_export(flags: u32) -> u32 {
+    if (flags & 1) == 0 { return 0 }
+    if (flags & 2) == 0 { return 1 }
+    if (flags & 4) == 0 { return 2 }
+    if (flags & 8) != 0 { return 3 }
+    if (flags & 16) != 0 { return 4 }
+    if (flags & 32) != 0 { return 5 }
+    if (flags & 64) != 0 { return 6 }
+    if (flags & 128) != 0 { return 7 }
+    8
+}
+
+test "session host status uses exact existing precedence" {
+    assert session_assess_export(0) == 0
+    assert session_assess_export(35) == 1
+    assert session_assess_export(51) == 2
+    assert session_assess_export(39) == 0
+    assert session_assess_export(47) == 3
+    assert session_assess_export(63) == 3
+}
+
+test "diagnostic status never reveals other route details" {
+    assert live_classify_export(254) == 0
+    assert live_classify_export(253) == 1
+    assert live_classify_export(251) == 2
+    assert live_classify_export(255) == 3
+    assert live_classify_export(247) == 4
+    assert live_classify_export(231) == 5
+    assert live_classify_export(199) == 6
+    assert live_classify_export(135) == 7
+    assert live_classify_export(7) == 8
+}

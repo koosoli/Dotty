@@ -1,0 +1,665 @@
+--- a/preview-main.cpp
++++ b/preview-main.cpp
+@@ -85,7 +85,7 @@
+  std::optional<dotty_reply::Size> placed_reply_dimensions_;
+  dotty_preview::motion::PettingGate petting_;std::optional<dotty_preview::motion::PetTicket> pet_ticket_;bool pet_preparing_=false,pet_fresh_controller_=false,native_route_failed_=false;uint64_t warm_release_at_=0;
+  bool motion_probe_pending_=false;uint64_t motion_probe_token_=0,last_motion_probe_=0;
+- struct PeekRequest{uint32_t generation,sequence;bool requested;};std::optional<PeekRequest> auto_peek_;std::optional<dotty_preview::motion::PhysicalRect> layout_hop_before_;dotty_manual::Gate manual_gate_,close_gate_;std::optional<dotty_manual::Rect> manual_rect_,close_rect_;std::optional<dotty_manual::Scope> close_requested_;uint64_t manual_layout_=0,hit_refresh_due_=0,hit_refresh_epoch_=0;bool hit_refresh_pending_=false;unsigned hit_refresh_tries_=0;bool layout_hop_opening_bubble_=false;struct DeliveredHop{uint64_t session,layout,epoch;};std::optional<DeliveredHop> delivered_hop_;
++ struct PeekRequest{uint32_t generation,sequence;bool requested;};std::optional<PeekRequest> auto_peek_;std::optional<dotty_preview::motion::PhysicalRect> layout_hop_before_;dotty_manual::Gate manual_gate_,close_gate_;dotty_receive_intent::Gate receive_intent_gate_;std::optional<dotty_receive_intent::SourcePlan> receive_intent_source_;std::optional<dotty_manual::Rect> manual_rect_,close_rect_;std::optional<dotty_manual::Scope> close_requested_;uint64_t manual_layout_=0,hit_refresh_due_=0,hit_refresh_epoch_=0;bool hit_refresh_pending_=false;unsigned hit_refresh_tries_=0;bool layout_hop_opening_bubble_=false;struct DeliveredHop{uint64_t session,layout,epoch;};std::optional<DeliveredHop> delivered_hop_;
+  enum class HoldStage{preparing,prepared,proving,proved,releasing,clearing};struct HeldLayout{dotty_preview::motion::HoldScope scope;dotty_preview::motion::HoldOffset offset;HoldStage stage;uint64_t releaseDeadline{},holdDeadline{};};std::optional<HeldLayout> held_layout_;dotty_preview::motion::HopHoldGate hop_hold_gate_;
+  std::unique_ptr<dotty_brain::Store> brain_store_;uint64_t brain_owner_=0,brain_sequence_=0;uint32_t brain_local_generation_=0;
+  struct BrainReview{uint32_t request,local_generation;uint64_t sequence;wstring text;bool share;};std::optional<BrainReview> brain_review_;std::optional<LocalRequest> deferred_brain_state_;
+@@ -139,7 +139,7 @@
+  }
+  unsigned avatar_size()const{if(!panel_)return 75;return unsigned(panel_->snapshot().GetNamedObject(L"preferences").GetNamedNumber(L"size",75));}
+  void remember_setup(){if(window_&&ownership_.current==dotty_preview::launch::Surface::setup){have_setup_bounds_=GetWindowRect(window_,&setup_bounds_);setup_style_=GetWindowLongPtrW(window_,GWL_STYLE);setup_ex_=GetWindowLongPtrW(window_,GWL_EXSTYLE);}}
+- void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
++ void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
+   if(panel_){panel_->invalidate_history();if(local_&&local_->ready())local_->publish(panel_->snapshot());}deferred_brain_state_.reset();brain_local_generation_=0;fit_notice_=source_measure_pending_=blur_notice_=false;measure_deadline_=0;placed_reply_dimensions_.reset();++measure_token_;motion_probe_pending_=false;++motion_probe_token_;++layout_epoch_;layout_dirty_=layout_pending_=false;layout_deadline_=0;popup_.hide();if(local_){local_->show(false);local_->discard();}local_visible_=false;}
+  void setup_surface(bool showOfficial=false){
+   cancel_approval();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+@@ -162,7 +162,7 @@
+   hooks.dpi=[weak](UINT){if(auto self=weak.lock();self&&self->ownership_.localWanted())PostMessageW(self->window_,WM_APP+0x452,0,0);};
+   return popup_.create(instance_,std::move(hooks),hidden_test_mode());
+  }
+- bool place_local(std::wstring name){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;
++ bool place_local(std::wstring name){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;
+   using namespace dotty_preview::launch;
+   if(!panel_||!ensure_popup())return false;auto m=monitor(collapsed_pos_);auto a=base(avatar_size(),m.dpi);
+   auto it=panel_overrides_.find(name);auto overrideSize=it==panel_overrides_.end()?Size{}:it->second;
+@@ -215,7 +215,7 @@
+   if(!local_->sourceLayout(name,epoch,[weak,epoch,name](auto plan){if(auto self=weak.lock()){
+    if(self->closing_||(!self->ownership_.localWanted()&&!self->pet_preparing_)||epoch!=self->layout_epoch_||!self->local_||!self->local_->ready())return;
+    self->layout_pending_=false;
+-   if(!plan||((name==L"reply"||name==L"peek")&&(plan->appliedSequence!=self->panel_->reply_sequence()||(plan->appliedRevision!=self->panel_->reply_revision()||plan->appliedRevision>=9007199254740991ull))))return;if(self->stage_layout_hold())return;if(!self->popup_.setHitPlan(plan->regions,plan->count,epoch))return;self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;self->hit_refresh_due_=GetTickCount64()+300;self->hit_refresh_epoch_=epoch;self->hit_refresh_tries_=0; // retry until bounded deadline
++   if(!plan||((name==L"reply"||name==L"peek")&&(plan->appliedSequence!=self->panel_->reply_sequence()||(plan->appliedRevision!=self->panel_->reply_revision()||plan->appliedRevision>=9007199254740991ull))))return;if(self->stage_layout_hold())return;if(!self->popup_.setHitPlan(plan->regions,plan->count,epoch))return;if(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision())self->receive_intent_source_=plan->receiveIntents;else self->receive_intent_source_.reset();self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;self->hit_refresh_due_=GetTickCount64()+300;self->hit_refresh_epoch_=epoch;self->hit_refresh_tries_=0; // retry until bounded deadline
+    std::optional<dotty_preview::motion::PetTicket> pet;
+    if(self->pet_preparing_){
+     if(!self->pet_ticket_||!self->ownership_.nativeRequests()||!self->visual_.presented()||!self->visual_.ownedHover()){self->cancel_pet(false);return;}
+@@ -358,14 +358,18 @@
+  }
+  bool local_owner_visible()const{return local_&&local_->ready()&&ownership_.localRequests()&&local_visible_&&(hidden_test_mode()||IsWindowVisible(popup_.hwnd()));}
+  dotty_reply::OwnerFacts reply_owner()const{
+-  dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact();
++  dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact()&&!(receive_diag_.reason==dotty_receive::Reason::read_failed&&!coordinator_.snapshot().connected);
+   f.sending=active_&&(active_->operation==uint32_t(Op::send)||active_->operation==uint32_t(Op::send_attached));auto s=coordinator_.last_status();f.calling=s&&s->call==Call::active;f.attachments=s&&s->attachments;
+   if(panel_)f.attachments|=panel_->snapshot().GetNamedArray(L"attachments").Size()!=0;return f;
+  }
+- void synchronize_local(){if(panel_){auto now=GetTickCount64();auto oldImage=panel_->current_image();auto outcome=panel_->synchronize(coordinator_,reply_owner(),now);if(outcome.invalidateMedia)image_delivery_.invalidate();
++ void synchronize_local(){if(panel_){auto now=GetTickCount64();auto oldImage=panel_->current_image();auto oldRevision=panel_->reply_revision();auto outcome=panel_->synchronize(coordinator_,reply_owner(),now);if(outcome.invalidateMedia)image_delivery_.invalidate();
+   const bool imageChanged=oldImage!=panel_->current_image();if(imageChanged)bubble_fit_.image_changed();
+   const bool contentChanged=outcome.change==dotty_reply::Change::stream||outcome.change==dotty_reply::Change::arrival;
+   auto currentName=std::wstring(panel_->panel());const bool readable=currentName==L"reply"||currentName==L"peek";
++  if(local_owner_visible()&&!layout_dirty_&&!layout_pending_&&(readable||currentName==L"chat")&&
++     (oldRevision!=panel_->reply_revision()||(!hit_refresh_pending_&&!hit_refresh_due_&&(!receive_intent_source_||receive_intent_source_->revision!=panel_->reply_revision())))){
++   receive_intent_gate_.clear();receive_intent_source_.reset();hit_refresh_due_=now+100;hit_refresh_epoch_=layout_epoch_;hit_refresh_tries_=0;
++  }
+   if(contentChanged&&readable&&local_owner_visible()){auto t=panel_timeout_.activity(now,panel_->reply_preferences());if(t==dotty_reply::TimeoutAction::clearFade)panel_->set_fading(false);}
+   if(readable&&local_owner_visible()&&!layout_dirty_&&!layout_pending_&&!approval_request_&&
+      (contentChanged||imageChanged||outcome.change==dotty_reply::Change::media)){
+@@ -376,7 +380,7 @@
+   if(private_services_)private_services_->synchronize(now);if(local_&&local_->ready()){bool exposed=local_owner_visible()&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!held_layout_;auto localState=panel_->snapshot(exposed);if(local_->publish(localState)&&exposed&&localState.GetNamedValue(L"hop").ValueType()==JsonValueType::Object)delivered_hop_=DeliveredHop{local_session_,layout_epoch_,panel_->motion_hop(now)};}}}
+  void panel_opened(std::wstring name,bool explicitFocus){if(name!=L"brain"){brain_local_generation_=0;deferred_brain_state_.reset();}blur_notice_=false;placed_reply_dimensions_.reset();panel_->set_panel(name);bubble_fit_.reset(PanelState::panel_kind(name),panel_->remote_generation(),panel_->reply_id());panel_timeout_.set_panel(PanelState::panel_kind(name),explicitFocus,GetTickCount64(),panel_->reply_preferences());panel_->set_fading(false);
+   if(explicitFocus&&name!=L"peek"){panel_->mark_read(true);if(name==L"chat")panel_->request_chat_focus();}fit_notice_=name==L"reply"||name==L"peek";}
+- void local_focus_changed(bool focused){if(!focused)manual_gate_.clear();
++ void local_focus_changed(bool focused){if(!focused){manual_gate_.clear();receive_intent_gate_.clear();}
+   if(hidden_test_mode()||!local_owner_visible()||!panel_)return;
+   if(focused){if(local_focus_epoch_!=UINT64_MAX)++local_focus_epoch_;blur_notice_=false;panel_timeout_.focus();return;}
+   if(panel_->panel()==L"reply")blur_notice_=true;
+@@ -389,7 +393,7 @@
+   if(!local_->sourceLayout(name,epoch,[weak,epoch,name](auto plan){if(auto self=weak.lock()){
+    if(epoch!=self->layout_epoch_||epoch!=self->hit_refresh_epoch_)return;self->hit_refresh_pending_=false;
+    if(!self->local_owner_visible()||self->panel_->panel()!=name||self->layout_dirty_||self->layout_pending_)return;
+-   if(plan&&((name!=L"reply"&&name!=L"peek")||(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision()&&plan->appliedRevision<9007199254740991ull))&&self->popup_.setHitPlan(plan->regions,plan->count,epoch)){self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;if(plan->hitSettled)return;}
++   if(plan&&((name!=L"reply"&&name!=L"peek")||(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision()&&plan->appliedRevision<9007199254740991ull))&&self->popup_.setHitPlan(plan->regions,plan->count,epoch)){if(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision())self->receive_intent_source_=plan->receiveIntents;else self->receive_intent_source_.reset();self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;if(plan->hitSettled&&(self->receive_intent_source_||name!=L"chat"&&name!=L"reply"&&name!=L"peek"))return;}
+    self->hit_refresh_due_=GetTickCount64()+150;
+   }})){hit_refresh_pending_=false;hit_refresh_due_=now+150;}
+  }
+@@ -579,7 +583,37 @@
+ 
+  dotty_manual::Scope close_scope()const{auto s=manual_scope();s.kind=dotty_manual::Kind::close;return s;}
+  dotty_manual::Admission close_admission(bool hardware)const{return {panel_&&panel_->panel()!=L"none"&&local_&&manual_layout_==layout_epoch_&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!closing_,local_owner_visible(),hardware,!hidden_test_mode(),true};}
++ std::optional<dotty_receive_intent::Plan> receive_intent_plan()const{
++  namespace ri=dotty_receive_intent;
++  if(!panel_||!local_||!receive_intent_source_||manual_layout_!=layout_epoch_)return{};
++  auto name=panel_->panel();auto p=name==L"chat"?ri::Panel::chat:name==L"reply"?ri::Panel::reply:name==L"peek"?ri::Panel::peek:ri::Panel::other;
++  ri::Scope scope{local_session_,layout_epoch_,panel_->reply_revision(),local_->boundary().generation(),coordinator_.snapshot().generation,panel_->reply_sequence(),p};
++  std::optional<ri::OrdinaryCard> card;
++  auto const& st=coordinator_.last_status();
++  if(st&&st->connected&&st->latest&&st->card&&st->card->id==st->assistant_id&&panel_->text_visible()){
++   auto const& c=*st->card;card=ri::OrdinaryCard{c.id,c.labels,c.kind==dotty_bridge::Kind::language||c.kind==dotty_bridge::Kind::choice,bool(c.selected)};
++  }
++  return ri::build(scope,*receive_intent_source_,card);
++ }
++ dotty_manual::Admission receive_intent_admission(bool hardware)const{
++  auto snap=coordinator_.snapshot();return {panel_&&local_&&manual_layout_==layout_epoch_&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!closing_&&!official_visible_,
++   local_owner_visible(),hardware,!hidden_test_mode(),exact()&&snap.connected&&!snap.review_required&&!approval_request_&&!local_pending_&&!confirming_&&!startup_resume_.active()&&!resume_shutdown_};
++ }
++ bool consume_receive_intent(LocalRequest const& req,dotty_receive_intent::Kind kind,std::wstring_view id={},std::wstring_view label={}){
++  namespace ri=dotty_receive_intent;
++  auto expected=kind==ri::Kind::history?7u:8u;auto plan=receive_intent_plan();
++  if(req.args.Size()!=expected||!plan||field(req.args,L"intent",8)!=L"click"||field(req.args,L"panel",8)!=panel_->panel()||
++     bounded_integer(req.args,L"sequence",0xffffffff)!=plan->scope.sequence||req.args.GetNamedNumber(L"revision")!=double(plan->scope.revision)){
++   receive_intent_gate_.clear();return false;}
++  POINT point{long(bounded_integer(req.args,L"x",16384)),long(bounded_integer(req.args,L"y",16384))};
++  auto now=GetTickCount64();if(!receive_intent_gate_.take(*plan,receive_intent_admission(true),kind,id,label,point,now))return false;
++  auto permit=kind==ri::Kind::history?Permit::history:Permit::choice;auto src=local_->source();
++  return local_->boundary().arm(src,permit,now,true)&&local_->boundary().take(src,permit,now);
++ }
+  void manual_pointer(bool down,POINT point,bool hardware){if(close_rect_){auto scope=close_scope();auto a=close_admission(hardware);if(down){close_gate_.pointer_down(scope,a,*close_rect_,point,GetTickCount64());}else if(close_gate_.pointer_up(scope,a,*close_rect_,point,GetTickCount64())&&close_gate_.take(scope,a,dotty_manual::Gesture::click,point,GetTickCount64())){manual_gate_.clear();close_requested_=scope;PostMessageW(window_,WM_APP+0x453,0,0);return;}}
++  if(auto plan=receive_intent_plan()){auto a=receive_intent_admission(hardware);auto now=GetTickCount64();
++   bool accepted=down?receive_intent_gate_.pointer_down(*plan,a,point,now):receive_intent_gate_.pointer_up(*plan,a,point,now);
++   if(accepted){manual_gate_.clear();return;}}else receive_intent_gate_.clear();
+   if(!manual_rect_){manual_gate_.clear();return;}auto scope=manual_scope();auto a=manual_admission(hardware);if(down)manual_gate_.pointer_down(scope,a,*manual_rect_,point,GetTickCount64());else manual_gate_.pointer_up(scope,a,*manual_rect_,point,GetTickCount64());}
+  void manual_enter(bool hardware){if(manual_kind()!=dotty_manual::Kind::send||GetForegroundWindow()!=popup_.hwnd()||!local_||!local_->focusObserved()||!local_focus_epoch_){manual_gate_.clear();return;}manual_gate_.enter(manual_scope(dotty_manual::Gesture::enter),manual_admission(hardware),true,GetTickCount64());}
+  bool consume_manual(LocalRequest const& req,dotty_manual::Kind kind){using O=dotty_manual_send::Outcome;manual_outcome_=O::none;if(req.args.Size()==(kind==dotty_manual::Kind::send?2u:1u)){manual_gate_.clear();manual_outcome_=O::sourceMissing;return false;}if(manual_kind()!=kind||field(req.args,L"panel",8)!=panel_->panel()){manual_gate_.clear();manual_outcome_=O::kindMismatch;return false;}auto g=field(req.args,L"manual",8);std::optional<POINT> point;if(g==L"click")point=POINT{long(bounded_integer(req.args,L"x",32768)),long(bounded_integer(req.args,L"y",32768))};auto gesture=g==L"click"?dotty_manual::Gesture::click:g==L"enter"?dotty_manual::Gesture::enter:dotty_manual::Gesture::none;
+@@ -607,7 +641,9 @@
+  if(hidden_fixture_&&n==L"none")++fixture_close_requests_;
+ #endif
+ if(n==L"history"){
+-      if(active_||!exact()||!inline_approval(*req,Permit::history,L"Approve reading recent history from your selected personal Dot."))deny(L"History read not authorized or connection unavailable.");
++      if(!consume_receive_intent(*req,dotty_receive_intent::Kind::history)||!preempt_status_read()||!exact()){deny(L"History unavailable. Use the visible History button on the selected Dot.");break;}
++      history_stamp_=panel_->begin_history(req->id);if(!history_stamp_){deny(L"Current history scope changed.");break;}
++      local_pending_=*req;local_pending_gen_=local_->boundary().generation();start({Op::history});if(!active_)finish_local(Finish::refused);
+      }else{cancel_approval();capture_layout_hop(n,panel_->panel()!=n);panel_opened(std::wstring(n),true);local_reply(*req,dotty_local::result(true,L"Panel"));if(n==L"none")collapse();else{pending_panel_=std::wstring(n);if(!place_local(pending_panel_)){layout_hop_before_.reset();panel_failure(L"local popup geometry");}else synchronize_local();}}break;}
+    case LocalOp::send:{auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
+      // Ordinary local text never opens a redundant approval strip. The same
+@@ -616,7 +652,11 @@
+      if(!direct_send_ready()){manual_outcome_=O::remoteUnready;deny(tr(L"Message not sent. The selected Dot is not ready yet; your draft is kept.",L"Nachricht nicht gesendet. Dein Dot ist noch nicht bereit; Entwurf bleibt erhalten."));break;}
+      if(!preempt_status_read()||!direct_send_ready()){manual_outcome_=O::readCancelDenied;deny(tr(L"Message not sent. Wait for the current connection check; your draft is kept.",L"Nachricht nicht gesendet. Warte auf die Verbindungspr\u00fcfung; Entwurf bleibt erhalten."));break;}
+      local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action a{Op::send,true,!official_visible_};a.text=text;start(a);if(!active_)finish_local(Finish::refused);break;}
+-   case LocalOp::choice:{auto id=field(req->args,L"id",512),label=field(req->args,L"label",160);auto s=coordinator_.last_status();if(active_||!s||!s->card||s->card->id!=id||!inline_approval(*req,Permit::choice,L"Select this exact option on the current Dot card?\n\n"+label))local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++   case LocalOp::choice:{auto id=field(req->args,L"id",512),label=field(req->args,L"label",160);
++     if(!consume_receive_intent(*req,dotty_receive_intent::Kind::choice,id,label)||!preempt_status_read()||!exact()){local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++     auto const& st=coordinator_.last_status();
++     if(!st||!st->card||st->card->id!=id||(st->card->kind!=dotty_bridge::Kind::choice&&st->card->kind!=dotty_bridge::Kind::language)||st->card->selected){local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++     local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action action{Op::choice,true,!official_visible_};action.label=label;start(action);if(!active_)finish_local(Finish::refused);break;}
+    case LocalOp::save:if(consume_manual(*req,dotty_manual::Kind::save)){if(save_appearance(req->args.GetNamedObject(L"prefs"),panel_->snapshot().GetNamedObject(L"preferences"),true)){local_reply(*req,panel_->snapshot());synchronize_local();}else if(settings_.uncertain())deny(tr(L"The settings save outcome is uncertain. Reopen Dotty and verify settings before trying again.",L"Speicherergebnis unklar. Dotty neu starten und Einstellungen pr\u00fcfen, bevor du es erneut versuchst."));else deny(tr(L"Appearance not saved. Local settings storage is unavailable, full or could not be verified.",L"Darstellung nicht gespeichert. Lokaler Speicher ist voll, nicht verf\u00fcgbar oder nicht verifiziert."));break;}if(settings_.uncertain()){deny(L"Local appearance save is uncertain. Reopen Dotty and verify settings before further changes.");break;}deny(tr(L"Settings not saved. Use the visible Save button with an ordinary click; local storage must be available. Protected settings are not changed.",L"Einstellungen nicht gespeichert. Klicke direkt auf Speichern; lokaler Speicher muss verf\u00fcgbar sein. Gesch\u00fctzte Einstellungen bleiben unver\u00e4ndert."));break;
+    case LocalOp::brain_state:brain_state(*req);break;
+    case LocalOp::brain_save:case LocalOp::brain_share:if(!review_brain(*req,req->op==LocalOp::brain_share))deny(L"Brain operation unavailable or changed. Nothing was sent or saved.");break;
+@@ -663,7 +703,7 @@
+   else if(s->busy||s->pending){notice(L"Connected. Dot is working or responding.");}
+   else notice(settings_.warning()?L"Connected to selected personal Dot. Local appearance or remembered-route storage could not be verified; connection unaffected.":L"Connected to selected personal Dot. Text and current reply image; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected&&!coordinator_.snapshot().review_required){initial_local_=true;if(returnAfterSetup&&!s->draft&&!s->attachments)collapse();else if(!returnAfterSetup)local_panel(L"chat");}
+  }
+- void on_navigation(){stop_read_observer();clear_open_focus();manual_gate_.clear();cancel_approval();auto_peek_.reset();history_stamp_.reset();if(panel_){panel_->cancel_requested();panel_->cancel_history();}settings_.disconnect(GetTickCount64());image_delivery_.invalidate();if(attached_)coordinator_.navigating(controller_id_);receive_diag_.scope(coordinator_.snapshot().generation);finish_local(Finish::review);clear_active();SetWindowTextW(reply_,L"");synchronize_local();refresh_controls();}
++ void on_navigation(){stop_read_observer();clear_open_focus();manual_gate_.clear();receive_intent_gate_.clear();receive_intent_source_.reset();cancel_approval();auto_peek_.reset();history_stamp_.reset();if(panel_){panel_->cancel_requested();panel_->cancel_history();}settings_.disconnect(GetTickCount64());image_delivery_.invalidate();if(attached_)coordinator_.navigating(controller_id_);receive_diag_.scope(coordinator_.snapshot().generation);finish_local(Finish::review);clear_active();SetWindowTextW(reply_,L"");synchronize_local();refresh_controls();}
+  void auto_bind_visible_selection(uint64_t navigationId){
+   auto route=setup_selection_.take(controller_id_,auth_setup_epoch_,navigationId,auth_setup_deadline_,GetTickCount64(),auth_scope_active(),!coordinator_.snapshot().review_required&&!active_,view_source(web_.Get()));
+   if(!route||!web_||!attached_||closing_||(selected_&&selected_->id==route->id))return;
+@@ -763,7 +803,13 @@
+   auto gen=coordinator_.snapshot().generation;if(receive_diag_.generation!=gen){receive_diag_.scope(gen);read_clock_.reset();}
+   receive_diag_.started();read_clock_.begin(now);
+  }
+- void status_failed(uint64_t now){receive_diag_.failed();next_status_=read_clock_.finish(now,status_interval(true),true);}
++ void status_failed(uint64_t now){receive_diag_.failed();next_status_=read_clock_.finish(now,status_interval(true),true);
++  // A transient safe-read transport failure retains the previous verified
++  // result. A malformed status can invalidate Coordinator trust, however;
++  // immediately retire local content and queued presentation in that case.
++  if(!coordinator_.snapshot().connected||!exact()){
++   receive_diag_.connected=false;auto_peek_.reset();if(reply_)SetWindowTextW(reply_,L"");synchronize_local();
++  }}
+  void status_finished(uint64_t now){
+   auto const& st=coordinator_.last_status();if(!st){status_failed(now);return;}
+   auto seq=panel_?panel_->reply_sequence():0;auto unread=panel_?uint32_t(panel_->snapshot().GetNamedNumber(L"unread",0)):0;
+--- a/preview-main-revision-fixture.cpp
++++ b/preview-main-revision-fixture.cpp
+@@ -85,7 +85,7 @@
+  std::optional<dotty_reply::Size> placed_reply_dimensions_;
+  dotty_preview::motion::PettingGate petting_;std::optional<dotty_preview::motion::PetTicket> pet_ticket_;bool pet_preparing_=false,pet_fresh_controller_=false,native_route_failed_=false;uint64_t warm_release_at_=0;
+  bool motion_probe_pending_=false;uint64_t motion_probe_token_=0,last_motion_probe_=0;
+- struct PeekRequest{uint32_t generation,sequence;bool requested;};std::optional<PeekRequest> auto_peek_;std::optional<dotty_preview::motion::PhysicalRect> layout_hop_before_;dotty_manual::Gate manual_gate_,close_gate_;std::optional<dotty_manual::Rect> manual_rect_,close_rect_;std::optional<dotty_manual::Scope> close_requested_;uint64_t manual_layout_=0,hit_refresh_due_=0,hit_refresh_epoch_=0;bool hit_refresh_pending_=false;unsigned hit_refresh_tries_=0;bool layout_hop_opening_bubble_=false;struct DeliveredHop{uint64_t session,layout,epoch;};std::optional<DeliveredHop> delivered_hop_;
++ struct PeekRequest{uint32_t generation,sequence;bool requested;};std::optional<PeekRequest> auto_peek_;std::optional<dotty_preview::motion::PhysicalRect> layout_hop_before_;dotty_manual::Gate manual_gate_,close_gate_;dotty_receive_intent::Gate receive_intent_gate_;std::optional<dotty_receive_intent::SourcePlan> receive_intent_source_;std::optional<dotty_manual::Rect> manual_rect_,close_rect_;std::optional<dotty_manual::Scope> close_requested_;uint64_t manual_layout_=0,hit_refresh_due_=0,hit_refresh_epoch_=0;bool hit_refresh_pending_=false;unsigned hit_refresh_tries_=0;bool layout_hop_opening_bubble_=false;struct DeliveredHop{uint64_t session,layout,epoch;};std::optional<DeliveredHop> delivered_hop_;
+  enum class HoldStage{preparing,prepared,proving,proved,releasing,clearing};struct HeldLayout{dotty_preview::motion::HoldScope scope;dotty_preview::motion::HoldOffset offset;HoldStage stage;uint64_t releaseDeadline{},holdDeadline{};};std::optional<HeldLayout> held_layout_;dotty_preview::motion::HopHoldGate hop_hold_gate_;
+  std::unique_ptr<dotty_brain::Store> brain_store_;uint64_t brain_owner_=0,brain_sequence_=0;uint32_t brain_local_generation_=0;
+  struct BrainReview{uint32_t request,local_generation;uint64_t sequence;wstring text;bool share;};std::optional<BrainReview> brain_review_;std::optional<LocalRequest> deferred_brain_state_;
+@@ -149,7 +149,7 @@
+  }
+  unsigned avatar_size()const{if(!panel_)return 75;return unsigned(panel_->snapshot().GetNamedObject(L"preferences").GetNamedNumber(L"size",75));}
+  void remember_setup(){if(window_&&ownership_.current==dotty_preview::launch::Surface::setup){have_setup_bounds_=GetWindowRect(window_,&setup_bounds_);setup_style_=GetWindowLongPtrW(window_,GWL_STYLE);setup_ex_=GetWindowLongPtrW(window_,GWL_EXSTYLE);}}
+- void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
++ void hide_local(){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;layout_hop_before_.reset();delivered_hop_.reset();if(panel_)panel_->cancel_presentation_hop(GetTickCount64());if(local_owner_visible()&&!hidden_test_mode())local_->sendMouse({COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE,COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE,0,{0,0}});image_delivery_.invalidate();history_stamp_.reset();history_refresh_due_=false;history_refresh_stamp_.reset();
+   if(panel_){panel_->invalidate_history();if(local_&&local_->ready())local_->publish(panel_->snapshot());}deferred_brain_state_.reset();brain_local_generation_=0;fit_notice_=source_measure_pending_=blur_notice_=false;measure_deadline_=0;placed_reply_dimensions_.reset();++measure_token_;motion_probe_pending_=false;++motion_probe_token_;++layout_epoch_;layout_dirty_=layout_pending_=false;layout_deadline_=0;popup_.hide();if(local_){local_->show(false);local_->discard();}local_visible_=false;}
+  void setup_surface(bool showOfficial=false){
+   cancel_approval();visual_.hideAndRelease();hide_local();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+@@ -172,7 +172,7 @@
+   hooks.dpi=[weak](UINT){if(auto self=weak.lock();self&&self->ownership_.localWanted())PostMessageW(self->window_,WM_APP+0x452,0,0);};
+   return popup_.create(instance_,std::move(hooks),hidden_test_mode());
+  }
+- bool place_local(std::wstring name){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;
++ bool place_local(std::wstring name){cancel_layout_hold();clear_open_focus();manual_gate_.clear();close_gate_.clear();close_requested_.reset();receive_intent_gate_.clear();receive_intent_source_.reset();manual_rect_.reset();close_rect_.reset();manual_layout_=0;hit_refresh_due_=0;hit_refresh_pending_=false;hit_refresh_epoch_=0;hit_refresh_tries_=0;
+   using namespace dotty_preview::launch;
+   if(!panel_||!ensure_popup())return false;auto m=monitor(collapsed_pos_);auto a=base(avatar_size(),m.dpi);
+   auto it=panel_overrides_.find(name);auto overrideSize=it==panel_overrides_.end()?Size{}:it->second;
+@@ -225,7 +225,7 @@
+   if(!local_->sourceLayout(name,epoch,[weak,epoch,name](auto plan){if(auto self=weak.lock()){
+    if(self->closing_||(!self->ownership_.localWanted()&&!self->pet_preparing_)||epoch!=self->layout_epoch_||!self->local_||!self->local_->ready())return;
+    self->layout_pending_=false;
+-   if(!plan||((name==L"reply"||name==L"peek")&&(plan->appliedSequence!=self->panel_->reply_sequence()||(plan->appliedRevision!=self->panel_->reply_revision()||plan->appliedRevision>=9007199254740991ull))))return;if(self->stage_layout_hold())return;if(self->fixture_hop_hold_enabled_&&self->fixture_pause_held_reveal_&&self->held_layout_&&self->held_layout_->stage==HoldStage::proved)return;if(!self->popup_.setHitPlan(plan->regions,plan->count,epoch))return;self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;self->hit_refresh_due_=GetTickCount64()+300;self->hit_refresh_epoch_=epoch;self->hit_refresh_tries_=0; // retry until bounded deadline
++   if(!plan||((name==L"reply"||name==L"peek")&&(plan->appliedSequence!=self->panel_->reply_sequence()||(plan->appliedRevision!=self->panel_->reply_revision()||plan->appliedRevision>=9007199254740991ull))))return;if(self->stage_layout_hold())return;if(self->fixture_hop_hold_enabled_&&self->fixture_pause_held_reveal_&&self->held_layout_&&self->held_layout_->stage==HoldStage::proved)return;if(!self->popup_.setHitPlan(plan->regions,plan->count,epoch))return;if(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision())self->receive_intent_source_=plan->receiveIntents;else self->receive_intent_source_.reset();self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;self->hit_refresh_due_=GetTickCount64()+300;self->hit_refresh_epoch_=epoch;self->hit_refresh_tries_=0; // retry until bounded deadline
+    std::optional<dotty_preview::motion::PetTicket> pet;
+    if(self->pet_preparing_){
+     if(!self->pet_ticket_||!self->ownership_.nativeRequests()||!self->visual_.presented()||!self->visual_.ownedHover()){self->cancel_pet(false);return;}
+@@ -368,14 +368,18 @@
+  }
+  bool local_owner_visible()const{return local_&&local_->ready()&&ownership_.localRequests()&&local_visible_&&(hidden_test_mode()||IsWindowVisible(popup_.hwnd()));}
+  dotty_reply::OwnerFacts reply_owner()const{
+-  dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact();
++  dotty_reply::OwnerFacts f;f.panel=PanelState::panel_kind(panel_?panel_->panel():L"none");f.officialVisible=official_visible_;f.localDraft=local_draft_;f.modal=approval_request_.has_value()||confirming_;f.localVisible=visual_.presented()||local_owner_visible();f.review=coordinator_.snapshot().review_required;f.trustedSource=exact()&&!(receive_diag_.reason==dotty_receive::Reason::read_failed&&!coordinator_.snapshot().connected);
+   f.sending=active_&&(active_->operation==uint32_t(Op::send)||active_->operation==uint32_t(Op::send_attached));auto s=coordinator_.last_status();f.calling=s&&s->call==Call::active;f.attachments=s&&s->attachments;
+   if(panel_)f.attachments|=panel_->snapshot().GetNamedArray(L"attachments").Size()!=0;return f;
+  }
+- void synchronize_local(){if(panel_){auto now=GetTickCount64();auto oldImage=panel_->current_image();auto outcome=panel_->synchronize(coordinator_,reply_owner(),now);if(outcome.invalidateMedia)image_delivery_.invalidate();
++ void synchronize_local(){if(panel_){auto now=GetTickCount64();auto oldImage=panel_->current_image();auto oldRevision=panel_->reply_revision();auto outcome=panel_->synchronize(coordinator_,reply_owner(),now);if(outcome.invalidateMedia)image_delivery_.invalidate();
+   const bool imageChanged=oldImage!=panel_->current_image();if(imageChanged)bubble_fit_.image_changed();
+   const bool contentChanged=outcome.change==dotty_reply::Change::stream||outcome.change==dotty_reply::Change::arrival;
+   auto currentName=std::wstring(panel_->panel());const bool readable=currentName==L"reply"||currentName==L"peek";
++  if(local_owner_visible()&&!layout_dirty_&&!layout_pending_&&(readable||currentName==L"chat")&&
++     (oldRevision!=panel_->reply_revision()||(!hit_refresh_pending_&&!hit_refresh_due_&&(!receive_intent_source_||receive_intent_source_->revision!=panel_->reply_revision())))){
++   receive_intent_gate_.clear();receive_intent_source_.reset();hit_refresh_due_=now+100;hit_refresh_epoch_=layout_epoch_;hit_refresh_tries_=0;
++  }
+   if(contentChanged&&readable&&local_owner_visible()){auto t=panel_timeout_.activity(now,panel_->reply_preferences());if(t==dotty_reply::TimeoutAction::clearFade)panel_->set_fading(false);}
+   if(readable&&local_owner_visible()&&!layout_dirty_&&!layout_pending_&&!approval_request_&&
+      (contentChanged||imageChanged||outcome.change==dotty_reply::Change::media)){
+@@ -386,7 +390,7 @@
+   if(private_services_)private_services_->synchronize(now);if(local_&&local_->ready()){bool exposed=local_owner_visible()&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!held_layout_;auto localState=panel_->snapshot(exposed);if(local_->publish(localState)&&exposed&&localState.GetNamedValue(L"hop").ValueType()==JsonValueType::Object)delivered_hop_=DeliveredHop{local_session_,layout_epoch_,panel_->motion_hop(now)};}}}
+  void panel_opened(std::wstring name,bool explicitFocus){if(name!=L"brain"){brain_local_generation_=0;deferred_brain_state_.reset();}blur_notice_=false;placed_reply_dimensions_.reset();panel_->set_panel(name);bubble_fit_.reset(PanelState::panel_kind(name),panel_->remote_generation(),panel_->reply_id());panel_timeout_.set_panel(PanelState::panel_kind(name),explicitFocus,GetTickCount64(),panel_->reply_preferences());panel_->set_fading(false);
+   if(explicitFocus&&name!=L"peek"){panel_->mark_read(true);if(name==L"chat")panel_->request_chat_focus();}fit_notice_=name==L"reply"||name==L"peek";}
+- void local_focus_changed(bool focused){if(!focused)manual_gate_.clear();
++ void local_focus_changed(bool focused){if(!focused){manual_gate_.clear();receive_intent_gate_.clear();}
+   if(hidden_test_mode()||!local_owner_visible()||!panel_)return;
+   if(focused){if(local_focus_epoch_!=UINT64_MAX)++local_focus_epoch_;blur_notice_=false;panel_timeout_.focus();return;}
+   if(panel_->panel()==L"reply")blur_notice_=true;
+@@ -399,7 +403,7 @@
+   if(!local_->sourceLayout(name,epoch,[weak,epoch,name](auto plan){if(auto self=weak.lock()){
+    if(epoch!=self->layout_epoch_||epoch!=self->hit_refresh_epoch_)return;self->hit_refresh_pending_=false;
+    if(!self->local_owner_visible()||self->panel_->panel()!=name||self->layout_dirty_||self->layout_pending_)return;
+-   if(plan&&((name!=L"reply"&&name!=L"peek")||(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision()&&plan->appliedRevision<9007199254740991ull))&&self->popup_.setHitPlan(plan->regions,plan->count,epoch)){self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;if(plan->hitSettled)return;}
++   if(plan&&((name!=L"reply"&&name!=L"peek")||(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision()&&plan->appliedRevision<9007199254740991ull))&&self->popup_.setHitPlan(plan->regions,plan->count,epoch)){if(plan->appliedSequence==self->panel_->reply_sequence()&&plan->appliedRevision==self->panel_->reply_revision())self->receive_intent_source_=plan->receiveIntents;else self->receive_intent_source_.reset();self->manual_rect_=plan->manualRect;self->close_rect_=plan->closeRect;self->open_focus_rects_=plan->openRects;self->manual_layout_=plan->hitSettled?epoch:0;if(plan->hitSettled&&(self->receive_intent_source_||name!=L"chat"&&name!=L"reply"&&name!=L"peek"))return;}
+    self->hit_refresh_due_=GetTickCount64()+150;
+   }})){hit_refresh_pending_=false;hit_refresh_due_=now+150;}
+  }
+@@ -589,7 +593,37 @@
+ 
+  dotty_manual::Scope close_scope()const{auto s=manual_scope();s.kind=dotty_manual::Kind::close;return s;}
+  dotty_manual::Admission close_admission(bool hardware)const{return {panel_&&panel_->panel()!=L"none"&&local_&&manual_layout_==layout_epoch_&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!closing_,local_owner_visible(),hardware,!hidden_test_mode(),true};}
++ std::optional<dotty_receive_intent::Plan> receive_intent_plan()const{
++  namespace ri=dotty_receive_intent;
++  if(!panel_||!local_||!receive_intent_source_||manual_layout_!=layout_epoch_)return{};
++  auto name=panel_->panel();auto p=name==L"chat"?ri::Panel::chat:name==L"reply"?ri::Panel::reply:name==L"peek"?ri::Panel::peek:ri::Panel::other;
++  ri::Scope scope{local_session_,layout_epoch_,panel_->reply_revision(),local_->boundary().generation(),coordinator_.snapshot().generation,panel_->reply_sequence(),p};
++  std::optional<ri::OrdinaryCard> card;
++  auto const& st=coordinator_.last_status();
++  if(st&&st->connected&&st->latest&&st->card&&st->card->id==st->assistant_id&&panel_->text_visible()){
++   auto const& c=*st->card;card=ri::OrdinaryCard{c.id,c.labels,c.kind==dotty_bridge::Kind::language||c.kind==dotty_bridge::Kind::choice,bool(c.selected)};
++  }
++  return ri::build(scope,*receive_intent_source_,card);
++ }
++ dotty_manual::Admission receive_intent_admission(bool hardware)const{
++  auto snap=coordinator_.snapshot();return {panel_&&local_&&manual_layout_==layout_epoch_&&!layout_dirty_&&!layout_pending_&&!pet_preparing_&&!closing_&&!official_visible_,
++   local_owner_visible(),hardware,!hidden_test_mode(),exact()&&snap.connected&&!snap.review_required&&!approval_request_&&!local_pending_&&!confirming_&&!startup_resume_.active()&&!resume_shutdown_};
++ }
++ bool consume_receive_intent(LocalRequest const& req,dotty_receive_intent::Kind kind,std::wstring_view id={},std::wstring_view label={}){
++  namespace ri=dotty_receive_intent;
++  auto expected=kind==ri::Kind::history?7u:8u;auto plan=receive_intent_plan();
++  if(req.args.Size()!=expected||!plan||field(req.args,L"intent",8)!=L"click"||field(req.args,L"panel",8)!=panel_->panel()||
++     bounded_integer(req.args,L"sequence",0xffffffff)!=plan->scope.sequence||req.args.GetNamedNumber(L"revision")!=double(plan->scope.revision)){
++   receive_intent_gate_.clear();return false;}
++  POINT point{long(bounded_integer(req.args,L"x",16384)),long(bounded_integer(req.args,L"y",16384))};
++  auto now=GetTickCount64();if(!receive_intent_gate_.take(*plan,receive_intent_admission(true),kind,id,label,point,now))return false;
++  auto permit=kind==ri::Kind::history?Permit::history:Permit::choice;auto src=local_->source();
++  return local_->boundary().arm(src,permit,now,true)&&local_->boundary().take(src,permit,now);
++ }
+  void manual_pointer(bool down,POINT point,bool hardware){if(close_rect_){auto scope=close_scope();auto a=close_admission(hardware);if(down){close_gate_.pointer_down(scope,a,*close_rect_,point,GetTickCount64());}else if(close_gate_.pointer_up(scope,a,*close_rect_,point,GetTickCount64())&&close_gate_.take(scope,a,dotty_manual::Gesture::click,point,GetTickCount64())){manual_gate_.clear();close_requested_=scope;PostMessageW(window_,WM_APP+0x453,0,0);return;}}
++  if(auto plan=receive_intent_plan()){auto a=receive_intent_admission(hardware);auto now=GetTickCount64();
++   bool accepted=down?receive_intent_gate_.pointer_down(*plan,a,point,now):receive_intent_gate_.pointer_up(*plan,a,point,now);
++   if(accepted){manual_gate_.clear();return;}}else receive_intent_gate_.clear();
+   if(!manual_rect_){manual_gate_.clear();return;}auto scope=manual_scope();auto a=manual_admission(hardware);if(down)manual_gate_.pointer_down(scope,a,*manual_rect_,point,GetTickCount64());else manual_gate_.pointer_up(scope,a,*manual_rect_,point,GetTickCount64());}
+  void manual_enter(bool hardware){if(manual_kind()!=dotty_manual::Kind::send||GetForegroundWindow()!=popup_.hwnd()||!local_||!local_->focusObserved()||!local_focus_epoch_){manual_gate_.clear();return;}manual_gate_.enter(manual_scope(dotty_manual::Gesture::enter),manual_admission(hardware),true,GetTickCount64());}
+  bool consume_manual(LocalRequest const& req,dotty_manual::Kind kind){using O=dotty_manual_send::Outcome;manual_outcome_=O::none;if(req.args.Size()==(kind==dotty_manual::Kind::send?2u:1u)){manual_gate_.clear();manual_outcome_=O::sourceMissing;return false;}if(manual_kind()!=kind||field(req.args,L"panel",8)!=panel_->panel()){manual_gate_.clear();manual_outcome_=O::kindMismatch;return false;}auto g=field(req.args,L"manual",8);std::optional<POINT> point;if(g==L"click")point=POINT{long(bounded_integer(req.args,L"x",32768)),long(bounded_integer(req.args,L"y",32768))};auto gesture=g==L"click"?dotty_manual::Gesture::click:g==L"enter"?dotty_manual::Gesture::enter:dotty_manual::Gesture::none;
+@@ -617,7 +651,9 @@
+  if(hidden_fixture_&&n==L"none")++fixture_close_requests_;
+ #endif
+ if(n==L"history"){
+-      if(active_||!exact()||!inline_approval(*req,Permit::history,L"Approve reading recent history from your selected personal Dot."))deny(L"History read not authorized or connection unavailable.");
++      if(!consume_receive_intent(*req,dotty_receive_intent::Kind::history)||!preempt_status_read()||!exact()){deny(L"History unavailable. Use the visible History button on the selected Dot.");break;}
++      history_stamp_=panel_->begin_history(req->id);if(!history_stamp_){deny(L"Current history scope changed.");break;}
++      local_pending_=*req;local_pending_gen_=local_->boundary().generation();start({Op::history});if(!active_)finish_local(Finish::refused);
+      }else{cancel_approval();capture_layout_hop(n,panel_->panel()!=n);panel_opened(std::wstring(n),true);local_reply(*req,dotty_local::result(true,L"Panel"));if(n==L"none")collapse();else{pending_panel_=std::wstring(n);if(!place_local(pending_panel_)){layout_hop_before_.reset();panel_failure(L"local popup geometry");}else synchronize_local();}}break;}
+    case LocalOp::send:{auto text=field(req->args,L"text",8000);using O=dotty_manual_send::Outcome;
+ #ifdef DOTTY_PREVIEW_HOST_FIXTURE
+@@ -629,7 +665,11 @@
+      if(!direct_send_ready()){manual_outcome_=O::remoteUnready;deny(tr(L"Message not sent. The selected Dot is not ready yet; your draft is kept.",L"Nachricht nicht gesendet. Dein Dot ist noch nicht bereit; Entwurf bleibt erhalten."));break;}
+      if(!preempt_status_read()||!direct_send_ready()){manual_outcome_=O::readCancelDenied;deny(tr(L"Message not sent. Wait for the current connection check; your draft is kept.",L"Nachricht nicht gesendet. Warte auf die Verbindungspr\u00fcfung; Entwurf bleibt erhalten."));break;}
+      local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action a{Op::send,true,!official_visible_};a.text=text;start(a);if(!active_)finish_local(Finish::refused);break;}
+-   case LocalOp::choice:{auto id=field(req->args,L"id",512),label=field(req->args,L"label",160);auto s=coordinator_.last_status();if(active_||!s||!s->card||s->card->id!=id||!inline_approval(*req,Permit::choice,L"Select this exact option on the current Dot card?\n\n"+label))local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++   case LocalOp::choice:{auto id=field(req->args,L"id",512),label=field(req->args,L"label",160);
++     if(!consume_receive_intent(*req,dotty_receive_intent::Kind::choice,id,label)||!preempt_status_read()||!exact()){local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++     auto const& st=coordinator_.last_status();
++     if(!st||!st->card||st->card->id!=id||(st->card->kind!=dotty_bridge::Kind::choice&&st->card->kind!=dotty_bridge::Kind::language)||st->card->selected){local_reply(*req,JsonValue::CreateBooleanValue(false));break;}
++     local_pending_=*req;local_pending_gen_=local_->boundary().generation();Action action{Op::choice,true,!official_visible_};action.label=label;start(action);if(!active_)finish_local(Finish::refused);break;}
+    case LocalOp::save:if(consume_manual(*req,dotty_manual::Kind::save)){if(save_appearance(req->args.GetNamedObject(L"prefs"),panel_->snapshot().GetNamedObject(L"preferences"),true)){local_reply(*req,panel_->snapshot());synchronize_local();}else if(settings_.uncertain())deny(tr(L"The settings save outcome is uncertain. Reopen Dotty and verify settings before trying again.",L"Speicherergebnis unklar. Dotty neu starten und Einstellungen pr\u00fcfen, bevor du es erneut versuchst."));else deny(tr(L"Appearance not saved. Local settings storage is unavailable, full or could not be verified.",L"Darstellung nicht gespeichert. Lokaler Speicher ist voll, nicht verf\u00fcgbar oder nicht verifiziert."));break;}if(settings_.uncertain()){deny(L"Local appearance save is uncertain. Reopen Dotty and verify settings before further changes.");break;}deny(tr(L"Settings not saved. Use the visible Save button with an ordinary click; local storage must be available. Protected settings are not changed.",L"Einstellungen nicht gespeichert. Klicke direkt auf Speichern; lokaler Speicher muss verf\u00fcgbar sein. Gesch\u00fctzte Einstellungen bleiben unver\u00e4ndert."));break;
+    case LocalOp::brain_state:brain_state(*req);break;
+    case LocalOp::brain_save:case LocalOp::brain_share:if(!review_brain(*req,req->op==LocalOp::brain_share))deny(L"Brain operation unavailable or changed. Nothing was sent or saved.");break;
+@@ -676,7 +716,7 @@
+   else if(s->busy||s->pending){notice(L"Connected. Dot is working or responding.");}
+   else notice(settings_.warning()?L"Connected to selected personal Dot. Local appearance or remembered-route storage could not be verified; connection unaffected.":L"Connected to selected personal Dot. Text and current reply image; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected&&!coordinator_.snapshot().review_required){initial_local_=true;if(returnAfterSetup&&!s->draft&&!s->attachments)collapse();else if(!returnAfterSetup)local_panel(L"chat");}
+  }
+- void on_navigation(){stop_read_observer();clear_open_focus();manual_gate_.clear();cancel_approval();auto_peek_.reset();history_stamp_.reset();if(panel_){panel_->cancel_requested();panel_->cancel_history();}settings_.disconnect(GetTickCount64());image_delivery_.invalidate();if(attached_)coordinator_.navigating(controller_id_);receive_diag_.scope(coordinator_.snapshot().generation);finish_local(Finish::review);clear_active();SetWindowTextW(reply_,L"");synchronize_local();refresh_controls();}
++ void on_navigation(){stop_read_observer();clear_open_focus();manual_gate_.clear();receive_intent_gate_.clear();receive_intent_source_.reset();cancel_approval();auto_peek_.reset();history_stamp_.reset();if(panel_){panel_->cancel_requested();panel_->cancel_history();}settings_.disconnect(GetTickCount64());image_delivery_.invalidate();if(attached_)coordinator_.navigating(controller_id_);receive_diag_.scope(coordinator_.snapshot().generation);finish_local(Finish::review);clear_active();SetWindowTextW(reply_,L"");synchronize_local();refresh_controls();}
+  void auto_bind_visible_selection(uint64_t navigationId){
+   auto route=setup_selection_.take(controller_id_,auth_setup_epoch_,navigationId,auth_setup_deadline_,GetTickCount64(),auth_scope_active(),!coordinator_.snapshot().review_required&&!active_,view_source(web_.Get()));
+   if(!route||!web_||!attached_||closing_||(selected_&&selected_->id==route->id))return;
+@@ -776,7 +816,13 @@
+   auto gen=coordinator_.snapshot().generation;if(receive_diag_.generation!=gen){receive_diag_.scope(gen);read_clock_.reset();}
+   receive_diag_.started();read_clock_.begin(now);
+  }
+- void status_failed(uint64_t now){receive_diag_.failed();next_status_=read_clock_.finish(now,status_interval(true),true);}
++ void status_failed(uint64_t now){receive_diag_.failed();next_status_=read_clock_.finish(now,status_interval(true),true);
++  // A transient safe-read transport failure retains the previous verified
++  // result. A malformed status can invalidate Coordinator trust, however;
++  // immediately retire local content and queued presentation in that case.
++  if(!coordinator_.snapshot().connected||!exact()){
++   receive_diag_.connected=false;auto_peek_.reset();if(reply_)SetWindowTextW(reply_,L"");synchronize_local();
++  }}
+  void status_finished(uint64_t now){
+   auto const& st=coordinator_.last_status();if(!st){status_failed(now);return;}
+   auto seq=panel_?panel_->reply_sequence():0;auto unread=panel_?uint32_t(panel_->snapshot().GetNamedNumber(L"unread",0)):0;
+@@ -1037,17 +1083,51 @@
+   const std::wstring fixture_id=L"0123456789abcdef~abcdef01234567",fixture_url=L"https://chatgpt.com/dots/"+fixture_id;
+   fixture_reply_source_=Source{123,fixture_url,true};controller_id_=123;selected_=SelectedRoute{fixture_id,fixture_url};
+   if(!coordinator_.select(fixture_id,true)||!coordinator_.attach(123,L"hidden_reply_fixture_owner_abc123")||!coordinator_.navigation_complete(*fixture_reply_source_))return 61;attached_=true;initial_local_=true;
+-  auto prefs=[&](bool bubble,bool pop){JsonObject x;x.Insert(L"replyBubbles",JsonValue::CreateBooleanValue(bubble));x.Insert(L"autoPopup",JsonValue::CreateBooleanValue(pop));x.Insert(L"adaptiveBubbles",JsonValue::CreateBooleanValue(false));x.Insert(L"animations",JsonValue::CreateBooleanValue(false));x.Insert(L"showText",JsonValue::CreateBooleanValue(true));x.Insert(L"peekTimeout",JsonValue::CreateNumberValue(0));x.Insert(L"timeout",JsonValue::CreateNumberValue(0));panel_->set_preview_cosmetics(x);};
+-  auto status_fixture=[&](std::wstring const& id,std::wstring const& text,bool follow=true,bool card=false){
+-   auto now=GetTickCount64();auto b=coordinator_.begin({follow?Op::follow:Op::status,false,follow},source(),now);if(!b.command){std::cerr<<"fixture status begin denied link="<<int(coordinator_.snapshot().link)<<" gen="<<coordinator_.snapshot().generation<<" active="<<bool(active_)<<" exact="<<exact()<<"\n";return false;}auto stamp=b.command->stamp;
++  auto prefs=[&](bool bubble,bool pop){JsonObject x;x.Insert(L"replyBubbles",JsonValue::CreateBooleanValue(bubble));x.Insert(L"autoPopup",JsonValue::CreateBooleanValue(pop));x.Insert(L"adaptiveBubbles",JsonValue::CreateBooleanValue(false));x.Insert(L"animations",JsonValue::CreateBooleanValue(false));x.Insert(L"showText",JsonValue::CreateBooleanValue(true));x.Insert(L"peekTimeout",JsonValue::CreateNumberValue(0));x.Insert(L"timeout",JsonValue::CreateNumberValue(0));x.Insert(L"pollSeconds",JsonValue::CreateNumberValue(5));panel_->set_preview_cosmetics(x);};
++  auto status_fixture=[&](std::wstring const& id,std::wstring const& text,bool follow=true,bool card=false,bool working=false,bool pendingUser=false,bool markerWake=false){
++   auto now=GetTickCount64();auto b=coordinator_.begin({follow?Op::follow:Op::status,false,follow},source(),now);if(!b.command){std::cerr<<"fixture status begin denied link="<<int(coordinator_.snapshot().link)<<" gen="<<coordinator_.snapshot().generation<<" active="<<bool(active_)<<" exact="<<exact()<<"\n";return false;}auto stamp=b.command->stamp;status_started(now);
+    if(!coordinator_.dispatch(stamp,source())||!coordinator_.poll(stamp,source())){std::cerr<<"fixture status dispatch/poll denied\n";return false;}
+    auto json=std::wstring(LR"({"connected":true,"ready":true,"busy":false,"draftPresent":false,"attachmentsPresent":false,"atLatest":true,"workingIndicator":false,"pendingUser":false,"callActive":false,"latestAssistant":{"id":)")+quote(id)+L",\"text\":"+quote(text)+LR"(},"latestUser":{"id":"fixture-user"},"languageCard":)"+(card?L"{\"id\":"+quote(id)+LR"(,"labels":["Blue fixture","Red fixture"],"selected":null,"kind":"choice"})":L"null")+L",\"imageId\":null}";
++   // Only synthetic fixture input, never a production manually asserted state.
++   if(working){auto key=json.find(L"\"workingIndicator\":false");if(key==wstring::npos)return false;json.replace(key,wstring(L"\"workingIndicator\":false").size(),L"\"workingIndicator\":true");}
++   if(pendingUser){auto key=json.find(L"\"pendingUser\":false");if(key==wstring::npos)return false;json.replace(key,wstring(L"\"pendingUser\":false").size(),L"\"pendingUser\":true");}
++   if(markerWake)next_status_=read_clock_.hint(now+1,next_status_,true);
+    if(coordinator_.complete(stamp,source(),json,now+1)!=Finish::read){std::cerr<<"fixture status completion denied\n";return false;}
+-   render_status();if(!safe()){auto pop=popup_.hwnd();std::cerr<<"fixture safe after status denied: hostVisible="<<IsWindowVisible(window_)<<" popupVisible="<<(pop?IsWindowVisible(pop):0)<<" visualVisible="<<(visual_.visualHwnd()?IsWindowVisible(visual_.visualHwnd()):0)<<" inputVisible="<<(visual_.inputHwnd()?IsWindowVisible(visual_.inputHwnd()):0)<<" hostFocused="<<(GetFocus()==window_)<<" popupFocused="<<(GetFocus()==pop)<<" hostForeground="<<(GetForegroundWindow()==window_)<<" popupForeground="<<(GetForegroundWindow()==pop)<<" officialVisible="<<official_visible_<<" hasWeb="<<bool(web_)<<" review="<<coordinator_.snapshot().review_required<<"\n";}return safe();
++   render_status();status_finished(now+1);
++   const auto interval=working||pendingUser?1000u:5000u;const auto expected=markerWake?now+1000:now+1+interval;
++   if(status_interval()!=interval||next_status_!=expected)return false;
++   if(!safe()){auto pop=popup_.hwnd();std::cerr<<"fixture safe after status denied: hostVisible="<<IsWindowVisible(window_)<<" popupVisible="<<(pop?IsWindowVisible(pop):0)<<" visualVisible="<<(visual_.visualHwnd()?IsWindowVisible(visual_.visualHwnd()):0)<<" inputVisible="<<(visual_.inputHwnd()?IsWindowVisible(visual_.inputHwnd()):0)<<" hostFocused="<<(GetFocus()==window_)<<" popupFocused="<<(GetFocus()==pop)<<" hostForeground="<<(GetForegroundWindow()==window_)<<" popupForeground="<<(GetForegroundWindow()==pop)<<" officialVisible="<<official_visible_<<" hasWeb="<<bool(web_)<<" review="<<coordinator_.snapshot().review_required<<"\n";}return safe();
+   };
+   panel_opened(L"none",false);synchronize_local();hide_local();ownership_.change(dotty_preview::launch::Surface::native);prefs(true,true);
+   if(!status_fixture(L"baseline",L"Baseline synthetic")||auto_peek_){std::cerr<<"fixture baseline failed: autoPeek="<<bool(auto_peek_)<<" gen="<<coordinator_.snapshot().generation<<" replySeq="<<panel_->reply_sequence()<<" exact="<<exact()<<" connected="<<coordinator_.snapshot().connected<<" safe="<<safe()<<"\n";return 62;}
++  // Actual status-derived working state (no busy/stop control claimed).
++  // Ensure collapsed host uses its original local source animation while
++  // pending/working, then returns to actual idle upon clear/arrival.
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"animations\":true}"));
++  auto baseSequence=panel_->reply_sequence();
++  bool workReduced=false,workTrack=false;
++  struct WorkResult{bool done=false;std::optional<LocalPreviewPort::FixtureWork> sample;};
++  auto work_dom=[&](bool expected){
++   for(int i=0;i<8;i++){auto r=std::make_shared<WorkResult>();
++    if(!local_||!local_->fixtureWorkDom([r](auto v){r->done=true;r->sample=v;})||!spin([&]{return r->done;},3000))return false;
++    if(r->sample&&r->sample->working==expected&&r->sample->laptop==expected&&(expected?(r->sample->animations&&(r->sample->track||r->sample->reduced)):!r->sample->track)){
++     if(expected){workReduced|=r->sample->reduced;workTrack|=r->sample->track;}return true;}
++    Sleep(50);}
++   return false;
++  };
++  auto working_state=[&](bool expected){auto p=panel_->snapshot();return p.GetNamedString(L"activityMode")==((expected)?L"working":L"idle");};
++  if(!status_fixture(L"baseline",L"Baseline synthetic",true,false,true,false)||!working_state(true)||panel_->reply_sequence()!=baseSequence||auto_peek_)return 100;
++  if(!spin([&]{return panel_->panel()==L"none"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_;},10000)||!work_dom(true))return 101;
++  if(!status_fixture(L"baseline",L"Baseline synthetic",true,false,false,false)||!working_state(false)||panel_->reply_sequence()!=baseSequence||!work_dom(false))return 102;
++  if(!status_fixture(L"baseline",L"Baseline synthetic",true,false,false,true)||!working_state(true)||panel_->reply_sequence()!=baseSequence||!work_dom(true))return 103;
+   if(!status_fixture(L"arrival1",L"First synthetic")||!auto_peek_)return 63;
++  if(!working_state(false)||panel_->reply_sequence()!=baseSequence+1||!work_dom(false))return 104;
++  panel_->set_preview_cosmetics(JsonObject::Parse(L"{\"animations\":false}"));
++  std::cout<<"PASS actual workingIndicator and pendingUser trigger original local laptop, clear/arrival restores idle; no fake busy or extra arrival; source typing track="<<workTrack<<" reduced-motion="<<workReduced<<"\n";
++
++
++
++
+   prefs(true,false);service_auto_peek();if(auto_peek_||panel_->panel()!=L"none")return 64;
+   prefs(true,true);if(!status_fixture(L"arrival2",L"Second synthetic")||!auto_peek_)return 65;
+   prefs(false,true);service_auto_peek();if(auto_peek_||panel_->panel()!=L"none")return 66;
+@@ -1078,6 +1158,16 @@
+    if(!local_||!local_->sourceLayout(L"peek",layout_epoch_,[r](auto v){r->first=true;r->second=std::move(v);}))return {};
+    if(!spin([&]{return r->first;},3000))return {};return r->second;
+   };
++  // Actual applied source DOM reports the existing choice button targets.
++  // Hidden fixture cannot arm a real native gesture: production rejects it.
++  if(!spin([&]{return receive_intent_plan().has_value();},4000))return 127;
++  auto verifiedIntent=receive_intent_plan();
++  if(!verifiedIntent||verifiedIntent->count!=2||verifiedIntent->target[0].kind!=dotty_receive_intent::Kind::choice||
++     verifiedIntent->target[0].id!=L"arrival3"||verifiedIntent->target[0].label!=L"Blue fixture"||
++     verifiedIntent->target[1].label!=L"Red fixture")return 128;
++  auto rect=verifiedIntent->target[0].rect;POINT fakeIntentPoint{rect.left+1,rect.top+1};
++  if(receive_intent_gate_.pointer_down(*verifiedIntent,receive_intent_admission(true),fakeIntentPoint,GetTickCount64()))return 129;
++  std::cout<<"PASS actual source choice geometry/labels exact, hidden fixture cannot produce production click authority\n";
+   auto currentPlan=measure_fixture();
+   if(!currentPlan||currentPlan->appliedRevision!=panel_->reply_revision()||currentPlan->appliedSequence!=panel_->reply_sequence())return 74;
+   auto domResult=std::make_shared<ReplyCheck>();
+@@ -1103,6 +1193,81 @@
+   fit_notice_=true;last_measure_=0;source_measure(GetTickCount64());
+   if(!source_measure_pending_||!spin([&]{return !source_measure_pending_;},4000)||fit_notice_)return 84;
+   std::cout<<"PASS actual fixed sourceLayout rejects stale applied DOM revision in fit and hit-plan paths; fresh applied state accepted\n";
++  // Actual production receive diagnostics + read cadence; all content and
++  // identities are synthetic. Optional observer transport has its separate
++  // real hidden CDP fixture. This assertion never opens official WebView.
++  auto d=receive_diagnostic_snapshot(GetTickCount64());
++  if(d.Size()!=15||d.GetNamedNumber(L"statusAttempts")!=d.GetNamedNumber(L"statusSuccess")||d.GetNamedNumber(L"statusSuccess")<8||
++     d.GetNamedNumber(L"statusFailed")!=0||d.GetNamedNumber(L"reason")!=uint32_t(dotty_receive::Reason::connected_latest)||
++     !d.GetNamedBoolean(L"connected")||!d.GetNamedBoolean(L"ready")||!d.GetNamedBoolean(L"atLatestKnown")||!d.GetNamedBoolean(L"atLatest"))return 105;
++  auto serialized=std::wstring(d.Stringify().c_str());
++  if(serialized.find(L"Requested")!=wstring::npos||serialized.find(fixture_id)!=wstring::npos||serialized.find(L"https:")!=wstring::npos)return 106;
++  const std::wstring nonce=L"synthetic_observer_nonce_1234",marker=L"[DOTTY_EVENT:"+nonce+L"]";
++  Action observe{Op::observe};observe.nonce=nonce;
++  auto obs=coordinator_.begin(observe,source(),GetTickCount64());if(!obs.command)return 107;
++  auto os=obs.command->stamp;if(!coordinator_.dispatch(os,source())||!coordinator_.poll(os,source())||
++     coordinator_.complete(os,source(),LR"({"ok":true})",GetTickCount64())!=Finish::read)return 108;
++  auto ownerSource=source();
++  if(coordinator_.bind_observer_context(ownerSource,42,false)||!coordinator_.bind_observer_context(ownerSource,42,true)||
++     coordinator_.signal(ownerSource,43,marker)||coordinator_.signal(ownerSource,42,marker+L"x")||
++     coordinator_.signal(Source{123,fixture_url,false},42,marker)||!coordinator_.signal(ownerSource,42,marker))return 109;
++  // Actual production read clock coalesces a trusted accepted hint during
++  // the next in-flight read; no network or shell action is involved.
++  if(!status_fixture(L"arrival3",L"Requested synthetic reply continued",true,false,false,false,true))return 110;
++  coordinator_.observer_context_lost(123);if(coordinator_.signal(ownerSource,42,marker))return 111;
++  auto failure=GetTickCount64();status_started(failure);status_failed(failure+1);
++  auto backoff=next_status_;if(backoff!=failure+5001||read_clock_.hint(failure+200,backoff,false)!=backoff)return 112;
++  d=receive_diagnostic_snapshot(failure+2);
++  if(d.GetNamedNumber(L"statusFailed")!=1||d.GetNamedNumber(L"reason")!=uint32_t(dotty_receive::Reason::read_failed)||
++     d.GetNamedBoolean(L"atLatestKnown")||d.GetNamedBoolean(L"ready")||!d.GetNamedBoolean(L"connected"))return 113;
++  if(!status_fixture(L"arrival3",L"Requested synthetic reply continued",true,false)||!safe())return 114;
++  std::cout<<"PASS actual host read cadence working 1s/idle 5s, accepted hint coalesces, failure floor, redacted diagnostic, stale/wrong observer contexts denied\n";
++  // A malformed exact-route status is different from the transient read
++  // failure above: Coordinator removes verified trust. Actual host failure
++  // path must now immediately redact local reply and clear queued peek.
++  auto malformedNow=GetTickCount64();auto malformed=coordinator_.begin({Op::follow,false,true},source(),malformedNow);
++  if(!malformed.command)return 115;
++  auto badStamp=malformed.command->stamp;status_started(malformedNow);
++  if(!coordinator_.dispatch(badStamp,source())||!coordinator_.poll(badStamp,source())||
++     coordinator_.complete(badStamp,source(),LR"({"connected":"wrong-type"})",malformedNow+1)!=Finish::refused||
++     coordinator_.snapshot().connected)return 116;
++  status_failed(malformedNow+1);
++  auto clearedTrust=panel_->snapshot();
++  if(clearedTrust.GetNamedBoolean(L"connected")||clearedTrust.GetNamedBoolean(L"ready")||clearedTrust.GetNamedBoolean(L"newReplyPending")||
++     !clearedTrust.GetNamedString(L"reply").empty()||clearedTrust.GetNamedBoolean(L"replyImageAvailable")||
++     clearedTrust.GetNamedValue(L"languageCard").ValueType()!=JsonValueType::Null||auto_peek_||
++     receive_diagnostic_snapshot(malformedNow+2).GetNamedBoolean(L"connected"))return 117;
++  auto priorSequence=panel_->reply_sequence();
++  if(!status_fixture(L"arrival3",L"Requested synthetic reply continued",true,false)||!panel_->snapshot().GetNamedBoolean(L"connected")||
++     panel_->reply_sequence()!=priorSequence)return 118;
++  std::cout<<"PASS malformed selected-route status immediately removes stale trusted UI, clears media and queued peek; same-generation recovery does not repeat reply\n";
++  // A confirmed outgoing message has no trusted status until the next
++  // read. It normally stays working/connected while waiting for the
++  // response, but a malformed actual read must not leave it falsely green.
++  if(!panel_->prepare_requested(coordinator_))return 119;
++  auto pendingGen=coordinator_.snapshot().generation;Action pendingAction{Op::send,true};pendingAction.text=L"fixture pending";
++  auto pendingSend=coordinator_.begin(pendingAction,source(),GetTickCount64());if(!pendingSend.command)return 120;
++  auto pendingStamp=pendingSend.command->stamp;
++  if(!coordinator_.dispatch(pendingStamp,source())||!coordinator_.poll(pendingStamp,source())||
++     coordinator_.complete(pendingStamp,source(),LR"({"ok":true,"submitted":true,"confirmed":true})",GetTickCount64())!=Finish::confirmed||
++     !panel_->confirm_requested(pendingGen))return 121;
++  synchronize_local();if(!panel_->snapshot().GetNamedBoolean(L"connected")||panel_->snapshot().GetNamedString(L"activityMode")!=L"working")return 122;
++  auto nextMalformed=GetTickCount64();auto secondBad=coordinator_.begin({Op::follow,false,true},source(),nextMalformed);
++  if(!secondBad.command)return 123;auto secondStamp=secondBad.command->stamp;status_started(nextMalformed);
++  if(!coordinator_.dispatch(secondStamp,source())||!coordinator_.poll(secondStamp,source())||
++     coordinator_.complete(secondStamp,source(),LR"({"connected":"wrong-type"})",nextMalformed+1)!=Finish::refused)return 124;
++  status_failed(nextMalformed+1);
++  if(panel_->snapshot().GetNamedBoolean(L"connected")||panel_->snapshot().GetNamedString(L"activityMode")==L"working")return 125;
++  auto pendingSequence=panel_->reply_sequence();
++  if(!status_fixture(L"arrival3",L"Confirmed same-row after malformed status",true,false)||
++     panel_->reply_sequence()!=pendingSequence+1||!panel_->snapshot().GetNamedBoolean(L"connected"))return 126;
++  std::cout<<"PASS confirmed-send bound waiting is retained until actual malformed read; no false green/laptop while untrusted; recovery same-row arrival exactly once\n";
++  local_panel(L"chat",true);
++  if(!spin([&]{return panel_->panel()==L"chat"&&local_owner_visible()&&!layout_dirty_&&!layout_pending_&&receive_intent_plan().has_value();},10000))return 130;
++  auto verifiedHistory=receive_intent_plan();if(!verifiedHistory||verifiedHistory->count!=1||verifiedHistory->target[0].kind!=dotty_receive_intent::Kind::history)return 131;
++  auto hr=verifiedHistory->target[0].rect;POINT fakeHistoryPoint{hr.left+1,hr.top+1};
++  if(receive_intent_gate_.pointer_down(*verifiedHistory,receive_intent_admission(true),fakeHistoryPoint,GetTickCount64()))return 132;
++  std::cout<<"PASS actual explicit history source geometry, no hidden fixture authority\n";
+   // Explicitly scoped synthetic history request; no external remote.
+   auto historyScope=panel_->begin_history(110);if(!historyScope)return 90;
+   auto history=coordinator_.begin({Op::history},source(),GetTickCount64());if(!history.command)return 91;
+--- a/local-preview-port.hpp
++++ b/local-preview-port.hpp
+@@ -6,6 +6,7 @@
+ #include "reply-fit.hpp"
+ #include "motion-source-probe.hpp"
+ #include "manual-gesture.hpp"
++#include "receive-intent.hpp"
+ #include "open-focus-admission.hpp"
+ #include "hop-hold-gate.hpp"
+ #include "webview_permission.cpp"
+@@ -56,7 +57,7 @@
+  // Fixed source-only geometry contract, never arbitrary renderer eval. No
+  // screenshots or desktop input. Rectangles are conservative hit regions for
+  // expanded local panels; the exact native collapsed key has pixel hit masks.
+- struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0,appliedRevision=0;uint32_t appliedSequence=0;std::optional<dotty_reply::FitMeasurement> fit;std::optional<dotty_manual::Rect> manualRect,closeRect;std::array<std::optional<dotty_preview::focus::Rect>,2> openRects{};bool manualInputFocused=false,hitSettled=false;bool editing=false,hovered=false,dialog=false,focused=false;};
++ struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0,appliedRevision=0;uint32_t appliedSequence=0;std::optional<dotty_reply::FitMeasurement> fit;std::optional<dotty_manual::Rect> manualRect,closeRect;dotty_receive_intent::SourcePlan receiveIntents;std::array<std::optional<dotty_preview::focus::Rect>,2> openRects{};bool manualInputFocused=false,hitSettled=false;bool editing=false,hovered=false,dialog=false,focused=false;};
+  bool sourceLayout(std::wstring panel,uint64_t epoch,std::function<void(std::optional<Layout>)> done){
+   if(!ready()||!composition_||!epoch)return false;
+   auto weak=weak_from_this();auto generation=boundary_.generation();auto expected=bounds_;
+@@ -73,8 +74,12 @@
+  let action=null,inputFocused=false;const button=panel==='chat'?document.getElementById('send-chat'):panel==='reply'?document.getElementById('send-reply'):panel==='settings'?document.querySelector('#settings-form button[type=submit][data-i18n=save]'):null;const input=panel==='chat'?document.getElementById('chat-input'):panel==='reply'?document.getElementById('reply-input'):null;
+  if(visible(button)&&!dialog){const r=finalRect(button,button.getBoundingClientRect());action=[r.left,r.top,r.right,r.bottom];}inputFocused=!!(visible(input)&&!input.disabled&&document.activeElement===input&&!dialog);
+  let closeAction=null;const closeButton=panel==='peek'?document.getElementById('peek-dismiss'):panel!=='none'?document.getElementById('collapse'):null;if(visible(closeButton)&&!dialog){const r=finalRect(closeButton,closeButton.getBoundingClientRect());closeAction=[r.left,r.top,r.right,r.bottom];}
++ const intentRect=(n,allowDisabled=false)=>{if(dialog||!visible(n)||(!allowDisabled&&n.disabled))return null;const r=finalRect(n,n.getBoundingClientRect());return [r.left,r.top,r.right,r.bottom];};
++ const historyIntent=panel==='chat'||panel==='reply'?intentRect(document.getElementById(panel+'-history')):null;
++ const choices=[];const bar=['chat','reply','peek'].includes(panel)?document.getElementById(panel+'-languages'):null;
++ if(visible(bar)&&bar.children.length<=8){for(const node of bar.children){const rect=node.tagName==='BUTTON'&&intentRect(node,true);const label=node.textContent;if(!rect||typeof label!=='string'||!label||label.length>160){choices.length=0;break;}choices.push({label,rect});}}
+  const openRect=id=>{const n=document.getElementById(id);if(dialog||!visible(n)||n.disabled)return null;const r=n.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};const openBody=openRect('mascot'),openWrite=openRect('write-btn');
+- return {panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects,fit,editing,hovered,dialog,focused:document.hasFocus(),action,inputFocused,closeAction,openBody,openWrite,hitSettled,appliedSequence:Number(document.body.dataset.replySequence||0),appliedRevision:Number(document.body.dataset.replyRevision||0)};})())";
++ return {panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects,fit,editing,hovered,dialog,focused:document.hasFocus(),action,inputFocused,closeAction,openBody,openWrite,historyIntent,choices,hitSettled,appliedSequence:Number(document.body.dataset.replySequence||0),appliedRevision:Number(document.body.dataset.replyRevision||0)};})())";
+   auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([weak,generation,expected,panel=std::move(panel),epoch,done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
+    std::optional<Layout> result;
+    if(auto self=weak.lock();self&&SUCCEEDED(hr)&&json&&self->ready()&&self->boundary_.generation()==generation&&EqualRect(&expected,&self->bounds_)){
+@@ -92,6 +97,15 @@
+         auto seq=q.GetNamedNumber(L"appliedSequence",0),rev=q.GetNamedNumber(L"appliedRevision",0);
+         if(!std::isfinite(seq)||!std::isfinite(rev)||seq<0||seq>4294967295.0||rev<0||rev>9007199254740991.0||std::floor(seq)!=seq||std::floor(rev)!=rev)throw 1;
+         l.appliedSequence=uint32_t(seq);l.appliedRevision=uint64_t(rev);
++        l.receiveIntents.sequence=l.appliedSequence;l.receiveIntents.revision=l.appliedRevision;l.receiveIntents.history=actionRect(L"historyIntent");
++        auto choices=q.GetNamedArray(L"choices");if(choices.Size()<=8)for(auto item:choices){
++         auto o=item.GetObject();if(o.Size()!=2){l.receiveIntents.choices.clear();break;}auto label=wstring(o.GetNamedString(L"label"));auto rect=o.GetNamedArray(L"rect");
++         if(label.empty()||label.size()>160||rect.Size()!=4){l.receiveIntents.choices.clear();break;}
++         double x[4];bool good=true;for(unsigned i=0;i<4;i++){x[i]=rect.GetNumberAt(i);if(!std::isfinite(x[i]))good=false;}
++         if(!good||x[0]<0||x[1]<0||x[2]>width||x[3]>height){l.receiveIntents.choices.clear();break;}
++         dotty_manual::Rect scaled{long(std::floor(x[0]*pw/width)),long(std::floor(x[1]*ph/height)),long(std::ceil(x[2]*pw/width)),long(std::ceil(x[3]*ph/height))};
++         if(!dotty_receive_intent::valid_rect(scaled)){l.receiveIntents.choices.clear();break;}l.receiveIntents.choices.push_back({std::move(label),scaled});
++        }
+         auto f=q.GetNamedValue(L"fit");
+         if(f.ValueType()==JsonValueType::Object){
+          auto o=f.GetObject();auto v=o.GetNamedNumber(L"viewport"),c=o.GetNamedNumber(L"content");
+--- a/local-preview-port-fixture.hpp
++++ b/local-preview-port-fixture.hpp
+@@ -6,6 +6,7 @@
+ #include "reply-fit.hpp"
+ #include "motion-source-probe.hpp"
+ #include "manual-gesture.hpp"
++#include "receive-intent.hpp"
+ #include "open-focus-admission.hpp"
+ #include "hop-hold-gate.hpp"
+ #include "webview_permission.cpp"
+@@ -56,7 +57,7 @@
+  // Fixed source-only geometry contract, never arbitrary renderer eval. No
+  // screenshots or desktop input. Rectangles are conservative hit regions for
+  // expanded local panels; the exact native collapsed key has pixel hit masks.
+- struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0,appliedRevision=0;uint32_t appliedSequence=0;std::optional<dotty_reply::FitMeasurement> fit;std::optional<dotty_manual::Rect> manualRect,closeRect;std::array<std::optional<dotty_preview::focus::Rect>,2> openRects{};bool manualInputFocused=false,hitSettled=false;bool editing=false,hovered=false,dialog=false,focused=false;};
++ struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0,appliedRevision=0;uint32_t appliedSequence=0;std::optional<dotty_reply::FitMeasurement> fit;std::optional<dotty_manual::Rect> manualRect,closeRect;dotty_receive_intent::SourcePlan receiveIntents;std::array<std::optional<dotty_preview::focus::Rect>,2> openRects{};bool manualInputFocused=false,hitSettled=false;bool editing=false,hovered=false,dialog=false,focused=false;};
+  bool sourceLayout(std::wstring panel,uint64_t epoch,std::function<void(std::optional<Layout>)> done){
+   if(!ready()||!composition_||!epoch)return false;
+   auto weak=weak_from_this();auto generation=boundary_.generation();auto expected=bounds_;
+@@ -73,8 +74,12 @@
+  let action=null,inputFocused=false;const button=panel==='chat'?document.getElementById('send-chat'):panel==='reply'?document.getElementById('send-reply'):panel==='settings'?document.querySelector('#settings-form button[type=submit][data-i18n=save]'):null;const input=panel==='chat'?document.getElementById('chat-input'):panel==='reply'?document.getElementById('reply-input'):null;
+  if(visible(button)&&!dialog){const r=finalRect(button,button.getBoundingClientRect());action=[r.left,r.top,r.right,r.bottom];}inputFocused=!!(visible(input)&&!input.disabled&&document.activeElement===input&&!dialog);
+  let closeAction=null;const closeButton=panel==='peek'?document.getElementById('peek-dismiss'):panel!=='none'?document.getElementById('collapse'):null;if(visible(closeButton)&&!dialog){const r=finalRect(closeButton,closeButton.getBoundingClientRect());closeAction=[r.left,r.top,r.right,r.bottom];}
++ const intentRect=(n,allowDisabled=false)=>{if(dialog||!visible(n)||(!allowDisabled&&n.disabled))return null;const r=finalRect(n,n.getBoundingClientRect());return [r.left,r.top,r.right,r.bottom];};
++ const historyIntent=panel==='chat'||panel==='reply'?intentRect(document.getElementById(panel+'-history')):null;
++ const choices=[];const bar=['chat','reply','peek'].includes(panel)?document.getElementById(panel+'-languages'):null;
++ if(visible(bar)&&bar.children.length<=8){for(const node of bar.children){const rect=node.tagName==='BUTTON'&&intentRect(node,true);const label=node.textContent;if(!rect||typeof label!=='string'||!label||label.length>160){choices.length=0;break;}choices.push({label,rect});}}
+  const openRect=id=>{const n=document.getElementById(id);if(dialog||!visible(n)||n.disabled)return null;const r=n.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};const openBody=openRect('mascot'),openWrite=openRect('write-btn');
+- return {panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects,fit,editing,hovered,dialog,focused:document.hasFocus(),action,inputFocused,closeAction,openBody,openWrite,hitSettled,appliedSequence:Number(document.body.dataset.replySequence||0),appliedRevision:Number(document.body.dataset.replyRevision||0)};})())";
++ return {panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects,fit,editing,hovered,dialog,focused:document.hasFocus(),action,inputFocused,closeAction,openBody,openWrite,historyIntent,choices,hitSettled,appliedSequence:Number(document.body.dataset.replySequence||0),appliedRevision:Number(document.body.dataset.replyRevision||0)};})())";
+   auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([weak,generation,expected,panel=std::move(panel),epoch,done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
+    std::optional<Layout> result;
+    if(auto self=weak.lock();self&&SUCCEEDED(hr)&&json&&self->ready()&&self->boundary_.generation()==generation&&EqualRect(&expected,&self->bounds_)){
+@@ -92,6 +97,15 @@
+         auto seq=q.GetNamedNumber(L"appliedSequence",0),rev=q.GetNamedNumber(L"appliedRevision",0);
+         if(!std::isfinite(seq)||!std::isfinite(rev)||seq<0||seq>4294967295.0||rev<0||rev>9007199254740991.0||std::floor(seq)!=seq||std::floor(rev)!=rev)throw 1;
+         l.appliedSequence=uint32_t(seq);l.appliedRevision=uint64_t(rev);
++        l.receiveIntents.sequence=l.appliedSequence;l.receiveIntents.revision=l.appliedRevision;l.receiveIntents.history=actionRect(L"historyIntent");
++        auto choices=q.GetNamedArray(L"choices");if(choices.Size()<=8)for(auto item:choices){
++         auto o=item.GetObject();if(o.Size()!=2){l.receiveIntents.choices.clear();break;}auto label=wstring(o.GetNamedString(L"label"));auto rect=o.GetNamedArray(L"rect");
++         if(label.empty()||label.size()>160||rect.Size()!=4){l.receiveIntents.choices.clear();break;}
++         double x[4];bool good=true;for(unsigned i=0;i<4;i++){x[i]=rect.GetNumberAt(i);if(!std::isfinite(x[i]))good=false;}
++         if(!good||x[0]<0||x[1]<0||x[2]>width||x[3]>height){l.receiveIntents.choices.clear();break;}
++         dotty_manual::Rect scaled{long(std::floor(x[0]*pw/width)),long(std::floor(x[1]*ph/height)),long(std::ceil(x[2]*pw/width)),long(std::ceil(x[3]*ph/height))};
++         if(!dotty_receive_intent::valid_rect(scaled)){l.receiveIntents.choices.clear();break;}l.receiveIntents.choices.push_back({std::move(label),scaled});
++        }
+         auto f=q.GetNamedValue(L"fit");
+         if(f.ValueType()==JsonValueType::Object){
+          auto o=f.GetObject();auto v=o.GetNamedNumber(L"viewport"),c=o.GetNamedNumber(L"content");
+@@ -152,6 +166,15 @@
+  if(!ready()||!hwnd_||IsWindowVisible(hwnd_)||GetFocus()==hwnd_||GetForegroundWindow()==hwnd_)return false;
+  auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{done(SUCCEEDED(hr)&&json&&std::wstring_view(json)==L"true");return S_OK;});
+  return SUCCEEDED(web_->ExecuteScript(LR"((()=>{const e=document.getElementById('chat-input');if(!e||e.value!=='fixture-retained-draft-only')return false;e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));return !e.value;})())",cb.Get()));
++}
++struct FixtureWork{bool working=false,laptop=false,track=false,reduced=false,animations=false;};
++bool fixtureWorkDom(std::function<void(std::optional<FixtureWork>)> done){
++ if(!ready()||!hwnd_||IsWindowVisible(hwnd_)||GetFocus()==hwnd_||GetForegroundWindow()==hwnd_)return false;
++ const wchar_t* code=LR"((()=>{const p=document.querySelector('.laptop-prop');return {working:document.body.dataset.activity==='working',laptop:!!p&&getComputedStyle(p).display!=='none',track:document.getAnimations().some(a=>['typingPaw','typingLine','typingCursor'].includes(a.animationName)),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,animations:document.body.dataset.animation==='on'};})())";
++ auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
++  if(SUCCEEDED(hr)&&json){try{auto o=JsonObject::Parse(hstring(json));if(o.Size()==5){done(FixtureWork{o.GetNamedBoolean(L"working"),o.GetNamedBoolean(L"laptop"),o.GetNamedBoolean(L"track"),o.GetNamedBoolean(L"reduced"),o.GetNamedBoolean(L"animations")});return S_OK;}}catch(...){}}
++  done(std::nullopt);return S_OK;});
++ return SUCCEEDED(web_->ExecuteScript(code,cb.Get()));
+ }
+ bool fixtureReplyDom(std::function<void(bool)> done){
+  if(!ready()||!hwnd_||IsWindowVisible(hwnd_)||GetFocus()==hwnd_||GetForegroundWindow()==hwnd_)return false;
+--- a/local-panel.cpp
++++ b/local-panel.cpp
+@@ -76,11 +76,16 @@
+     case LocalOp::sample_voice:{if(args.Size()!=3)return false;auto engine=field(args,L"engine",16),language=field(args,L"language",2);field(args,L"voice",160,false);
+      if((engine!=L"auto"&&engine!=L"nano"&&engine!=L"windows"&&engine!=L"official")||(language!=L"en"&&language!=L"de"))return false;break;}
+     case LocalOp::panel:{
+-     if(args.Size()!=1&&args.Size()!=4)return false;auto name=field(args,L"name",16);if(args.Size()==4){if(name!=L"chat"||field(args,L"focus",8)!=L"click")return false;bounded_integer(args,L"x",16384);bounded_integer(args,L"y",16384);}
++     auto name=field(args,L"name",16);if(args.Size()==7){
++      auto p=field(args,L"panel",8);auto rev=args.GetNamedNumber(L"revision");if(name!=L"history"||field(args,L"intent",8)!=L"click"||(p!=L"chat"&&p!=L"reply")||!std::isfinite(rev)||rev<1||rev>=9007199254740991.0||std::floor(rev)!=rev)return false;
++      bounded_integer(args,L"x",16384);bounded_integer(args,L"y",16384);bounded_integer(args,L"sequence",0xffffffff);
++     }else{if(args.Size()!=1&&args.Size()!=4)return false;if(args.Size()==4){if(name!=L"chat"||field(args,L"focus",8)!=L"click")return false;bounded_integer(args,L"x",16384);bounded_integer(args,L"y",16384);}}
+      if(name!=L"none"&&name!=L"chat"&&name!=L"reply"&&name!=L"peek"&&name!=L"history"&&name!=L"settings"&&name!=L"brain"&&name!=L"coding")return false;break;
+     }
+     case LocalOp::send:{if(field(args,L"mode",8)!=L"chat"||field(args,L"text",8000).find_first_not_of(L" \r\n\t")==wstring::npos)return false;if(args.Size()==2)break;auto kind=field(args,L"manual",8),panel=field(args,L"panel",8);if(panel!=L"chat"&&panel!=L"reply")return false;if(kind==L"click"){if(args.Size()!=6)return false;bounded_integer(args,L"x",32768);bounded_integer(args,L"y",32768);}else if(kind!=L"enter"||args.Size()!=4)return false;break;}
+-    case LocalOp::choice:if(args.Size()!=2||!no_controls(field(args,L"id",512))||!no_controls(field(args,L"label",160)))return false;break;
++    case LocalOp::choice:{if(!no_controls(field(args,L"id",512))||!no_controls(field(args,L"label",160)))return false;if(args.Size()==2)break;
++     auto p=field(args,L"panel",8);auto rev=args.GetNamedNumber(L"revision");if(args.Size()!=8||field(args,L"intent",8)!=L"click"||(p!=L"chat"&&p!=L"reply"&&p!=L"peek")||!std::isfinite(rev)||rev<1||rev>=9007199254740991.0||std::floor(rev)!=rev)return false;
++     bounded_integer(args,L"x",16384);bounded_integer(args,L"y",16384);bounded_integer(args,L"sequence",0xffffffff);break;}
+     case LocalOp::save:{if(args.GetNamedObject(L"prefs").Size()>64)return false;if(args.Size()==1)break;if(args.Size()!=5||field(args,L"manual",8)!=L"click"||field(args,L"panel",8)!=L"settings")return false;bounded_integer(args,L"x",32768);bounded_integer(args,L"y",32768);break;}
+    }
+    last_=id;queue_.push_back({id,type,args});return true;
+--- a/local-ui-bridge.js
++++ b/local-ui-bridge.js
+@@ -214,6 +214,34 @@
+   if(!Number.isFinite(age)||age<0||age>300)return args;
+   return t.kind==='click'?{...args,manual:t.kind,panel:t.p,x:t.x,y:t.y}:{...args,manual:t.kind,panel:t.p};
+  }
++ // Explicit history/ordinary choice pointer intent, never permission alone.
++ let receiveIntentTicket=null;
++ document.addEventListener('click',e=>{
++  receiveIntentTicket=null;
++  const panel=document.body?.dataset.panel;
++  if(panel!==statePanel||!['chat','reply','peek'].includes(panel))return;
++  const coords=physicalClick(e);if(!coords)return;
++  const sequence=Number(document.body.dataset.replySequence),revision=Number(document.body.dataset.replyRevision);
++  if(!Number.isSafeInteger(sequence)||sequence<0||sequence>4294967295||!Number.isSafeInteger(revision)||revision<1||revision>=9007199254740991)return;
++  const button=e.target?.closest?.('button');if(!visibleControl(button))return;
++  const history=panel!=='peek'&&button===document.getElementById(panel+'-history');
++  const bar=document.getElementById(panel+'-languages');
++  const choice=!history&&bar&&!bar.hidden&&button.parentElement===bar;
++  if(!history&&!choice)return;
++  const label=choice?button.textContent:'';
++  if(choice&&(!label||label.length>160))return;
++  const t={kind:history?'history':'choice',panel,sequence,revision,label,issued:performance.now(),...coords};
++  receiveIntentTicket=t;setTimeout(()=>{if(receiveIntentTicket===t)receiveIntentTicket=null;},0);
++ },true);
++ function receiveIntentArgs(kind,args){
++  const t=receiveIntentTicket;receiveIntentTicket=null;
++  if(!t||t.kind!==kind||t.panel!==statePanel||t.panel!==document.body?.dataset.panel||
++     t.sequence!==Number(document.body.dataset.replySequence)||t.revision!==Number(document.body.dataset.replyRevision)||
++     (kind==='choice'&&t.label!==args.label))return args;
++  const age=performance.now()-t.issued;if(!Number.isFinite(age)||age<0||age>300)return args;
++  return {...args,intent:'click',panel:t.panel,x:t.x,y:t.y,sequence:t.sequence,revision:t.revision};
++ }
++
+ // Optional stronger source proof for local chat-open focus.
+ // Merge in local-ui-bridge.js before api, after physicalClick helper or use
+ // this independent pointer helper. Original body dragHandler calls panel()
+@@ -251,9 +279,9 @@
+  function noticeOnce(op,args){if(localNotices.has(op))return;localNotices.add(op);request(op,args).finally(()=>localNotices.delete(op));}
+  const api=Object.freeze({
+   state:()=>request('state'),onState:fn=>{if(typeof fn==='function')listener=fn;},
+-  panel:name=>{request('panel',manualOpenArgs(name));},onReplyPreview:noop,onListening:noop,panelActivity:()=>{if(['chat','peek','reply','history','brain','coding','settings'].includes(statePanel))noticeOnce('panel-activity',{panel:statePanel});},markRead:()=>{if(stateSequence&&['peek','reply'].includes(statePanel))noticeOnce('mark-read',{panel:statePanel,sequence:stateSequence});},fitBubble:data=>{if(data&&data.panel===statePanel&&data.replySequence===stateSequence&&['peek','reply'].includes(statePanel))noticeOnce('fit-notice',{panel:statePanel,sequence:stateSequence});},
++  panel:name=>{request('panel',name==='history'?receiveIntentArgs('history',{name}):manualOpenArgs(name));},onReplyPreview:noop,onListening:noop,panelActivity:()=>{if(['chat','peek','reply','history','brain','coding','settings'].includes(statePanel))noticeOnce('panel-activity',{panel:statePanel});},markRead:()=>{if(stateSequence&&['peek','reply'].includes(statePanel))noticeOnce('mark-read',{panel:statePanel,sequence:stateSequence});},fitBubble:data=>{if(data&&data.panel===statePanel&&data.replySequence===stateSequence&&['peek','reply'].includes(statePanel))noticeOnce('fit-notice',{panel:statePanel,sequence:stateSequence});},
+   sendText:(text,mode='chat')=>mode==='chat'&&attachmentList.length?Promise.resolve({ok:false,submitted:false,message:attachmentLocale==='de'?'Anh\u00e4nge k\u00f6nnen noch nicht gesendet werden. \u00d6ffne den vollst\u00e4ndigen Chat.':'Attachments cannot be sent here yet. Open the full chat.'}):typeof text==='string'&&text.length<=8000&&['chat','coding','coding-work'].includes(mode)?sendWithDraft(mode==='chat'?'send':'coding-send',mode==='chat'?manualSendArgs(text,mode):{text,mode}):deny(),
+-  language:(id,label)=>typeof id==='string'&&typeof label==='string'?request('choice',{id,label}).then(r=>r===true):Promise.resolve(false),
++  language:(id,label)=>typeof id==='string'&&typeof label==='string'?request('choice',receiveIntentArgs('choice',{id,label})).then(r=>r===true):Promise.resolve(false),
+   save:prefs=>prefs&&typeof prefs==='object'?request('save',manualSettingsArgs(prefs)).then(requireOk):deny(),
+   openFullChat:()=>{request('official');},connectDot:()=>{request('connect-official');},
+   sceneRaster:nil,replyImage:capture=>mediaKey===null?Promise.resolve(null):request('reply_image',{capture:capture===true}).then(imageUrl),pngPreview:id=>attached(id)?request('attach-preview',{id}):Promise.resolve(null),dictate:()=>request('dictate'),stopRecording:noop,
