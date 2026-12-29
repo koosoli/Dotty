@@ -1,0 +1,73 @@
+# Dotty Blood migration map
+
+**Verified installed checkpoint: Dev.23-blood.5 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates five incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+
+```mermaid
+flowchart TB
+    A["Dotty desktop"]
+    A --> C["Core logic & layout"]
+    A --> D["Data & documents"]
+    A --> U["Avatar / user interface"]
+    A --> P["Platform services"]
+    A --> W["Personal Dot connection"]
+    C --> C1["Blood: state, pose, unread"]
+    C --> C2["Blood: window geometry"]
+    C --> C3["Blood: bubble metrics"]
+    C --> C4["Blood: numeric settings & panel timing"]
+    C --> C5["Mixed: full preferences / session state"]
+    D --> D1["Blood: image headers & crop"]
+    D --> D2["Blood: Office ZIP + CRC32"]
+    D --> D3["Mixed: XLSX / PPTX generation"]
+    D --> D4["Pending: CSV / text formatting"]
+    D --> D5["Pending: declarative data / recipes"]
+    D --> D6["Pending: project operations / files"]
+    U --> U1["Pending: pixel avatar & panels"]
+    U --> U2["Pending: 2D motion / 3D diagrams"]
+    P --> P1["Pending: audio, TTS, dictation"]
+    P --> P2["Pending: shortcuts / window / MCP"]
+    P --> P3["Pending: native shell replacing Electron"]
+    W --> W1["Adapter: official chat / DOM / choices / history"]
+    W --> W2["Adapter: attachments / images / login / permissions"]
+    classDef blood fill:#185d42,stroke:#57d3a0,color:#fff;
+    classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
+    classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
+    classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
+    class C1,C2,C3,C4,D1,D2 blood;
+    class C5,D3 mixed;
+    class D4,D5,D6,U1,U2,P1,P2,P3 pending;
+    class W1,W2 boundary;
+```
+
+## Module inventory
+
+| Area / logical module | Status | Implementation and remaining work |
+|---|---|---|
+| State machine, pose, unread and capture decision | 🟢 Blood (original) | Six original exports in [main.blood](../prototype/main.blood); host still controls real events and permissions. |
+| Window sizing, placement and clamping | 🟢 Blood.1 | [geometry.cjs](../app/geometry.cjs); native numeric calculations. Screen/DPI queries and movement remain host APIs. |
+| Adaptive speech-bubble metrics | 🟢 Blood.2 | [bubble-size.cjs](../app/bubble-size.cjs); dimensions, line counts and fit. JS prepares Unicode text. |
+| Numeric preferences, fade and dismissal | 🟢 Blood.3 | [preferences.cjs](../app/preferences.cjs), [panel-timeout.cjs](../app/panel-timeout.cjs); pure numeric rules and blocker flags. |
+| Complete preferences, profile and app session | 🟡 Hybrid | [preferences.cjs](../app/preferences.cjs), [session.cjs](../app/session.cjs), [main.cjs](../app/main.cjs); enum/string rules, persistence, route/lifecycle still host. |
+| Image headers and centred crop geometry | 🟢 Blood.4 | [image-copy.cjs](../app/image-copy.cjs); PNG/JPEG header validation and crop coordinates. |
+| Image decode, resize, encode and file I/O | 🔵 Pending | [image-copy.cjs](../app/image-copy.cjs), [outputs.cjs](../app/outputs.cjs); Electron nativeImage and confined file access. Test a Blood image library before replacing. |
+| Stored Office ZIP and CRC32 | 🟢 Blood.5 | [office-zip.cjs](../app/office-zip.cjs); complete byte-identical ZIP packaging for XLSX/PPTX. |
+| XLSX and PPTX document templates | 🟡 Hybrid | [xlsx.cjs](../app/xlsx.cjs), [pptx.cjs](../app/pptx.cjs); validated XML templates use native Blood ZIP. XML construction remains JS. |
+| CSV and plain document text | 🔵 Next | [outputs.cjs](../app/outputs.cjs); preserve literal types, formula protection, Unicode, BOM/CRLF and exact output. |
+| PDF and printing | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [print.html](../app/print.html); hidden Chromium print; replace only if font/layout parity. |
+| Local visual/patch/slide protocol | 🔵 Pending | [protocol.js](../app/protocol.js), [presets.cjs](../app/presets.cjs); bounded JSON validation, interactive cards, examples. |
+| Reusable workflows and recipes | 🔵 Pending | [recipe.cjs](../app/recipe.cjs); bounded declarative transformations; file approvals stay explicit. |
+| Coding request and project operations | 🔵 Pending | [coding-request.cjs](../app/coding-request.cjs), [project-actions.cjs](../app/project-actions.cjs), [project-check.cjs](../app/project-check.cjs), [parse-input.cjs](../app/parse-input.cjs); validation, diff/undo and local checks. Never execute arbitrary chat payloads. |
+| Local file output and protected pins | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [pins.cjs](../app/pins.cjs); atomic file publishing, path confinement, OS-backed private storage. |
+| Pixel avatar and all panels | 🔵 Pending | [avatar.js](../app/avatar.js), [avatar.html](../app/avatar.html), [avatar.css](../app/avatar.css), [panels.css](../app/panels.css), mini chat, settings, brain, capture pages. Preserve existing fonts, sprites, interaction and layout first. |
+| 2D motion, 3D illustrations, interactive chart rendering | 🔵 Pending | [film.js](../app/film.js), [scene.js](../app/scene.js), [protocol.js](../app/protocol.js); port declarative calculation/rendering without running arbitrary generated code. |
+| Voice playback and effects | 🔵 Pending | [local-speech.cjs](../app/local-speech.cjs), [neural.cjs](../app/neural.cjs), [sound-presets.js](../app/sound-presets.js), [speech/player.cpp](../speech/player.cpp). Preserve HD/PC voices, stop and auto-read. |
+| Dictation and microphone consent | 🔵 Pending | [dictation.cjs](../app/dictation.cjs), [microphone.cjs](../app/microphone.cjs); actual hardware and persistent/revocable permissions need testing. |
+| Global shortcuts, monitor/window controls | 🔵 Pending | [shortcuts.cjs](../app/shortcuts.cjs), [chord-process.cjs](../app/chord-process.cjs), [hotkey/chord.cpp](../hotkey/chord.cpp), host; OS adapters remain necessary. |
+| Diagnostics / MCP, lifecycle and native host | 🔵 Pending | [live.cjs](../app/live.cjs), [main.cjs](../app/main.cjs), [preload.cjs](../app/preload.cjs), [core.cjs](../app/core.cjs); isolate services, then tested native Blood shell plus system WebView. Largest likely RAM reduction. |
+| Official personal Dot bridge and navigation | ⚪ Keep adapter for now | [dot-bridge.cjs](../app/dot-bridge.cjs), [dom.cjs](../app/dom.cjs), [navigation.js](../app/navigation.js), [history-bridge.cjs](../app/history-bridge.cjs); browser DOM, authenticated route, choices and history require an equivalent official-web integration. |
+| Attachment transfer, reply images and permissions | ⚪ Keep adapter for now | [attachment-bridge.cjs](../app/attachment-bridge.cjs), [reply-image.cjs](../app/reply-image.cjs), [policy.cjs](../app/policy.cjs), capture view; preserve explicit consent, route checks and safe boundaries. |
+
+**Release gate:** each migrated module must preserve behaviour and UI, pass parity/regression and pinned Blood compiler checks, benchmark honestly, package/install with a rollback, run hidden visual comparisons without stealing focus, then push the experimental branch. Do not equate language share with resource savings; the native host is the main long-term opportunity.
+
+The status is updated at every successful checkpoint. Linux/macOS builds require independent verification; the existing experimental installation is Windows.
