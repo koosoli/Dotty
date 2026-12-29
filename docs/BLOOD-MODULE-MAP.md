@@ -1,5 +1,8 @@
 # Dotty Blood migration map
 
+**2.4.9 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW249-VERIFICATION.md). First real decisive native-only cold idle: 1 process4.10MiB private,17.62MiB working set, no WebView child, visible two194×261 own windows, CPU delta0/8.19s. Exact current eligible DE135 quiet source only (animations on), fallback other states; actual hidden cold/lazy/stale successful, physical panel opening and direct account still untested. 12-source delta, full hidden19.16s, closed17 atlas files. Warm retirement/more keys next. Actual local prior246149.42MiB vs new cold4.10MiB not controlled cross-version; equal local renderer paired benchmark remains separate.
+
+
 **2.4.8 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW248-VERIFICATION.md). Actual compact dark setup correction and Back verified; 3-source delta, full hidden19.064s, 609 geometry/control checks. No new account or memory improvement. Four exact current quiet DE135 dark/light96/144 source captures with animation enabled passed; native-only idle/lazy WebView integration next.
 
 
