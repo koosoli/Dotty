@@ -61,3 +61,5 @@ Enabled branch check/release-build only passed. PE import metadata includes
 both GetWindowThreadProcessId and GetCurrentThreadId, no SetForegroundWindow.
 Enabled DLL was NEVER loaded/executed; real dialog and ownership behavior
 remain unverified. No user windows, profile, file selection or focus touched.
+
+Shared pure DPK1 framing now lives once in prototype/attachment-picker-wire.blood. Both disabled and enabled compile-only package copies must include this exact file; old API is a compatibility alias and unified core exports the same pure validation. Enabled native dialog still never executed by tests.
