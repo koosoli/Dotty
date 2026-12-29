@@ -1,0 +1,8 @@
+Package {
+ name: "dotty_sapi_stream"
+ version: "0.1.0"
+ entry: "dotty_sapi_stream.main"
+ ffi: Ffi {
+  symbols: ["sapi_stream_init", "sapi_stream_header", "sapi_stream_packet", "sapi_stream_ack", "sapi_stream_end", "sapi_stream_finish", "sapi_stream_cancel"]
+ }
+}

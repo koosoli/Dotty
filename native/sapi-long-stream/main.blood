@@ -1,0 +1,102 @@
+namespace dotty_sapi_stream
+// Pure bounded DSW2/PCM2/END2 stream admission, no device/OS/pipe/filesystem.
+// Host calls with complete fixed frame only, from hash-pinned exact child.
+// State [owner, phase, cap, total, received, consumed, frame_remaining].
+// Phase: 1 header, 2 chunks/end, 3 exact EOF+reap, 4 completed, 5 failed.
+const CAP:u64=52920000
+const PACKET:u64=65536
+const SAFE:u64=9007199254740991
+priv fn u16le(x:[u8],p:u64)->u64{x[p].to_u64()|(x[p+1].to_u64()<<8)}
+priv fn u32le(x:[u8],p:u64)->u64{u16le(x,p)|(u16le(x,p+2)<<16)}
+priv fn u64le(x:[u8],p:u64)->u64{u32le(x,p)|(u32le(x,p+4)<<32)}
+priv fn tag(x:[u8],a:u8,b:u8,c:u8,d:u8)->bool{x.len()>=4&&x[0]==a&&x[1]==b&&x[2]==c&&x[3]==d}
+priv fn fault(mut s:[u64])->u32{if s.len()==7{s[1]=5};0}
+priv fn sane(s:[u64])->bool{s.len()==7&&s[0]>0&&s[0]<=SAFE&&s[1]>=1&&s[1]<=4&&s[2]>=2&&s[2]<=CAP&&s[2]%2==0&&s[3]<=s[2]&&s[3]%2==0&&s[4]<=s[3]&&s[5]<=s[4]&&s[6]==s[4]-s[5]&&s[6]<=PACKET&&s[4]%2==0&&s[5]%2==0}
+@export("sapi_stream_init") pub fn init(mut s:[u64],owner:u64,cap:u64)->u32{
+ if s.len()!=7||owner==0||owner>SAFE||cap<2||cap>CAP||cap%2!=0{return 0}
+ // Only fresh zero state; never reset an active/failed/consumed owner in place.
+ for word in s{if word!=0{return 0}}
+ s[0]=owner;s[1]=1;s[2]=cap;1
+}
+@export("sapi_stream_header") pub fn header(mut s:[u64],frame:[u8])->u32{
+ if s.len()!=7{return 0};if !sane(s)||s[1]!=1||s[3]!=0||frame.len()!=32||!tag(frame,68,83,87,50){return fault(mut s)}
+ let total=u32le(frame,16)
+ if u32le(frame,4)!=0||u64le(frame,8)!=s[0]||total<2||total>s[2]||total%2!=0||u32le(frame,20)!=22050||u16le(frame,24)!=1||u16le(frame,26)!=16||u32le(frame,28)!=0{return fault(mut s)}
+ s[3]=total;s[1]=2;1
+}
+@export("sapi_stream_packet") pub fn packet(mut s:[u64],frame:[u8])->u32{
+ if s.len()!=7{return 0};if !sane(s)||s[1]!=2||s[6]!=0||frame.len()<22||frame.len()>20+PACKET||!tag(frame,80,67,77,50){return fault(mut s)}
+ let offset=u32le(frame,4);let count=u32le(frame,8)
+ if u64le(frame,12)!=s[0]||offset!=s[4]||s[4]!=s[5]||count<2||count>PACKET||count%2!=0||frame.len()!=20+count||count>s[3]-s[4]{return fault(mut s)}
+ s[4]+=count;s[6]=count;1
+}
+// Fake/real sink acknowledgement only after actual accepted sequential PCM
+// frames. Unit is bytes, even complete 16-bit samples. Partial backpressure
+// retains exact outstanding bytes and blocks subsequent packet admission.
+@export("sapi_stream_ack") pub fn ack(mut s:[u64],owner:u64,offset:u64,count:u64)->u32{
+ if s.len()!=7{return 0};if !sane(s)||s[1]!=2||owner!=s[0]||offset!=s[5]||count%2!=0||count>s[6]||count>s[4]-s[5]{return fault(mut s)}
+ s[5]+=count;s[6]-=count;1
+}
+@export("sapi_stream_end") pub fn end(mut s:[u64],frame:[u8])->u32{
+ if s.len()!=7{return 0};if !sane(s)||s[1]!=2||frame.len()!=20||!tag(frame,69,78,68,50)||u32le(frame,4)!=s[3]||u32le(frame,8)!=0||u64le(frame,12)!=s[0]||s[3]!=s[4]||s[4]!=s[5]||s[6]!=0{return fault(mut s)}
+ s[1]=3;1
+}
+// Completion requires exact EOF with no trailing bytes, worker process + job
+// drained, sink drained. No permission/voice/real playback claim from protocol.
+@export("sapi_stream_finish") pub fn finish(mut s:[u64],owner:u64,exact_flags:u32)->u32{
+ if s.len()!=7{return 0};if !sane(s)||s[1]!=3||owner!=s[0]||exact_flags!=7{return fault(mut s)}
+ s[1]=4;1
+}
+@export("sapi_stream_cancel") pub fn cancel(mut s:[u64],owner:u64)->u32{if s.len()!=7||owner!=s[0]||s[1]==0||s[1]==4||s[1]==5{return 0};fault(mut s);1}
+pub fn main(){}
+// Synthetic protocol examples. Host owns actual buffered packet and proof; no
+// physical endpoint or user text during test.
+test "exact bounded stream with partial ack and completion" {
+ let s=Vec.filled<u64>(7,0)
+ assert init(mut s.items.slice_mut(0,7),7,100)==1
+ let h=[68u8,83,87,50,0,0,0,0,7,0,0,0,0,0,0,0,4,0,0,0,34,86,0,0,1,0,16,0,0,0,0,0]
+ assert header(mut s.items.slice_mut(0,7),h[..])==1
+ let p=[80u8,67,77,50,0,0,0,0,4,0,0,0,7,0,0,0,0,0,0,0,0,1,2,3]
+ assert packet(mut s.items.slice_mut(0,7),p[..])==1
+ assert ack(mut s.items.slice_mut(0,7),7,0,2)==1
+ assert ack(mut s.items.slice_mut(0,7),7,2,2)==1
+ let e=[69u8,78,68,50,4,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0]
+ assert end(mut s.items.slice_mut(0,7),e[..])==1
+ assert finish(mut s.items.slice_mut(0,7),7,7)==1
+ assert init(mut s.items.slice_mut(0,7),8,100)==0
+}
+test "malformed header fails permanently and stale owner cannot restart" {
+ let s=Vec.filled<u64>(7,0)
+ assert init(mut s.items.slice_mut(0,7),8,100)==1
+ let h=[68u8,83,87,50,0,0,0,0,7,0,0,0,0,0,0,0,4,0,0,0,34,86,0,0,1,0,16,0,0,0,0,0]
+ assert header(mut s.items.slice_mut(0,7),h[..])==0
+ assert s[1]==5
+ assert init(mut s.items.slice_mut(0,7),8,100)==0
+}
+test "cancel exact owner and no late packet" {
+ let s=Vec.filled<u64>(7,0)
+ assert init(mut s.items.slice_mut(0,7),7,100)==1
+ assert cancel(mut s.items.slice_mut(0,7),8)==0
+ assert cancel(mut s.items.slice_mut(0,7),7)==1
+ assert s[1]==5
+ assert finish(mut s.items.slice_mut(0,7),7,7)==0
+}
+
+test "bad packet offset and failed EOF cannot yield completion" {
+ let s=Vec.filled<u64>(7,0)
+ assert init(mut s.items.slice_mut(0,7),7,100)==1
+ let h=[68u8,83,87,50,0,0,0,0,7,0,0,0,0,0,0,0,4,0,0,0,34,86,0,0,1,0,16,0,0,0,0,0]
+ assert header(mut s.items.slice_mut(0,7),h[..])==1
+ let p=[80u8,67,77,50,2,0,0,0,4,0,0,0,7,0,0,0,0,0,0,0,0,1,2,3]
+ assert packet(mut s.items.slice_mut(0,7),p[..])==0
+ assert s[1]==5
+ assert finish(mut s.items.slice_mut(0,7),7,7)==0
+}
+test "state corruption underflow or cap overflow fails without arithmetic" {
+ let s=Vec.filled<u64>(7,0)
+ assert init(mut s.items.slice_mut(0,7),7,52920002)==0
+ assert init(mut s.items.slice_mut(0,7),7,100)==1
+ s[1]=2;s[3]=2;s[4]=100
+ assert ack(mut s.items.slice_mut(0,7),7,0,2)==0
+ assert s[1]==5
+}

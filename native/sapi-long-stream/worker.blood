@@ -1,0 +1,14 @@
+namespace dotty_sapi_stream_worker
+extern service NativeSapi {
+ fn render_stream(request:[u8])->i32 = "dotty_sapi_render_stream"
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+ let request=std.sys.Stdio.read_all_bytes(24673)?
+ let data=request.view_of()
+ if data.len()<32||data.len()>24672{return}
+ // Fixed native service writes only to inherited pipe after successful render.
+ // Do not append an error frame after partially delivered PCM; parent checks
+ // END2 + exact EOF + job drain, no fallback after any submitted sample.
+ let result=provide { NativeSapi } { NativeSapi.render_stream(data) }
+ if result!=0{return}
+}

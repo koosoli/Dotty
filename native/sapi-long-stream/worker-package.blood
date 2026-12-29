@@ -1,0 +1,12 @@
+Package {
+ name: "dotty_sapi_stream_worker"
+ version: "0.1.0"
+ entry: "dotty_sapi_stream_worker.main"
+ ffi: Ffi {
+  symbols: ["dotty_sapi_render_stream"]
+  windows: Link {
+   c_sources: ["sapi_render_stream.c"]
+   libs: ["ole32", "sapi", "uuid"]
+  }
+ }
+}
