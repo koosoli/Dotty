@@ -1,0 +1,89 @@
+{
+  "schema": "preview246-platform-owner-timing-synthetic-verified-v1",
+  "base": {
+    "preview-main.cpp": "5b3ac1db4ce875b91995f6ef71a061910c637c12d30dd0eb6e2e6791930d3c4f",
+    "preview-main-revision-fixture.cpp": "17b0767e835cfdec1cc80d314f419ffdb0c550c588336fbeca748bc3fab7d9b3",
+    "reply-audio-actor.hpp": "6f05d00a247c2df8852160e7d760659960d59964142095a5d19c6061ffc42833",
+    "preview-audio-binding.hpp": "0d09d28d90028c88c17831c2f05ebad886a8995880bf8bf60166736f828f9f59",
+    "permission_policy.hpp": "52f915c9bbddb15a37c6f47c32685b50e6ed54eeafb60b0da7e60d62b08d6051",
+    "preview-timing-owner.inc": "cbbf107e9711024df1640400d73fac146980b6ec1d634d2ef33ddf7b90309a4e"
+  },
+  "runtime116_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "candidate_manifest_sha256": "9e23259c1da60dc5d98929b03500aa95c647b88b1adc52d9f71dda5c015dcec9",
+  "patch_sha256": "3e5b7fb72ee8e24791dda1e80ca8d87252b93a3860a95c3df9fa68d4e4157f5e",
+  "prior_verified_platform_sha256": "2546fd7e483e93da33355699e82cf9f4a2f74f2ac0d880b5acf669432ff7a089",
+  "compile_seconds": {
+    "fake_recognizer_c": 0.0721563,
+    "dictation_host": 12.1021222,
+    "audio_preferences_host": 12.8282272
+  },
+  "synthetic_results": [
+    {
+      "target": "preview-dictation-fixture.exe",
+      "sha256": "416191a37924ce019baf4ec6f05b49e7fc5709af399e783d238cb6b977730462",
+      "exit": 0,
+      "milliseconds": 229.23,
+      "stdout": "OK:actual Preview246-rebased dictation-only owner -> dedicated fake MTA actor -> exact Blood116 transcript/insert plan -> one unchanged local draft response; one-time consent/focus/route/invalid transcript/close gates, no call record, no HWND/browser/device or send\n",
+      "stderr": ""
+    },
+    {
+      "target": "preview-audio-preferences-fixture.exe",
+      "sha256": "991aa6f876970ac5f787855369de9203d4bc3626b35dc3caea41a4c2cc596453",
+      "exit": 0,
+      "milliseconds": 5730.01,
+      "stdout": "OK:actual Preview246-rebased typed opt-in fake store + PanelState/status owner -> dedicated Blood thread -> composed fake audio backend; explicit opt-in/no old replay, arrivals once, stream debounce, active cadence, status failure/no replay, navigation cancel and exact thread drain; no HWND/browser/device\n",
+      "stderr": ""
+    }
+  ],
+  "actual_hwnd_or_browser_created": false,
+  "actual_mic_audio_provider_or_device_access": false,
+  "production_factory_enabled": false,
+  "actual_user_settings_profile_or_draft": false,
+  "timing_owner_macro_enabled": true,
+  "browser_teardown_source_proof_sha256": "5cdf5c94452db0fc7e791a238b3444bab2787e7b99bdaed2378ef7ed6a180755",
+  "static_objects": {
+    "preview-visual-fixture.obj": "408eadf07d83f552b9bac56894895ad4dad8ff01a334b45b8070c74d0b2db6b2",
+    "interaction.obj": "eca1df7e85980fdf9ba05abe65e8b9f583d9d518664afebace80986c50b33b3c",
+    "layered_transport.obj": "92661f35a1240557770b17a603246bf8bd6b9c1bb560b4f03157a84da6bd5750",
+    "wic-codec.obj": "12b42cad9087afb78633ba9726a86a1dfc2a16d3cd53664236b532fd1f047871",
+    "brain-root.obj": "3b84b8bf1886021906dce7d6a63c4bbd9c115a7dda55ab0761ab9afd06f35da7"
+  },
+  "note": "Actual timing-enabled hidden fake host tests only. Source proof exact browser-first and explicit release unchanged, current shutdown HRESULT/alreadyClosed cleanup only adds dictation route cancellation ahead of existing audio invalidation. Actual device/provider/user acceptance remains separate. Current source/app untouched; separate disabled-mic UI patch not included or visually tested. Existing C4244/subsystem warnings only.",
+  "files": {
+    "preview-main.cpp": "38a0562feb1f67435056d0e20feb6bf8ba37fc7e28f72dbeac5b85763a04d80e",
+    "preview-main-revision-fixture.cpp": "99c2d016cc8c08c1592591b52e6eae8a9dde6b97c282074eed7fccc89fa27ff4",
+    "reply-audio-actor.hpp": "2f8b51bb1e8fcc665b06d444d982fbaee671c35f3eb642931857df5cec8da956",
+    "preview-audio-binding.hpp": "88a5dba4b996d4a30f64023f843a2a1566219f2e8ee22d2622869fd6eff98175",
+    "permission_policy.hpp": "40c8f68b8ff3590bf20887687757c48073714abe6bfe84a2c4b5578eaf635dbc",
+    "preview-timing-owner.inc": "b1cc61abeb4c53fd2372cc2bf76c1ccd21094e620d49d9688229ee99e8fc368a",
+    "mic-bridge.hpp": "284df4a97041b7c8d9a829370079b94b2714ac8f8bfffa7dc9e9610d55af491b",
+    "mic-coordinator.hpp": "868707595e1e7be20a6254671651b9d97faf56ece62437c859d0b1e784ccf887",
+    "preview-dictation-fixture-fake.hpp": "1f4409ed8d452de4d725be9d768bf507c8c7e1eb339946b5e251103f4cc4686a",
+    "preview-dictation-fixture.cpp": "0262d73ecde311887443df33427ea5acd64a18f3941805c5098c92735635ab67",
+    "hidden-dictation-fixture.inc": "26c704f253afc91ae5ebdd0f6b99b1b66a8cca9429d8ad8c3ca3e4bc00ac5dd2",
+    "recognizer-actor.hpp": "322fb10bf2f40b4b3c3134e4df72b74b1fda83394d0030c40813beb7c728e27e",
+    "preview-dictation-binding.hpp": "1bc2ff50ad1954b6aec94bd0c2dc442627685f55b17b856ce60606984bdacc5a",
+    "adapters/fake_recognizer.c": "c69dc9f263c2b662f3ca1f389b808f03422d63ed2d73b6ef594fbfda1dfc24e2",
+    "adapters/recognizer_adapter.h": "7da1a8bc0f79bb93e63e39aaf4e8ee3e460945222f2a3a31a377fec6858072f8",
+    "adapters/transcript_policy.h": "a6c5bdeb0a9ab77c1f39f6be5b9279e72b259daf7b981a8435d939827ca71553",
+    "preview-audio-preference-binding.hpp": "c82648e6260a3f7edb94058d9b23204ed258824fd627437c6a143441d5969440",
+    "audio-preference-transaction.hpp": "8543e9c66b9f6253e545721cd0fd8a508affd710ff6cc8f4c14742ec4679be2c",
+    "audio-enable-ledger.hpp": "9fa47878cd6875315ec017ee896e710ab335e2cfe9680d791e78ca405d5619be",
+    "audio-control-gesture.hpp": "0c2409beebf350461dc9b26d44cba7cd64ec29e4f9d4be73484f86ca7c2e342a",
+    "audio-capability-projection.hpp": "caa5a2daad88b01c92f0b8b1fe49bf75e143eda83d6b79a8000233b7795bd269",
+    "fixture-audio-settings-frame.hpp": "01b8a04284414207b13088962ca14d53696e68751b78f402bc862439877fab8a",
+    "hidden-audio-preferences-fixture.inc": "14f734cdea87d75e7cc12cd287eda6b4b1fabaaa5414dbd78ed80e7c87e54304",
+    "preview-audio-preferences-fixture.cpp": "eea851942c2df7f093356bd96cc35c19e070633d86d260a6fbb064cda3d8373e",
+    "voice-provider-identity.hpp": "ca9551435933f10eb7abc0a85cd4b91ed61494bd51fbbf434c227bfdc98aaa16",
+    "CANDIDATE-246.json": "9e23259c1da60dc5d98929b03500aa95c647b88b1adc52d9f71dda5c015dcec9",
+    "platform246-host.patch": "3e5b7fb72ee8e24791dda1e80ca8d87252b93a3860a95c3df9fa68d4e4157f5e",
+    "CHECKPOINT-246-SOURCE.md": "d3f16fcd14994dc286221d7ad6a9cff45ce2bfc09be86bea169813d793d91655",
+    "BROWSER-TEARDOWN-SOURCE-PROOF.json": "5cdf5c94452db0fc7e791a238b3444bab2787e7b99bdaed2378ef7ed6a180755",
+    "compile-fixtures.ps1": "42dc5a248763044476c4b8d63d737116450104c94f2502bd3d42e795e7135d18",
+    "run-fixtures.py": "0a96959621c2835b5786270ac13d19c5cf09a22d818b327b9c5b51fe54f4f253",
+    "prepare-fixture-deps.py": "253e7b18f2d364063f96876cbbcebcdb26274412c48694caae68209a0e34590b",
+    "dependency-source-sha256.json": "68977a973be7c8e44832d279771fbc1c76155cb26aeb372ddbe5252ae558bd7e",
+    "run-results.json": "f541939b9073f9055332f59a883eb67318df1c3918f2ced3c02574f6fc554277",
+    "VERIFIED-PROVIDER-LEASE.json": "d7ce781e9c1bc4f59ecec27c7b86630836fcb9d4351196d24ffce638f61decfa"
+  }
+}
