@@ -1,0 +1,6 @@
+Package {
+ name: "dotty_dictation_plan"
+ version: "0.1.0"
+ entry: "dotty_dictation_plan.main"
+ ffi: Ffi { symbols: ["dotty_dictation_transcript_range", "dotty_dictation_insert_plan"] }
+}

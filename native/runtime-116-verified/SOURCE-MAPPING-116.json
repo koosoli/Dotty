@@ -1,0 +1,124 @@
+{
+  "status": "reviewed isolated116 verified; canonical regeneration/retest still required",
+  "base_prepare_sha256": "a867b7b3fca4d3b48c44bd10fae7b3b67975abadd4a289c97adac7d8f7b20fed",
+  "verified_isolated_source_build_id": "f131784a8c717c4764a312caf14b9766075b11755bfb372e87e8406b31de4f06",
+  "prior113_map": {
+    "status": "source-only; do not change canonical default until full113 proof and canonical regeneration/retest",
+    "base_prepare_sha256": "a867b7b3fca4d3b48c44bd10fae7b3b67975abadd4a289c97adac7d8f7b20fed",
+    "candidate_source_manifest_sha256": "e2339c075c19476dfeae36aba6dbbfee0bc74e59dd0b1c1557b4e75a02916608",
+    "entries": [
+      {
+        "target": "native/connected-idle-schedule/connected-idle-schedule.blood",
+        "source": "native/runtime-100-verified/connected-idle-schedule.blood",
+        "raw_sha256": "ed1b3f7dac918bb41c025e1a3098393f0eea164d8105471519cc389763edb04d",
+        "canonical_assembled_sha256": "ed1b3f7dac918bb41c025e1a3098393f0eea164d8105471519cc389763edb04d",
+        "isolated_assembled_sha256": "ed1b3f7dac918bb41c025e1a3098393f0eea164d8105471519cc389763edb04d",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "connected-idle-schedule.blood"
+      },
+      {
+        "target": "native/image-delivery-verified/image-delivery.blood",
+        "source": "native/image-delivery-verified/image-delivery.blood",
+        "raw_sha256": "4a0e34f7c2eeb7de5993c7e13e0a75ef1e3b568bd47a2a17ac9862035c017bf3",
+        "canonical_assembled_sha256": "c07c7a2780ede1d578f9f5b5f25fe0f8c00b29244d8e1baf64d1977281aac806",
+        "isolated_assembled_sha256": "4a0e34f7c2eeb7de5993c7e13e0a75ef1e3b568bd47a2a17ac9862035c017bf3",
+        "exact_bytes": false,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "image-delivery.blood"
+      },
+      {
+        "target": "native/receive-reducer-verified/receive-reducer.blood",
+        "source": "native/receive-reducer-verified/receive-reducer.blood",
+        "raw_sha256": "2f314062643ba4599a1355a404ef2d6d25177423ca6ed7ead65ef5ef99247a7e",
+        "canonical_assembled_sha256": "2f314062643ba4599a1355a404ef2d6d25177423ca6ed7ead65ef5ef99247a7e",
+        "isolated_assembled_sha256": "2f314062643ba4599a1355a404ef2d6d25177423ca6ed7ead65ef5ef99247a7e",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "receive-reducer.blood"
+      },
+      {
+        "target": "native/speech-normalize/normalize.blood",
+        "source": "native/runtime-108-verified/native/speech-normalize/normalize.blood",
+        "raw_sha256": "8a2ed8eaf1b7621212ff49b1fe0154e560a9be5d3fd1e36458e7ce9fc54c8574",
+        "canonical_assembled_sha256": "524f64ae20569e000eea9930408de804ea84d08bec20dcaba1ba46c895cf4eb9",
+        "isolated_assembled_sha256": "524f64ae20569e000eea9930408de804ea84d08bec20dcaba1ba46c895cf4eb9",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "speech-normalize.blood"
+      },
+      {
+        "target": "native/sapi-long-stream/main.blood",
+        "source": "native/sapi-long-stream/main.blood",
+        "raw_sha256": "76c25c1eb9b417f221cf5d35556b8d2bae948a6cd3cfbee494d09ed80babbb16",
+        "canonical_assembled_sha256": "82d9d7f6f59a836925d3a8d8b768f946929930d04e52aac4e07a7a919d0a12f0",
+        "isolated_assembled_sha256": "82d9d7f6f59a836925d3a8d8b768f946929930d04e52aac4e07a7a919d0a12f0",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "sapi-stream-gate.blood"
+      },
+      {
+        "target": "native/connected-idle-transfer/connected-idle-transfer.blood",
+        "source": "dist/agent-connected-idle-234-renewal/connected-idle-transfer.blood",
+        "raw_sha256": "6cd38530a581ccfbb83140f893c2c76b949f09bf7505f13609cfbcd7025ed476",
+        "canonical_assembled_sha256": "6cd38530a581ccfbb83140f893c2c76b949f09bf7505f13609cfbcd7025ed476",
+        "isolated_assembled_sha256": "6cd38530a581ccfbb83140f893c2c76b949f09bf7505f13609cfbcd7025ed476",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "connected-idle-transfer.blood"
+      },
+      {
+        "target": "native/bubble-estimate/bubble-estimate.blood",
+        "source": "dist/agent-runtime113-source-20261229/bubble-estimate.blood",
+        "raw_sha256": "ce97f2f44fed73efc8ef1be4cb48de5c2f707ecf0f21bf82fd42c95067dfb2db",
+        "canonical_assembled_sha256": "ce97f2f44fed73efc8ef1be4cb48de5c2f707ecf0f21bf82fd42c95067dfb2db",
+        "isolated_assembled_sha256": "ce97f2f44fed73efc8ef1be4cb48de5c2f707ecf0f21bf82fd42c95067dfb2db",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "bubble-estimate.blood"
+      },
+      {
+        "target": "native/panel-timeout/panel-timeout.blood",
+        "source": "dist/agent-runtime113-source-20261229/panel-timeout.blood",
+        "raw_sha256": "db143d7d83e12f655232fbb9973d1474955d1c893de2744faa67b014c43aabc2",
+        "canonical_assembled_sha256": "db143d7d83e12f655232fbb9973d1474955d1c893de2744faa67b014c43aabc2",
+        "isolated_assembled_sha256": "db143d7d83e12f655232fbb9973d1474955d1c893de2744faa67b014c43aabc2",
+        "exact_bytes": true,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "panel-timeout.blood"
+      },
+      {
+        "target": "native/film-model/film-model.fragment.blood",
+        "source": "dist/agent-runtime113-source-20261229/film-model.fragment.blood",
+        "raw_sha256": "9fe88df5650fd2f71259e10bd12a3a39e082cdf5d36a8f60438822b9119fb5f1",
+        "canonical_assembled_sha256": "ee832229d89dcb29450eb2faade4bcd73c6148cc4fd093c34d22c24565f1346b",
+        "isolated_assembled_sha256": "e597e77480c3647d8f34d03a9f9b78651a4712ed0d2b66d81a0cb29315a85ba9",
+        "exact_bytes": false,
+        "logical_source_equal_after_utf8_lf": true,
+        "assembled_name": "visual-model.blood append"
+      }
+    ]
+  },
+  "additional_entries": [
+    {
+      "target": "native/dictation-plan/main.blood",
+      "source": "native-dictation-plan-blood-a1/main.blood",
+      "assembled_name": "dictation-plan.blood",
+      "raw_sha256": "8b0a3fb70418e815d17d22473afaafb9dc9665c1eb1371fffd499066db63369c",
+      "canonical_assembled_sha256": "fa15b46ba1e1d9ba12568da191a85d6390d9447e2b8f3e8e7213f86e7ed474be",
+      "isolated_assembled_sha256": "8b0a3fb70418e815d17d22473afaafb9dc9665c1eb1371fffd499066db63369c",
+      "exact_bytes": false,
+      "logical_source_equal_after_utf8_lf": true
+    },
+    {
+      "target": "native/film-timeline/film-timeline.blood",
+      "source": "agent-film-timeline-standalone-proof-source/film-timeline.blood",
+      "assembled_name": "film-timeline.blood",
+      "raw_sha256": "d88516111a7e109be3fd8c739ee740d12fec3a588e0e7578c9c1cd4d613ae7d9",
+      "canonical_assembled_sha256": "d88516111a7e109be3fd8c739ee740d12fec3a588e0e7578c9c1cd4d613ae7d9",
+      "isolated_assembled_sha256": "d88516111a7e109be3fd8c739ee740d12fec3a588e0e7578c9c1cd4d613ae7d9",
+      "exact_bytes": true,
+      "logical_source_equal_after_utf8_lf": true
+    }
+  ]
+}

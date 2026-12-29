@@ -1,0 +1,42 @@
+--- a/native/mic-coordinator/mic-coordinator.hpp
++++ b/native/mic-coordinator/mic-coordinator.hpp
+@@ -38,10 +38,28 @@
+ inline bool draft_context_equal(const DictContext& a,const DictContext& b){return a.scope==b.scope&&a.settings_revision==b.settings_revision&&a.focus==b.focus&&a.composer==b.composer&&a.composer_revision==b.composer_revision;}
+ inline uint32_t context_flags(const DictContext& c){return c.exact_local_input&&c.visible&&c.focused&&c.not_busy&&c.not_calling&&c.not_quitting&&c.recognizer_vetted&&c.scope&&c.focus&&c.composer&&c.composer_revision&&c.now<=9007199254740991ULL?15u:0u;}
+ inline void wipe(U16& v){volatile uint16_t* p=v.data();for(size_t i=0;i<v.size();++i)p[i]=0;v.clear();}
++#ifdef DOTTY_BLOOD_DICTATION_PLAN
++extern "C" uint32_t dotty_dictation_transcript_range(const uint16_t*,size_t,uint32_t*,size_t);
++extern "C" uint32_t dotty_dictation_insert_plan(const uint16_t*,size_t,uint32_t,uint32_t,uint32_t*,size_t);
++extern "C" int32_t blood_last_trap_code(void);
++#endif
++// Native host STA only: recognizer MTA still uses the existing C adapter trim.
++inline size_t host_transcript_range(const uint16_t* raw,size_t n,size_t* at){
++#ifdef DOTTY_BLOOD_DICTATION_PLAN
++ if(at)*at=0;if(!at||!raw||!n||n>8192)return 0;std::array<uint32_t,2> result{};if(dotty_dictation_transcript_range(raw,n,result.data(),result.size())!=1||blood_last_trap_code()!=0||result[0]>n||!result[1]||result[1]>8000||result[1]>n-result[0])return 0;*at=result[0];return result[1];
++#else
++ return dotty_transcript_range(raw,n,at);
++#endif
++}
+ inline std::optional<std::pair<U16,size_t>> insert_draft(const U16& original,size_t at,const U16& text){
+- // Exact original JS insert at initial selectionStart, not replace selection;
++ // Exact original JS insert at initial selectionEnd, not replace selection;
+  // preserve prefix/suffix, add spaces only if adjacent original non-whitespace.
+- if(original.size()>8000||at>original.size()||text.empty()||text.size()>8000)return std::nullopt;const bool left=at&&!dotty_text_space(original[at-1]),right=at<original.size()&&!dotty_text_space(original[at]);
++ if(original.size()>8000||at>original.size()||text.empty()||text.size()>8000)return std::nullopt;
++#ifdef DOTTY_BLOOD_DICTATION_PLAN
++ std::array<uint32_t,4> plan{};if(dotty_dictation_insert_plan(original.data(),original.size(),static_cast<uint32_t>(at),static_cast<uint32_t>(text.size()),plan.data(),plan.size())!=1||blood_last_trap_code()!=0||plan[0]>1||plan[1]>1||plan[2]!=at+text.size()+plan[0]+plan[1]||plan[3]!=original.size()+text.size()+plan[0]+plan[1]||plan[3]>8000)return std::nullopt;const bool left=plan[0]!=0,right=plan[1]!=0;
++#else
++ const bool left=at&&!dotty_text_space(original[at-1]),right=at<original.size()&&!dotty_text_space(original[at]);
++#endif
+  if(original.size()+text.size()+(left?1u:0u)+(right?1u:0u)>8000)return std::nullopt;
+  U16 out;out.reserve(original.size()+text.size()+2);out.insert(out.end(),original.begin(),original.begin()+static_cast<std::ptrdiff_t>(at));if(left)out.push_back(32);out.insert(out.end(),text.begin(),text.end());if(right)out.push_back(32);const auto caret=out.size();out.insert(out.end(),original.begin()+static_cast<std::ptrdiff_t>(at),original.end());return std::pair<U16,size_t>{std::move(out),caret};
+ }
+@@ -132,7 +150,7 @@
+   if(dict_[8]!=6||dotty_rec_owned()!=owner)return stop_dict(DictStatus::unavailable);
+   U16 text(DOTTY_REC_MAX_TEXT);const int n=dotty_rec_poll(owner,text.data(),text.size());if(n==DOTTY_REC_PENDING){wipe(text);return DictStatus::pending;}
+   if(n<=0||n>static_cast<int>(text.size())){wipe(text);return stop_dict(n==DOTTY_REC_SILENCE||n==DOTTY_REC_TIMEOUT?DictStatus::stopped:DictStatus::unavailable);}
+-  size_t start=0,units=dotty_transcript_range(text.data(),static_cast<size_t>(n),&start);if(!units||start||units!=static_cast<size_t>(n)||mic_result(dict_.data(),dict_.size(),dict_[1],owner,c.focus,15,c.os,c.now,units)!=7){wipe(text);return stop_dict(DictStatus::unavailable);}
++  size_t start=0,units=host_transcript_range(text.data(),static_cast<size_t>(n),&start);if(!units||start||units!=static_cast<size_t>(n)||mic_result(dict_.data(),dict_.size(),dict_[1],owner,c.focus,15,c.os,c.now,units)!=7){wipe(text);return stop_dict(DictStatus::unavailable);}
+   text.resize(units);pending_=std::move(text);hold_=true;return DictStatus::hold;
+  }
+  DictStatus stop_dictation(){return stop_dict(DictStatus::stopped);}

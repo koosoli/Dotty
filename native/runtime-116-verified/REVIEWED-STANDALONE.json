@@ -1,0 +1,11 @@
+{
+  "approved": true,
+  "dictation_receipt_sha256": "c58f0a08b805aab3fd4e9b56a0c0b28e01122ad1bd7683407e77fe630955d17e",
+  "dictation_source_sha256": "8b0a3fb70418e815d17d22473afaafb9dc9665c1eb1371fffd499066db63369c",
+  "timeline_receipt_sha256": "734f6cf5884d9bb4f0eab89ea49b35fabf4598e1b563fb2f103628f25dcc6ca4",
+  "schema": "dotty-reviewed-standalone-v1",
+  "timeline_source_sha256": "d88516111a7e109be3fd8c739ee740d12fec3a588e0e7578c9c1cd4d613ae7d9",
+  "base_source_build_id": "e2339c075c19476dfeae36aba6dbbfee0bc74e59dd0b1c1557b4e75a02916608",
+  "timeline_cases": 51360,
+  "timeline_guards": 10
+}

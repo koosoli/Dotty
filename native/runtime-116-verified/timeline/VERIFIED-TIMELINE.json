@@ -1,0 +1,14 @@
+{
+  "no_partial_write_guards": 10,
+  "dll_sha256": "909b39d9275d361ba23af1d40dfe7c21e70b1e098c0e0150c662de2171c85af8",
+  "exact_original_js_events": 51360,
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "source_sha256": "d88516111a7e109be3fd8c739ee740d12fec3a588e0e7578c9c1cd4d613ae7d9",
+  "standalone_verified": true,
+  "header_sha256": "f34c4f275f0c68355912d7f112ed654f9e7281b282d49bce253a79f1b62d4ef8",
+  "schema": "dotty-film-timeline-standalone-proof-v1",
+  "full_check_test_lint_build_seconds": 2.9123475,
+  "source_manifest_sha256": "231f8f8a1c71be7863891caf7fb1894fc4f04918d60bc22fa7ad2cfdf3df5e50",
+  "synthetic_only": true,
+  "oracle_sha256": "97b0a83eeb0053535fdfa859b9e52ba3046141d59339aa2d6da9f3d382747b7f"
+}

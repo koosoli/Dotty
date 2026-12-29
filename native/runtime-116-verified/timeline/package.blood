@@ -1,0 +1,6 @@
+Package {
+    name: "film_timeline_probe"
+    version: "0.1.0"
+    entry: "dotty_film_timeline.main"
+    ffi: Ffi { symbols: ["dotty_film_timeline_step"] }
+}
