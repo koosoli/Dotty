@@ -1,0 +1,15 @@
+# Source-only native startup/reconnect proof package
+
+## Verified
+
+- Profile pin: PASS24 actual Windows synthetic native directory identity and sharing tests. Corrected directory read/list access bit participates in no-share-delete (no actual enumeration). Root/intermediate/profile DELETE access refused while held, unrelated child unaffected; exact IDs, stale/duplicate/foreign-thread token gates. The initial metadata-only test failed and remains documented.
+- Separate junction: PASS5 actual synthetic Windows mount-point reparse tests against exact same verified static adapter, direct and intermediate reparse plus alias ancestor of fixed UDF suffix rejected, legitimate path before/after accepted. No privilege adjustment. Source object hash recorded in separate proof; generated object intentionally NOT included. Symbolic-link creation itself was unavailable; mount-point reparse tests now verified, do not claim all reparse types/device behavior. Synthetic fixture directories and links intentionally excluded.
+- Startup preference: source-only fake port policy, NOT compiled. Registered vs actual OS effective state distinct; owner manual toggle, exact native installed target + ordinary --preview only, disabled-by-user/policy respected, mismatched entry untouched, no automatic operation. Windows/Linux/macOS primary API reference seams included.
+
+## Production still disabled
+
+Current tests prove only native synthetic directory behavior. They do not prove actual WebView profile/controller storage identity, ancestor race closure, nonintrusive maintenance compatibility, protected prior-relative-path binding, dirty journal/opt-out durability, or current actual account session. See profile-pin/INTEGRATION-AUDIT.md (historical pending reparse status superseded ONLY by profile-junction/VERIFIED-REPARSE-PROOF.md). Before actual automatic reconnect, hold trusted app-owned parent+UDF+exact prior relative profile chain before blank controller creation; verify actual official environment/named nonprivate profile + returned path/IDs; verified clean prior grant/new dirty epoch and one exact remembered-route attempt, no hidden login/retry/credential transfer. Ordinary startup is separate and must not imply auto-connect or adopt a legacy entry.
+
+## Build and staging
+
+`DEPENDENCY-PINS.txt` identifies exact 238 static adapter source files used in PASS24. Root may integrate the profile fragment into a future static adapter once, not duplicate included base definitions. Standalone fixture TU includes preview-app-root.c; use original source runners and fresh ignored synthetic directory. Junction runner pins prior generated object hash for exact reproduction of prior proof; on a reproducible fresh compiler build, verify source/toolchain and new object digest independently, do not bypass stale-object guard. Never stage generated EXE/DLL/OBJ, actual outputs/logs/fixtures, SDKs, browser profile or user data. All included files source/documentation only. No actual user account/profile/system changes.
