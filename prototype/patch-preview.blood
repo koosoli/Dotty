@@ -1,0 +1,151 @@
+namespace dotty
+
+// Bounded pure line-based preview. No file names are resolved here and no file
+// is opened, written, executed, or approved. Caller is still responsible for
+// schema, UTF-8/UTF-16 validity, exact target identity and explicit permission.
+priv fn patch_read_u32le(d: [u8], at: u64) -> u64 {
+    d[at].to_u64() + d[at+1].to_u64()*256 + d[at+2].to_u64()*65536 + d[at+3].to_u64()*16777216
+}
+priv fn patch_write_u32le(mut d: [u8], at: u64, n: u64) {
+    d[at] = (n%256).to_u8()
+    d[at+1] = ((n/256)%256).to_u8()
+    d[at+2] = ((n/65536)%256).to_u8()
+    d[at+3] = ((n/16777216)%256).to_u8()
+}
+priv fn patch_normalize(data: [u8], crlf: bool) -> Vec<u8> {
+    let result = Vec.with_capacity<u8>(data.len()*2)
+    for c in data {
+        if crlf && c == 10 { result.push(13) }
+        result.push(c)
+    }
+    result
+}
+priv fn patch_mark_len(data: [u8]) -> u64 {
+    let n: u64 = 2
+    for c in data {
+        if c == 9 { n += 4 }
+        else if c == 10 { n += 3 }
+        else { n += 1 }
+    }
+    n
+}
+priv fn patch_digit_count(line: u64) -> u64 {
+    let n: u64 = 1
+    let x = line
+    while x >= 10 { n += 1; x /= 10 }
+    n
+}
+priv fn patch_append(mut dst: [u8], at: u64, data: [u8]) -> u64 {
+    let pos = at
+    for c in data { dst[pos] = c; pos += 1 }
+    pos
+}
+priv fn patch_append_mark(mut dst: [u8], at: u64, prefix: u8, data: [u8]) -> u64 {
+    dst[at] = prefix
+    dst[at+1] = 32
+    let pos = at+2
+    for c in data {
+        if c == 9 {
+            for _i in 0..4 { dst[pos] = 32; pos += 1 }
+        } else {
+            dst[pos] = c
+            pos += 1
+            if c == 10 { dst[pos] = prefix; dst[pos+1] = 32; pos += 2 }
+        }
+    }
+    pos
+}
+priv fn patch_append_line(mut dst: [u8], at: u64, line: u64) -> u64 {
+    let pos = at
+    let div: u64 = 100000
+    let any = false
+    while div > 0 {
+        if div == 1 || line >= div || any {
+            dst[pos] = 48+((line/div)%10).to_u8()
+            pos += 1
+            any = true
+        }
+        div /= 10
+    }
+    pos
+}
+
+// Input: 4 little-endian lengths (text,before,after,relative), then UTF-8
+// text/before/after/relative bytes. Output on success: 2 little-endian
+// lengths (next,diff), then UTF-8 strings. Errors retain the JS precedence:
+// 2 mixed, 3 ambiguous, 4 partial line, 5 size; 0 out-of-contract/ABI failure.
+pub fn patch_preview(input: [u8], mut output: [u8]) -> u32 {
+    if input.len() < 16 || input.len() > 281000 || output.len() < 8 || output.len() > 290000 { return 0 }
+    let text_len = patch_read_u32le(input,0)
+    let before_len = patch_read_u32le(input,4)
+    let after_len = patch_read_u32le(input,8)
+    let relative_len = patch_read_u32le(input,12)
+    if text_len > 262144 || before_len == 0 || before_len > 2700 || after_len > 2700 || relative_len == 0 || relative_len > 12000 { return 0 }
+    if 16+text_len+before_len+after_len+relative_len != input.len() { return 0 }
+    let text = input[16..16+text_len]
+    let before = input[16+text_len..16+text_len+before_len]
+    let after = input[16+text_len+before_len..16+text_len+before_len+after_len]
+    let relative = input[16+text_len+before_len+after_len..]
+    let crlf = false
+    let lf_only = false
+    let at: u64 = 0
+    while at < text.len() {
+        let n = std.bytes.find_byte(text,at,text.len(),10)
+        if n == text.len() { break }
+        if n > 0 && text[n-1] == 13 { crlf = true }
+        else { lf_only = true }
+        if crlf && lf_only { return 2 }
+        at = n+1
+    }
+    let old = patch_normalize(before,crlf)
+    let replacement = patch_normalize(after,crlf)
+    let index = std.bytes.find(text,0,text.len(),old)
+    if index == text.len() || std.bytes.find(text,index+1,text.len(),old) != text.len() { return 3 }
+    let end = index+old.len()
+    let bom_boundary = index == 3 && text[0] == 239 && text[1] == 187 && text[2] == 191
+    if index > 0 && text[index-1] != 10 && !bom_boundary { return 4 }
+    if end < text.len() {
+        if crlf {
+            if end+1 >= text.len() || text[end] != 13 || text[end+1] != 10 { return 4 }
+        } else if text[end] != 10 { return 4 }
+    }
+    let next_len = text.len()-old.len()+replacement.len()
+    if next_len > 262144 { return 5 }
+    let line: u64 = 1
+    at = 0
+    while at < index {
+        let n = std.bytes.find_byte(text,at,index,10)
+        if n == index { break }
+        line += 1
+        at = n+1
+    }
+    let diff_len = relative.len()+3+patch_digit_count(line)+1+patch_mark_len(before)+1+patch_mark_len(after)
+    if 8+next_len+diff_len > output.len() { return 0 }
+    patch_write_u32le(mut output,0,next_len)
+    patch_write_u32le(mut output,4,diff_len)
+    let pos = patch_append(mut output,8,text[..index])
+    pos = patch_append(mut output,pos,replacement)
+    pos = patch_append(mut output,pos,text[end..])
+    pos = patch_append(mut output,pos,relative)
+    pos = patch_append(mut output,pos,b" @ ")
+    pos = patch_append_line(mut output,pos,line)
+    output[pos] = 10
+    pos = patch_append_mark(mut output,pos+1,45,before)
+    output[pos] = 10
+    pos = patch_append_mark(mut output,pos+1,43,after)
+    if pos != 8+next_len+diff_len { return 0 }
+    1
+}
+
+@export("dotty_patch_preview") pub fn patch_preview_export(input: [u8], mut output: [u8]) -> u32 {
+    patch_preview(input,mut output)
+}
+
+test "patch preview error bounds" {
+    let out = Vec.filled<u8>(64,0)
+    assert patch_preview(b"",mut out.items.slice_mut(0,64)) == 0
+    assert patch_preview(b"\x01\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x04\x00\x00\x00aabx.js",mut out.items.slice_mut(0,64)) == 1
+    assert out[0] == 1
+    assert out[8] == 98
+    assert patch_preview(b"\x02\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x04\x00\x00\x00aaabx.js",mut out.items.slice_mut(0,64)) == 3
+}

@@ -141,3 +141,19 @@ WASM: 27,465 bytes (+4,868). Fresh/warm build 1.658/0.408 s (previous 1.312/0.29
 22% longer in microbenchmark but only 1.36 microseconds per export. Independent optimized result 25.952/32.576 ms. Exact UTF-16 output; no change to PDF render, no RAM saving claimed. Reproduce: node tools/benchmark-document-text.cjs.
 
 WASM: 30,158 bytes (+2,693). Fresh/warm build 1.597/0.311 s (previous 1.658/0.408); total check/test/lint/build 4.621/0.570 s (20 fresh/cached tests).
+
+
+## Checkpoint 12 (pure project patch preview, 2026-12-29)
+
+| Workload | Input bytes | JS ms/preview | Blood ms/preview | Blood/JS |
+|---|---:|---:|---:|---:|
+| Tiny LF | 12 | 0.00131 | 0.00228 | 1.736 |
+| 8 KiB LF | 7,607 | 0.06478 | 0.05439 | 0.840 |
+| 64 KiB LF | 60,807 | 0.48625 | 0.57173 | 1.176 |
+| Large LF | 228,007 | 2.01527 | 2.01644 | 1.001 |
+| Large CRLF | 240,008 | 3.46713 | 2.32285 | 0.670 |
+| Repeated long needle | 250,902 | 1.55237 | 0.76804 | 0.495 |
+
+Root benchmark uses actual wrapper with transient large core; independent agent confirmed larger-file benefits. Large CRLF 33% less time and repeated needle 50.5% less; tiny adds <1 microsecond, mid-case slower. Approved mutation independently verifies the same JS reference after user approval, not timed here. No idle CPU/RAM saving claimed. Reproduce node tools/benchmark-patch-preview.cjs.
+
+WASM: 56,812 bytes (+26,654). Fresh/warm build 1.856/0.290 s (previous 1.597/0.311); total check/test/lint/build 5.463/0.534 s (21 tests).

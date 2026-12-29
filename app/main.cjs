@@ -689,6 +689,15 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
+   if(process.argv.includes('--check-project-preview')){
+     const folder=fs.mkdtempSync(path.join(app.getPath('userData'),'patch-fixture-')),file=path.join(folder,'example.js');
+     const source='let sample=1;\r\n';fs.writeFileSync(file,source);
+     const raw=['```dotty-patch',JSON.stringify({v:1,file:'example.js',before:'let sample=1;',after:'let sample=2;'}),'```'].join('\n');
+     const plan=await projectActions.review(folder,file,raw);
+     const expected=require('./patch-preview-reference.cjs').preview(source,'example.js',{before:'let sample=1;',after:'let sample=2;'});
+     if(plan.next!==expected.next||plan.diff!==expected.diff||fs.readFileSync(file,'utf8')!==source)throw Error('Patch preview regression');
+     console.log('DOTTY_SMOKE project preview OK (no apply)');
+   }
    if(process.argv.includes('--check-document-text')){
      const raw=['Before','```dotty-visual',JSON.stringify({v:1,type:'table',title:'Doc',columns:['Name','Value'],rows:[['A & B',-8]]}),'```','After'].join('\n');
      if(outputs.documentText(raw)!==require('./document-text-reference.cjs').documentText(raw))throw Error('Document text parity');

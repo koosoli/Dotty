@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.30-blood.12 (experimental)
+
+- Port bounded local patch diff preview to Blood with exact BOM/CRLF, UTF-8 validation, unique whole-line replacement, offset and error parity. Actual path, approval, reread, atomic write and undo remain protected by the established host.
+- Independently recompute the original reference before any approved apply/undo; reject cloned or mismatching plans. Hidden smoke previews synthetic source without applying changes.
+
 ## 0.13.0-dev.29-blood.11 (experimental)
 
 - Port semantic plain document formatting for seven validated visual card types to Blood with exact UTF-16, punctuation, numeric conversion, and surrounding text. The existing hidden PDF print path receives identical text.

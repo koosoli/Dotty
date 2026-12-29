@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.29-blood.11 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.30-blood.12 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates eleven incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates twelve incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -24,7 +24,8 @@ flowchart TB
     D --> D4["Blood: CSV serialization"]
     D --> D7["Blood: document text formatting"]
     D --> D5["Pending: declarative data / recipes"]
-    D --> D6["Pending: project operations / files"]
+    D --> D6["Blood: pure patch preview"]
+    D --> D9["Adapter: project file operations"]
     U --> U1["Pending: pixel avatar & panels"]
     U --> U2["Blood: 3D scene raster"]
     U --> U3["Pending: 2D motion / chart UI"]
@@ -38,10 +39,10 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D3,D4,D7,D8,U2,P1 blood;
+    class C1,C2,C3,C4,D1,D2,D3,D4,D6,D7,D8,U2,P1 blood;
     class C5 mixed;
-    class D5,D6,U1,U3,P4,P2,P3 pending;
-    class W1,W2 boundary;
+    class D5,U1,U3,P4,P2,P3 pending;
+    class W1,W2,D9 boundary;
 ```
 
 ## Module inventory
@@ -60,10 +61,11 @@ flowchart TB
 | PPTX dynamic slide XML | 🟢 Blood.10 | [pptx-slides.cjs](../app/pptx-slides.cjs); native slide geometry, title/point text, styling, numbering and XML parts; static master/theme/relationships remain JS. |
 | CSV tables | 🟢 Blood.6 | [csv.cjs](../app/csv.cjs); native UTF-8, BOM/CRLF, quote doubling and exact Unicode formula protection; JS validates the schema and converts numbers to text. |
 | Plain document text | 🟢 Blood.11 | [document-text.cjs](../app/document-text.cjs); exact semantic formatting of seven validated card types, UTF-16 and original JS number conversion. PDF text input and plain file exports preserved. |
-| PDF and printing | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [print.html](../app/print.html); hidden Chromium print; replace only if font/layout parity. |
+| PDF and printing | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [print.html](../app/print.html); hidden Chromium print; synthetic native Base-14 proof had only 36.6% foreground-mask overlap and rejected Unicode. Keep until system WebView or equivalent font/layout parity. |
 | Local visual/patch/slide protocol | 🔵 Pending | [protocol.js](../app/protocol.js), [presets.cjs](../app/presets.cjs); bounded JSON validation, interactive cards, examples. An isolated Blood framing candidate passed 6,609 differential cases but was slower; keep reference until native-host reuse makes it worthwhile. |
 | Reusable workflows and recipes | 🔵 Pending | [recipe.cjs](../app/recipe.cjs); bounded declarative transformations; file approvals stay explicit. |
-| Coding request and project operations | 🔵 Pending | [coding-request.cjs](../app/coding-request.cjs), [project-actions.cjs](../app/project-actions.cjs), [project-check.cjs](../app/project-check.cjs), [parse-input.cjs](../app/parse-input.cjs); validation, diff/undo and local checks. Never execute arbitrary chat payloads. |
+| Pure project patch preview | 🟢 Blood.12 | [patch-preview.blood](../prototype/patch-preview.blood), [patch-preview.cjs](../app/patch-preview.cjs); exact bounded diff/next text, Unicode, BOM/CRLF and error parity. Authoritative JS reference recomputed before approved file change. |
+| Coding requests, project I/O and parser checks | ⚪ Deliberate host adapter | [coding-request.cjs](../app/coding-request.cjs), [project-actions.cjs](../app/project-actions.cjs), [project-check.cjs](../app/project-check.cjs), [parse-input.cjs](../app/parse-input.cjs); OS path and identity, approval and Node/V8 syntax-only checks retained. No arbitrary chat code execution. |
 | Local file output and protected pins | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [pins.cjs](../app/pins.cjs); atomic file publishing, path confinement, OS-backed private storage. |
 | Pixel avatar and all panels | 🔵 Pending | [avatar.js](../app/avatar.js), [avatar.html](../app/avatar.html), [avatar.css](../app/avatar.css), [panels.css](../app/panels.css), mini chat, settings, brain, capture pages. Preserve existing fonts, sprites, interaction and layout first. |
 | 3D scene raster | 🟢 Blood.8 | [scene.blood](../prototype/scene.blood), [scene-raster.cjs](../app/scene-raster.cjs); native analytic ray intersections, shading and RGBA frame. Existing local canvas labels, controls and fallback remain JS. |

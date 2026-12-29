@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text PPTX slide XML and plain document text ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text PPTX slide XML plain document text and pure patch preview ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -114,3 +114,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Next: guarded pure project patch/preview and reviewed optional image codec/voice enumeration, then native host/UI staged replacements. Keep official browser security and consent boundaries unchanged.
 
 - Packaged text/PDF and local export smoke passed; 12 exact RGBA snapshots matched. Baseline global foreground changed during hidden test (inconclusive); candidate hidden run and guarded install retained foreground. Blood.10 backup and one responding Dotty process verified.
+
+
+## Checkpoint 12: guarded project patch preview (2026-12-29)
+
+- Blood computes a bounded read-only diff and proposed replacement text. Exact unique whole-line match, BOM/CRLF, UTF-8 check/fallback, line numbers and status/error precedence. Host retains original validated schema, canonical target and approval, exact current-file reread, atomic writes and undo. Internal WeakMap binds the immutable review plan; before any actual approved apply or undo, the original JS reference independently recomputes both diff and replacement and rejects cloned/mismatching plans. No change to syntax-only checks, command handling or permission settings.
+- 1,071 direct/reference parity cases plus malformed and lone-surrogate/trap/invalid output fallback checks; root added explicit synthetic corrupt preview test which cannot cause a write. Full desktop: 154 passed, one optional speech test skipped; 21 Blood tests, typecheck/lint/build passed. Benchmark actual preview-only time including ABI copies, not the deliberate reference recheck on an approved mutation.
+- PDF renderer trial retained existing system printer: native Base-14 proof cannot preserve actual Segoe UI/multilingual Unicode shaping and pagination, despite size/time advantage from missing capabilities. Native host and image/platform prototypes remain in progress.
+
+- Packaged hidden project preview tests used synthetic input and verified no mutation; other output smoke and 12 exact RGBA snapshots matched. Foreground handles unchanged in both isolated runs and installed restart. Blood.11 rollback retained.

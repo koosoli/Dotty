@@ -4,6 +4,7 @@ const path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {readSource}=require('./project-check.cjs');
+const planProofs=new WeakMap();
 
 function patchSpec(raw){
   if(typeof raw!=='string'||raw.length>12000)throw Error('size');
@@ -18,24 +19,20 @@ async function review(folder,file,raw){
   const spec=patchSpec(raw);
   const {text,relative}=await readSource(folder,file);
   if(relative.split(path.sep).join('/')!==spec.file)throw Error('target');
-  const crlf=text.includes('\r\n');
-  if(crlf&&text.replaceAll('\r\n','').includes('\n'))throw Error('mixed');
-  const normalize=s=>crlf?s.replaceAll('\n','\r\n'):s;
-  const old=normalize(spec.before),replacement=normalize(spec.after);
-  const i=text.indexOf(old);
-  if(i<0||i!==text.lastIndexOf(old))throw Error('ambiguous');
-  const end=i+old.length;
-  if((i>0&&text[i-1]!=='\n'&&!(i===1&&text[0]==='\ufeff'))||
-     (end<text.length&&!text.startsWith(crlf?'\r\n':'\n',end)))throw Error('partial line');
-  const next=text.slice(0,i)+replacement+text.slice(end);
-  if(Buffer.byteLength(next)>262144||Buffer.from(next).toString()!==next)throw Error('size');
-  const mark=(prefix,s)=>s.split('\n').map(line=>prefix+line.replaceAll('\t','    ')).join('\n');
-  const line=text.slice(0,i).split('\n').length;
-  const diff=relative+' @ '+line+'\n'+mark('- ',spec.before)+'\n'+mark('+ ',spec.after);
-  return Object.freeze({folder,file,text,next,diff});
+  const {next,diff}=require('./patch-preview.cjs').preview(text,relative,spec);
+  const plan=Object.freeze({folder,file,text,next,diff});
+  planProofs.set(plan,Object.freeze({relative,before:spec.before,after:spec.after}));
+  return plan;
 }
 async function apply(plan,undo=false){
-  const {folder,file,text,next}=plan;
+  const proof=planProofs.get(plan);
+  if(!proof)throw Error('changed');
+  // A native preview is never the authority for a user-approved file write.
+  // Recompute the original pure transform and compare both the diff shown to
+  // the user and the exact replacement bytes before apply/undo can proceed.
+  const {folder,file,text,next,diff}=plan;
+  const checked=require('./patch-preview-reference.cjs').preview(text,proof.relative,proof);
+  if(checked.next!==next||checked.diff!==diff)throw Error('changed');
   const expected=undo?next:text;
   const current=await readSource(folder,file);
   if(current.text!==expected)throw Error('changed');
