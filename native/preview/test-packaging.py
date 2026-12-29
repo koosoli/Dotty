@@ -1,3 +1,4 @@
+import re
 """Synthetic packaging/proof guard tests. Fake PE bytes NEVER loaded or executed."""
 import copy,importlib.util,json,struct,tempfile,zipfile,os
 from pathlib import Path
@@ -89,10 +90,18 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
     info=pkg/v.INFO_FILE;original_info=info.read_bytes();info.write_bytes(original_info+b'// change\n')
     rejects(lambda:v.verify_assembled(pkg,desc),'generated build-info changed');guards+=1
     info.write_bytes(original_info)
+    # The real native port recursively refuses ANY mapped extra file. Compare
+    # the packager's mapped set to the actual compiled C++ declaration.
+    port=(m.ROOT/'native/webview2/local-preview-port.hpp').read_text(encoding='utf-8')
+    match=re.search(r'local_files\[\]\s*=\s*\{([^}]+)\}',port)
+    assert match, 'native mapped asset declaration missing'
+    native_ui=set(re.findall(r'L"([^"]+)"',match.group(1)))
+    assert len(native_ui)==9 and set(m.UI)==native_ui
+    assert set(m.NONMAPPED).isdisjoint(native_ui)
     # Exact full synthetic archive with fake PE and source-only placeholder UI
     # assets. Zip metadata must carry the runtime binding and receipt digest.
     repo=root/'repo';(repo/'dist').mkdir(parents=True);(repo/'app').mkdir()
-    for n in m.UI:
+    for n in (*m.UI,*m.NONMAPPED):
         f=repo/'app'/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b'synthetic asset')
     for n in ('LICENSE','NOTICE','CHANGELOG.md'):(repo/n).write_bytes(b'synthetic')
     (repo/'native/preview').mkdir(parents=True);(repo/'native/preview/CHANGELOG.md').write_bytes(b'synthetic')
@@ -109,6 +118,8 @@ with tempfile.TemporaryDirectory(prefix='runtime-proof-synthetic-') as td:
     with zipfile.ZipFile(dest) as z:
         outer=json.loads(z.read('manifest.json'))
         assert outer['runtime_binding']==binding and outer['host_build_receipt_sha256']==v.sha(receipt_raw)
+        assert {n.removeprefix('ui-assets/') for n in z.namelist() if n.startswith('ui-assets/')}==native_ui
+        assert set(m.NONMAPPED.values())<=set(z.namelist())
         assert set(n for n in z.namelist() if n.endswith(('.dll','.exe')))=={'DottyNativePreview.exe','runtime-core.dll'}
     bad=copy.deepcopy(proof);bad['runtime_binding']['export_count']+=1;write_json(proofpath,bad)
     faildest=repo/'dist'/'bad.zip'

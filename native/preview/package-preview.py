@@ -9,7 +9,9 @@ import argparse,hashlib,json,struct,zipfile,stat,importlib.util
 ROOT=Path(__file__).resolve().parents[2]
 _spec=importlib.util.spec_from_file_location('dotty_runtime_version_proof',ROOT/'native/runtime-core/version_proof.py')
 version_proof=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(version_proof)
-UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf','fonts/LICENSE.txt','icon.png','print.html')
+UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf')
+# These source assets are intentionally outside the strictly mapped local UI.
+NONMAPPED={'fonts/LICENSE.txt':'licenses/DottyPixels-LICENSE.txt','icon.png':'resources/icon.png','print.html':'resources/print.html'}
 def hashbytes(b):return hashlib.sha256(b).hexdigest()
 def regular(path,maximum):
  info=path.lstat()
@@ -63,6 +65,7 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  if defaults.get('connected') or defaults.get('ready') or defaults.get('reply') or defaults.get('history') or defaults.get('preferences',{}).get('micApproved'):raise ValueError('preview state must not contain connection/grant/data')
  result['Start-Native-Preview.cmd']=b'@echo off\r\nstart "" "%~dp0DottyNativePreview.exe" --preview\r\n'
  for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
+ for source,dest_name in NONMAPPED.items():result[dest_name]=item(ROOT/'app',source,2*1024*1024)
  atlas=json.loads(regular(asset_manifest,1024*1024))
  if not isinstance(atlas,dict) or len(atlas)>1024:raise ValueError('atlas manifest limit')
  size=0
