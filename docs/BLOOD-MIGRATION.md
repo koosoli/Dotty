@@ -1,5 +1,8 @@
 # Experimental Blood migration
 
+**2.5.0 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW250-VERIFICATION.md). Expanded 16 exact quiet keys, selected render-only raw reads; actual cold 1 process4.17MiB private/17.63MiB WS, CPU0.01562s per8.16s, visible. Previous249 same-instance wake opened local385×505, 7 processes163.70MiB, no auth. Native cold normal quit partial then recovery/normal exit; warm retirement/cold quit routing next. Runtime117 separately verified71/71 and one added u16 export, not substituted exact quiet116. Full hidden25019.91s, 65 closed atlas files.
+
+
 **2.4.9 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW249-VERIFICATION.md). First real decisive native-only cold idle: 1 process4.10MiB private,17.62MiB working set, no WebView child, visible two194×261 own windows, CPU delta0/8.19s. Exact current eligible DE135 quiet source only (animations on), fallback other states; actual hidden cold/lazy/stale successful, physical panel opening and direct account still untested. 12-source delta, full hidden19.16s, closed17 atlas files. Warm retirement/more keys next. Actual local prior246149.42MiB vs new cold4.10MiB not controlled cross-version; equal local renderer paired benchmark remains separate.
 
 
