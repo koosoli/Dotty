@@ -107,3 +107,40 @@ test "one-shot vision is local only with user gesture and video selection" {
     assert allow_capture(1, 1, 1, 1, 0, 0) == 0
     assert allow_capture(1, 1, 1, 1, 1, 1) == 0
 }
+
+// Geometry uses bounded integer logical pixels. The JS caller retains the
+// reference implementation for non-integer or out-of-domain inputs.
+pub fn footprint_axis(size: i32, base: i32) -> i32 {
+    (base * size + 50) / 100
+}
+
+pub fn window_width(avatar: i32, panel: i32, area: i32, open: i32) -> i32 {
+    let desired = if open == 0 || avatar > panel { avatar } else { panel }
+    if desired < area { desired } else { area }
+}
+
+pub fn window_height(avatar: i32, panel: i32, area: i32, open: i32) -> i32 {
+    let expanded = panel - 106 + avatar
+    let desired = if open == 0 || avatar > expanded { avatar } else { expanded }
+    if desired < area { desired } else { area }
+}
+
+pub fn max_panel_height(avatar: i32, area: i32) -> i32 {
+    area - avatar + 106
+}
+
+@export("dotty_footprint_axis") pub fn footprint_axis_export(size: i32, base: i32) -> i32 { footprint_axis(size, base) }
+@export("dotty_window_width") pub fn window_width_export(avatar: i32, panel: i32, area: i32, open: i32) -> i32 { window_width(avatar, panel, area, open) }
+@export("dotty_window_height") pub fn window_height_export(avatar: i32, panel: i32, area: i32, open: i32) -> i32 { window_height(avatar, panel, area, open) }
+@export("dotty_max_panel_height") pub fn max_panel_height_export(avatar: i32, area: i32) -> i32 { max_panel_height(avatar, area) }
+
+test "geometry rounds logical pixels and clamps panel to work area" {
+    assert footprint_axis(75, 144) == 108
+    assert footprint_axis(75, 193) == 145
+    assert footprint_axis(150, 193) == 290
+    assert window_width(144, 410, 320, 1) == 320
+    assert window_width(144, 410, 320, 0) == 144
+    assert window_height(193, 625, 400, 1) == 400
+    assert window_height(193, 0, 400, 1) == 193
+    assert max_panel_height(290, 1080) == 896
+}

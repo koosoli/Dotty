@@ -1,19 +1,14 @@
 'use strict';
-const BASE_WIDTH=144,BASE_HEIGHT=193,LEGACY_FOOTER=106;
-function footprint(size){return{width:Math.round(BASE_WIDTH*size/100),height:Math.round(BASE_HEIGHT*size/100)};}
-function windowDimensions(panel,size,panelDimensions,work){
- const avatar=footprint(size);
- if(panel==='none')return{width:Math.min(work.width,avatar.width),height:Math.min(work.height,avatar.height)};
- return{width:Math.min(work.width,Math.max(panelDimensions[0],avatar.width)),height:Math.min(work.height,Math.max(avatar.height,panelDimensions[1]-LEGACY_FOOTER+avatar.height))};
+const reference=require('./geometry-reference.cjs');
+const {BASE_WIDTH,BASE_HEIGHT,LEGACY_FOOTER,hopOffset}=reference;
+let native;
+function blood(){
+ if(native===undefined){try{const e=require('./core.cjs').loadCore();native=['dotty_footprint_axis','dotty_window_width','dotty_window_height','dotty_max_panel_height'].every(k=>typeof e[k]==='function')?e:null;}catch{native=null;}}
+ return native;
 }
-function maxPanelHeight(size,workHeight){return Math.floor(workHeight-footprint(size).height+LEGACY_FOOTER);}
-// Only animate the displaced footer of an expanding speech bubble. The host
-// window is already clamped; the previous anchor remains inside its new bounds.
-function hopOffset(before,after){
- const dx=before.x+before.width-after.x-after.width,dy=before.y+before.height-after.y-after.height;
- if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)+Math.abs(dy)<4)return null;
- const limit=(v,space)=>Math.max(-Math.min(160,Math.max(0,space)),Math.min(0,v));
- const x=limit(dx,after.width-before.width),y=limit(dy,after.height-before.height);
- return{x,y};
-}
+const bounded=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
+const supportedSize=n=>bounded(n)&&n<=10000;
+function footprint(size){const e=blood();if(!e||!supportedSize(size))return reference.footprint(size);return{width:e.dotty_footprint_axis(size,BASE_WIDTH),height:e.dotty_footprint_axis(size,BASE_HEIGHT)};}
+function windowDimensions(panel,size,panelDimensions,work){const e=blood();if(!e||!supportedSize(size)||!bounded(work.width)||!bounded(work.height)||!(panel==='none'||Array.isArray(panelDimensions)&&panelDimensions.length>=2&&panelDimensions.slice(0,2).every(bounded)))return reference.windowDimensions(panel,size,panelDimensions,work);const a=footprint(size),open=panel==='none'?0:1;return{width:e.dotty_window_width(a.width,open?panelDimensions[0]:0,work.width,open),height:e.dotty_window_height(a.height,open?panelDimensions[1]:0,work.height,open)};}
+function maxPanelHeight(size,workHeight){const e=blood();return !e||!supportedSize(size)||!bounded(workHeight)?reference.maxPanelHeight(size,workHeight):e.dotty_max_panel_height(footprint(size).height,workHeight);}
 module.exports={BASE_WIDTH,BASE_HEIGHT,LEGACY_FOOTER,footprint,windowDimensions,maxPanelHeight,hopOffset};

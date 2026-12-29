@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** proposed migration, implementation and benchmarks pending.
+**Status:** first geometry module implemented and parity-tested on Windows; bubble sizing, visual parity, active/idle resource benchmarks and the remaining modules are pending.
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Never install this branch as an upgrade to the stable app before parity is demonstrated.
 
 ## Toolchain and references
@@ -27,3 +27,9 @@ Pin [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and 
 5. Inspect parity screenshots, run the full stable regression suite, verify the packaged executable and measure actual memory/CPU/latency. Disclose remaining differences before merging. Revert one module without discarding unrelated fixes. Never force-push main.
 
 The largest likely memory saving is removing Electron's host overhead, not merely replacing pure JavaScript functions. Preserve working features first.
+
+## Checkpoint 1: geometry (2026-12-29)
+
+- Isolated verified official Windows compiler: Blood 0.0.26; SHA-256 `99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb`. Extract into `toolchain/blood-0.0.26/release`. `prototype/build-core.ps1` verifies the archive and version, uses a dedicated compiler database and rebuilds the WASM. Package has no third-party deps. No global installation or PATH changes.
+- Migrated mascot footprint rounding, panel width/height clamping and maximum height to four exported Blood integer functions. JavaScript reference remains for fallback and fractional/unbounded input. One shared WASM instance. No change to layout or sprite assets.
+- Baseline seven Blood tests passed; after port eight Blood tests passed; check and lint clean. Desktop 123 passed, one optional speech test skipped; 16,160 deterministic geometry cross-checks including direct WASM exports. WASM grew from 2,754 to 3,190 bytes. No performance claim yet; shell remains Electron. Bubble sizing is the next module.
