@@ -1,0 +1,42 @@
+{
+  "base": "verified-source-244",
+  "files": {
+    "browser-handoff-fixture.cpp": {
+      "sha256": "1c0735351eea2982dc8e6314c456e06f7fb2a50c8c16d8a7fa9dbcc98e9b0819",
+      "bytes": 575
+    },
+    "browser-handoff.hpp": {
+      "sha256": "85c81f71b12a25f38ef217f6da0dc0478d6530dad83f65cba0923a972c09771e",
+      "bytes": 609
+    },
+    "build-246.ps1": {
+      "sha256": "a1ffcf5d812ca769420af108b899da31bf5d07716c28ec159f1ed510ad8b7fa3",
+      "bytes": 10193
+    },
+    "official-release-layout-fixture.cpp": {
+      "sha256": "a6bd4914df7eb25bf06999e5e0700e8607ec62337e23e0164f4659bcd86f6e33",
+      "bytes": 1025
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "17b0767e835cfdec1cc80d314f419ffdb0c550c588336fbeca748bc3fab7d9b3",
+      "bytes": 273802
+    },
+    "preview-main.cpp": {
+      "sha256": "5b3ac1db4ce875b91995f6ef71a061910c637c12d30dd0eb6e2e6791930d3c4f",
+      "bytes": 216300
+    },
+    "preview-official-release-fixture.cpp": {
+      "sha256": "eb1b6faedcbbf9642c7b2030414c675bb68929d27a9db1a34bcd49dcbd431743",
+      "bytes": 407
+    },
+    "setup-chrome.hpp": {
+      "sha256": "cccda114f21521d14a8f167d55cd2cabda3ff771a66c50861379341da16ea155",
+      "bytes": 6683
+    },
+    "setup-minimum.hpp": {
+      "sha256": "9909d43dbf3f3e4fae3b8763ccd1b8f5af8c2bd14caf12821da7ec315d9173bd",
+      "bytes": 2540
+    }
+  },
+  "version": "0.14.0-preview.2.4.6"
+}

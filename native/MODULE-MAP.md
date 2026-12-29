@@ -1,12 +1,14 @@
 # Dotty native migration map (experimental)
 
+**2.4.6 / Blood116 actually running:** [verification](preview/PREVIEW246-VERIFICATION.md). Real default browser handoff opened ChatGPT/HAL, native disconnected generation0, Dotty-only 149.42MiB private after handoff (excludes browser). 245 intermediate gated. 246 explicit embedded controller release passes actual hidden synthetic owner; no real release benchmark.
+
 **2.4.4 / Blood116 staged:** [verification](preview/PREVIEW244-VERIFICATION.md). 22-source delta and 22 paired visual controllers, full hidden 18.473s. Active 243 login refusal/recovery tested; actual account remains pending. Browser handoff and explicit disconnected resource release in progress.
 
-## Current feature gates (2.4.4 / Blood116)
+## Current feature gates (2.4.6 / Blood116)
 
 | Area | Verified / shipped | Remaining real gate |
 |---|---|---|
-| Native host and original avatar | 2.4.4 staged, actual 2.4.3 running; no Electron, original UI plus corrected shortcut and timing controls | Existing personal Dot connection still requires supported same-account login; external browser handoff does not transfer session |
+| Native host and original avatar | 2.4.6 active; no Electron, original UI plus shortcut/timing and browser-first setup | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
 | Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
 | Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
 | Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK and drag geometry | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |

@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.6 (experimental)
+
+- Default system browser for fresh personal Dot setup, clear separate status, explicit advanced internal setup and scoped disconnected controller release. Actual browser handoff verified; no native connection from browser sign-in. 2.4.5 gated intermediate not deployed.
+
+
 ## 0.14.0-preview.2.4.4 (experimental)
 
 - Separate durable timing preferences with exact owner transaction, same-panel capability update, retained draft, measured hidden actual cadence. Concise German Google refusal. Staged, current 243 remains running; no authenticated account acceptance.
