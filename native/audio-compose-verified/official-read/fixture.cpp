@@ -1,0 +1,14 @@
+#include "official-read-policy.hpp"
+#include <cassert>
+#include <iostream>
+using namespace dotty_official_read;
+static Lease lease(bool auto_read=false){return {7,8,9,10,11,auto_read?0u:1u,auto_read?0u:12u,L"assistant-fixture"};}
+static Context context(bool automatic=false){Context c;c.controller=9;c.revision=8;c.now=100;c.generation=10;c.sequence=11;c.selected=L"dot-fixture";c.source=L"https://chatgpt.com/dots/dot-fixture";c.message=L"assistant-fixture";c.exact_route=c.profile_verified=c.ready=c.latest=c.hidden=c.no_other_action=true;c.automatic=automatic;c.manual_gesture_verified=!automatic;return c;}
+int main(){Machine m;auto l=lease();auto c=context();assert(m.begin(l,c));auto direct=m.next(c);assert(direct&&direct->op==Operation::direct);assert(!m.next(c));auto stale=*direct;++stale.serial;assert(m.complete(stale,Result::no_action,L"",c)==Outcome::pending);assert(m.complete(*direct,Result::no_action,L"",c)==Outcome::pending);auto open=m.next(c);assert(open&&open->op==Operation::menu_open);assert(m.complete(*open,Result::menu_id,L"menu-fixture",c)==Outcome::pending);c.now=449;assert(!m.next(c));c.now=450;auto read=m.next(c);assert(read&&read->op==Operation::menu_read&&read->menu==L"menu-fixture");assert(m.complete(*read,Result::action,L"",c)==Outcome::invoked&&m.clicked()&&m.owned());assert(!m.settle(l,false));assert(m.cancel()==Outcome::unknown);auto wrong=l;++wrong.controller;assert(!m.settle(wrong,true));assert(m.settle(l,true)&&!m.owned());
+ c=context();c.hidden=false;assert(m.begin(l,c));direct=m.next(c);assert(m.complete(*direct,Result::no_action,L"",c)==Outcome::unavailable&&m.settle(l,false));
+ c=context();assert(m.begin(l,c));direct=m.next(c);assert(m.complete(*direct,Result::unknown,L"",c)==Outcome::unknown);assert(!m.next(c)&&!m.settle(l,false));assert(!m.controller_closed(9,99)&&m.controller_closed(9,10));
+ c=context();assert(m.begin(l,c));direct=m.next(c);assert(m.complete(*direct,Result::no_action,L"",c)==Outcome::pending);open=m.next(c);assert(m.complete(*open,Result::menu_id,L"menu-fixture",c)==Outcome::pending);assert(m.cancel()==Outcome::pending);c.now=449;assert(!m.next(c));c.now=450;auto close=m.next(c);assert(close&&close->op==Operation::menu_close);assert(m.complete(*close,Result::action,L"",c)==Outcome::unavailable&&m.settle(l,false));
+ auto al=lease(true);c=context(true);assert(m.begin(al,c));direct=m.next(c);assert(m.complete(*direct,Result::action,L"",c)==Outcome::invoked);assert(m.settle(al,true));c=context(true);c.automatic=false;assert(!m.begin(al,c));c=context();c.manual_gesture_verified=false;assert(!m.begin(l,c));
+ c=context();assert(m.begin(l,c));direct=m.next(c);++c.generation;assert(m.complete(*direct,Result::action,L"",c)==Outcome::unknown&&m.controller_closed(9,10));
+ std::cout<<"OK:official read exact native lease, known direct fallback, controlled menu, no retry unknown, separate stop settlement\n";
+}
