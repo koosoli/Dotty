@@ -1,0 +1,56 @@
+namespace dotty_speech_normalize
+// Exact ECMAScript 16.0 normalization order from e43a28d, UTF16 code unit
+// contract. Generated Unicode letter decision tree appended by build script.
+priv fn space(c:u16)->bool{(c>=9&&c<=13)||c==32||c==160||c==5760||(c>=8192&&c<=8202)||c==8232||c==8233||c==8239||c==8287||c==12288||c==65279}
+priv fn line(c:u16)->bool{c==10||c==13||c==8232||c==8233}
+priv fn width(s:[u16],i:u64)->u64{if s[i]>=0xd800&&s[i]<=0xdbff&&i+1<s.len()&&s[i+1]>=0xdc00&&s[i+1]<=0xdfff{2}else{1}}
+priv fn cp(s:[u16],i:u64)->u32{if width(s,i)==2{0x10000+((s[i].to_u32()-0xd800)<<10)+(s[i+1].to_u32()-0xdc00)}else{s[i].to_u32()}}
+priv fn append(s:[u16],a:u64,b:u64,mut out:[u16],at:u64)->u64{let n=at;for i in a..b{out[n]=s[i];n+=1};n}
+priv fn bold(s:[u16],mut out:[u16])->u64{let i:u64=0;let n:u64=0;while i<s.len(){
+ if i+3<s.len()&&s[i]==42&&s[i+1]==42{let j=i+2;while j<s.len()&&s[j]!=42&&s[j]!=10{j+=1};if j>i+2&&j+1<s.len()&&s[j]==42&&s[j+1]==42{n=append(s,i+2,j,mut out,n);i=j+2;continue}}
+ out[n]=s[i];n+=1;i+=1
+};n}
+priv fn heading(s:[u16],mut out:[u16])->u64{let i:u64=0;let n:u64=0;while i<s.len(){
+ if i==0||line(s[i-1]){let j=i;while j<s.len()&&j-i<6&&s[j]==35{j+=1};if j>i&&j<s.len()&&space(s[j]){while j<s.len()&&space(s[j]){j+=1};i=j;continue}}
+ out[n]=s[i];n+=1;i+=1
+};n}
+priv fn listmark(s:[u16],mut out:[u16])->u64{let i:u64=0;let n:u64=0;while i<s.len(){
+ if i==0||line(s[i-1]){let j=i;while j<s.len()&&space(s[j]){j+=1};if j+1<s.len()&&(s[j]==45||s[j]==42)&&space(s[j+1]){j+=2;while j<s.len()&&space(s[j]){j+=1};i=j;continue};if j>i{n=append(s,i,j,mut out,n);i=j;continue}}
+ out[n]=s[i];n+=1;i+=1
+};n}
+priv fn hyphen(s:[u16],mut out:[u16])->u64{let i:u64=0;let n:u64=0;while i<s.len(){let c=cp(s,i);let step=width(s,i);n=append(s,i,i+step,mut out,n);i+=step;
+ if letter(c)&&i+1<s.len()&&s[i]==45&&letter(cp(s,i+1)){out[n]=32;n+=1;i+=1}
+};n}
+priv fn longdash(s:[u16],mut out:[u16])->u64{let i:u64=0;let n:u64=0;while i<s.len(){
+ if space(s[i]){let j=i;while j<s.len()&&space(s[j]){j+=1};if j+1<s.len()&&(s[j]==8211||s[j]==8212)&&space(s[j+1]){j+=2;while j<s.len()&&space(s[j]){j+=1};out[n]=44;n+=1;out[n]=32;n+=1;i=j;continue};n=append(s,i,j,mut out,n);i=j;continue}
+ out[n]=s[i];n+=1;i+=1
+};n}
+priv fn finish_text(s:[u16],mut out:[u16])->u64{let n:u64=0;let gap=false;for c in s{
+ if c==8222||c==8220||c==8221||c==171||c==187||c==34{continue}
+ if space(c){gap=n>0;continue};if gap{out[n]=32;n+=1;gap=false}
+ if c==8230{out[n]=46;out[n+1]=46;out[n+2]=46;n+=3}else{out[n]=c;n+=1}
+};n}
+// Returns output length+1 (empty valid = 1); zero malformed/insufficient cap.
+// Does not write caller output on failure. Max legacy input 12000 code units,
+// intermediate expansion at most 3x after final ellipsis substitution.
+@export("dotty_speech_normalize_utf16") pub fn normalize(text:[u16],mut out:[u16])->u32{
+ if text.len()>12000||out.len()>36000{return 0}
+ if text.len()==0{return 1}
+ let cap=text.len()*3
+ let a=Vec.filled<u16>(cap,0);let b=Vec.filled<u16>(cap,0)
+ let n=bold(text,mut a.items.slice_mut(0,cap))
+ let m=heading(a.view_of()[0..n],mut b.items.slice_mut(0,cap))
+ n=listmark(b.view_of()[0..m],mut a.items.slice_mut(0,cap))
+ m=hyphen(a.view_of()[0..n],mut b.items.slice_mut(0,cap))
+ n=longdash(b.view_of()[0..m],mut a.items.slice_mut(0,cap))
+ m=finish_text(a.view_of()[0..n],mut b.items.slice_mut(0,cap))
+ if m>out.len(){return 0};for i in 0..m{out[i]=b[i]};(m+1).to_u32()
+}
+pub fn main(){}
+test "exact markup and Unicode normalization"{
+ let out=Vec.filled<u16>(32,0)
+ assert normalize([35u16,32,42,42,65,45,66,42,42,32,8212,32,8222,67,8221,8230],mut out.items.slice_mut(0,32))==10
+ assert out[0]==65&&out[1]==32&&out[2]==66&&out[3]==44&&out[4]==32&&out[5]==67&&out[6]==46&&out[7]==46&&out[8]==46
+ assert normalize([32u16,9,8232],mut out.items.slice_mut(0,32))==1
+ assert normalize([8230u16],mut out.items.slice_mut(0,2))==0
+}
