@@ -83,3 +83,15 @@ WASM: 11,795 bytes (+5,704). Fresh/warm build 0.962/0.218 s (prior 1.404/0.316);
 The CSV benchmark measures actual validated table-to-buffer output, including the host/WASM boundary. Blood reduces median elapsed time by 18.1% (3.0 microseconds per export in this fixture). Output bytes are equal. Existing ZIP remains slower than native zlib; no whole-app memory benefit claimed.
 
 WASM: 13,209 bytes (+1,414). Fresh/warm build 1.221/0.283 s (previous 0.962/0.218 s); total check/test/lint/build 3.345/0.548 s (14 fresh/cached tests). Timings vary with machine load.
+
+
+## Checkpoint 7 (XLSX dynamic worksheet XML, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Worksheet XML rows | 2,000 | 35.978 | 22.608 | 0.628 |
+| Whole XLSX export (same Blood ZIP backend) | 2,000 | 115.516 | 99.526 | 0.862 |
+
+Independent first run: worksheet 29.122/17.914 ms (38.5% reduction), complete XLSX 90.160/82.213 ms (8.8%). Root repeated the benchmark with the integrated code: 37.2% less time for worksheet XML and 13.8% less for full export. Same output bytes, same validated inputs. Run node tools/benchmark-xlsx.cjs to reproduce. No whole-app RAM saving claimed.
+
+WASM: 16,738 bytes (+3,529). Fresh/warm build 1.171/0.243 seconds (previous 1.221/0.283); total check/test/lint/build 5.132/0.445 s (15 fresh/cached tests). Cold check/test varied during parallel local work, not a pure compiler speed comparison.

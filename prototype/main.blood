@@ -537,3 +537,163 @@ test "CSV protects spreadsheet strings but not numeric representation" {
     assert out[10] == 45
     assert csv_table(b"invalid", mut out.items.slice_mut(0, 64)) == 0
 }
+// Dynamic OOXML worksheet rows. The host retains the existing JSON/table
+// validation and Number-to-String conversion; Blood serializes the validated
+// byte records, XML attributes/tags and literal OOXML escape protection.
+priv fn sheet_write(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    if pos > out.len() || text.len() > out.len() - pos { return out.len() + 1 }
+    let i: u64 = 0
+    while i < text.len() { out[pos + i] = text[i]; i += 1 }
+    pos + text.len()
+}
+priv fn sheet_byte(mut out: [u8], pos: u64, byte: u8) -> u64 {
+    if pos >= out.len() { return out.len() + 1 }
+    out[pos] = byte
+    pos + 1
+}
+priv fn sheet_row_number(mut out: [u8], pos: u64, row: u64) -> u64 {
+    let next = pos
+    if row >= 10 { next = sheet_byte(mut out, next, (48 + row / 10).to_u8()) }
+    sheet_byte(mut out, next, (48 + row % 10).to_u8())
+}
+priv fn sheet_digit(c: u8) -> bool { c >= 48 && c <= 57 }
+priv fn sheet_hex(c: u8) -> bool {
+    sheet_digit(c) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102)
+}
+// The ABI also rejects malformed UTF-8, surrogate encodings, controls and
+// forbidden XML noncharacters (exactly the existing JS text check for BMP).
+priv fn sheet_text_valid(text: [u8]) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        if c < 32 { return false }
+        if c < 128 { i += 1; continue }
+        let count: u64 = if c >= 194 && c <= 223 { 2 } else if c >= 224 && c <= 239 { 3 } else if c >= 240 && c <= 244 { 4 } else { return false }
+        if count > text.len() - i { return false }
+        let j: u64 = 1
+        while j < count {
+            let b = text[i + j]
+            if b < 128 || b > 191 { return false }
+            j += 1
+        }
+        let b = text[i + 1]
+        if (c == 224 && b < 160) || (c == 237 && b >= 160) || (c == 240 && b < 144) || (c == 244 && b > 143) { return false }
+        if c == 239 && b == 191 && (text[i + 2] == 190 || text[i + 2] == 191) { return false }
+        i += count
+    }
+    true
+}
+// Validated JS finite numeric representation (all ASCII; no XML markup).
+priv fn sheet_number_valid(text: [u8]) -> bool {
+    let n = text.len()
+    if n == 0 || n > 32 { return false }
+    let i: u64 = 0
+    if text[i] == 45 { i += 1 }
+    if i == n || !sheet_digit(text[i]) { return false }
+    if text[i] == 48 { i += 1 } else {
+        while i < n && sheet_digit(text[i]) { i += 1 }
+    }
+    if i < n && text[i] == 46 {
+        i += 1
+        let start = i
+        while i < n && sheet_digit(text[i]) { i += 1 }
+        if i == start { return false }
+    }
+    if i < n && text[i] == 101 {
+        i += 1
+        if i < n && (text[i] == 43 || text[i] == 45) { i += 1 }
+        let start = i
+        while i < n && sheet_digit(text[i]) { i += 1 }
+        if i == start { return false }
+    }
+    i == n
+}
+priv fn sheet_escape(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    let i: u64 = 0
+    while i < text.len() {
+        let c = text[i]
+        // Each underscore is processed independently, including shared ends.
+        if c == 95 && i + 6 < text.len() && (text[i + 1] == 120 || text[i + 1] == 88) && sheet_hex(text[i + 2]) && sheet_hex(text[i + 3]) && sheet_hex(text[i + 4]) && sheet_hex(text[i + 5]) && text[i + 6] == 95 {
+            next = sheet_write(mut out, next, b"_x005F_")
+        } else if c == 38 {
+            next = sheet_write(mut out, next, b"&amp;")
+        } else if c == 60 {
+            next = sheet_write(mut out, next, b"&lt;")
+        } else if c == 62 {
+            next = sheet_write(mut out, next, b"&gt;")
+        } else {
+            next = sheet_byte(mut out, next, c)
+        }
+        if next > out.len() { return next }
+        i += 1
+    }
+    next
+}
+pub fn xlsx_rows(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() > 32768 || out.len() > 65536 { return 0 }
+    let at: u64 = 0
+    let pos: u64 = 0
+    let row: u64 = 1
+    let col: u64 = 0
+    let width: u64 = 0
+    while at < input.len() {
+        if at + 3 > input.len() || row > 21 || col >= 5 { return 0 }
+        let flags = input[at]
+        let len = zip_get16(input, at + 1)
+        at += 3
+        if flags > 3 || len == 0 || len > 400 || len > input.len() - at { return 0 }
+        let data = input[at..at + len]
+        let string = (flags & 1) != 0
+        if row == 1 && !string { return 0 }
+        if string {
+            if !sheet_text_valid(data) { return 0 }
+        } else if !sheet_number_valid(data) { return 0 }
+        if col == 0 {
+            pos = sheet_write(mut out, pos, b"<row r=\"")
+            pos = sheet_row_number(mut out, pos, row)
+            pos = sheet_write(mut out, pos, b"\">")
+        }
+        pos = sheet_write(mut out, pos, b"<c r=\"")
+        pos = sheet_byte(mut out, pos, (65 + col).to_u8())
+        pos = sheet_row_number(mut out, pos, row)
+        if string {
+            pos = sheet_write(mut out, pos, b"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">")
+            pos = sheet_escape(mut out, pos, data)
+            pos = sheet_write(mut out, pos, b"</t></is></c>")
+        } else {
+            pos = sheet_write(mut out, pos, b"\"><v>")
+            pos = sheet_write(mut out, pos, data)
+            pos = sheet_write(mut out, pos, b"</v></c>")
+        }
+        if pos > out.len() { return 0 }
+        col += 1
+        if (flags & 2) != 0 {
+            if row == 1 { width = col } else if col != width { return 0 }
+            pos = sheet_write(mut out, pos, b"</row>")
+            if pos > out.len() { return 0 }
+            col = 0
+            row += 1
+        }
+        at += len
+    }
+    if row < 3 || col != 0 { return 0 }
+    pos
+}
+@export("dotty_xlsx_rows") pub fn xlsx_rows_export(input: [u8], mut out: [u8]) -> u64 { xlsx_rows(input, mut out) }
+
+test "worksheet rows preserve literal strings and reject XML injection" {
+    let input = [3u8, 1, 0, 38, 2, 2, 0, 45, 56]
+    let out = Vec.filled<u8>(512, 0)
+    let n = xlsx_rows(input, mut out.items.slice_mut(0, 512))
+    let expected = b"<row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">&amp;</t></is></c></row><row r=\"2\"><c r=\"A2\"><v>-8</v></c></row>"
+    assert n == expected.len()
+    let i: u64 = 0
+    while i < n { assert out[i] == expected[i]; i += 1 }
+    assert sheet_text_valid(b"\xf0\x9f\x98\x80")
+    assert !sheet_text_valid(b"\xed\xa0\x80")
+    assert !sheet_text_valid(b"\xef\xbf\xbf")
+    assert sheet_number_valid(b"-1.23e-8")
+    assert !sheet_number_valid(b"8</v>")
+    assert xlsx_rows(input, mut out.items.slice_mut(0, 5)) == 0
+}

@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 and CSV serialization ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization and XLSX worksheet XML ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -69,3 +69,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Next: bounded declarative data validation and text generation, keeping renderer and official chat adapters intact.
 
 - Desktop suite: 137 passed, one optional speech test skipped, no failures. Packaged hidden CSV menu cancellation/save matched reference bytes; XLSX/PPTX still pass. Reused the visual parity runner: zero changed pixels across avatar, chat and chart. Installed with Blood.5 rollback; foreground handle unchanged at restart.
+
+
+## Checkpoint 7: dynamic XLSX worksheet XML (2026-12-29)
+
+- Blood writes the dynamic worksheet rows, cell references, inline string markup, XML escapes and OOXML literal escape sequence protection. It validates UTF-8, numeric markup and framed cell/row bounds. The established host keeps exact JavaScript number conversion, original UTF-16 rejection, schema and static trusted workbook parts. Both ZIP/CRC and worksheet serialization now run through Blood.
+- Independently developed in isolated scratch; approximately 880 direct/adapter comparison fixtures and complete workbook byte parity, malformed UTF-8/numeric input and XML-injection tests. Root reran full suite: 139 desktop tests passed, one optional speech test skipped; 15 Blood tests, check/lint/build passed. No real account data used.
+- Next: use the prepared isolated scene, speech and protocol candidates after review and meaningful benchmark/feature verification. Preserve actual OS/platform adapters until native host parity.
+
+- Packaged hidden CSV, XLSX and PPTX actual save/cancel smoke passed; three screenshot fixtures were pixel-identical. Installed with Blood.6 rollback, one Dotty main process, foreground handle unchanged at restart.

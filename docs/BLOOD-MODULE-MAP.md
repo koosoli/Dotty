@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.24-blood.6 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.25-blood.7 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates six incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates seven incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -19,7 +19,8 @@ flowchart TB
     C --> C5["Mixed: full preferences / session state"]
     D --> D1["Blood: image headers & crop"]
     D --> D2["Blood: Office ZIP + CRC32"]
-    D --> D3["Mixed: XLSX / PPTX generation"]
+    D --> D3["Blood: XLSX worksheet XML"]
+    D --> D8["Mixed: PPTX slide templates"]
     D --> D4["Blood: CSV serialization"]
     D --> D7["Pending: plain text formatting"]
     D --> D5["Pending: declarative data / recipes"]
@@ -35,8 +36,8 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,D1,D2,D4 blood;
-    class C5,D3 mixed;
+    class C1,C2,C3,C4,D1,D2,D3,D4 blood;
+    class C5,D8 mixed;
     class D5,D6,D7,U1,U2,P1,P2,P3 pending;
     class W1,W2 boundary;
 ```
@@ -53,7 +54,8 @@ flowchart TB
 | Image headers and centred crop geometry | 🟢 Blood.4 | [image-copy.cjs](../app/image-copy.cjs); PNG/JPEG header validation and crop coordinates. |
 | Image decode, resize, encode and file I/O | 🔵 Pending | [image-copy.cjs](../app/image-copy.cjs), [outputs.cjs](../app/outputs.cjs); Electron nativeImage and confined file access. Test a Blood image library before replacing. |
 | Stored Office ZIP and CRC32 | 🟢 Blood.5 | [office-zip.cjs](../app/office-zip.cjs); complete byte-identical ZIP packaging for XLSX/PPTX. |
-| XLSX and PPTX document templates | 🟡 Hybrid | [xlsx.cjs](../app/xlsx.cjs), [pptx.cjs](../app/pptx.cjs); validated XML templates use native Blood ZIP. XML construction remains JS. |
+| XLSX dynamic worksheet XML | 🟢 Blood.7 | [xlsx-rows.cjs](../app/xlsx-rows.cjs); cell references, numeric markup, UTF-8 validation, XML escaping and literal OOXML sequences. Static package relationships remain JS. |
+| PPTX document templates | 🟡 Hybrid | [pptx.cjs](../app/pptx.cjs); validated XML templates use native Blood ZIP. Slide XML construction remains JS. |
 | CSV tables | 🟢 Blood.6 | [csv.cjs](../app/csv.cjs); native UTF-8, BOM/CRLF, quote doubling and exact Unicode formula protection; JS validates the schema and converts numbers to text. |
 | Plain document text | 🔵 Pending | [outputs.cjs](../app/outputs.cjs); semantic formatting of validated cards into plain text. |
 | PDF and printing | 🔵 Pending | [outputs.cjs](../app/outputs.cjs), [print.html](../app/print.html); hidden Chromium print; replace only if font/layout parity. |

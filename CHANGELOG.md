@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0-dev.25-blood.7 (experimental)
+
+- Move dynamic Excel worksheet XML rows, cell references, Unicode validation and literal OOXML escape handling into Blood. Keep the existing validated table schema and static package templates unchanged.
+- Independently developed in isolated scratch and revalidated against the exact former XML and complete workbook bytes. No UI change.
+
 ## 0.13.0-dev.24-blood.6 (experimental)
 
 - Port bounded CSV output to Blood: byte-identical UTF-8 BOM, CRLF, quotation, Unicode formula-prefix protection and unchanged number formatting.
