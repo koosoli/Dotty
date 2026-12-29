@@ -35,4 +35,4 @@ The exact Blood.16 baseline contains 192 tracked files, 12,886 text lines and 1,
 
 ## Ship gate
 
-Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The currently installed working app is a rollback during development, not a code branch downgrade. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
+Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The installed test app is the standalone native Preview2.2.2; the old Electron reference is preserved but not running. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
