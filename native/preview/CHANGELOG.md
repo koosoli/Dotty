@@ -1,5 +1,9 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.3.9 (experimental)
+
+- Immediately refuse unsupported embedded Google login and offer explicit official account-help/alternate method; actual official login route reached. Dynamic setup minimum geometry and restore one-time deferred reply joy. Exact Blood113 unchanged; full hidden regression passes. Existing account alternate authentication remains required.
+
 ## 0.14.0-preview.2.3.8 (staged experimental)
 
 - Unified Blood113 native core; bounded reply fit and timeout, compiled read-only scene/CardFrame integration, persistent Remember write feedback. Full hidden host regression passes; independent read-only media fixtures passed; real connected login remains pending. Installed for next launch without interrupting the open prior version.

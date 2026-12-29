@@ -1,0 +1,78 @@
+{
+  "base": "verified-source-238",
+  "files": {
+    "auth-popup-policy-fixture.cpp": {
+      "sha256": "91defa784714dd46afcf6bc3819f456cb2e8cf5dab20544bedc5fe8b7540e4cf",
+      "bytes": 1404
+    },
+    "auth-popup-policy.hpp": {
+      "sha256": "4d726fb17ea3744091f0eec44261339ec4da4143f77165a5582c2ce3cf15b39d",
+      "bytes": 1426
+    },
+    "build-239.ps1": {
+      "sha256": "019908ca09b3b7d9f2f9f1f7c1a673dfa9d74092025fa677e6adc5831cc5d8e1",
+      "bytes": 5670
+    },
+    "connection-guidance-fixture.cpp": {
+      "sha256": "2c5c1b7abe78e1b1d1a6a59e09162f8932d77659e3bcb268bf6b6348bb002971",
+      "bytes": 3416
+    },
+    "connection-guidance.hpp": {
+      "sha256": "7e622b05474718cd7c93fb17787cc29fe663dc2839de9ac390b12af276217d07",
+      "bytes": 2710
+    },
+    "deferred-joy-fixture.cpp": {
+      "sha256": "efdb1f7d5d18027ff3783ba2c723b95e40e85ccba4f7ae0a1d48fe7435bcb526",
+      "bytes": 1864
+    },
+    "local-panel.cpp": {
+      "sha256": "5be6a8b70a28968b2cf7da12d33ae87a7fb2da8d7687c1085d67017da8da16cc",
+      "bytes": 29713
+    },
+    "minimum-layout-fixture.cpp": {
+      "sha256": "5e83683df9c425cdd21ca738ea6f16a6a1f45df6e6f1aae7a8f49fe4dcd33e71",
+      "bytes": 1008
+    },
+    "motion-presentation.hpp": {
+      "sha256": "2c5451f8712bc7ea4892c2bdd1ee4a1216deacd2d579824d6856ce5f81c482b1",
+      "bytes": 9579
+    },
+    "navigation-diagnostic-fixture.cpp": {
+      "sha256": "4f97d873e9a7dddda0914871ad58e52a2c019831eff31ba9e9347a6989425e69",
+      "bytes": 4184
+    },
+    "navigation-diagnostic.hpp": {
+      "sha256": "31f6534a4fe8e8d5c9a93e07c1df8b96485de073bca4a7c8e02fa6fd4e59b05f",
+      "bytes": 3050
+    },
+    "official-auth-popup.hpp": {
+      "sha256": "7130d60a18f5221ba4b57505d5a7bda6c4cb502765f2031dec24ded385579a1f",
+      "bytes": 14909
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "0eba6d71d115e1c14445f0627cc455469f3586f30043e80de0bdd9266e34721a",
+      "bytes": 240437
+    },
+    "preview-main.cpp": {
+      "sha256": "acbdf4fd61da79180d8c42f1d8f9390098619c08ed563b318851c27b59424c65",
+      "bytes": 195818
+    },
+    "preview-policy.hpp": {
+      "sha256": "f198e21567ce8ad94bc604d97df147c3d88a36eba839b70d2176f27e930eb431",
+      "bytes": 3701
+    },
+    "setup-chrome.hpp": {
+      "sha256": "5b12e5ef384cfc45757b07999512b819e2a7cbce4061d7b924980913afc867ff",
+      "bytes": 6036
+    },
+    "setup-minimum.hpp": {
+      "sha256": "f92d648903fbc14941c9af7c4b625078fdfe89fd8e3588ca31ef5276cf6cbe9d",
+      "bytes": 2471
+    },
+    "startup-reconnect.hpp": {
+      "sha256": "ad2e42c2dc36336124401e0c1a051af11916788dde832175ddf92bdf3eb55303",
+      "bytes": 2099
+    }
+  },
+  "version": "0.14.0-preview.2.3.9"
+}

@@ -1,5 +1,7 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**2.3.9 / Blood113 actually running:** [exact verification](preview/PREVIEW239-VERIFICATION.md). Full hidden regression 17.925s; immediate embedded Google refusal with explicit official alternate/help, verified setup geometry and deferred joy. Current official login reached HTTP200, waiting for eligible alternate account authentication. No real connected acceptance. Prior 238 read-only media proof retained.
+
 **Next 2.3.8 / Blood113 staged separately:** [exact verification](preview/PREVIEW238-VERIFICATION.md); full synthetic host regression passed (17.831s), 80 setup checks, 26 Remember feedback transitions, actual fit/timeout; 66/66 Blood tests. Current live 2.3.7 login kept open; Start Menu points to 2.3.8 for next launch. Independent image/3D/CardFrame hidden execution passed; live account acceptance remains pending.
 
 **19:03 CET actual 2.3.7 / Blood109 running:** new native pixel setup verified hidden and actually visible. Email submission routes to Google for current account; alternate sign-in action returns official login. [Exact verification](preview/PREVIEW237-VERIFICATION.md). User needs existing eligible password/passkey, no credentials copied. Separate unified113 verified (66/66 tests, 9.926s, +7,168 bytes), actual host integration pending.
