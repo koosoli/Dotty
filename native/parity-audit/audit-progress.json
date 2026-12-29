@@ -1,12 +1,11 @@
 {
   "total_inventory_rows": 1784,
-  "reviewed_rows": 1657,
+  "reviewed_rows": 1784,
   "status_counts": {
-    "partial": 987,
-    "exact": 210,
-    "regressed": 341,
-    "missing": 119,
-    "unreviewed": 127
+    "partial": 1049,
+    "exact": 211,
+    "regressed": 398,
+    "missing": 126
   },
   "review_files": [
     "bridge-oracles-inventory-reviewed.csv",
@@ -17,6 +16,7 @@
     "media-inventory-reviewed.csv",
     "media-tests-inventory-reviewed.csv",
     "platform-inventory-reviewed.csv",
+    "remaining-inventory-reviewed.csv",
     "root-inventory-reviewed.csv",
     "scene-inventory-reviewed.csv",
     "scene-shared-chat-reviewed.csv",
