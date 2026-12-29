@@ -130,3 +130,14 @@ WASM: 22,597 bytes (+1,120). Fresh/warm build 1.312/0.294 s (previous 1.387/0.25
 Dynamic slide serialization is 29% slower, only 4.7 microseconds extra per export in this fixture. Full presentation time is essentially unchanged (0.7% lower, within noise); independent first run 86.974/88.783 ms. Byte-identical outputs and portable native document generation, not a speed/RAM claim. Reproduce: node tools/benchmark-pptx.cjs.
 
 WASM: 27,465 bytes (+4,868). Fresh/warm build 1.658/0.408 s (previous 1.312/0.294); total check/test/lint/build 4.619/0.677 s (19 fresh/cached tests).
+
+
+## Checkpoint 11 (plain semantic document text, 2026-12-29)
+
+| Workload | Operations | JS median ms | Blood median ms | Blood/JS |
+|---|---:|---:|---:|---:|
+| Validated visual card to plain text | 5,000 | 31.009 | 37.829 | 1.220 |
+
+22% longer in microbenchmark but only 1.36 microseconds per export. Independent optimized result 25.952/32.576 ms. Exact UTF-16 output; no change to PDF render, no RAM saving claimed. Reproduce: node tools/benchmark-document-text.cjs.
+
+WASM: 30,158 bytes (+2,693). Fresh/warm build 1.597/0.311 s (previous 1.658/0.408); total check/test/lint/build 4.621/0.570 s (20 fresh/cached tests).

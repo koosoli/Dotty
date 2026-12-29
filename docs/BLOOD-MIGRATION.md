@@ -1,6 +1,6 @@
 # Experimental Blood migration
 
-**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text and PPTX slide XML ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
+**Status:** geometry, adaptive bubble metrics, numeric preferences/panel state, bounded image metrics OOXML ZIP/CRC32 CSV serialization XLSX worksheet XML native 3D raster speech text PPTX slide XML and plain document text ported and parity-tested on Windows. The desktop host and decoding are still Electron. See [benchmark results](BLOOD-BENCHMARKS.md).
 Baseline: working Dotty 0.13.0-dev.18 (495940ed6b1d47615cd7864067aea7e966944d4c). Main and stable-roadmap remain the working release line. Install only verified experimental checkpoints for the opted-in tester, with the old app and profile preserved as rollback.
 
 ## Toolchain and references
@@ -105,3 +105,12 @@ The largest likely memory saving is removing Electron's host overhead, not merel
 - Portability benefit; dynamic native XML microbenchmark slower but end-to-end complete PPTX export essentially unchanged. Next: review plain document formatter and guarded native OS adapters / native avatar parity work.
 
 - Packaged local CSV/XLSX/PPTX save/cancel and speech-text smoke passed; 12 exact RGBA snapshots matched. Baseline global foreground handle changed during the hidden test run (inconclusive; local window never visible/focused); candidate's foreground unchanged. Guarded installation succeeded with Blood.9 rollback, one responding Dotty process and foreground unchanged.
+
+
+## Checkpoint 11: semantic document text (2026-12-29)
+
+- Blood formats validated table, bar, scene3d, calculator, checklist, quiz and poll data into exact plain document text. UTF-16LE framed data preserves JavaScript String semantics, even isolated surrogates, and existing number conversion/validated schema. Raw non-card text remains unchanged; existing PDF browser printer gets identical text content and remains the renderer.
+- Approximately 400 direct and wrapper parity fixtures, malformed native frame, long 11k-char body and maximum table, simulated PDF text handoff. Root ran 149 desktop tests passed, one optional speech test skipped, 20 Blood tests passed, check/lint/build clean. Microbenchmark adds only ~1.36 microseconds per export, no speed benefit; native portability completes most of the document content-generation layer.
+- Next: guarded pure project patch/preview and reviewed optional image codec/voice enumeration, then native host/UI staged replacements. Keep official browser security and consent boundaries unchanged.
+
+- Packaged text/PDF and local export smoke passed; 12 exact RGBA snapshots matched. Baseline global foreground changed during hidden test (inconclusive); candidate hidden run and guarded install retained foreground. Blood.10 backup and one responding Dotty process verified.

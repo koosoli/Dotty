@@ -689,6 +689,13 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
+   if(process.argv.includes('--check-document-text')){
+     const raw=['Before','```dotty-visual',JSON.stringify({v:1,type:'table',title:'Doc',columns:['Name','Value'],rows:[['A & B',-8]]}),'```','After'].join('\n');
+     if(outputs.documentText(raw)!==require('./document-text-reference.cjs').documentText(raw))throw Error('Document text parity');
+     const pdf=await outputs.pdf(BrowserWindow,raw);
+     if(pdf.subarray(0,5).toString()!=='%PDF-'||!pdf.includes(Buffer.from('%%EOF')))throw Error('Document PDF failed');
+     console.log('DOTTY_SMOKE document text/PDF OK');
+   }
    if(process.argv.includes('--check-speech-text')){
      const n=require('./neural.cjs'),ref=require('./speech-text-reference.cjs'),pref={language:'de',speechEngine:'auto'};
      const text='**Hallo**. Heute testen wir die Sprachausgabe. '.repeat(30);

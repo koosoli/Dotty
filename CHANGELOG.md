@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.29-blood.11 (experimental)
+
+- Port semantic plain document formatting for seven validated visual card types to Blood with exact UTF-16, punctuation, numeric conversion, and surrounding text. The existing hidden PDF print path receives identical text.
+
 ## 0.13.0-dev.28-blood.10 (experimental)
 
 - Port complete dynamic PowerPoint slide XML parts to Blood: original box layout, titles, bullets, theme colours, page numbering and Unicode/escape handling. Keep existing declarative schema and static package parts.

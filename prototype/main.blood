@@ -907,3 +907,103 @@ test "bounded deck slide bytes have lengths and reject native XML markup" {
     assert !slide_text_valid(b"\xff")
     assert pptx_slide_parts(input, mut out.items.slice_mut(0, 10)) == 0
 }
+// Plain document rendering shared by text files and the existing PDF page.
+// Keep UTF-16LE code units exactly, including lone surrogates: converting via
+// UTF-8 would alter JavaScript String semantics before the export boundary.
+// Host validates the declarative card and preserves JS Number-to-String.
+priv fn doc_ascii(mut out: [u8], pos: u64, text: [u8]) -> u64 {
+    let next = pos
+    for byte in text {
+        next = sheet_byte(mut out, next, byte)
+        next = sheet_byte(mut out, next, 0)
+        if next > out.len() { return next }
+    }
+    next
+}
+pub fn document_text(input: [u8], mut out: [u8]) -> u64 {
+    if input.len() < 10 || input.len() > 32768 || out.len() > 65536 || input.len() % 2 != 0 { return 0 }
+    let kind = zip_get16(input, 0)
+    if kind < 1 || kind > 5 { return 0 }
+    let at: u64 = 2
+    let pos: u64 = 0
+    // Lengths are code units for before, title and after; retain their exact
+    // content and only omit the before/after when the original JS was falsy.
+    let starts = [0u64, 0, 0]
+    let lengths = [0u64, 0, 0]
+    let i: u64 = 0
+    while i < 3 {
+        if at + 2 > input.len() { return 0 }
+        let len = zip_get16(input, at)
+        at += 2
+        if len > 12000 || (i == 1 && (len < 1 || len > 80)) || 2 * len > input.len() - at { return 0 }
+        starts[i] = at
+        lengths[i] = len * 2
+        at += len * 2
+        i += 1
+    }
+    if at + 2 > input.len() { return 0 }
+    let rows = zip_get16(input, at)
+    at += 2
+    if rows < 1 || rows > 21 || (kind == 1 && rows > 4) || (kind == 2 && rows > 12) || (kind == 3 && rows < 2) || (kind == 4 && rows != 1) || (kind == 5 && rows > 12) { return 0 }
+    if lengths[0] != 0 {
+        pos = sheet_write(mut out, pos, input[starts[0]..starts[0] + lengths[0]])
+        pos = doc_ascii(mut out, pos, b"\n")
+    }
+    pos = sheet_write(mut out, pos, input[starts[1]..starts[1] + lengths[1]])
+    if pos > out.len() { return 0 }
+    let r: u64 = 0
+    let columns: u64 = 0
+    while r < rows {
+        if at + 2 > input.len() { return 0 }
+        let fields = zip_get16(input, at)
+        at += 2
+        if fields == 0 || fields > 5 || (kind == 1 && fields != 5) || (kind == 2 && fields != 2) || (kind == 4 && fields != 3) || (kind == 5 && fields != 1) { return 0 }
+        if kind == 3 {
+            if r == 0 { columns = fields } else if columns != fields { return 0 }
+        }
+        pos = doc_ascii(mut out, pos, b"\n")
+        if kind == 5 { pos = doc_ascii(mut out, pos, b"[ ] ") }
+        let f: u64 = 0
+        while f < fields {
+            if at + 2 > input.len() { return 0 }
+            let len = zip_get16(input, at)
+            at += 2
+            if len < 1 || len > 100 || len * 2 > input.len() - at { return 0 }
+            if f > 0 {
+                if kind == 1 {
+                    if f == 1 { pos = doc_ascii(mut out, pos, b" (") } else if f == 2 { pos = doc_ascii(mut out, pos, b") ") } else { pos = doc_ascii(mut out, pos, b", ") }
+                } else if kind == 2 { pos = doc_ascii(mut out, pos, b"   ") }
+                else if kind == 3 { pos = doc_ascii(mut out, pos, b"   |   ") }
+                else if kind == 4 { pos = doc_ascii(mut out, pos, b" ") }
+            }
+            pos = sheet_write(mut out, pos, input[at..at + 2 * len])
+            if pos > out.len() { return 0 }
+            at += 2 * len
+            f += 1
+        }
+        r += 1
+    }
+    if at != input.len() { return 0 }
+    if lengths[2] != 0 {
+        pos = doc_ascii(mut out, pos, b"\n")
+        pos = sheet_write(mut out, pos, input[starts[2]..starts[2] + lengths[2]])
+    }
+    if pos > out.len() { return 0 }
+    pos
+}
+@export("dotty_document_text") pub fn document_text_export(input: [u8], mut out: [u8]) -> u64 { document_text(input, mut out) }
+
+test "plain document formatting preserves UTF-16LE code units including unpaired surrogates" {
+    let input = [5u8, 0, 0, 0, 1, 0, 84, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 216]
+    let out = Vec.filled<u8>(128, 0)
+    assert document_text(input, mut out.items.slice_mut(0, 128)) == 14
+    assert out[0] == 84
+    assert out[2] == 10
+    assert out[4] == 91
+    assert out[6] == 32
+    assert out[8] == 93
+    assert out[10] == 32
+    assert out[12] == 0
+    assert out[13] == 216
+    assert document_text(input, mut out.items.slice_mut(0, 5)) == 0
+}
