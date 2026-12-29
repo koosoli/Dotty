@@ -282,7 +282,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
  function schedulePoll(delay){clearTimeout(pollTimer);if(!alive(chat)||sleeping||isQuitting)return;const ms=delay??(latestPending&&!visible(chat)?750:busy||requestedReply||voiceActive?1000:autoReadPending?1000:Math.min(5000,Math.max(2000,prefs.pollSeconds*1000)));pollTimer=setTimeout(async()=>{try{await checkReplies(true);}finally{schedulePoll();}},ms);}
  async function ensureObserver(){if(observerInstalled||!sameTarget()||typeof replyObserverScript!=='function')return;try{const result=await chat.webContents.executeJavaScript(replyObserverScript(prefs.url,observerNonce),false);observerInstalled=result?.ok===true;}catch{observerInstalled=false;}}
  let stopChord=null;
- function openShortcutChat(){setPanel('chat');}
+ function openShortcutChat(){setPanel(panel==='chat'&&visible(avatar)?'none':'chat');}
  function activateShortcuts(){stopChord?.();stopChord=null;shortcutStatus=shortcuts.register(globalShortcut,prefs,{shortcutChat:openShortcutChat,shortcutVoice:()=>{if(!voicePending)openVoice();}});if(prefs.shortcutChat===shortcuts.modifierChord){stopChord=require('./chord-process.cjs').start(()=>{if(!isQuitting)openShortcutChat();},value=>{shortcutStatus.shortcutChat=value;publish();});}}
  function applyPrefs(raw){const {startup,...values}=raw||{};for(const key of Object.keys(shortcuts.defaults)){if(Object.hasOwn(values,key)&&shortcuts.normalize(values[key],key==='shortcutChat'&&process.platform==='win32')===null)throw Error(tr('Use at least two modifiers and a letter, digit or F-key (e.g. Control+Alt+Shift+D), or leave blank.','Nutze mindestens zwei Modifikatortasten und einen Buchstaben, eine Zahl oder F-Taste (z. B. Strg+Alt+Umschalt+D), oder lasse das Feld leer.'));}const next=clean({...prefs,...values});if(next.shortcutChat&&next.shortcutChat===next.shortcutVoice)throw Error(tr('Choose different shortcuts for chat and calls.','Wähle unterschiedliche Kürzel für Chat und Anruf.'));if(next.speechEngine!==prefs.speechEngine||next.localVoice!==prefs.localVoice||(prefs.autoReadAloud&&!next.autoReadAloud))stopSpeech();if(!next.rememberMic){micRevision++;micUntil=0;}
  prefs=clean({...prefs,...values,outputRoot:prefs.outputRoot,micApproved:prefs.micApproved&&next.rememberMic,x:prefs.x,y:prefs.y,url:prefs.url,brainText:prefs.brainText,panelSizes:prefs.panelSizes});activateShortcuts();savePrefs();if(process.platform==='win32'&&typeof startup==='boolean')app.setLoginItemSettings({openAtLogin:startup});if(alive(avatar)){avatar.setAlwaysOnTop(prefs.avatarTop);layout();}if(alive(chat)){chat.setAlwaysOnTop(prefs.chatTop);if(visible(chat))chat.setBounds(chatBounds());}if(!prefs.enableVision&&alive(captureWindow))captureWindow.close();if(!prefs.badge){unread=0;publish();}if(!prefs.autoReadAloud)autoReadPending=null;armReplyTimeout();if(!prefs.ecoMode&&sleeping&&isPersonalDotUrl(prefs.url))createChat();publish();schedulePoll(500);return snapshot();}
@@ -593,17 +593,20 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      if(!await avatar.webContents.executeJavaScript(expression))throw Error('Panel check failed: '+name);
    };
    if(process.argv.includes('--check-focus-motion')){
-     openShortcutChat();await new Promise(r=>setTimeout(r,200));
-     if(!await avatar.webContents.executeJavaScript("document.activeElement.id==='chat-input'"))throw Error('Chat shortcut did not focus input');
+     // Wait for ready-to-show and the initial state handshake before exercising shortcuts.
+     await new Promise(r=>setTimeout(r,350));setPanel('none',false);openShortcutChat();await new Promise(r=>setTimeout(r,300));
+     if(!await avatar.webContents.executeJavaScript("document.activeElement.id==='chat-input'"))throw Error('Chat shortcut did not focus input: '+JSON.stringify(await avatar.webContents.executeJavaScript("({panel:document.body.dataset.panel,active:document.activeElement.id,focused:document.hasFocus()})")));
      await avatar.webContents.executeJavaScript("document.getElementById('chat-input').value='keep this draft';document.getElementById('write-btn').focus()");
      openShortcutChat();await new Promise(r=>setTimeout(r,200));
-     if(!await avatar.webContents.executeJavaScript("document.activeElement.id==='chat-input'&&document.activeElement.value==='keep this draft'"))throw Error('Repeated shortcut lost focus or draft');
+     if(panel!=='none'||await avatar.webContents.executeJavaScript("document.getElementById('chat-input').offsetWidth>0"))throw Error('Repeated shortcut did not close the chat');
+     openShortcutChat();await new Promise(r=>setTimeout(r,200));
+     if(!await avatar.webContents.executeJavaScript("document.activeElement.id==='chat-input'&&document.activeElement.value==='keep this draft'"))throw Error('Shortcut reopen lost focus or draft');
      await avatar.webContents.executeJavaScript("document.getElementById('chat-input').value=''");
      const work=await avatar.webContents.executeJavaScript(`(()=>{const data=s;updateUI({...data,activityMode:'working',busy:true});const prop=document.querySelector('.laptop-prop');const visible=getComputedStyle(prop).display!=='none';updateUI({...data,activityMode:'idle',busy:false});return visible&&getComputedStyle(prop).display==='none';})()`);
      if(!work)throw Error('Working laptop visibility mismatch');
      setPanel('none',false);const saved={x:prefs.x,y:prefs.y};const area=screen.getPrimaryDisplay().workArea;prefs.x=area.x+2;prefs.y=area.y+2;layout();setPanel('peek',false);await new Promise(r=>setTimeout(r,100));
      if(!hop||!await avatar.webContents.executeJavaScript("document.querySelector('.mascot-wrap').getAnimations().length>0"))throw Error('Bubble displacement hop unavailable');
-     await new Promise(r=>setTimeout(r,300));prefs.x=saved.x;prefs.y=saved.y;setPanel('none',false);
+     await new Promise(r=>setTimeout(r,450));prefs.x=saved.x;prefs.y=saved.y;setPanel('none',false);
      console.log('DOTTY_SMOKE repeated shortcut focus, draft, work laptop, bubble hop OK');
    }
    await check('settings',"document.getElementById('speech-test').offsetWidth>0 && document.querySelector('[name=speechEngine]').value==='auto'");

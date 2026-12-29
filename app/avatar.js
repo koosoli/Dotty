@@ -132,13 +132,16 @@ function updateUnreadLabel(data){
 }
 let lastChatFocus=0,lastHop=0,activeHop=null;
 function animateHop(hop,p){
+ if(p.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches||!['peek','reply'].includes(panel)){activeHop?.cancel();activeHop=null;document.querySelector('.mascot-wrap').style.zIndex='';if(hop)lastHop=hop.epoch;return;}
  if(!hop||hop.epoch===lastHop)return;lastHop=hop.epoch;
- activeHop?.cancel();activeHop=null;
- if(p.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches||!['peek','reply'].includes(panel))return;
+ activeHop?.cancel();activeHop=null;document.querySelector('.mascot-wrap').style.zIndex='';
  const scale=Math.max(.5,Math.min(1.5,(Number(p.size)||75)/100)),x=hop.x/scale,y=hop.y/scale;
  const mascot=document.querySelector('.mascot-wrap');
- activeHop=mascot.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.45}px,${y*.45-11}px)`,offset:.48},{transform:'translate(0,0)'}],{duration:240,easing:'ease-out'});
- activeHop.onfinish=()=>{activeHop=null;};
+ mascot.style.zIndex='12'; // Keep Dotty visible while hopping across the bubble.
+ const distance=Math.hypot(x,y),duration=Math.min(420,Math.round(220+distance*.28));
+ const animation=mascot.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.8}px,${y*.8-9}px)`,offset:.22},{transform:`translate(${x*.35}px,${y*.35-22}px)`,offset:.55},{transform:`translate(${x*.07}px,${y*.07-5}px)`,offset:.85},{transform:'translate(0,0)'}],{duration,easing:'linear'});
+ activeHop=animation;
+ const finish=()=>{if(activeHop===animation){mascot.style.zIndex='';activeHop=null;}};animation.onfinish=finish;animation.oncancel=finish;
 }
 function updateUI(data){
  if(!data)return;

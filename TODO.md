@@ -1,5 +1,8 @@
 # Stable roadmap
 
+## dev.20
+- [x] Toggle chat by repeating shortcut and animate the full clamped displacement.
+
 ## dev.19
 - [x] Repeated shortcut focus, typing laptop and clamped bubble hop.
 - [ ] Verify physical shortcut and live working animation on installed app.
