@@ -79,7 +79,10 @@ def quiet_package(root,proof,binding,ui_assets):
  if combined:
   if pv.get('schema')!='dotty-248-quiet-combined-source-proof-v1' or pv.get('profiles')!=[[75,'en'],[100,'en'],[125,'de'],[135,'de']] or pv.get('full_frame_count')!=64 or not isinstance(pv.get('source_receipts'),list) or [r.get('manifest_sha256') for r in pv['source_receipts']]!=['efaea7cdf0f4445e7686c7baa4fb6c8b15a38e693690c5d2a39dba00184bc84e','52582fd8908924735b738e791337e42c10f3752d31c31334f2e92143512a68f7']:raise ValueError('combined quiet provenance')
  elif pv.get('independent_runs')!=2:raise ValueError('quiet independent captures')
- allowed=quiet_ids(QUIET_PROFILES if combined else {(135,'de')})
+ full=not combined and pv.get('profiles')==[[135,'de'],[125,'de'],[100,'en'],[75,'en']]
+ if full and (pv.get('full_frame_count')!=64 or not isinstance(pv.get('pixels_compared_per_run'),int) or pv['pixels_compared_per_run']<=0):raise ValueError('full quiet independent proof')
+ if not combined and not full and 'profiles' in pv:raise ValueError('unreviewed quiet profile scope')
+ allowed=quiet_ids(QUIET_PROFILES if combined or full else {(135,'de')})
  if not isinstance(cases,list) or len(cases)!=len(allowed) or not isinstance(files,dict):raise ValueError('quiet atlas closed case count')
  ids=[]
  for c in cases:

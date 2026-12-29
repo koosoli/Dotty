@@ -72,7 +72,10 @@ def checked_archive(path,expected_sha,expected_version):
             raw=data[quiet_prefix+'manifest.json'];require(digest(raw)==quiet_pin and len(raw)<=256*1024,'quiet atlas pin mismatch')
             qm=json.loads(raw,object_pairs_hook=pairs);require(type(qm) is dict and qm.get('schema') in ('dotty-current-webview-disconnected-quiet-atlas-v1','dotty-current-webview-disconnected-quiet-combined-atlas-v1'),'quiet atlas schema');combined=qm['schema']=='dotty-current-webview-disconnected-quiet-combined-atlas-v1'
             pv=qm.get('provenance');require(type(pv) is dict and pv.get('runtime_sha256')==m['runtime_binding']['runtime_sha256'] and pv.get('runtime_export_count')==m['runtime_binding']['export_count'] and pv.get('source_sha256')=={n:digest(data['ui-assets/'+n]) for n in UI} and pv.get('reduced_motion_alias_exact') is True,'quiet atlas binding mismatch')
-            profiles={(75,'en'),(100,'en'),(125,'de'),(135,'de')} if combined else {(135,'de')}
+            full=not combined and pv.get('profiles')==[[135,'de'],[125,'de'],[100,'en'],[75,'en']]
+            if full:require(pv.get('full_frame_count')==64 and type(pv.get('pixels_compared_per_run')) is int and pv['pixels_compared_per_run']>0,'full quiet independent proof')
+            if not combined and not full:require('profiles' not in pv,'unreviewed quiet profile scope')
+            profiles={(75,'en'),(100,'en'),(125,'de'),(135,'de')} if combined or full else {(135,'de')}
             allowed={f'disconnected-quiet-bunny-{dpi}-{size}-lilac-{lang}-{theme}-webview' for size,lang in profiles for dpi in (96,144) for theme in ('dark','light')}
             if combined:require(pv.get('schema')=='dotty-248-quiet-combined-source-proof-v1' and pv.get('profiles')==[[75,'en'],[100,'en'],[125,'de'],[135,'de']] and pv.get('full_frame_count')==64 and isinstance(pv.get('source_receipts'),list) and [r.get('manifest_sha256') for r in pv['source_receipts']]==['efaea7cdf0f4445e7686c7baa4fb6c8b15a38e693690c5d2a39dba00184bc84e','52582fd8908924735b738e791337e42c10f3752d31c31334f2e92143512a68f7'],'combined quiet source receipts')
             else:require(pv.get('independent_runs')==2,'quiet independent captures')

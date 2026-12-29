@@ -14,7 +14,7 @@ def main():
  proof=json.loads((candidate/'root-host-proof.json').read_bytes());proof['quiet_asset_manifest_sha256']=digest((quiet/'manifest.json').read_bytes());proof_file=out/'proof.json';proof_file.write_text(json.dumps(proof),encoding='utf-8');z=out/'fixture.zip'
  r=pack.package(candidate/'DottyNativePreview.exe',proof_file,runtime,candidate/'atlas',HERE/'atlas-manifest.json',z,quiet)
  version=json.loads((candidate/'preview-state.json').read_bytes())['appVersion'];v,data=stage.checked_archive(z,r['sha256'],version);expected=139+len(json.loads((quiet/'manifest.json').read_bytes())['files'])+1;assert len(data)==expected and v==version
- _,old=stage.checked_archive(legacy,digest(legacy.read_bytes()),version);assert len(old)==139 or (len(old)==156 and 'disconnected-quiet-assets/manifest.json' in old)
+ _,old=stage.checked_archive(legacy,digest(legacy.read_bytes()),version);assert len(old)==139 or (len(old) in (156,204) and 'disconnected-quiet-assets/manifest.json' in old)
  with zipfile.ZipFile(z) as f:raw={n:f.read(n) for n in f.namelist()}
  for i in range(3):
   entries=dict(raw);meta=json.loads(entries['manifest.json'])
