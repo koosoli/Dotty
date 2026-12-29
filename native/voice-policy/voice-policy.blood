@@ -1,0 +1,122 @@
+namespace dotty_voice_policy
+
+priv fn lower(c:u16)->u16 { if c>=65 && c<=90 {c+32}else{c} }
+priv fn word(c:u16)->bool {
+    let x=lower(c)
+    (x>=97 && x<=122) || (x>=48 && x<=57) || x==95
+}
+priv fn ascii_at(text:[u16], at:u64, needle:str)->bool {
+    if at>text.len() || needle.len()>text.len()-at {return false}
+    for i in 0..needle.len() {if lower(text[at+i])!=needle.byte(i).to_u16(){return false}}
+    true
+}
+priv fn needle(text:[u16], token:str, boundary:bool)->bool {
+    for i in 0..text.len() {
+        if ascii_at(text,i,token) {
+            let end=i+token.len()
+            if !boundary || ((i==0 || !word(text[i-1])) && (end==text.len() || !word(text[end]))) {return true}
+        }
+    }
+    false
+}
+priv fn score(text:[u16])->u32 {
+    if needle(text,"hd",true) || needle(text,"natural",true) || needle(text,"neural",true){return 2}
+    if needle(text,"desktop",false){return 0}
+    1
+}
+priv fn language_match(text:[u16], lang:u16)->bool {
+    if text.len()<2 || (text.len()>2 && text[2]!=45) {return false}
+    if lang==0 {return lower(text[0])==101 && lower(text[1])==110}
+    if lang==1 {return lower(text[0])==100 && lower(text[1])==101}
+    false
+}
+priv fn equal(a:[u16],b:[u16])->bool {
+    if a.len()!=b.len(){return false}
+    for i in 0..a.len(){if a[i]!=b[i]{return false}}
+    true
+}
+// SV1 UTF16-unit frame: marker 0x5356, version 1, lang en=0/de=1, preferred
+// length, count, preferred, then length/name/length/locale for each voice.
+// Return first matching explicit label, else highest-ranked requested language,
+// else English. Return zero for malformed/no match; one-based index otherwise.
+// Validate the WHOLE frame before emitting any index, preserve original order.
+@export("voice_select") pub fn voice_select(data:[u16])->u32 {
+    if data.len()<5 || data.len()>131072 || data[0]!=0x5356 || data[1]!=1 || data[2]>1 || data[3]>160 || data[4]>128 {return 0}
+    let lang=data[2]
+    let pref_len=data[3].to_u64()
+    let count=data[4].to_u64()
+    if pref_len>data.len()-5{return 0}
+    let pref=data[5..5+pref_len]
+    let p:u64=5+pref_len
+    let explicit:u32=0
+    let selected:u32=0
+    let selected_score:u32=0
+    let english:u32=0
+    let english_score:u32=0
+    for i in 0..count {
+        if p>=data.len(){return 0}
+        let n=data[p].to_u64()
+        p+=1
+        if n>2048 || n>data.len()-p{return 0}
+        let name=data[p..p+n]
+        p+=n
+        if p>=data.len(){return 0}
+        let l=data[p].to_u64()
+        p+=1
+        if l>128 || l>data.len()-p{return 0}
+        let locale=data[p..p+l]
+        p+=l
+        let rank=score(name)
+        let index=(i+1).to_u32()
+        if explicit==0 && equal(name,pref){explicit=index}
+        if language_match(locale,lang) && (selected==0 || rank>selected_score){selected=index;selected_score=rank}
+        if language_match(locale,0) && (english==0 || rank>english_score){english=index;english_score=rank}
+    }
+    if p!=data.len(){return 0}
+    if explicit!=0{return explicit}
+    if selected!=0{return selected}
+    english
+}
+// Engine 0 auto, 1 nano, 2 Windows, 3 official; language 0 en, 1 de.
+// bit1=local, bit2=try German Nano segmentation, bit4=official UI only,
+// bit8=Windows fallback permitted. Test means System.Speech fixture only,
+// never actual device or official UI.
+@export("voice_local_plan") pub fn voice_local_plan(engine:u32,lang:u32,testing:u32)->u32 {
+    if engine>3 || lang>1 || testing>1{return 0}
+    if engine==3 {if testing==0{return 4};return 0}
+    let out:u32=1
+    if testing==0 && lang==1 && engine<=1 {out|=2}
+    if engine!=1{out|=8}
+    out
+}
+// Eligibility is not proof of package integrity, successful render or playback.
+// nano_success is the completed verified provider result, never eligibility alone.
+// Windows availability is a host-verified current exact voice selection.
+// Provider 0 unavailable, 1 Nano, 2 Windows, 3 official read-aloud delegate.
+@export("voice_segment_provider") pub fn voice_segment_provider(engine:u32,lang:u32,testing:u32,nano_success:u32,windows_available:u32)->u32 {
+    if nano_success>1 || windows_available>1{return 0}
+    let plan=voice_local_plan(engine,lang,testing)
+    if plan==4{return 3}
+    if plan&2!=0 && nano_success==1{return 1}
+    if plan&8!=0 && windows_available==1{return 2}
+    0
+}
+@export("voice_nano_eligible") pub fn voice_nano_eligible(engine:u32,lang:u32,text:[u16])->u32 {
+    if engine>1 || lang!=1{return 0}
+    if dotty.speech_text_eligible(text){1}else{0}
+}
+pub fn main() {}
+test "voice labels use JS ASCII word boundaries and preserve case-exact explicit override" {
+    assert score([68u16,101,115,107,116,111,112])==0
+    assert score([72u16,68,95])==1
+    assert score([228u16,72,68,223])==2
+    assert equal([65u16],[65u16])
+    assert !equal([65u16],[97u16])
+}
+test "auto fallback and explicit provider semantics" {
+    assert voice_local_plan(0,1,0)==11
+    assert voice_segment_provider(0,1,0,0,1)==2
+    assert voice_segment_provider(1,1,0,0,1)==0
+    assert voice_segment_provider(3,0,0,0,1)==3
+    assert voice_segment_provider(1,0,0,1,1)==0
+}
