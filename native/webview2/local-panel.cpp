@@ -6,8 +6,8 @@ using namespace dotty_controller;
 using namespace dotty_shell;
 constexpr wchar_t LocalOrigin[]=L"https://dotty-ui.invalid/avatar.html";
 constexpr uint32_t WireVersion=1;
-enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud};
-enum class Permit {none,send,choice,history,save,project,vision};
+enum class LocalOp {state,panel,send,choice,save,official,brain_state,brain_save,brain_share,project_folder,local_check,cancel_local,coding_send,vision,voices,voice,voice_settings,dictate,sample_voice,auto_read,read_aloud,reply_image};
+enum class Permit {none,send,choice,history,save,project,vision,reply_capture,dictate,call};
 struct LocalRequest{uint32_t id;LocalOp op;JsonObject args;};
 struct LocalSource{uint64_t controller;wstring actual_url,event_url;bool top_frame;};
 bool exact_local(LocalSource const& s,uint64_t owner_controller){return owner_controller&&s.controller==owner_controller&&s.top_frame&&s.actual_url==LocalOrigin&&s.event_url==LocalOrigin;}
@@ -25,6 +25,7 @@ class LocalBoundary{
  }
  void invalidate(){controller_=0;owner_.clear();generation_=0;last_=0;queue_.clear();permit_=Permit::none;expires_=0;}
  bool matches(LocalSource const& s)const{return exact_local(s,controller_);}
+ uint32_t generation()const{return generation_;}
  // Permit comes from trusted owning app UI event, NEVER from WebMessage.
  // Synthetic fixture harness explicitly arms one at a time; production must
  // replace this with verified local user-input routing before live operations.
@@ -50,12 +51,13 @@ class LocalBoundary{
    else if(op==L"project-folder")type=LocalOp::project_folder;else if(op==L"local-check")type=LocalOp::local_check;else if(op==L"cancel-local")type=LocalOp::cancel_local;
    else if(op==L"coding-send")type=LocalOp::coding_send;else if(op==L"vision")type=LocalOp::vision;else if(op==L"voices")type=LocalOp::voices;
    else if(op==L"voice")type=LocalOp::voice;else if(op==L"voice-settings")type=LocalOp::voice_settings;else if(op==L"dictate")type=LocalOp::dictate;
-   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else return false;
+   else if(op==L"sample-voice")type=LocalOp::sample_voice;else if(op==L"auto-read")type=LocalOp::auto_read;else if(op==L"read-aloud")type=LocalOp::read_aloud;else if(op==L"reply_image")type=LocalOp::reply_image;else return false;
    auto args=o.GetNamedObject(L"args");
    switch(type){
     case LocalOp::state:case LocalOp::official:case LocalOp::brain_state:case LocalOp::project_folder:case LocalOp::cancel_local:
     case LocalOp::vision:case LocalOp::voices:case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::dictate:case LocalOp::auto_read:case LocalOp::read_aloud:
      if(args.Size()!=0)return false;break;
+    case LocalOp::reply_image:if(args.Size()!=1||args.GetNamedValue(L"capture").ValueType()!=JsonValueType::Boolean)return false;break;
     case LocalOp::brain_save:case LocalOp::brain_share:if(args.Size()!=1)return false;field(args,L"text",8000,false);break;
     case LocalOp::local_check:{if(args.Size()!=1)return false;auto action=field(args,L"action",16);if(action!=L"check"&&action!=L"patch"&&action!=L"undo")return false;break;}
     case LocalOp::coding_send:{if(args.Size()!=2)return false;auto mode=field(args,L"mode",16);if(mode!=L"coding"&&mode!=L"coding-work")return false;field(args,L"text",8000);break;}
@@ -93,8 +95,14 @@ IJsonValue result(bool ok,wstring_view message,bool submitted=false){
  o.Insert(L"message",JsonValue::CreateStringValue(hstring(message)));return o;
 }
 class PanelState{
- JsonObject state_;wstring last_id_,last_text_;
- uint32_t sequence_=1;bool synthetic_project_=false;
+ JsonObject state_;wstring last_id_,last_text_,last_image_;
+ uint32_t sequence_=1,remote_generation_=0;bool synthetic_project_=false;
+ bool image_visible()const{
+  return !last_image_.empty()&&(panel()==L"reply"||panel()==L"peek")&&
+   state_.GetNamedObject(L"preferences").GetNamedBoolean(L"showText",false)&&sequence_!=0xffffffff;
+ }
+ void refresh_image(){state_.Insert(L"replyImageAvailable",JsonValue::CreateBooleanValue(image_visible()));}
+
  public:
  explicit PanelState(wstring_view seed):state_(JsonObject::Parse(hstring(seed))){}
  JsonObject snapshot()const{return state_;}
@@ -113,7 +121,11 @@ class PanelState{
   state_.Insert(L"folder",JsonValue::CreateStringValue(label));return label;
  }
  bool fixture_project_selected()const{return synthetic_project_;}
- void set_panel(wstring_view p){state_.Insert(L"panel",JsonValue::CreateStringValue(hstring(p)));}
+ void set_panel(wstring_view p){state_.Insert(L"panel",JsonValue::CreateStringValue(hstring(p)));refresh_image();}
+ uint32_t reply_sequence()const{return sequence_;}
+ uint32_t remote_generation()const{return remote_generation_;}
+ wstring current_image()const{return image_visible()?last_image_:L"";}
+
  void synchronize(Coordinator const& c){
   auto const& s=c.last_status();bool connected=s&&s->connected;
   state_.Insert(L"connected",JsonValue::CreateBooleanValue(connected));state_.Insert(L"ready",JsonValue::CreateBooleanValue(connected&&s->ready));
@@ -123,7 +135,14 @@ class PanelState{
   // Local fixture deliberately remains visibly isolated; no user account route
   // is passed into UI state. Only bounded typed message/card facts.
   wstring id=connected?s->assistant_id:L"",text=connected?s->assistant_text:L"";
-  if(last_id_!=id||last_text_!=text){last_id_=id;last_text_=text;if(sequence_!=0xffffffff)sequence_++;}
+  const auto gen=c.snapshot().generation;
+  const wstring image=connected&&s->latest&&s->image_id==id?s->image_id:L"";
+  if(last_id_!=id||last_text_!=text||last_image_!=image||remote_generation_!=gen){
+   last_id_=id;last_text_=text;last_image_=image;remote_generation_=gen;
+   if(sequence_!=0xffffffff)sequence_++;
+  }
+  refresh_image();
+
   state_.Insert(L"replySequence",JsonValue::CreateNumberValue(sequence_));state_.Insert(L"reply",JsonValue::CreateStringValue(text));
   if(connected&&s->card)state_.Insert(L"languageCard",JsonObject::Parse(hstring(s->card->json())));else state_.Insert(L"languageCard",JsonValue::CreateNullValue());
  }
@@ -152,7 +171,7 @@ class PanelState{
     else if(key==L"startup"){if(value.Stringify()!=state_.GetNamedValue(L"startup").Stringify())return false;}
     else if(!old.HasKey(key)||value.Stringify()!=old.GetNamedValue(key).Stringify())return false;
    }
-   state_.Insert(L"preferences",next);if(synthetic_project_)fixture_project();return true;
+   state_.Insert(L"preferences",next);if(synthetic_project_)fixture_project();refresh_image();return true;
   }catch(...){return false;}
  }
 };

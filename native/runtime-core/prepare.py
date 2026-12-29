@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil,json,hashlib,sys,subprocess
 root=Path(__file__).resolve().parents[2];scratch=Path(sys.argv[1]).resolve();assert scratch.name.startswith('native-runtime-core-') and scratch.parent==root/'dist' and not scratch.exists()
 scratch.mkdir();pkg=scratch/'prototype';shutil.copytree(root/'prototype',pkg)
-sources={'audio-gate.blood':'native/audio-gate/prototype/main.blood','mic-gate.blood':'native/mic-gate/prototype/main.blood','settings-snapshot.blood':'native/settings/prototype/main.blood','card-render-plan.blood':'native/card-render-plan/prototype/card-render-plan.blood','visual-model.blood':'native/visual-model/prototype/visual-model.blood','hit-policy.blood':'native/native-hit/prototype/main.blood'}
+sources={'audio-gate.blood':'native/audio-gate/prototype/main.blood','mic-gate.blood':'native/mic-gate/prototype/main.blood','settings-snapshot.blood':'native/settings/prototype/main.blood','card-render-plan.blood':'native/card-render-plan/prototype/card-render-plan.blood','visual-model.blood':'native/visual-model/prototype/visual-model.blood','hit-policy.blood':'native/native-hit/prototype/main.blood','reply-media.blood':'native/reply-media/prototype/reply-media.blood','service-gate.blood':'native/service-blood/prototype/main.blood','dynamic-exact.blood':'native/host-controller/prototype/dynamic-exact.blood'}
 manifest={}
 for name,source in sources.items():
  data=(root/source).read_bytes();manifest[source]=hashlib.sha256(data).hexdigest();text=data.decode('utf-8-sig')

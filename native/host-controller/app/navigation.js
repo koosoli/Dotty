@@ -1,0 +1,2 @@
+'use strict';
+(function(root){function targetForClick(panel,newReply,hasReply){if(panel==='peek')return 'reply';if(panel==='chat'||panel==='reply')return 'none';if(newReply&&hasReply)return 'reply';return 'chat';}function isDoubleTap(previous,next){return !!previous&&next.time>=previous.time&&next.time-previous.time<=500&&Math.hypot(next.x-previous.x,next.y-previous.y)<=10;}const api={targetForClick,isDoubleTap};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DottyNavigation=api;})(typeof window!=='undefined'?window:globalThis);

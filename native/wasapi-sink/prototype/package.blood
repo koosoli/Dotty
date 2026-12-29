@@ -1,0 +1,11 @@
+Package {
+ name: "dotty_sink_fixture"
+ version: "0.1.0"
+ entry: "dotty_sink_fixture.main"
+ ffi: Ffi {
+   symbols: ["dotty_sink_*","dotty_fake_*","dotty_gate_*"]
+   windows: Link {
+      c_sources: ["fake_sink.c"]
+   }
+ }
+}

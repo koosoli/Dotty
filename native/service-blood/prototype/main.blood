@@ -1,0 +1,216 @@
+namespace serviceprobe
+
+// All state is caller-owned privileged memory. No global, OS handle, filesystem,
+// RNG, time source or permission capability. Native UI host verifies actual
+// thread/window, path identities and cryptographic digests; only it calls ABI.
+@repr(C) @derive(Copy)
+pub struct Identity { a: u64, b: u64, c: u64 }
+
+@repr(C) @derive(Copy)
+pub struct Digest { a: u64, b: u64, c: u64, d: u64 }
+
+@repr(C)
+pub struct Binding {
+    root: Identity,
+    workspace_present: u64,
+    workspace: Identity,
+    target_present: u64,
+    target: Identity,
+    kind: u64,
+    length: u64,
+    bytes_hash: Digest,
+    manifest_hash: Digest
+}
+
+@repr(C) @derive(Copy)
+pub struct Token {
+    generation: u64,
+    serial: u64,
+    nonce_a: u64,
+    nonce_b: u64,
+    expiry: u64
+}
+
+@repr(C)
+pub struct ServiceState {
+    magic: u64,
+    closed: u64,
+    owner: u64,
+    thread_id: u64,
+    generation: u64,
+    serial: u64,
+    now: u64,
+    mode: u64,
+    root: Identity,
+    picker: Token,
+    output: Token,
+    binding: Binding
+}
+
+priv fn zero_id() -> Identity { Identity { a: 0, b: 0, c: 0 } }
+priv fn zero_digest() -> Digest { Digest { a: 0, b: 0, c: 0, d: 0 } }
+priv fn zero_token() -> Token { Token { generation: 0, serial: 0, nonce_a: 0, nonce_b: 0, expiry: 0 } }
+priv fn zero_binding() -> Binding {
+    Binding { root: zero_id(), workspace_present: 0, workspace: zero_id(), target_present: 0,
+        target: zero_id(), kind: 0, length: 0, bytes_hash: zero_digest(), manifest_hash: zero_digest() }
+}
+priv fn id_eq(a: Identity,b: Identity) -> bool { a.a==b.a && a.b==b.b && a.c==b.c }
+priv fn hash_eq(a: Digest,b: Digest) -> bool { a.a==b.a && a.b==b.b && a.c==b.c && a.d==b.d }
+priv fn token_eq(a: Token,b: Token) -> bool {
+    a.generation==b.generation && a.serial==b.serial && a.nonce_a==b.nonce_a && a.nonce_b==b.nonce_b && a.expiry==b.expiry
+}
+priv fn binding_eq(a: Binding,b: Binding) -> bool {
+    id_eq(a.root,b.root) && a.workspace_present==b.workspace_present && id_eq(a.workspace,b.workspace)
+    && a.target_present==b.target_present && id_eq(a.target,b.target) && a.kind==b.kind && a.length==b.length
+    && hash_eq(a.bytes_hash,b.bytes_hash) && hash_eq(a.manifest_hash,b.manifest_hash)
+}
+priv fn root_valid(mode: u64, root: Identity) -> bool { mode<=1 && !id_eq(root,zero_id()) }
+priv fn binding_valid(s: ServiceState,b: Binding) -> bool {
+    if !id_eq(s.root,b.root) || b.kind>1 || b.length==0 || b.length>16777216 { return false }
+    if b.workspace_present>1 || b.target_present>1 { return false }
+    if b.workspace_present==0 {
+        if s.mode!=1 || !id_eq(b.workspace,zero_id()) || b.target_present!=0 { return false }
+    } else {
+        if id_eq(b.workspace,zero_id()) { return false }
+        if s.mode==0 && !id_eq(b.workspace,s.root) { return false }
+        if s.mode==1 && id_eq(b.workspace,s.root) { return false }
+    }
+    if b.target_present==0 { if !id_eq(b.target,zero_id()) { return false } }
+    else if id_eq(b.target,zero_id()) || id_eq(b.target,b.workspace) || id_eq(b.target,s.root) { return false }
+    true
+}
+priv fn clear_output(mut s: ServiceState) {
+    s.output=zero_token()
+    s.binding=zero_binding()
+}
+priv fn clear_picker(mut s: ServiceState) { s.picker=zero_token() }
+priv fn invalidate(mut s: ServiceState) -> bool {
+    clear_output(mut s)
+    clear_picker(mut s)
+    if s.generation==0xffffffffffffffff {
+        s.closed=1
+        return false
+    }
+    s.generation+=1
+    true
+}
+priv fn local(s: ServiceState,owner: u64,thread_id: u64) -> bool {
+    s.magic==0x4453545356433031 && s.closed==0 && owner!=0 && thread_id!=0 && s.owner==owner && s.thread_id==thread_id
+}
+priv fn tick(mut s: ServiceState,owner: u64,thread_id: u64,now: u64) -> bool {
+    if !local(s,owner,thread_id) || now<s.now { return false }
+    s.now=now
+    if s.output.serial!=0 && now>s.output.expiry { clear_output(mut s) }
+    if s.picker.serial!=0 && now>s.picker.expiry { clear_picker(mut s) }
+    true
+}
+priv fn issue(mut s: ServiceState,a: u64,b: u64) -> Token {
+    if (a==0 && b==0) || s.now>0xffffffffffffffff-120000 { return zero_token() }
+    if s.serial==0xffffffffffffffff {
+        clear_output(mut s)
+        clear_picker(mut s)
+        s.closed=1
+        return zero_token()
+    }
+    s.serial+=1
+    Token { generation: s.generation, serial: s.serial, nonce_a:a, nonce_b:b, expiry:s.now+120000 }
+}
+
+// Status 0 rejected/no effect available; 1 success/accepted grant; 2 busy,
+// stale, or modal-blocked; 3 canceled/consumed; 4 bound evidence mismatch
+// consumed without grant. After *every call* host reconciles active tokens and
+// releases any expired/revoked handles, even if return status is not 1.
+@export("dotty_service_init") pub fn init(mut s: ServiceState,owner: u64,thread_id: u64,now: u64,mode: u64,root: Identity) -> u32 {
+    if s.magic!=0 || owner==0 || thread_id==0 || !root_valid(mode,root) { return 0 }
+    s=ServiceState { magic:0x4453545356433031, closed:0,owner,thread_id,generation:1,serial:0,now,mode,root,
+        picker:zero_token(),output:zero_token(),binding:zero_binding() }
+    1
+}
+@export("dotty_service_tick") pub fn service_tick(mut s: ServiceState,owner: u64,thread_id: u64,now: u64) -> u32 {
+    if tick(mut s,owner,thread_id,now) { 1 } else { 0 }
+}
+@export("dotty_service_begin_picker") pub fn begin_picker(mut s: ServiceState,owner: u64,thread_id: u64,now: u64,purpose: u64,nonce_a: u64,nonce_b: u64) -> u32 {
+    if !tick(mut s,owner,thread_id,now) || purpose!=0 { return 0 }
+    if s.picker.serial!=0 { return 2 }
+    let token=issue(mut s,nonce_a,nonce_b)
+    if token.serial==0 { return 0 }
+    s.picker=token
+    1
+}
+@export("dotty_service_finish_picker") pub fn finish_picker(mut s: ServiceState,owner: u64,thread_id: u64,now: u64,token: Token,accepted:u64,root:Identity) -> u32 {
+    if !tick(mut s,owner,thread_id,now) || accepted>1 { return 0 }
+    if s.picker.serial==0 || token.generation!=s.generation || !token_eq(s.picker,token) { return 2 }
+    clear_picker(mut s)
+    if accepted==0 { return 3 }
+    if !root_valid(0,root) { return 4 }
+    if !invalidate(mut s) { return 0 }
+    s.mode=0
+    s.root=root
+    1
+}
+@export("dotty_service_prepare") pub fn prepare(mut s: ServiceState,owner: u64,thread_id: u64,now: u64,nonce_a:u64,nonce_b:u64,binding:Binding) -> u32 {
+    if !tick(mut s,owner,thread_id,now) || !binding_valid(s,binding) { return 0 }
+    if s.output.serial!=0 || s.picker.serial!=0 { return 2 }
+    let token=issue(mut s,nonce_a,nonce_b)
+    if token.serial==0 { return 0 }
+    s.binding=Binding { root:binding.root, workspace_present:binding.workspace_present, workspace:binding.workspace, target_present:binding.target_present, target:binding.target, kind:binding.kind, length:binding.length, bytes_hash:binding.bytes_hash, manifest_hash:binding.manifest_hash }
+    s.output=token
+    1
+}
+@export("dotty_service_approve") pub fn approve(mut s: ServiceState,owner:u64,thread_id:u64,now:u64,token:Token,accepted:u64,evidence:Binding) -> u32 {
+    if !tick(mut s,owner,thread_id,now) || accepted>1 { return 0 }
+    if s.picker.serial!=0 || s.output.serial==0 || token.generation!=s.generation || !token_eq(s.output,token) { return 2 }
+    let matched=binding_eq(s.binding,evidence) && binding_valid(s,evidence)
+    // Consume first; host can publish only following return 1 and exact held
+    // approved bytes/identity, never after failed filesystem write or retry.
+    clear_output(mut s)
+    if accepted==0 { return 3 }
+    if !matched { return 4 }
+    1
+}
+@export("dotty_service_revise") pub fn revise(mut s: ServiceState,owner:u64,thread_id:u64,now:u64) -> u32 {
+    if !tick(mut s,owner,thread_id,now) { return 0 }
+    if invalidate(mut s) { 1 } else { 0 }
+}
+@export("dotty_service_reset_root") pub fn reset_root(mut s: ServiceState,owner:u64,thread_id:u64,now:u64,mode:u64,root:Identity) -> u32 {
+    if !tick(mut s,owner,thread_id,now) || !root_valid(mode,root) { return 0 }
+    if !invalidate(mut s) { return 0 }
+    s.mode=mode
+    s.root=root
+    1
+}
+@export("dotty_service_close") pub fn service_close(mut s:ServiceState,owner:u64,thread_id:u64,now:u64) -> u32 {
+    if !tick(mut s,owner,thread_id,now) { return 0 }
+    invalidate(mut s)
+    s.closed=1
+    1
+}
+pub fn main() {}
+
+test "one-shot approval consumes, rejects replay and binds evidence" {
+    let root=Identity { a:1,b:2,c:3 }
+    let s=ServiceState { magic:0, closed:0,owner:0,thread_id:0,generation:0,serial:0,now:0,mode:0,root:zero_id(),
+        picker:zero_token(),output:zero_token(),binding:zero_binding() }
+    assert init(mut s,11,22,100,0,root)==1
+    let b=Binding { root,workspace_present:1,workspace:root,target_present:0,target:zero_id(),kind:0,length:100,bytes_hash:Digest{a:1,b:2,c:3,d:4},manifest_hash:Digest{a:5,b:6,c:7,d:8} }
+    assert prepare(mut s,11,22,100,12,34,b)==1
+    let t=s.output
+    assert approve(mut s,11,22,100,t,1,b)==1
+    assert approve(mut s,11,22,100,t,1,b)==2
+    assert s.output.serial==0
+    assert s.binding.length==0
+}
+
+test "generation revision revokes pending output and modal" {
+    let root=Identity { a:1,b:2,c:3 }
+    let s=ServiceState { magic:0, closed:0,owner:0,thread_id:0,generation:0,serial:0,now:0,mode:0,root:zero_id(),
+        picker:zero_token(),output:zero_token(),binding:zero_binding() }
+    assert init(mut s,11,22,100,1,root)==1
+    let b=Binding { root,workspace_present:0,workspace:zero_id(),target_present:0,target:zero_id(),kind:0,length:100,bytes_hash:Digest{a:1,b:2,c:3,d:4},manifest_hash:Digest{a:5,b:6,c:7,d:8} }
+    assert prepare(mut s,11,22,100,12,34,b)==1
+    let t=s.output
+    assert begin_picker(mut s,11,22,100,0,56,78)==1
+    assert approve(mut s,11,22,100,t,1,b)==2
+    assert revise(mut s,11,22,100)==1
+    assert s.generation==2 && s.output.serial==0 && s.picker.serial==0
+}

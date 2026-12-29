@@ -24,4 +24,10 @@ python (Join-Path $root 'native/shared-core/verify.py') "$scratch\runtime-core.d
 if($LASTEXITCODE -ne 0){throw 'Shared core ABI mismatch'}
 python (Join-Path $PSScriptRoot 'verify-extra.py') "$scratch\runtime-core.dll" $frames $pixels
 if($LASTEXITCODE -ne 0){throw 'Combined runtime modules mismatch'}
+$artifacts=@{}
+foreach($name in 'runtime-core.h','runtime-core.lib','runtime-core.dll'){
+ $file=Get-Item -LiteralPath (Join-Path $scratch $name)
+ $artifacts[$name]=@{sha256=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant();bytes=$file.Length}
+}
+@{compiler_archive_sha256='99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb';verified_fixture_suite=$true;artifacts=$artifacts} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $scratch 'verified-runtime.json') -Encoding UTF8
 Write-Output $scratch

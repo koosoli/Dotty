@@ -1,0 +1,234 @@
+namespace dotty_mic_gate
+
+// One instance per purpose: 1=personal Dot call, 2=local dictation.
+// Never share remembered consent across purpose or principal. Host verifies
+// canonical origin/frame/selected route, OS status, local UI ownership/focus,
+// and unique opaque scope/revision. No URLs, transcript or device access here.
+const MAX_SAFE:u64=9007199254740991
+const CALL:u64=1
+const DICT:u64=2
+const IDLE:u64=0
+const LEASE:u64=1
+const PROMPT:u64=2
+const GRANTED:u64=3
+const PREPARE:u64=4
+const STARTED:u64=5
+const LISTENING:u64=6
+const FINISHING:u64=7
+const CANCELLING:u64=8
+const DENY:u32=0
+const ASK:u32=1
+const ALLOW:u32=2
+const ARM:u32=3
+const START:u32=4
+const WAIT_OS:u32=5
+const LISTEN:u32=6
+const HOLD:u32=7
+const DRAFT:u32=8
+const STOP:u32=9
+const DONE:u32=10
+
+// state[0] purpose, [1] scope, [2] revision, [3] remember, [4] approved,
+// [5] last gesture+1, [6] lease deadline, [7] exact owner ticket,
+// [8] phase, [9] focus epoch, [10] result UTF16 length, [11] pending request.
+priv fn valid(s:[u64])->bool {s.len()==12 && (s[0]==CALL || s[0]==DICT) && s[1]>0}
+priv fn promptable(os:u32)->bool {os<=2} // 0 unknown, 1 not determined, 2 granted; 3 denied,4 restricted
+pub fn eligible_call(flags:u32,os:u32,until:u64,now:u64)->bool {
+    // All four booleans are exact trusted host checks: HTTPS official ChatGPT
+    // origin, main frame, selected exact Dot, audio-only media request.
+    flags==15 && promptable(os) && until>now
+}
+pub fn init(mut s:[u64],purpose:u64,scope:u64,remember:u32,approved:u32)->bool {
+    if s.len()!=12 || (purpose!=CALL && purpose!=DICT) || scope==0 || scope>MAX_SAFE || remember>1 || approved>1 {return false}
+    for v in s {if v!=0{return false}}
+    s[0]=purpose
+    s[1]=scope
+    s[2]=1
+    s[3]=remember.to_u64()
+    s[4]=if remember==1 && approved==1 {1}else{0}
+    true
+}
+priv fn bump(mut s:[u64])->u64 {
+    if s[2]>=MAX_SAFE {return 0}
+    s[2]+=1
+    s[2]
+}
+priv fn clear_owner(mut s:[u64]) {
+    s[6]=0
+    s[7]=0
+    s[8]=IDLE
+    s[9]=0
+    s[10]=0
+    s[11]=0
+}
+priv fn current(s:[u64],scope:u64,ticket:u64)->bool {
+    valid(s) && scope==s[1] && ticket!=0 && ticket==s[2] && ticket==s[7] && s[8]!=CANCELLING
+}
+pub fn stop(mut s:[u64])->u32 {
+    if !valid(s) {return DENY}
+    let _rev=bump(mut s)
+    s[6]=0
+    s[10]=0
+    s[11]=0
+    if s[7]==0 {s[8]=IDLE;return DONE}
+    // Remain owned until adapter acknowledges exact terminal shutdown.
+    s[8]=CANCELLING
+    STOP
+}
+pub fn change_scope(mut s:[u64],scope:u64)->u32 {
+    if !valid(s) || scope==0 || scope>MAX_SAFE {return DENY}
+    if scope==s[1] {return DONE}
+    s[1]=scope
+    s[3]=0
+    s[4]=0
+    stop(mut s)
+}
+pub fn remember(mut s:[u64],enabled:u32)->u32 {
+    if !valid(s) || enabled>1 {return DENY}
+    if enabled==1 {s[3]=1;return DONE} // setting alone NEVER approves
+    s[3]=0
+    s[4]=0
+    stop(mut s)
+}
+pub fn begin(mut s:[u64],scope:u64,gesture:u64,focus:u64,now:u64,flags:u32,os:u32)->u32 {
+    // call flags=15: exact origin/main/selected/audio gesture context.
+    // dict flags=15: trusted local panel+input, current focus epoch,
+    // no call/sending/quitting, local recognizer available. Host owns gesture.
+    if !valid(s) || scope!=s[1] || s[7]!=0 || s[8]!=IDLE || gesture>MAX_SAFE || gesture+1<=s[5] ||
+        now>MAX_SAFE-30000 || focus>MAX_SAFE || flags!=15 || !promptable(os) {return DENY}
+    let ticket=bump(mut s)
+    if ticket==0 {return DENY}
+    s[5]=gesture+1
+    s[6]=now+if s[0]==CALL {30000}else{18000}
+    s[7]=ticket
+    s[9]=focus
+    if s[0]==CALL {s[8]=LEASE;return DONE}
+    // Local dictation consent is a distinct purpose; a call grant cannot
+    // satisfy this path. No recognizer input until armed+OS granted.
+    if s[3]==1 && s[4]==1 {s[8]=PREPARE;return ARM}
+    s[8]=PROMPT
+    s[11]=ticket
+    ASK
+}
+pub fn check_call(s:[u64],scope:u64,ticket:u64,flags:u32,os:u32,now:u64)->bool {
+    current(s,scope,ticket) && s[0]==CALL && s[3]==1 && s[4]==1 &&
+        (s[8]==LEASE || s[8]==GRANTED) && eligible_call(flags,os,s[6],now)
+}
+pub fn request_call(mut s:[u64],scope:u64,ticket:u64,request:u64,flags:u32,os:u32,now:u64)->u32 {
+    if !current(s,scope,ticket) || s[0]!=CALL || request==0 || request>MAX_SAFE || !eligible_call(flags,os,s[6],now) {return DENY}
+    if s[8]==GRANTED {return if s[3]==1 && s[4]==1 {ALLOW}else{DENY}}
+    if s[8]!=LEASE {return DENY}
+    if s[3]==1 && s[4]==1 {s[8]=GRANTED;return ALLOW}
+    s[8]=PROMPT
+    s[11]=request
+    ASK
+}
+pub fn resolve(mut s:[u64],scope:u64,ticket:u64,request:u64,decision:u32,flags:u32,os:u32,now:u64,focus:u64)->u32 {
+    // decision bit0 accepted by actual trusted prompt, bit1 remember checked.
+    // On OS denied/restricted, expired or changed focus/scope, do not persist
+    // or allow. Recheck permissions after asynchronous prompt.
+    if !current(s,scope,ticket) || s[8]!=PROMPT || s[11]!=request || request==0 || decision>3 {return DENY}
+    let valid_context=flags==15 && promptable(os) && now<s[6] && (s[0]==CALL || s[9]==focus)
+    s[11]=0
+    if !valid_context || (decision&1)==0 {clear_owner(mut s);return DENY}
+    s[3]=if (decision&2)!=0 {1}else{0}
+    s[4]=s[3]
+    if s[0]==CALL {s[8]=GRANTED;return ALLOW}
+    s[8]=PREPARE
+    ARM
+}
+priv fn dict_context(s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->bool {
+    current(s,scope,ticket) && s[0]==DICT && focus==s[9] && flags==15 && promptable(os) && now<s[6]
+}
+pub fn armed(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {
+    if !current(s,scope,ticket) || s[0]!=DICT || s[8]!=PREPARE {return DENY}
+    if !dict_context(s,scope,ticket,focus,flags,os,now) {return stop(mut s)}
+    if os!=2 {return WAIT_OS} // permit user-facing OS prompt; no capture
+    s[8]=STARTED
+    START
+}
+pub fn listening(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {
+    if !current(s,scope,ticket) || s[0]!=DICT || s[8]!=STARTED {return DENY}
+    if !dict_context(s,scope,ticket,focus,flags,os,now) || os!=2 {return stop(mut s)}
+    s[8]=LISTENING
+    LISTEN
+}
+pub fn result(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64,units:u64)->u32 {
+    if !current(s,scope,ticket) || s[0]!=DICT || s[8]!=LISTENING {return DENY}
+    if !dict_context(s,scope,ticket,focus,flags,os,now) || os!=2 || units==0 || units>8000 {return stop(mut s)}
+    // Host separately validates strict UTF16/plain trimmed bounded transcript;
+    // pure policy retains length only. No draft until actual device closed.
+    s[8]=FINISHING
+    s[10]=units
+    HOLD
+}
+pub fn closed(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {
+    if !valid(s) || ticket==0 || ticket!=s[7] {return DENY}
+    let deliver=s[0]==DICT && s[8]==FINISHING && s[10]>0 && os==2 && dict_context(s,scope,ticket,focus,flags,os,now)
+    clear_owner(mut s)
+    if deliver {DRAFT}else{DONE}
+}
+pub fn poll(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {
+    if !current(s,scope,ticket) {return DENY}
+    // Lease expiry bounds new permission starts, not ongoing approved call.
+    if s[0]==CALL {
+        if flags!=15 || !promptable(os) || (s[8]!=GRANTED && now>=s[6]) {return stop(mut s)}
+        return DONE
+    }
+    if !dict_context(s,scope,ticket,focus,flags,os,now) || (s[8]>=STARTED && os!=2) {return stop(mut s)}
+    DONE
+}
+
+@export("mic_eligible") pub fn eligible_export(flags:u32,os:u32,until:u64,now:u64)->u32 {if eligible_call(flags,os,until,now){1}else{0}}
+@export("mic_init") pub fn init_export(mut s:[u64],p:u64,scope:u64,r:u32,a:u32)->u32 {if init(mut s,p,scope,r,a){1}else{0}}
+@export("mic_stop") pub fn stop_export(mut s:[u64])->u32 {stop(mut s)}
+@export("mic_scope") pub fn scope_export(mut s:[u64],scope:u64)->u32 {change_scope(mut s,scope)}
+@export("mic_remember") pub fn remember_export(mut s:[u64],enabled:u32)->u32 {remember(mut s,enabled)}
+@export("mic_begin") pub fn begin_export(mut s:[u64],scope:u64,gesture:u64,focus:u64,now:u64,flags:u32,os:u32)->u32 {begin(mut s,scope,gesture,focus,now,flags,os)}
+@export("mic_check") pub fn check_export(s:[u64],scope:u64,ticket:u64,flags:u32,os:u32,now:u64)->u32 {if check_call(s,scope,ticket,flags,os,now){1}else{0}}
+@export("mic_request") pub fn request_export(mut s:[u64],scope:u64,ticket:u64,request:u64,flags:u32,os:u32,now:u64)->u32 {request_call(mut s,scope,ticket,request,flags,os,now)}
+@export("mic_resolve") pub fn resolve_export(mut s:[u64],scope:u64,ticket:u64,request:u64,decision:u32,flags:u32,os:u32,now:u64,focus:u64)->u32 {resolve(mut s,scope,ticket,request,decision,flags,os,now,focus)}
+@export("mic_armed") pub fn armed_export(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {armed(mut s,scope,ticket,focus,flags,os,now)}
+@export("mic_listening") pub fn listening_export(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {listening(mut s,scope,ticket,focus,flags,os,now)}
+@export("mic_result") pub fn result_export(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64,units:u64)->u32 {result(mut s,scope,ticket,focus,flags,os,now,units)}
+@export("mic_closed") pub fn closed_export(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {closed(mut s,scope,ticket,focus,flags,os,now)}
+@export("mic_poll") pub fn poll_export(mut s:[u64],scope:u64,ticket:u64,focus:u64,flags:u32,os:u32,now:u64)->u32 {poll(mut s,scope,ticket,focus,flags,os,now)}
+
+pub fn main() {}
+test "call one-time/persistent explicit and revocation" {
+ let s=Vec.filled<u64>(12,0)
+ assert init(mut s.items.slice_mut(0,12),CALL,1,1,0)
+ assert begin(mut s.items.slice_mut(0,12),1,0,0,100,15,2)==DONE
+ assert !check_call(s.view_of(),1,2,15,2,101)
+ assert request_call(mut s.items.slice_mut(0,12),1,2,9,15,2,101)==ASK
+ assert resolve(mut s.items.slice_mut(0,12),1,2,9,3,15,2,102,0)==ALLOW
+ assert check_call(s.view_of(),1,2,15,2,103)
+ assert remember(mut s.items.slice_mut(0,12),0)==STOP
+ assert !check_call(s.view_of(),1,2,15,2,103)
+ assert begin(mut s.items.slice_mut(0,12),1,1,0,104,15,2)==DENY
+ assert closed(mut s.items.slice_mut(0,12),1,2,0,15,2,104)==DONE
+ assert s[4]==0
+}
+test "dictation local grant and transcript only after close" {
+ let s=Vec.filled<u64>(12,0)
+ assert init(mut s.items.slice_mut(0,12),DICT,1,0,0)
+ assert begin(mut s.items.slice_mut(0,12),1,0,3,100,15,1)==ASK
+ assert resolve(mut s.items.slice_mut(0,12),1,2,2,1,15,1,101,3)==ARM
+ assert armed(mut s.items.slice_mut(0,12),1,2,3,15,1,102)==WAIT_OS
+ assert listening(mut s.items.slice_mut(0,12),1,2,3,15,2,102)==DENY
+ assert armed(mut s.items.slice_mut(0,12),1,2,3,15,2,103)==START
+ assert listening(mut s.items.slice_mut(0,12),1,2,3,15,2,104)==LISTEN
+ assert result(mut s.items.slice_mut(0,12),1,2,3,15,2,105,12)==HOLD
+ assert closed(mut s.items.slice_mut(0,12),1,2,3,15,2,106)==DRAFT
+ assert closed(mut s.items.slice_mut(0,12),1,2,3,15,2,106)==DENY
+}
+test "stale prompt and stale result cannot approve or draft" {
+ let s=Vec.filled<u64>(12,0)
+ assert init(mut s.items.slice_mut(0,12),DICT,1,1,0)
+ assert begin(mut s.items.slice_mut(0,12),1,0,3,100,15,2)==ASK
+ assert change_scope(mut s.items.slice_mut(0,12),2)==STOP
+ assert resolve(mut s.items.slice_mut(0,12),1,2,2,3,15,2,101,3)==DENY
+ assert closed(mut s.items.slice_mut(0,12),1,2,3,15,2,101)==DONE
+ assert s[4]==0
+ assert begin(mut s.items.slice_mut(0,12),2,1,4,102,15,2)==ASK
+}

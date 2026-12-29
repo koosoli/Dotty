@@ -1,0 +1,45 @@
+namespace dotty_hit_policy
+pub fn main() {}
+// Map actual source DOM semantic targets through the source-derived alpha policy.
+// Transparent pixels and decorative paint remain noninteractive.
+@export("dotty_hit_gate") pub fn gate(dom:[u8], rgba:[u8], mut out:[u8]) -> u64 {
+ let n=dom.len()
+ if n==0 || n>16777216 || rgba.len()!=n*4 || out.len()!=n { return 0 }
+ let i:u64=0
+ while i<n { if dom[i]>11 { return 0 }; i+=1 }
+ i=0
+ while i<n { out[i]=if rgba[i*4+3]==0 { 0 } else { dom[i] }; i+=1 }
+ n
+}
+@export("dotty_dragged") pub fn dragged(dx:f64,dy:f64) -> bool { dx*dx+dy*dy>=16.0 }
+@export("dotty_double_tap") pub fn double_tap(elapsed:u64,dx:f64,dy:f64) -> bool { elapsed<=500 && dx*dx+dy*dy<=100.0 }
+@export("dotty_click_panel") pub fn target(panel:u32,flags:u32) -> u32 {
+ if flags>7 { return 0 }; if flags&4!=0 { return 1 }
+ if panel==3 { return 2 }
+ if panel==1 || panel==2 { return 0 }
+ if flags&3==3 { return 2 }
+ 1
+}
+priv fn magnitude(x:f64)->f64 { if x<0.0 { -x } else { x } }
+@export("dotty_avatar_resize") pub fn resize(old:u32,dx:f64,dy:f64) -> u32 {
+ if old<50 || old>150 { return old }
+ let x=-dx/144.0
+ let y=dy/193.0
+ let primary=if magnitude(x)>magnitude(y) { x } else { y }
+ if primary==0.0 {return old}
+ let step=(magnitude(primary)*100.0+0.5).to_u32()
+ let n=if step<1 { 1 } else { step }
+ if primary>0.0 { if n>=150-old { return 150 }; return old+n }
+ if n>=old-50 { return 50 }
+ old-n
+}
+test "input source thresholds" {
+ assert !dragged(3.0,0.0)
+ assert dragged(4.0,0.0)
+ assert double_tap(500,6.0,8.0)
+ assert !double_tap(501,0.0,0.0)
+ assert target(0,3)==2
+ assert target(0,7)==1
+ assert resize(75,-14.4,0.0)==85
+ assert resize(149,-100.0,0.0)==150
+}

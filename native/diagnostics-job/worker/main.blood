@@ -1,0 +1,30 @@
+namespace dottyworker
+extern service Fixture{
+ fn receive()->u32="dotty_worker_receive"
+ fn write(bytes:[u8])->u32="dotty_worker_write"
+ fn delay(ms:u32)="dotty_worker_delay"
+ fn stderr_fixture()="dotty_worker_stderr"
+}
+pub fn main()->u8{
+ provide { Fixture } {
+  let mode=Fixture.receive()
+  if mode>8{return 99}
+  if mode==2{Fixture.delay(60000);return 98}
+  if mode==8{Fixture.delay(300)}
+  if mode==3{
+   let extra=Vec.filled<u8>(80,65)
+   let _=Fixture.write(extra[..])
+   return 0
+  }
+  if mode==4{let _=Fixture.write(b"BAD!0000");return 0}
+  if mode==6{return 0}
+  if mode==7{Fixture.stderr_fixture()}
+  if mode==1{let ok=Fixture.write(b"DTRS\x01\x00\x00\x00");if ok!=1{return 97};return 1}
+  if mode==5{
+   if Fixture.write(b"DTRS")!=1{return 97}
+   Fixture.delay(40)
+   if Fixture.write(b"\x00\x00\x00\x00")!=1{return 97}
+  }else if Fixture.write(b"DTRS\x00\x00\x00\x00")!=1{return 97}
+  0
+ }
+}

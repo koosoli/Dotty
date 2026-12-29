@@ -1,0 +1,6 @@
+Package {
+    name: "dotty"
+    version: "0.1.0"
+    entry: "dotty.main"
+    ffi: Ffi { symbols: ["dotty_*", "mic_*", "settings_snapshot_valid" ] }
+}

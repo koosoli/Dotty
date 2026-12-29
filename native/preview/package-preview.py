@@ -1,0 +1,71 @@
+"""Build a source-verified portable native preview with no bundled Electron.
+
+This does not install or run the preview. Require reviewed host/build proof and
+separate verified runtime manifest. All paths are fixed assets; never use a
+profile directory, arbitrary folder or previously installed app as input.
+"""
+from pathlib import Path,PurePosixPath
+import argparse,hashlib,json,struct,zipfile,stat
+ROOT=Path(__file__).resolve().parents[2]
+PIN='99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
+UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf','fonts/LICENSE.txt','icon.png')
+def hashbytes(b):return hashlib.sha256(b).hexdigest()
+def regular(path,maximum):
+ info=path.lstat()
+ if not stat.S_ISREG(info.st_mode) or path.is_symlink() or info.st_size>maximum:raise ValueError(f'not bounded regular input: {path.name}')
+ data=path.read_bytes()
+ if len(data)!=info.st_size:raise ValueError('input changed')
+ return data
+def native_pe(data):
+ if len(data)<256 or data[:2]!=b'MZ':raise ValueError('not PE')
+ offset=struct.unpack_from('<I',data,60)[0]
+ if offset>len(data)-24 or data[offset:offset+4]!=b'PE\0\0' or struct.unpack_from('<H',data,offset+4)[0]!=0x8664:
+  raise ValueError('not regular AMD64 PE')
+ return data
+def safe_relative(name):
+ if not isinstance(name,str) or not name or '\\' in name or ':' in name or '\x00' in name:raise ValueError('unsafe asset name')
+ p=PurePosixPath(name)
+ if p.is_absolute() or any(v in ('.','..') for v in p.parts) or str(p)!=name or len(name)>240:raise ValueError('unsafe asset path')
+ return p
+def item(root,name,limit):
+ p=safe_relative(name);f=root.joinpath(*p.parts)
+ if not f.resolve().is_relative_to(root.resolve()) or f.resolve()!=f.absolute():raise ValueError('asset path redirect')
+ return regular(f,limit)
+def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
+ proof=json.loads(regular(host_proof,65536))
+ if proof.get('channel')!='native-preview' or proof.get('synthetic_fixture_passed') is not True:raise ValueError('reviewed native preview proof required')
+ executable=native_pe(regular(host,12*1024*1024))
+ if hashbytes(executable)!=proof.get('sha256'):raise ValueError('host hash mismatch')
+ manifest=json.loads(regular(runtime/'verified-runtime.json',65536))
+ if manifest.get('compiler_archive_sha256')!=PIN:raise ValueError('unverified runtime compiler')
+ core=native_pe(item(runtime,'runtime-core.dll',8*1024*1024));p=manifest['artifacts']['runtime-core.dll']
+ if hashbytes(core)!=p['sha256'] or len(core)!=p['bytes']:raise ValueError('runtime hash mismatch')
+ result={'DottyNativePreview.exe':executable,'runtime-core.dll':core}
+ for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
+ atlas=json.loads(regular(asset_manifest,1024*1024))
+ if not isinstance(atlas,dict) or len(atlas)>1024:raise ValueError('atlas manifest limit')
+ size=0
+ for n,sha in atlas.items():
+  rel=safe_relative(n)
+  if rel.suffix not in ('.rgba','.pbgra','.json','.txt','.bin','.png','.mask','.alpha','.base','.dom') or any(part.lower() in {'profile','profiles','cookies','credentials','reference','captures'} for part in rel.parts):raise ValueError('unexpected atlas content')
+  data=item(asset_root,n,16*1024*1024);size+=len(data)
+  if size>96*1024*1024 or hashbytes(data)!=sha:raise ValueError('atlas budget or digest mismatch')
+  result['atlas/'+n]=data
+ for n in ('LICENSE','NOTICE','CHANGELOG.md'):result[n]=item(ROOT,n,1024*1024)
+ result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Explicit launch only, separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
+ contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}
+ result['manifest.json']=json.dumps({'channel':'native-preview','production':False,'runtime':'system WebView2','contents':contents},indent=2).encode()
+ assert set(n for n in result if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'})=={'DottyNativePreview.exe','runtime-core.dll'}
+ if dest.exists():raise ValueError('refusing overwrite')
+ if not dest.resolve().is_relative_to((ROOT/'dist').resolve()):raise ValueError('preview package must be under ignored dist')
+ with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED) as z:
+  for n,b in sorted(result.items()):z.writestr(n,b)
+ with zipfile.ZipFile(dest) as z:
+  assert z.testzip() is None and set(z.namelist())==set(result)
+  assert all(hashbytes(z.read(n))==v['sha256'] for n,v in contents.items())
+ return {'package':dest.name,'bytes':dest.stat().st_size,'sha256':hashbytes(dest.read_bytes()),'runtime_executables':2}
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__)
+ for name in ('host','host-proof','runtime','asset-root','asset-manifest','dest'):p.add_argument('--'+name,required=True,type=Path)
+ a=p.parse_args()
+ print(json.dumps(package(a.host.resolve(),a.host_proof.resolve(),a.runtime.resolve(),a.asset_root.resolve(),a.asset_manifest.resolve(),a.dest.resolve())))

@@ -1,0 +1,6 @@
+Package {
+    name: "serviceprobe"
+    version: "0.1.0"
+    entry: "serviceprobe.main"
+    ffi: Ffi { symbols: ["dotty_service_*"] }
+}

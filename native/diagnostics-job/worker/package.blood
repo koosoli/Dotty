@@ -1,0 +1,10 @@
+Package {
+ name:"dottyworker"
+ version:"0.1.0"
+ entry:"dottyworker.main"
+ caps:[.Stdio]
+ ffi:Ffi {
+ symbols:["dotty_worker_receive","dotty_worker_write","dotty_worker_delay","dotty_worker_stderr"]
+ windows:Link { c_sources:["worker.c"], libs:["kernel32"] }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "bridge/adapter.cpp": "3f04078d6d806b22e5e8b51ed46c8c23d5f8d03be8c3a9149048c3d3dea7e908",
+  "bridge/coordinator.cpp": "16d6e5a5aacaa68f1e8d2a2521bb9cfc14f8da6643f24a6747a5e4eb90985d41",
+  "bridge/local-panel.cpp": "0ad9940804a6a3d373406105e358f41ff268be9b90980fc97438c84868a0f3cc",
+  "bridge/local-ui-script.h": "99e5a84ee573b0d25ef18f55d4b18b6b1d6f5f088a111c6dca45f581b668d73e",
+  "bridge/scripts.h": "ed994670fd6afb14cff93251b1e47ffb2a8400194b0120e610272f7b24c9a4a7",
+  "bridge/shell.cpp": "10172a642123432d8443cf5942e054b5feb552986e9da35bd0a59932f3ca8780",
+  "bridge/synthetic-state.json": "5a787888c2f124cf4854a025cc9f8dddc8a4ac8002b836b9ac12ed26b8759c13",
+  "bridge/transport.cpp": "0ad507f238b2bf89ff6c55c6eaa5f2a4e11909d56b4d92425b93167e34e1e82e",
+  "prototype/main.blood": "c3e3ba12c84c666e7df00d610788f4ee7d71be7e93dd7c1f78a259bab914a3ef",
+  "prototype/package.blood": "ed8e6cd4de47482428c7db5076198aa681b5219c0013ad9f1735cd57e563c139",
+  "geometry-reference.cjs": "a58b3656fe86ac1559f4bfa2ead32a23d95c60ebb0b9725a7397548bcf2dc5d0",
+  "layered_transport.hpp": "0151c05ec29845437e4557c6a37aa08ec118f45b6dba7aa642d76563b792630d",
+  "layered_transport.cpp": "75d8ed3cb43d8197ff0ab01d9c484f34fe4d3118c60b36d45f60b26c813b4ef4",
+  "interaction.hpp": "5e52f454e3f48c277bbdf3d348766d94053e02430b1fbc2610d4f975670726e8",
+  "interaction.cpp": "17e243a96fbfbe9d28429d74edb700c36b4edcc73e5bad6a2e5f95ed72b3f18e",
+  "gesture_service.hpp": "600c01693f7057ec5e5bbb8fb0b9aad5f828b97962ab663f8bd5a3d954e22b6d",
+  "gesture_service.cpp": "328aab34ce0d40a47b1baa8e5d2da69d41062e7754750ed5a747c33597408461",
+  "service-test.cpp": "90c6f0fef6dcd2407714efdce9c70333806284ade835b587665021cd53e44f1e",
+  "build-test.ps1": "44648d0daa05c1bd06da360c98d39513e4ef3710a8b7891682dc1e2e19d39482",
+  "GESTURE-SERVICE.md": "0f7528c79ed7360c5d5865b6b4bcda871fd5389767c0df2a3b0d099ab9803868",
+  "package-source.py": "a3710d9c72e5c838bfa716552fee62eb72f7534b89b214daf4142bd24851adda"
+}

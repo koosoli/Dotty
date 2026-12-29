@@ -1,5 +1,7 @@
 #define _WIN32_WINNT 0x0A00
 #include "local-panel.cpp"
+#include "local-reply-image.hpp"
+#include "service-dispatch.hpp"
 #include <fstream>
 #include <wrl.h>
 #include <WebView2EnvironmentOptions.h>
@@ -175,11 +177,11 @@ int main(int argc,char** argv){
   ComPort real_port(coordinator,web.Get(),1);
   require(real_port.start(forbidden.command->stamp,null_completion.Get())==E_ACCESSDENIED,"production COM port accepted fixture mapping");
   require(coordinator.cancel(forbidden.command->stamp,mapped_source())==Finish::refused,"fixture plan cleanup");
-  auto run=[&](Action const& action)->wstring{
+  auto run=[&](Action const& action,std::function<bool(Stamp)> bind={ })->wstring{
     require(source(web.Get())==L"about:blank"&&!IsWindowVisible(hwnd),"fixture source/visibility changed");
     auto plan=coordinator.begin(action,mapped_source(),GetTickCount64());
     require(plan.decision==Disposition::execute&&plan.command,"coordinator refused valid fixture command");
-    auto command=*plan.command;auto stamp=command.stamp;
+    auto command=*plan.command;auto stamp=command.stamp;if(bind)require(bind(stamp),"fixture bind rejected");
     auto begin=begin_script(command.request,stamp,command.command_nonce);require(bool(begin),"native request refused");
     require(coordinator.dispatch(stamp,mapped_source()),"coordinator dispatch");
     auto started=execute(web.Get(),fixture_wrap(*begin));require(SUCCEEDED(started.hr)&&started.raw==L"true","native begin failed");
@@ -225,7 +227,8 @@ int main(int argc,char** argv){
   auto local_source=[&](){return LocalSource{2,source(local_web.Get()),source(local_web.Get()),true};};
   std::ifstream seed_file(std::filesystem::path(executable).parent_path()/L"synthetic-state.json",std::ios::binary);
   require(bool(seed_file),"synthetic state missing");std::string seed((std::istreambuf_iterator<char>(seed_file)),{});PanelState panel(wstring(to_hstring(seed)));panel.synchronize(coordinator);
-  std::ifstream preset_file(std::filesystem::path(executable).parent_path()/L"synthetic-presets.json",std::ios::binary);require(bool(preset_file),"source-defined bilingual presets missing");std::string preset_bytes((std::istreambuf_iterator<char>(preset_file)),{});auto presets=JsonObject::Parse(to_hstring(preset_bytes));bool vision_requested=false;
+  std::ifstream preset_file(std::filesystem::path(executable).parent_path()/L"synthetic-presets.json",std::ios::binary);require(bool(preset_file),"source-defined bilingual presets missing");std::string preset_bytes((std::istreambuf_iterator<char>(preset_file)),{});auto presets=JsonObject::Parse(to_hstring(preset_bytes));bool vision_requested=false;LocalImageDelivery images;bool allow_image_read=false,stale_image_read=false;unsigned image_reads=0,image_denials=0;
+  std::ifstream png_file(std::filesystem::path(executable).parent_path()/L"synthetic-png-url.txt",std::ios::binary);require(bool(png_file),"synthetic PNG missing");std::string png_bytes((std::istreambuf_iterator<char>(png_file)),{});const wstring png_url(to_hstring(png_bytes));
   bool local_nav_pending=true,local_complete=false,local_success=false;unsigned local_blocked=0,local_denied=0;
   EventRegistrationToken ln{},lc{},lr{},lm{},lp{},lperm{};
   auto local_nav=Callback<ICoreWebView2NavigationStartingEventHandler>([&](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{
@@ -266,8 +269,23 @@ int main(int argc,char** argv){
    require(local_bridge.matches(local_source()),"local state destination mismatch");
    require(SUCCEEDED(local_web->PostWebMessageAsJson(local_bridge.state_message(panel.snapshot()).c_str())),"local state publish");
   };
+  namespace sd=dotty_service_dispatch;
+  sd::SyntheticDispatcher services;uint64_t focus_epoch=1,service_serial=0;unsigned project_policy_count=0,dictation_policy_count=0,call_policy_count=0;bool fixture_project_accept=false,fixture_dictation_accept=false,fixture_dictation_stale=false,fixture_call_test=false;
+  const serviceprobe_Identity synthetic_root{101,202,303};
+  auto service_context=[&](){
+   auto n=panel.panel();sd::Panel p=sd::Panel::none;
+   if(n==L"chat")p=sd::Panel::chat;else if(n==L"reply")p=sd::Panel::reply;else if(n==L"peek")p=sd::Panel::peek;
+   else if(n==L"coding")p=sd::Panel::coding;else if(n==L"settings")p=sd::Panel::settings;else if(n==L"brain")p=sd::Panel::brain;
+   auto c=panel.snapshot();return sd::Context{9911,GetCurrentThreadId(),2,local_bridge.generation(),coordinator.snapshot().generation,777,focus_epoch,p,
+    local_bridge.matches(local_source()),true,c.GetNamedBoolean(L"busy",false),c.GetNamedBoolean(L"calling",false)};
+  };
+  require(services.bind(service_context(),GetTickCount64(),888,synthetic_root),"unified synthetic service bind");
+  auto service_update=[&](){require(services.update(service_context(),GetTickCount64()),"unified synthetic context update");};
+  // Only test harness explicitly arms an exact owner permit and separately
+  // marks synthetic consent. No WebMessage fields may construct a Gesture.
+  auto sg=[&](sd::Intent intent){return sd::Gesture{service_context(),++service_serial,intent,true};};
   auto process_one=[&](){
-   auto request=local_bridge.pop(local_source());if(!request)return false;
+   auto request=local_bridge.pop(local_source());if(!request)return false;service_update();
    IJsonValue answer=dotty_local::result(false,L"Not available in synthetic fixture");
    switch(request->op){
     case LocalOp::state:answer=panel.snapshot();break;
@@ -306,11 +324,17 @@ int main(int argc,char** argv){
     case LocalOp::brain_share:
      answer=dotty_local::result(false,panel.localized(L"Sharing instructions is disabled in this fixture. Nothing was sent.",L"Das Teilen von Anweisungen ist im Test deaktiviert. Nichts wurde gesendet."));
      break;
-    case LocalOp::project_folder:
-     if(panel.panel()==L"coding"&&local_bridge.take(local_source(),Permit::project,GetTickCount64()))
-      answer=JsonValue::CreateStringValue(panel.fixture_project());
+    case LocalOp::project_folder:{
+     bool ready=false;
+     if(panel.panel()==L"coding"&&local_bridge.take(local_source(),Permit::project,GetTickCount64())){
+      auto p=services.begin_project(sg(sd::Intent::begin_project),GetTickCount64(),service_serial+200,service_serial+400);
+      if(p){auto explicit_accept=fixture_project_accept;fixture_project_accept=false;auto r=services.approve_project(sg(sd::Intent::approve_project),GetTickCount64(),*p,explicit_accept,synthetic_root);
+       ready=r.outcome==sd::Outcome::policy_ready_no_io;if(ready)project_policy_count++;}
+     }
+     if(ready)answer=JsonValue::CreateStringValue(panel.fixture_project());
      else answer=dotty_local::result(false,panel.localized(L"No real folder access in this read-only fixture.",L"Kein echter Ordnerzugriff in diesem Nur-Lese-Test."));
      break;
+    }
     case LocalOp::local_check:case LocalOp::cancel_local:
      answer=dotty_local::result(false,panel.localized(L"Local check, diff, undo and commands are disabled. No files accessed.",L"Lokale Prüfung, Diff, Rückgängig und Befehle sind deaktiviert. Keine Dateien geöffnet."));
      break;
@@ -322,12 +346,45 @@ int main(int argc,char** argv){
      answer=dotty_local::result(false,panel.localized(L"Vision sources are disabled in this fixture. No screen data read or captured.",L"Bildschirmquellen sind im Test deaktiviert. Keine Bildschirmdaten gelesen oder aufgenommen."));
      break;
     case LocalOp::voices:answer=JsonArray();break;
-    case LocalOp::voice:case LocalOp::voice_settings:case LocalOp::sample_voice:case LocalOp::auto_read:case LocalOp::read_aloud:
-     answer=dotty_local::result(false,panel.localized(L"Voice and audio are disabled in this fixture. No device or account accessed.",L"Stimme und Audio sind im Test deaktiviert. Kein Gerät oder Konto verwendet."));
-     break;
+    case LocalOp::voice:{
+     if(local_bridge.take(local_source(),Permit::call,GetTickCount64())&&fixture_call_test){
+      fixture_call_test=false;auto start=services.begin_call(sg(sd::Intent::begin_call),GetTickCount64(),0);
+      require(start.second&&start.first.outcome==sd::Outcome::call_lease_fixture,"unified call lease policy");auto l=*start.second;
+      require(services.call_permission(l,GetTickCount64(),999,1).outcome==sd::Outcome::permission_prompt_fixture,"unified call prompt policy");
+      require(services.approve_call(sg(sd::Intent::approve_call),GetTickCount64(),l,999,false,1).outcome==sd::Outcome::denied,"unified synthetic call denial");call_policy_count++;
+     }
+     answer=dotty_local::result(false,panel.localized(L"Voice and audio are disabled in this fixture. No device or account accessed.",L"Stimme und Audio sind im Test deaktiviert. Kein Gerät oder Konto verwendet."));break;
+    }
+    case LocalOp::voice_settings:case LocalOp::sample_voice:case LocalOp::auto_read:case LocalOp::read_aloud:
+     answer=dotty_local::result(false,panel.localized(L"Voice and audio are disabled in this fixture. No device or account accessed.",L"Stimme und Audio sind im Test deaktiviert. Kein Gerät oder Konto verwendet."));break;
     case LocalOp::dictate:{
-     JsonObject r;r.Insert(L"ok",JsonValue::CreateBooleanValue(false));r.Insert(L"reason",JsonValue::CreateStringValue(L"engine"));
-     r.Insert(L"message",JsonValue::CreateStringValue(panel.localized(L"Dictation disabled; no microphone opened.",L"Diktat deaktiviert; kein Mikrofon geöffnet.")));answer=r;break;
+     bool allow=false,stale=false;const wstring fixture_text=L"[SYNTHETISCHER DIKTAT-TEST]";
+     if(local_bridge.take(local_source(),Permit::dictate,GetTickCount64())&&fixture_dictation_accept){
+      fixture_dictation_accept=false;auto start=services.begin_dictation(sg(sd::Intent::begin_dictation),GetTickCount64(),0);
+      require(start.second&&start.first.outcome==sd::Outcome::permission_prompt_fixture,"unified dictation prompt");auto l=*start.second;
+      require(services.approve_dictation(sg(sd::Intent::approve_dictation),GetTickCount64(),l,true,0).outcome==sd::Outcome::prepare_adapter_fixture,"unified dictation preparation");
+      require(services.dictation_armed(l,GetTickCount64(),1).outcome==sd::Outcome::wait_os_fixture,"unified WAIT_OS");
+      require(services.dictation_armed(l,GetTickCount64(),2).outcome==sd::Outcome::start_adapter_fixture,"unified synthetic START");
+      require(services.dictation_listening(l,GetTickCount64(),2).outcome==sd::Outcome::listening_fixture,"unified synthetic LISTEN");
+      require(services.dictation_result(l,GetTickCount64(),2,fixture_text.size()).outcome==sd::Outcome::hold_fixture,"unified synthetic HOLD");
+      if(fixture_dictation_stale){fixture_dictation_stale=false;focus_epoch++;service_update();stale=true;}
+      auto result=services.dictation_closed(l,GetTickCount64(),2);allow=!stale&&result.outcome==sd::Outcome::draft_ready_no_send&&result.draft_units==fixture_text.size();
+      require(allow||stale&&result.outcome==sd::Outcome::closed_fixture,"unified terminal close policy");dictation_policy_count++;
+     }
+     JsonObject r;r.Insert(L"ok",JsonValue::CreateBooleanValue(allow));
+     if(allow)r.Insert(L"text",JsonValue::CreateStringValue(fixture_text));
+     else {r.Insert(L"reason",JsonValue::CreateStringValue(stale?L"changed":L"engine"));r.Insert(L"message",JsonValue::CreateStringValue(panel.localized(L"Dictation disabled; no microphone opened.",L"Diktat deaktiviert; kein Mikrofon geöffnet.")));}
+     answer=r;break;
+    }
+    case LocalOp::reply_image:{
+     answer=JsonValue::CreateNullValue();
+     if(images.begin(local_bridge,local_source(),panel,*request,GetTickCount64(),allow_image_read)){
+      Stamp stamp{};Action data{Op::image_data,true};data.row=panel.current_image();
+      run(data,[&](Stamp value){stamp=value;return images.bind_remote(request->id,stamp);});image_reads++;
+      if(stale_image_read){stale_image_read=false;require(execute(web.Get(),L"document.querySelector('[data-message-id=fixture-image] .message-text').textContent='Superseded fixture image'").hr==S_OK,"supersede fixture image");run({Op::status});panel.synchronize(coordinator);push();}
+      auto const& preview=coordinator.last_preview();answer=images.complete(local_bridge,local_source(),panel,*request,stamp,preview?&*preview:nullptr);
+     }else image_denials++;
+     break;
     }
     case LocalOp::official:break; // fixture never opens a real original UI
    }
@@ -374,6 +431,10 @@ int main(int argc,char** argv){
   auto settle=GetTickCount64()+400;
   require(wait_for([&]{while(process_one()){}return GetTickCount64()>=settle;},1000),"child negative settle");
   require(local_denied==before_child_denied&&local_bridge.queued()==0&&execute(web.Get(),L"window.__fixtureSends").raw==L"0","child message reached top-level handler");
+  wstring child_image_wire=L"{\"v\":1,\"owner\":"+quote(local_owner)+L",\"generation\":1,\"id\":4294967294,\"op\":\"reply_image\",\"args\":{\"capture\":false}}";
+  require(SUCCEEDED(eval_child(L"chrome.webview.postMessage("+quote(child_image_wire)+L");true").hr),"child image attempt");
+  settle=GetTickCount64()+400;require(wait_for([&]{while(process_one()){}return GetTickCount64()>=settle;},1000),"child image negative settle");
+  require(local_denied==before_child_denied&&local_bridge.queued()==0&&image_reads==0,"child image reached host");
   local_exec(L"document.querySelector('#fixture-local-child').remove()");
   // Only test harness arms trusted owner permit; no method in JS facade can arm it.
   require(local_bridge.arm(local_source(),Permit::choice,GetTickCount64(),true),"choice owner permit");
@@ -436,9 +497,13 @@ int main(int argc,char** argv){
   // Coding exposes only an expressly labelled synthetic read-only project.
   local_exec(L"document.querySelector('#code-btn').click()");
   require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='coding'").raw==L"true";}),"Coding panel");
+  require(local_bridge.arm(local_source(),Permit::project,GetTickCount64(),true),"project cancel owner permit");
+  local_exec(L"document.querySelector('#choose-folder').click()");
+  require(wait_ui([&]{return project_policy_count==0&&local_exec(L"document.querySelector('#coding-feedback').textContent.includes('No real folder access')").raw==L"true";}),"fixture picker refusal not visible");
+  fixture_project_accept=true;
   require(local_bridge.arm(local_source(),Permit::project,GetTickCount64(),true),"project owner permit");
   local_exec(L"document.querySelector('#choose-folder').click()");
-  require(wait_ui([&]{return local_exec(L"document.querySelector('#folder-label').textContent.includes('read-only; no filesystem')").raw==L"true";}),"synthetic project not labelled");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#folder-label').textContent.includes('read-only; no filesystem')").raw==L"true";}),"synthetic project not labelled");require(project_policy_count==1,"unified picker policy not exercised exactly once");
   local_exec(L"document.querySelector('#local-check').click()");
   require(wait_ui([&]{return local_exec(L"document.querySelector('#coding-feedback').textContent.includes('No files accessed')").raw==L"true";}),"local check denial not visible");
   local_exec(L"(()=>{const t=document.querySelector('#code-input');t.value='synthetic task only';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#code-form').requestSubmit();return true})()");
@@ -464,12 +529,53 @@ int main(int argc,char** argv){
   require(wait_ui([&]{return local_exec(L"document.body.dataset.panel==='chat'").raw==L"true";}),"German chat panel");
   local_exec(L"(()=>{const t=document.querySelector('#chat-input');t.value='local draft';t.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#chat-dictate').click();return true})()");
   require(wait_ui([&]{return local_exec(L"!document.querySelector('#chat-dictate').hasAttribute('aria-busy')&&document.querySelector('#chat-input').value==='local draft'&&document.querySelector('#chat-feedback').textContent.length>0").raw==L"true";}),"dictation denial changed draft or no feedback");
+  require(dictation_policy_count==0,"untrusted dictate reached synthetic service");
+  // No real microphone or OS prompt: fixture-only explicit permit/consent,
+  // fixed marked transcript, original renderer inserts only after exact close.
+  focus_epoch++;fixture_dictation_accept=true;
+  require(local_bridge.arm(local_source(),Permit::dictate,GetTickCount64(),true),"dictation trusted permit");
+  local_exec(L"(()=>{const t=document.querySelector('#chat-input');t.setSelectionRange(t.value.length,t.value.length);document.querySelector('#chat-dictate').click();return true})()");
+  require(wait_ui([&]{return dictation_policy_count==1&&local_exec(L"!document.querySelector('#chat-dictate').hasAttribute('aria-busy')&&document.querySelector('#chat-input').value==='local draft [SYNTHETISCHER DIKTAT-TEST]'").raw==L"true";}),"synthetic terminal-close transcript not inserted exactly once");
+  focus_epoch++;fixture_dictation_accept=true;fixture_dictation_stale=true;
+  require(local_bridge.arm(local_source(),Permit::dictate,GetTickCount64(),true),"stale dictate trusted permit");
+  local_exec(L"document.querySelector('#chat-dictate').click()");
+  require(wait_ui([&]{return dictation_policy_count==2&&local_exec(L"!document.querySelector('#chat-dictate').hasAttribute('aria-busy')&&document.querySelector('#chat-input').value==='local draft [SYNTHETISCHER DIKTAT-TEST]'&&document.querySelector('#chat-feedback').textContent.length>0").raw==L"true";}),"stale dictate altered original draft");
+  fixture_call_test=true;require(local_bridge.arm(local_source(),Permit::call,GetTickCount64(),true),"call synthetic trusted permit");
   local_exec(L"document.querySelector('#voice-btn').click()");
-  require(wait_ui([&]{return local_exec(L"document.querySelector('#chat-feedback').textContent.includes('Kein Gerät oder Konto')").raw==L"true";}),"voice denial not visible");
+  require(wait_ui([&]{return local_exec(L"document.querySelector('#chat-feedback').textContent.includes('Kein Gerät oder Konto')").raw==L"true";}),"voice denial not visible");require(call_policy_count==1,"call consent test absent");
   require(local_bridge.arm(local_source(),Permit::vision,GetTickCount64(),true),"Vision owner permit");
   local_exec(L"document.querySelector('#vision-btn').click()");
   require(wait_ui([&]{return vision_requested&&local_exec(L"document.querySelector('#chat-feedback').textContent.includes('Keine Bildschirmdaten')").raw==L"true";}),"Vision denial not visible");
   require(execute(web.Get(),L"window.__fixtureSends").raw==L"1","unsupported controls sent remote message");
+  // Add only a known synthetic PNG to the remote fixture, never a real session.
+  auto set_image=[&](wstring_view text){
+   auto code=L"(()=>{let a=document.querySelector('[data-message-id=fixture-image]');if(!a){a=document.createElement('article');a.className='message-row';a.dataset.messageId='fixture-image';a.append(document.createElement('div'));a.firstChild.className='message-text';document.querySelector('main.thread-pane').append(a);}const t=a.firstChild;t.textContent="+quote(text)+L";const i=document.createElement('img');i.src="+quote(png_url)+L";t.append(i);return true})()";
+   require(execute(web.Get(),code).raw==L"true","synthetic image DOM insertion");
+   require(wait_for([&]{return execute(web.Get(),L"(()=>{const i=document.querySelector('[data-message-id=fixture-image] img');return !!i&&i.complete&&i.naturalWidth===240&&i.naturalHeight===160})()").raw==L"true";},5000),"remote synthetic image failed to load");
+   run({Op::status});panel.synchronize(coordinator);require(panel.remote_generation()!=0,"remote image generation");
+  };
+  // First request is authorized by the explicit fixture test harness, not JS.
+  allow_image_read=true;set_image(L"Synthetic reply image");panel.set_panel(L"reply");push();
+  require(panel.current_image()==L"fixture-image","no current image");
+  require(wait_ui([&]{return local_exec(L"(()=>{const box=document.querySelector('#reply-media'),i=box.querySelector('img'),r=i.getBoundingClientRect();return !box.hidden&&!i.hidden&&i.complete&&i.naturalWidth===240&&i.naturalHeight===160&&i.alt==='Antwortbild'&&getComputedStyle(i).display==='block'&&getComputedStyle(i).maxHeight==='120px'&&r.width>0&&r.height>0&&r.height<=120&&Math.abs(r.width/r.height-1.5)<.05})()").raw==L"true";}),"actual original image geometry or natural size failed");
+  require(image_reads==1,"image automatically requested more than once");
+  require(local_exec(L"(()=>{document.querySelector('#reply-media button').click();return document.querySelector('#png-view').open&&document.querySelector('#png-image').src===document.querySelector('#reply-media img').src})()").raw==L"true","same validated image modal");
+  local_exec(L"document.querySelector('#png-close').click()");
+  require(wait_ui([&]{return local_exec(L"!document.querySelector('#png-view').open").raw==L"true";}),"modal did not close");
+  // Native stale response: status changes before completion; actual renderer must
+  // remove old URL and no delayed result may restore it.
+  stale_image_read=true;set_image(L"Changed synthetic reply");push();
+  require(wait_ui([&]{return image_reads==2&&!stale_image_read&&local_exec(L"document.querySelector('#reply-media').hidden&&!document.querySelector('#reply-media img').hasAttribute('src')").raw==L"true";}),"stale native result was displayed");
+  auto denied_before=local_denied;local_exec(L"chrome.webview.postMessage(JSON.stringify({v:1,owner:'not-the-owner',generation:1,id:100,op:'reply_image',args:{capture:false}}))");
+  require(wait_ui([&]{return local_denied>denied_before;}),"wrong image owner accepted");
+  // Automatic read denied and explicit capture-like UI action has no native
+  // Permit::reply_capture. Denial is null and original UI offers full chat.
+  allow_image_read=false;set_image(L"Denied synthetic reply");push();
+  require(wait_ui([&]{return image_denials>=1&&local_exec(L"!document.querySelector('#reply-media button').disabled&&!document.querySelector('#reply-media').hidden&&!document.querySelector('#reply-media img').hasAttribute('src')").raw==L"true";}),"unauthorized automatic image read did not fail closed");
+  allow_image_read=true;local_exec(L"document.querySelector('#reply-media button').click()");
+  require(wait_ui([&]{return image_denials>=2&&local_exec(L"!document.querySelector('#reply-media button').disabled&&!document.querySelector('#reply-media img').hasAttribute('src')").raw==L"true";}),"unpermitted explicit capture did not fail closed");
+  require(image_reads==2,"denied capture caused remote read");
+  require(services.close(GetTickCount64()),"unified synthetic service close");
   // NavigateToString reload is a real same-source navigation. Existing generation
   // is invalid even though WebView2 source remains about:blank.
   auto stale_plan=coordinator.begin({Op::status},mapped_source(),GetTickCount64());require(bool(stale_plan.command),"stale plan");auto stale_command=*stale_plan.command;auto stale=stale_command.stamp;auto pending=begin_script(stale_command.request,stale,stale_command.command_nonce);require(coordinator.dispatch(stale,mapped_source())&&pending&&execute(web.Get(),fixture_wrap(*pending)).raw==L"true","stale fixture arm");
@@ -484,7 +590,7 @@ int main(int argc,char** argv){
   require(shell.event(Intent::sleep,{true,true,false,true})==Effect::review_required,"local draft allowed sleep");
   require(shell.event(Intent::sleep,{true,true})==Effect::close_controller,"verified idle sleep denied");
   controller->Close();require(shell.controller_lost(1,false)&&shell.snapshot().state==State::dormant,"lazy controller release");
-  std::cout<<"Integrated exact local avatar WebView fixture passed: distinct local/remote environments, immutable owner boundary, real avatar choice/send/history/cosmetic settings and bilingual Brain/Coding/Vision/read-only/audio-denial controls via coordinator, observer/reload and guarded sleep release. Source about:blank; production route denied. Top-frame signals "<<accepted_signals<<", rejected "<<rejected_signals<<", navigations "<<navigations<<", blocked resource/nav "<<denied<<", local blocked "<<local_blocked<<", local denied "<<local_denied<<", unrelated foreground changed "<<(GetForegroundWindow()!=foreground)<<", unrelated foreground events "<<other_foreground_events.load()<<".\n";
+  std::cout<<"Integrated exact local avatar WebView fixture passed: distinct local/remote environments, immutable owner boundary, real avatar choice/send/history/cosmetic settings and bilingual Brain/Coding/Vision controls, unified synthetic picker/dictation/call policy and actual bounded PNG UI via coordinator, observer/reload and guarded sleep release. Source about:blank; production route denied. Top-frame signals "<<accepted_signals<<", rejected "<<rejected_signals<<", navigations "<<navigations<<", blocked resource/nav "<<denied<<", local blocked "<<local_blocked<<", local denied "<<local_denied<<", unrelated foreground changed "<<(GetForegroundWindow()!=foreground)<<", unrelated foreground events "<<other_foreground_events.load()<<".\n";
   local_bridge.invalidate();local_ctl->Close();local_web.Reset();local_ctl.Reset();local_env.Reset();DestroyWindow(local_hwnd);web.Reset();controller.Reset();env.Reset();if(focus_hook)UnhookWinEvent(focus_hook);DestroyWindow(hwnd);return 0;
  }catch(std::exception const& e){
   std::cerr<<"Hidden runtime gate incomplete: "<<e.what()<<"; navigation scheme "<<to_string(hstring(nav_scheme))<<"; completed "<<nav_complete<<"; success "<<nav_success<<"; source-about-blank "<<(web&&source(web.Get())==L"about:blank")<<"; generation "<<generation<<"; blocked "<<denied<<"\n";

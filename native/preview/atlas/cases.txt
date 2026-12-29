@@ -1,0 +1,42 @@
+bunny-lilac-75-hidden static 0 0 75 96 0 0 0 108 145 17249245195359535899 0
+bunny-lilac-75-tools static 0 0 75 96 0 1 0 108 145 17249245195359535899 0
+hal-lilac-75-hidden static 6 0 75 96 0 0 0 108 145 17249245195359535899 0
+clippy-lilac-50-tools static 5 0 50 96 0 1 0 72 97 17249245195359535899 0
+clippy-lilac-150-tools static 5 0 150 96 0 1 0 216 290 17249245195359535899 0
+work-robot-740-96-75-lilac dynamic 2 0 75 96 3 0 740 108 145 17249245195359535899 5
+work-robot-740-96-75-lilac-tile-0.pbgra 0 0 88 24
+work-robot-740-96-75-lilac-tile-1.pbgra 16 96 16 8
+work-robot-740-96-75-lilac-tile-2.pbgra 72 96 16 8
+work-robot-740-96-75-lilac-tile-3.pbgra 16 104 72 8
+work-robot-740-96-75-lilac-tile-4.pbgra 24 112 64 8
+call-clippy-900-144-75-lilac dynamic 5 0 75 144 4 0 900 162 218 17249245195359535899 11
+call-clippy-900-144-75-lilac-tile-0.pbgra 12 0 120 12
+call-clippy-900-144-75-lilac-tile-1.pbgra 0 12 132 24
+call-clippy-900-144-75-lilac-tile-2.pbgra 12 36 120 12
+call-clippy-900-144-75-lilac-tile-3.pbgra 120 72 42 24
+call-clippy-900-144-75-lilac-tile-4.pbgra 108 96 54 12
+call-clippy-900-144-75-lilac-tile-5.pbgra 108 108 48 12
+call-clippy-900-144-75-lilac-tile-6.pbgra 108 120 36 12
+call-clippy-900-144-75-lilac-tile-7.pbgra 48 144 24 12
+call-clippy-900-144-75-lilac-tile-8.pbgra 84 144 24 12
+call-clippy-900-144-75-lilac-tile-9.pbgra 24 156 108 12
+call-clippy-900-144-75-lilac-tile-10.pbgra 36 168 84 12
+hop-clippy-121-96-75-lilac dynamic 5 0 75 96 5 0 121 108 145 17249245195359535899 15
+hop-clippy-121-96-75-lilac-tile-0.pbgra 24 0 56 8
+hop-clippy-121-96-75-lilac-tile-1.pbgra 16 8 32 8
+hop-clippy-121-96-75-lilac-tile-2.pbgra 56 8 32 8
+hop-clippy-121-96-75-lilac-tile-3.pbgra 16 16 72 8
+hop-clippy-121-96-75-lilac-tile-4.pbgra 48 24 8 8
+hop-clippy-121-96-75-lilac-tile-5.pbgra 8 24 16 16
+hop-clippy-121-96-75-lilac-tile-6.pbgra 80 24 8 16
+hop-clippy-121-96-75-lilac-tile-7.pbgra 8 40 24 8
+hop-clippy-121-96-75-lilac-tile-8.pbgra 72 40 16 8
+hop-clippy-121-96-75-lilac-tile-9.pbgra 16 48 24 8
+hop-clippy-121-96-75-lilac-tile-10.pbgra 64 48 24 8
+hop-clippy-121-96-75-lilac-tile-11.pbgra 32 72 48 8
+hop-clippy-121-96-75-lilac-tile-12.pbgra 24 80 56 8
+hop-clippy-121-96-75-lilac-tile-13.pbgra 16 88 72 8
+hop-clippy-121-96-75-lilac-tile-14.pbgra 24 96 64 8
+idle-hal-0-144-75-lilac dynamic 6 0 75 144 0 0 0 162 218 17249245195359535899 2
+idle-hal-0-144-75-lilac-tile-0.pbgra 24 156 108 12
+idle-hal-0-144-75-lilac-tile-1.pbgra 36 168 84 12

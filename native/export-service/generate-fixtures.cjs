@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const oracle=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const dest=process.argv[3]||path.join(__dirname,'synthetic-fixtures.hpp');
+const bytes=b=>'Bytes{'+Array.from(Buffer.from(b,'base64')).join(',')+'}';
+const kind={txt:'txt',csv:'csv',xlsx:'xlsx',pptx:'pptx'};
+const kernel={dotty_document_text:'text',dotty_csv_table:'csv',dotty_xlsx_rows:'rows',dotty_pptx_slides:'slides',dotty_office_archive:'archive'};
+let s='#pragma once\nusing namespace dotty_export;\nstruct Frame {Kernel kernel;Bytes input;size_t cap;Bytes expected;};\nstruct DocFixture {Kind kind;std::vector<Frame> calls;Bytes expected;};\ninline std::vector<DocFixture> docs(){return {';
+for(const r of oracle.records)s+='{Kind::'+kind[r.kind]+',{'+r.calls.map(c=>'{Kernel::'+kernel[c.name]+','+bytes(c.input)+','+c.cap+','+bytes(c.output)+'}').join(',')+'},'+bytes(r.bytes)+'},';
+s+='};}\nstruct ImageFixture {Bytes source;Size size;Area wide;};\ninline std::vector<ImageFixture> imgs(){return {';
+for(const r of oracle.pngMeta)s+='{'+bytes(r.bytes)+',{'+r.dimensions.width+','+r.dimensions.height+'},{'+r.area.x+','+r.area.y+','+r.area.width+','+r.area.height+'}},';
+s+='};}\nstruct ImageOutput {size_t index;Crop crop;uint32_t edge;Kind format;Size size;Bytes bytes;};\ninline std::vector<ImageOutput> image_outputs(){return {';
+for(const r of oracle.imageMatrix)s+='{'+r.index+',Crop::'+r.mode+','+r.edge+',Kind::'+r.format+',{'+r.size.width+','+r.size.height+'},'+bytes(r.bytes)+'},';
+s+='};}\ninline Bytes recipe_bytes(){return '+bytes(oracle.recipeBytes)+';}\n';
+fs.writeFileSync(dest,s,'utf8');

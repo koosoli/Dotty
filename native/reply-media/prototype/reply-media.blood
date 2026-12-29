@@ -1,0 +1,99 @@
+namespace dotty
+
+// Strict native reply transport continuation: exact existing WebView bridge
+// size/CRC/framing contract. This is not a PNG decoder or new Electron gate.
+// The trusted host supplies the eight stamped controller facts, not page JSON.
+priv fn reply_media_gate(gate: [u32]) -> bool {
+    gate.len() == 8 && gate[0] != 0 && gate[1] != 0 && gate[2] == 14 &&
+    gate[0] == gate[3] && gate[1] == gate[4] && gate[2] == gate[5] &&
+    gate[6] == 1 && gate[7] == 1
+}
+priv fn reply_media_be(data: [u8], at: u64) -> u64 {
+    data[at].to_u64()*16777216+data[at+1].to_u64()*65536+data[at+2].to_u64()*256+data[at+3].to_u64()
+}
+pub fn reply_media_structure(png: [u8]) -> u64 {
+    if png.len() < 45 || png.len() > 6000000 { return 0 }
+    let dims = media_png_header(png[0..33],png.len())
+    if dims <= 1 { return 0 }
+    let w = dims >> 32
+    let h = dims & 0xffffffff
+    if w > 1280 || h > 1280 { return 0 }
+    let pos: u64 = 8
+    let chunks: u64 = 0
+    let idat = false
+    while pos+12 <= png.len() && chunks < 4096 {
+        chunks += 1
+        let n = reply_media_be(png,pos)
+        if n > png.len()-pos-12 { return 0 }
+        let kind = reply_media_be(png,pos+4)
+        let crc = reply_media_be(png,pos+8+n)
+        if zip_crc32(png[pos+4..pos+8+n]).to_u64() != crc { return 0 }
+        if chunks == 1 {
+            if kind != 0x49484452 || n != 13 { return 0 }
+        } else if kind == 0x49484452 { return 0 }
+        if kind == 0x49444154 { idat = true }
+        pos += 12+n
+        if kind == 0x49454e44 {
+            return if n == 0 && idat && pos == png.len() { dims } else { 0 }
+        }
+    }
+    0
+}
+// Returns packed byte length (high 32) + width (next 16) + height (low 16).
+// Output is PRIVATE scratch: discarded on all failure. C++ host copies to
+// caller only after valid success and sufficient capacity, preserving ABI.
+pub fn reply_media_decode(gate: [u32], url: [u8], mut scratch: [u8]) -> u64 {
+    let prefix = b"data:image/png;base64,"
+    if !reply_media_gate(gate) || url.len() <= prefix.len() || url.len() > 8000000 || scratch.len() > 6000000 { return 0 }
+    for i in 0..prefix.len() { if url[i] != prefix[i] { return 0 } }
+    let payload = url[prefix.len()..url.len()]
+    if payload.len()%4 != 0 || payload.len() < 4 { return 0 }
+    let pad: u64 = (if payload[payload.len()-1] == 61 {1} else {0}) + (if payload[payload.len()-2] == 61 {1} else {0})
+    let need = payload.len()/4*3-pad
+    if need < 45 || need > 6000000 || need > scratch.len() { return 0 }
+    try {
+        let n = std.enc.base64_decode_into(payload,.Standard,mut scratch)?
+        if n != need { return 0 }
+        let dims = reply_media_structure(scratch[0..n])
+        if dims == 0 { return 0 }
+        n*4294967296+(dims>>32)*65536+(dims&0xffffffff)
+    } catch { std.Malformed { .. } => 0 }
+}
+// Exact existing reply-image canvas dimensions; same IEEE-754 operation order
+// as Math.min(1,1280/Math.max(w,h)), Math.round(w*scale), Math.round(h*scale).
+priv fn reply_media_round(value: f64) -> u64 {
+    let low = std.f64.floor(value)
+    low.to_u64()+if value-low >= 0.5 {1} else {0}
+}
+pub fn reply_media_scale(w: u64,h: u64) -> u64 {
+    if w < 64 || h < 64 || w > 8192 || h > 8192 || w*h > 12000000 { return 0 }
+    let max = if w > h { w } else { h }
+    let scale = if max > 1280 { 1280.0/max.to_f64() } else { 1.0 }
+    reply_media_round(w.to_f64()*scale)*65536+reply_media_round(h.to_f64()*scale)
+}
+@export("dotty_reply_media_decode") pub fn reply_media_decode_export(gate: [u32], url: [u8], mut scratch: [u8]) -> u64 { reply_media_decode(gate,url,mut scratch) }
+@export("dotty_reply_media_structure") pub fn reply_media_structure_export(png: [u8]) -> u64 { reply_media_structure(png) }
+@export("dotty_reply_media_scale") pub fn reply_media_scale_export(w: u64,h: u64) -> u64 { reply_media_scale(w,h) }
+
+test "native reply media strict gate and thumbnail dimensions" {
+    let scratch: [u8; 64] = [0;64]
+    assert reply_media_decode([2,1,14,2,2,14,1,1],b"data:image/png;base64,AAAA",mut scratch) == 0
+    assert reply_media_decode([2,1,14,2,1,14,1,1],b"data:image/png;base64,AB==",mut scratch) == 0
+    assert reply_media_structure(b"bad") == 0
+    assert reply_media_scale(2560,720) == 1280*65536+360
+    assert reply_media_scale(63,64) == 0
+}
+
+// Canonical local-only data URL for a previously validated native PNG.
+// Verify the original strict PNG structure again before serialization.
+pub fn reply_media_url(png: [u8], mut out: [u8]) -> u64 {
+    let prefix = b"data:image/png;base64,"
+    if reply_media_structure(png) == 0 { return 0 }
+    let body = std.enc.base64_encoded_len(png.len(),.Standard)
+    if body+prefix.len() > 8000000 || out.len() < body+prefix.len() || out.len() > 8000000 { return 0 }
+    for i in 0..prefix.len() { out[i] = prefix[i] }
+    let n=std.enc.base64_encode_into(png,.Standard,mut out[prefix.len()..prefix.len()+body])
+    if n != body { return 0 }
+    prefix.len()+n
+}
+@export("dotty_reply_media_url") pub fn reply_media_url_export(png: [u8], mut out: [u8]) -> u64 { reply_media_url(png,mut out) }

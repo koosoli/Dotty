@@ -1,0 +1,69 @@
+namespace dottyjob
+extern service Job {
+ fn start(mode:u32)->i32="dotty_job_start"
+ fn poll(wait_ms:u32)->i32="dotty_job_poll"
+ fn cancel()->i32="dotty_job_cancel"
+ fn owned()->u32="dotty_job_owned"
+ fn pid()->u32="dotty_job_pid"
+ fn active_pid()->u32="dotty_job_active_pid"
+ fn exit_code()->u32="dotty_job_exit"
+ fn duration()->u64="dotty_job_duration"
+ fn tick()->u64="dotty_job_tick"
+ fn handles()->u32="dotty_job_handles"
+ fn selector()->u32="dotty_job_selector"
+}
+@derive(Copy)
+struct Outcome{status:i32,exit_code:u32,pid:u32,duration:u64,owned:u32,busy:i32}
+priv fn run(mode:u32,cancel_after:u64,busy_test:bool)->Outcome needs { Job } {
+ let status=Job.start(mode)
+ let busy:i32=0
+ if status==1{
+  if busy_test{busy=Job.start(0)}
+  let start=Job.tick()
+  while true{
+   if cancel_after>0&&Job.tick()-start>=cancel_after{status=Job.cancel()}
+   else{status=Job.poll(20)}
+   if status!=0{break}
+  }
+ }
+ // Quarantine retains ownership, never pretend terminal release.
+ if status==-4 {
+  for _i in 0..3{status=Job.cancel();if status!=-4{break}}
+ }
+ Outcome{status:status,exit_code:Job.exit_code(),pid:Job.pid(),duration:Job.duration(),owned:Job.owned(),busy:busy}
+}
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+ provide { Job } {
+  let selector=Job.selector()
+  let mode=match selector{
+   48=>0u32,49=>1u32,84|67|66|81=>2u32,79=>3u32,77=>4u32,70=>5u32,69=>6u32,78=>7u32,83=>8u32,_=>99u32
+  }
+  let before=Job.handles()
+  // Synthetic host-death fixture, private test harness kills this host only.
+  if selector==75{
+   let launched=Job.start(2)
+   let pid=Job.active_pid()
+   std.sys.Stdio.write_out("started=$launched pid=$pid\n")?
+   if launched==1{while Job.poll(20)==0{}}
+   return
+  }
+  if selector==82{
+   let warm1=run(0,0,false)
+   let warm2=run(2,50,false)
+   let warm=Job.handles()
+   let ok:u32=0
+   let failures:i32=0
+   for i in 0..24{
+    let result=if i%3==0{run(2,35,false)}else{run(0,0,false)}
+    if result.owned==0&&((i%3==0&&result.status==-2)||(i%3!=0&&result.status==1)){ok+=1}else{failures=result.status}
+   }
+   let after=Job.handles()
+   std.sys.Stdio.write_out("repeats=$ok warm_success=${warm1.status} warm_cancel=${warm2.status} fail=$failures handles_before=$before handles_warm=$warm handles_after=$after\n")?
+   return
+  }
+  let cancel_after=if selector==67||selector==66||selector==81||selector==83{50u64}else{0u64}
+  let result=run(mode,cancel_after,selector==66)
+  let after=Job.handles()
+  std.sys.Stdio.write_out("status=${result.status} exit=${result.exit_code} pid=${result.pid} duration=${result.duration} owned=${result.owned} busy=${result.busy} handles_before=$before handles_after=$after\n")?
+ }
+}

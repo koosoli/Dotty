@@ -1,0 +1,10 @@
+Package {
+ name:"dottyjob"
+ version:"0.1.0"
+ entry:"dottyjob.main"
+ caps:[.Stdio]
+ ffi:Ffi {
+ symbols:["dotty_job_start","dotty_job_poll","dotty_job_cancel","dotty_job_owned","dotty_job_pid","dotty_job_active_pid","dotty_job_exit","dotty_job_duration","dotty_job_tick","dotty_job_handles","dotty_job_selector"]
+ windows:Link { c_sources:["job.c"], libs:["bcrypt","kernel32"] }
+ }
+}

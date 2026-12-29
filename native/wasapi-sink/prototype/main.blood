@@ -1,0 +1,122 @@
+namespace dotty_sink_fixture
+
+extern service FakeSink {
+ fn open(owner:u64,authorization:u32,rate:u32,channels:u32,bits:u32)->i32 = "dotty_sink_open"
+ fn write(owner:u64,offset_frames:u64,pcm:[u8])->i32 = "dotty_sink_write"
+ fn end(owner:u64)->i32 = "dotty_sink_end"
+ fn poll(owner:u64)->i32 = "dotty_sink_poll"
+ fn cancel(owner:u64)->i32 = "dotty_sink_cancel"
+ fn owned()->u64 = "dotty_sink_owned"
+ fn tick(owner:u64,frames:u32)->u32 = "dotty_fake_tick"
+ fn fault(stop:u32,reset:u32)->i32 = "dotty_fake_fault"
+ fn stat(key:u32)->u64 = "dotty_fake_stat"
+ fn clear()->i32 = "dotty_fake_clear"
+}
+priv fn authorize(mut s:[u64],seq:u64)->u64 {
+ if dotty_audio_gate.admit(mut s,1,seq,0,0,3)!=0{return 0}
+ let ticket=dotty_audio_gate.next(mut s)
+ if !dotty_audio_gate.activate(mut s,ticket,true) || !dotty_audio_gate.advance(mut s,ticket,2,3) ||
+    !dotty_audio_gate.advance(mut s,ticket,3,3) {return 0}
+ ticket
+}
+priv fn open_exact(s:[u64],ticket:u64)->i32 needs {FakeSink} {
+ // Exact current generation and playing phase, only trusted host.
+ let proof:u32=if dotty_audio_gate.current(s,ticket,3) && s[5]==3 {1}else{0}
+ FakeSink.open(ticket,proof,22050,1,16)
+}
+priv fn drain_fixture()->bool needs {FakeSink} {
+ if FakeSink.clear()!=0 || FakeSink.open(1,0,22050,1,16)!=-1 || FakeSink.open(1,1,44100,1,16)!=-1 ||
+    FakeSink.open(0,1,22050,1,16)!=-1 || FakeSink.stat(4)!=0{return false}
+ let s=Vec.filled<u64>(6,0)
+ let ticket=authorize(mut s.items.slice_mut(0,6),1)
+ if ticket==0||open_exact(s.view_of(),ticket)!=1{return false}
+ let pcm=Vec.filled<u8>(200,4)
+ let offset:u64=0
+ let accepted=FakeSink.write(ticket,offset,pcm.view_of())
+ if accepted!=16{return false}
+ offset+=accepted.to_u64()
+ // Old offset and wrong owner rejected; no duplicate frames.
+ if FakeSink.write(ticket,0,pcm.view_of())!=-1 || FakeSink.write(ticket+1,offset,pcm.view_of())!=-1 ||
+    FakeSink.write(ticket,offset,pcm.view_of()[offset*2..200])!=0 || FakeSink.stat(0)!=16{return false}
+ for i in 0..100 {
+   if offset==100 {break}
+   let consumed=FakeSink.tick(ticket,7)
+   if consumed==0{return false}
+   let n=FakeSink.write(ticket,offset,pcm.view_of()[offset*2..200])
+   if n<0{return false}
+   offset+=n.to_u64()
+ }
+ if offset!=100 || FakeSink.end(ticket)!=0 || FakeSink.write(ticket,offset,pcm.view_of()[0..2])!=-1 ||
+    FakeSink.poll(ticket)!=0{return false}
+ let remaining=FakeSink.tick(ticket,100)
+ if remaining==0 || FakeSink.poll(ticket)!=2 || FakeSink.owned()!=0 ||
+    FakeSink.stat(0)!=100 || FakeSink.stat(1)!=100 || FakeSink.stat(2)!=0 ||
+    FakeSink.stat(4)!=1 || FakeSink.stat(5)!=1 || FakeSink.stat(6)!=1 || FakeSink.stat(7)!=1{return false}
+ if !dotty_audio_gate.finish(mut s.items.slice_mut(0,6),ticket) || open_exact(s.view_of(),ticket)!=-1{return false}
+ true
+}
+priv fn cancel_fixture()->bool needs {FakeSink} {
+ if FakeSink.clear()!=0{return false}
+ let s=Vec.filled<u64>(6,0)
+ let ticket=authorize(mut s.items.slice_mut(0,6),1)
+ if ticket==0||open_exact(s.view_of(),ticket)!=1{return false}
+ let pcm=Vec.filled<u8>(32,4)
+ if FakeSink.write(ticket,0,pcm.view_of())!=16 || FakeSink.tick(ticket,4)!=4{return false}
+ let next=dotty_audio_gate.next(mut s.items.slice_mut(0,6))
+ if next==ticket || dotty_audio_gate.current(s.view_of(),ticket,3) ||
+    dotty_audio_gate.activate(mut s.items.slice_mut(0,6),next,true) || FakeSink.cancel(ticket+1)!=-1{return false}
+ if FakeSink.cancel(ticket)!=3 || FakeSink.owned()!=0 || FakeSink.stat(0)!=16 || FakeSink.stat(1)!=4 || FakeSink.stat(2)!=12 ||
+    FakeSink.write(ticket,16,pcm.view_of())!=-1 || FakeSink.tick(ticket,4)!=0{return false}
+ if !dotty_audio_gate.finish(mut s.items.slice_mut(0,6),ticket) || !dotty_audio_gate.activate(mut s.items.slice_mut(0,6),next,true){return false}
+ true
+}
+priv fn quarantine_fixture(fail_reset:bool)->bool needs {FakeSink} {
+ if FakeSink.clear()!=0{return false}
+ let s=Vec.filled<u64>(6,0)
+ let ticket=authorize(mut s.items.slice_mut(0,6),1)
+ if ticket==0||open_exact(s.view_of(),ticket)!=1{return false}
+ let pcm=Vec.filled<u8>(32,4)
+ if FakeSink.write(ticket,0,pcm.view_of())!=16{return false}
+ if FakeSink.fault(if fail_reset {0}else{1},if fail_reset {1}else{0})!=0{return false}
+ let next=dotty_audio_gate.next(mut s.items.slice_mut(0,6))
+ if FakeSink.cancel(ticket)!=-2 || FakeSink.owned()!=ticket ||
+    FakeSink.open(next,1,22050,1,16)!=-1 ||
+    dotty_audio_gate.activate(mut s.items.slice_mut(0,6),next,true) ||
+    FakeSink.write(ticket,16,pcm.view_of())!=-1 || FakeSink.tick(ticket,16)!=0{return false}
+ if FakeSink.fault(0,0)!=0 || FakeSink.cancel(ticket)!=3 || FakeSink.owned()!=0 ||
+    FakeSink.stat(2)!=16 || FakeSink.stat(6)!=1 || FakeSink.stat(7)!=1{return false}
+ if !dotty_audio_gate.finish(mut s.items.slice_mut(0,6),ticket) || !dotty_audio_gate.activate(mut s.items.slice_mut(0,6),next,true){return false}
+ true
+}
+priv fn drain_failure()->bool needs {FakeSink} {
+ if FakeSink.clear()!=0{return false}
+ let s=Vec.filled<u64>(6,0)
+ let ticket=authorize(mut s.items.slice_mut(0,6),1)
+ if ticket==0||open_exact(s.view_of(),ticket)!=1{return false}
+ let pcm=Vec.filled<u8>(16,4)
+ if FakeSink.write(ticket,0,pcm.view_of())!=8 || FakeSink.tick(ticket,8)!=8 || FakeSink.end(ticket)!=0 ||
+    FakeSink.fault(1,0)!=0 || FakeSink.poll(ticket)!=-2 || FakeSink.owned()!=ticket{return false}
+ if FakeSink.fault(0,0)!=0 || FakeSink.cancel(ticket)!=3 || FakeSink.owned()!=0 || FakeSink.stat(1)!=8{return false}
+ dotty_audio_gate.finish(mut s.items.slice_mut(0,6),ticket)
+}
+pub fn main() needs {std.sys.Stdio} fails {std.sys.IoError} {
+ // Only fake linked. No device platform symbols in this target.
+ let ok=provide {FakeSink} {drain_fixture() && cancel_fixture() && quarantine_fixture(false) && quarantine_fixture(true) && drain_failure()}
+ if ok {std.sys.Stdio.write_out(b"OK:fake-sink")?}
+ else {std.sys.Stdio.write_out(b"ERR:fake-sink")?}
+}
+test "authorized owner, exact 100-frame drain, partial backpressure, duplicate rejected" {
+ assert provide {FakeSink} {drain_fixture()}
+}
+test "cancel exact owner, 4 frames consumed, 12 discarded, stale denied" {
+ assert provide {FakeSink} {cancel_fixture()}
+}
+test "stop failure retains exact owner until confirmed retry" {
+ assert provide {FakeSink} {quarantine_fixture(false)}
+}
+test "reset failure after stop retains exact owner without double stop" {
+ assert provide {FakeSink} {quarantine_fixture(true)}
+}
+test "drain-close failure never reports completed" {
+ assert provide {FakeSink} {drain_failure()}
+}

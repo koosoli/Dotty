@@ -1,0 +1,6 @@
+build/
+*.dll
+*.wasm
+*.h
+*.exe
+*.log
