@@ -1,0 +1,85 @@
+namespace dotty
+
+// Native-host PNG preview policy, intentionally independent of actual decode.
+// Return 0 for invalid framing, 1 for invalid dimensions, otherwise the
+// existing packed unsigned width/height representation.
+priv fn media_be32(data: [u8], at: u64) -> u64 {
+    data[at].to_u64() * 16777216 + data[at + 1].to_u64() * 65536 + data[at + 2].to_u64() * 256 + data[at + 3].to_u64()
+}
+pub fn media_png_header(header: [u8], file_len: u64) -> u64 {
+    if file_len < 33 || file_len > 12000000 || header.len() != 33 { return 0 }
+    if media_be32(header, 0) != 2303741511 || media_be32(header, 4) != 218765834 ||
+       media_be32(header, 8) != 13 || media_be32(header, 12) != 1229472850 { return 0 }
+    let width = media_be32(header, 16)
+    let height = media_be32(header, 20)
+    if width == 0 || height == 0 || width > 8192 || height > 8192 || width * height > 12000000 { return 1 }
+    width * 4294967296 + height
+}
+
+pub fn media_capture_rect(x: u64, y: u64, width: u64, height: u64) -> i32 {
+    if x > 9007199254740991 || y > 9007199254740991 || width < 32 || height < 32 ||
+       width > 2000000 || height > 2000000 || width * height > 2000000 { return 0 }
+    1
+}
+
+priv fn media_lower(b: u8) -> u8 {
+    if b >= 65 && b <= 90 { b + 32 } else { b }
+}
+priv fn media_match(data: [u8], start: u64, end: u64, expected: [u8]) -> bool {
+    if end < start || end > data.len() || end - start != expected.len() { return false }
+    let i: u64 = 0
+    while i < expected.len() {
+        if media_lower(data[start + i]) != expected[i] { return false }
+        i += 1
+    }
+    true
+}
+
+// Name and at most six type-prefix ASCII bytes packed in a bounded record.
+// Non-ASCII names/types remain on the host's Unicode normalization path.
+// mode 0 = full attachment bridge policy; mode 1 = existing chooser policy.
+pub fn media_attachment(data: [u8], name_len: u64, size: u64, mode: i32) -> i32 {
+    if name_len == 0 || name_len > 255 || data.len() < name_len || data.len() > name_len + 6 ||
+       (mode != 0 && mode != 1) { return 0 }
+    let i: u64 = 0
+    let visible = false
+    let ext: u64 = name_len
+    while i < name_len {
+        let c = data[i]
+        if c >= 128 || c < 32 || c == 127 || c == 47 || c == 92 { return 0 }
+        if c != 32 { visible = true }
+        if c == 46 { ext = i + 1 }
+        i += 1
+    }
+    if !visible || (name_len == 1 && data[0] == 46) ||
+       (name_len == 2 && data[0] == 46 && data[1] == 46) { return 0 }
+    while i < data.len() {
+        if data[i] >= 128 { return 0 }
+        i += 1
+    }
+    let common = media_match(data, ext, name_len, b"png") || media_match(data, ext, name_len, b"jpg") ||
+        media_match(data, ext, name_len, b"jpeg") || media_match(data, ext, name_len, b"gif") ||
+        media_match(data, ext, name_len, b"webp") || media_match(data, ext, name_len, b"bmp") ||
+        media_match(data, ext, name_len, b"tif") || media_match(data, ext, name_len, b"tiff")
+    let extended = media_match(data, ext, name_len, b"heic") || media_match(data, ext, name_len, b"heif") ||
+        media_match(data, ext, name_len, b"avif") || media_match(data, ext, name_len, b"svg") || media_match(data, ext, name_len, b"ico")
+    let image = common || (mode == 0 && (extended || media_match(data, name_len, data.len(), b"image/")))
+    let max: u64 = if image { 20971520 } else { 536870912 }
+    if size > max { return 0 }
+    if image { 2 } else { 1 }
+}
+@export("dotty_media_png_header") pub fn media_png_header_export(header: [u8], file_len: u64) -> u64 { media_png_header(header, file_len) }
+@export("dotty_media_capture_rect") pub fn media_capture_rect_export(x: u64, y: u64, width: u64, height: u64) -> i32 { media_capture_rect(x, y, width, height) }
+@export("dotty_media_attachment") pub fn media_attachment_export(data: [u8], name_len: u64, size: u64, mode: i32) -> i32 { media_attachment(data, name_len, size, mode) }
+
+test "bounded media policy classes" {
+    assert media_png_header(b"bad", 3) == 0
+    assert media_capture_rect(0, 0, 32, 32) == 1
+    assert media_capture_rect(0, 0, 2000, 1001) == 0
+    assert media_attachment(b"image.PNG", 9, 20971520, 0) == 2
+    assert media_attachment(b"a.heic", 6, 20971521, 0) == 0
+    assert media_attachment(b"a.heic", 6, 20971521, 1) == 1
+    assert media_attachment(b"a.binIMAGE/", 5, 20971521, 0) == 0
+    assert media_attachment(b"a.bin", 5, 536870912, 0) == 1
+    assert media_attachment(b"a/b", 3, 0, 0) == 0
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.34-blood.16 (experimental)
+
+- Port bounded media metadata, PNG preview header and reply-capture rectangle policy to Blood; existing host permission, consent, Unicode and decoder checks stay authoritative.
+
 ## 0.13.0-dev.33-blood.15 (experimental)
 
 - Add optional hidden asynchronous Blood worker for explicitly approved local opaque RGB8 PNG copies and crops, preserving exact decoded pixels and original encoded bytes on fallback. No resize, JPEG, alpha, colour-profile or attachment path changes.

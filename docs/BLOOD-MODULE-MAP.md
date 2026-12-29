@@ -1,8 +1,8 @@
 # Dotty Blood migration map
 
-**Verified installed checkpoint: Dev.33-blood.15 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
+**Verified installed checkpoint: Dev.34-blood.16 (2026-12-29)** · [Benchmarks](BLOOD-BENCHMARKS.md) · [Migration plan](BLOOD-MIGRATION.md)
 
-This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates fifteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
+This is a live architecture map, not a percentage of lines of code. The original Blood state machine predates sixteen incremental checkpoints; most of the desktop is still Electron. Green means a verified Blood implementation runs in the app, often through a small JavaScript adapter. Amber means mixed implementation; blue means an unported candidate; grey means an intentional platform boundary pending a proven replacement.
 
 ```mermaid
 flowchart TB
@@ -20,6 +20,7 @@ flowchart TB
     C --> C6["Blood: host status / diagnostic categories"]
     D --> D1["Blood: image headers & crop"]
     D --> D10["Mixed: guarded native opaque PNG worker"]
+    D --> D11["Blood: bounded media metadata / capture policy"]
     D --> D2["Blood: Office ZIP + CRC32"]
     D --> D3["Blood: XLSX worksheet XML"]
     D --> D8["Blood: PPTX slide XML"]
@@ -42,7 +43,7 @@ flowchart TB
     classDef mixed fill:#735c24,stroke:#d9b866,color:#fff;
     classDef pending fill:#21496d,stroke:#84b7e5,color:#fff;
     classDef boundary fill:#414854,stroke:#9fa8b5,color:#fff;
-    class C1,C2,C3,C4,C6,D1,D2,D3,D4,D6,D7,D8,U2,P1,P5 blood;
+    class C1,C2,C3,C4,C6,D1,D2,D3,D4,D6,D7,D8,D11,U2,P1,P5 blood;
     class C5,D10 mixed;
     class D5,U1,U3,P4,P2,P3 pending;
     class W1,W2,D9 boundary;
@@ -58,6 +59,7 @@ flowchart TB
 | Numeric preferences, fade and dismissal | 🟢 Blood.3 | [preferences.cjs](../app/preferences.cjs), [panel-timeout.cjs](../app/panel-timeout.cjs); pure numeric rules and blocker flags. |
 | Pure host state and redacted diagnostic labels | 🟢 Blood.14 | [session.cjs](../app/session.cjs), [live.cjs](../app/live.cjs); native classification, existing JS route/readiness guards and IO unchanged. |
 | Complete preferences, profile and app session | 🟡 Hybrid | [preferences.cjs](../app/preferences.cjs), [session.cjs](../app/session.cjs), [main.cjs](../app/main.cjs); enum/string rules, persistence, route/lifecycle still host. |
+| PNG preview header, attachment metadata and reply-capture rectangle | 🟢 Blood.16 | [media-policy.cjs](../app/media-policy.cjs), typed bounded metadata and safe geometry; reference permission/size rules independently retained. |
 | Image headers and centred crop geometry | 🟢 Blood.4 | [image-copy.cjs](../app/image-copy.cjs); PNG/JPEG header validation and crop coordinates. |
 | Image decode, resize, encode and file I/O | 🟡 Blood.15 hybrid | [opaque-png.cjs](../app/opaque-png.cjs), [worker](../tools/opaque-png-worker/README.md): optional asynchronous native opaque RGB8 PNG copies/crops, only approved local outputs and exact decoded-pixel parity. Other codecs, resize, alpha, colour profiles, previews and confined file access stay on established paths. |
 | Stored Office ZIP and CRC32 | 🟢 Blood.5 | [office-zip.cjs](../app/office-zip.cjs); complete byte-identical ZIP packaging for XLSX/PPTX. |
