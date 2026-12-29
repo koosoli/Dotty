@@ -1,5 +1,7 @@
 # Dotty Blood migration benchmarks
 
+**2.5.8 / Blood118 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW258-VERIFICATION.md). Definitive main-controller retirement with non-reentrant detachment,10,241 synthetic checks; full hidden35.72s. Runtime118 and quiet closure unchanged; no live authentication or RAM claim.
+
 **2.5.7 / Blood118 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW257-VERIFICATION.md). Definitive popup retirement and current-owner revalidation,46 synthetic fault checks plus65 recovery checks; full hidden46.46s. No provider-policy bypass and no live authentication or RAM claim.
 
 **2.5.6 / Blood118 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW256-VERIFICATION.md). Portable DPS1 encoding verified, exact runtime118 16-key source proof and full hidden host regression32.39s PASS; existing owner, sign-in recovery and settings gates unchanged. No actual 256 RAM or authentication claim.
