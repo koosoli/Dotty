@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**2.5.1 / Blood116 actually running:** [verification](preview/PREVIEW251-VERIFICATION.md). Actual cold4.10MiB private,1 process, visible. Full hidden warm native retirement/helper natural drain/reopen/draft denial passed. Real physical user collapse unverified; native account open. Cold graceful quit fix separate.
+
 **2.5.0 / Blood116 actually running:** [verification](preview/PREVIEW250-VERIFICATION.md). Expanded atlas selected-key-only cold4.17MiB, one process visible. Real supported 249 wake opened local panel (163.70MiB, 7 processes, disconnected); warm retirement and cold native normal quit pending.
 
 **Runtime117 separately verified:** [71/71 tests, exact prior116 suite and new local UTF-16](runtime-117-verified/VERIFIED-117.md), +8704B, 115214 exact new cases, ~3.98x pure kernel, no host integration; quiet atlas requires exact116 until revalidated. [Expanded exact native quiet asset source](quiet-current248-combined-verified/README.md) 16 keys and render-only lazy loader source; active249 remains initial four keys.
@@ -20,11 +22,11 @@
 
 **2.4.4 / Blood116 staged:** [verification](preview/PREVIEW244-VERIFICATION.md). 22-source delta and 22 paired visual controllers, full hidden 18.473s. Active 243 login refusal/recovery tested; actual account remains pending. Browser handoff and explicit disconnected resource release in progress.
 
-## Current feature gates (2.5.0 / Blood116)
+## Current feature gates (2.5.1 / Blood116)
 
 | Area | Verified / shipped | Remaining real gate |
 |---|---|---|
-| Native host and original avatar | 2.5.0 active; 16 exact native quiet cold keys with selected frame lazy loading, no Electron or idle WebView for eligible state; original UI fallback | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
+| Native host and original avatar | 2.5.1 active; 16 exact native quiet cold keys with selected frame lazy loading and conservative warm retirement, no Electron or idle WebView for eligible state; original UI fallback | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
 | Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
 | Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
 | Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK, drag geometry, [exact244 reply focus synthetic](reply-focus244-synthetic-verified/README.md) | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |

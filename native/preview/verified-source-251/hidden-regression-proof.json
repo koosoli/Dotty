@@ -1,0 +1,1537 @@
+{
+  "schema": "dotty-hidden-regression-proof-v1",
+  "version": "0.14.0-preview.2.5.1",
+  "host_sha256": "16a668b240a249292b8d9d2104ab9631995a7a5f5ab5f3262f8833577a7a5bb8",
+  "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+  "source_manifest_sha256": "da08e4fb73907d5eacc9797d57a2756066007186b7773e29f402147b8013ecdf",
+  "exit": 0,
+  "elapsed_seconds": 30.7032363,
+  "tested_seed": {
+    "size": 135,
+    "synthetic_visual_only": true,
+    "connected": false,
+    "language": "de",
+    "file": "preview-state.json",
+    "sha256": "491344117ce337aee368c5491eb6d8461c52d459e95d036383f7717815280de5"
+  },
+  "generic_seed": {
+    "file": "preview-state-generic.json",
+    "separately_tested": false,
+    "language": "en",
+    "sha256": "98b944eb552043d0eaff57d4d20954c61394e93aef5ac39129bc4c75fe68348a",
+    "size": 75
+  },
+  "binaries": [
+    {
+      "file": "auth-popup-policy-fixture.exe",
+      "bytes": 34816,
+      "sha256": "96b382e13c6be9d3e619f8bc7ecd4781197fc766849a5248a13ee8d476611c73"
+    },
+    {
+      "file": "browser-handoff-fixture.exe",
+      "bytes": 12288,
+      "sha256": "5f0864ef27986912c877d7c001af3fa52a7d1d15b18e860707d3fba77d82ce3a"
+    },
+    {
+      "file": "connection-guidance-fixture.exe",
+      "bytes": 71680,
+      "sha256": "99d8d73d9e5583d684d1d6392804e2f88bee2e30b8903143e95ea3085d78cac7"
+    },
+    {
+      "file": "deferred-joy-fixture.exe",
+      "bytes": 23040,
+      "sha256": "45ed655a063b59e5e4840524e8933afd6912a3c1cf5d237a6f86ceb0deec5a1e"
+    },
+    {
+      "file": "DottyNativePreview.exe",
+      "bytes": 1765376,
+      "sha256": "16a668b240a249292b8d9d2104ab9631995a7a5f5ab5f3262f8833577a7a5bb8"
+    },
+    {
+      "file": "drag-cursor-placement-fixture.exe",
+      "bytes": 18944,
+      "sha256": "8d8a901dd8a24499d07de5f0436cea73799b5046be6076a59bf7f3dc98784658"
+    },
+    {
+      "file": "heartbeat-auth-projection-fixture.exe",
+      "bytes": 60928,
+      "sha256": "d4799bb71ee141cd0848e23bad3eeaf4d3e0d5458964a4a4d79d818a4ef0b1f9"
+    },
+    {
+      "file": "heartbeat-fixture.exe",
+      "bytes": 48640,
+      "sha256": "b9c1e7ba527658a70f7890fe6efb984990b8b2c3db87a236675e893bf92af8e1"
+    },
+    {
+      "file": "lazy-native-owner-fixture.exe",
+      "bytes": 14336,
+      "sha256": "e2cb65f6db6b29b82bb2443753d7f4e0b1cdbbacafe196cc97e1de4deb4fc820"
+    },
+    {
+      "file": "local-retirement-fixture.exe",
+      "bytes": 17920,
+      "sha256": "8ca515059d699ec88d3c53db2d9a4e7b3cd313ceddc10a3beb835c45d788ab60"
+    },
+    {
+      "file": "minimum-layout-fixture.exe",
+      "bytes": 19456,
+      "sha256": "f53f85a83a6e73ed66efebe52ac51f06d800274b8452040010ec8692b12ced90"
+    },
+    {
+      "file": "modifier-chord-fixture.exe",
+      "bytes": 14336,
+      "sha256": "f039a2b5e31a7d7d185dcc5d13ba36ad0fde7a0ee4516e18243eb0f6156fda40"
+    },
+    {
+      "file": "native-capability-form-fixture.exe",
+      "bytes": 300544,
+      "sha256": "025181489e0e48207e3236556964c4d983b84fd2f600f70bfdecf478eabbc138"
+    },
+    {
+      "file": "native-timing-store-fixture.exe",
+      "bytes": 117760,
+      "sha256": "236122de4cb2d68a40ac3d48110cfa719528ec62fd26263cdd77a26b013c1922"
+    },
+    {
+      "file": "navigation-diagnostic-fixture.exe",
+      "bytes": 77824,
+      "sha256": "e1f99b2d7661def7292ce3a3229f2fdd8ad9a6f653788c8828a8fa087752dd8a"
+    },
+    {
+      "file": "official-release-layout-fixture.exe",
+      "bytes": 17408,
+      "sha256": "e604f994a630e81f109dbc919b19d27a6cd607e110e6a4491673acac9c8839f2"
+    },
+    {
+      "file": "preview-host-lifecycle-fixture.exe",
+      "bytes": 1968640,
+      "sha256": "d616796c3be2b18456aa42224f120ff6539cfa4793d0d6fe7b51d0e86056fb3e"
+    },
+    {
+      "file": "preview-local-port-fixture.exe",
+      "bytes": 492544,
+      "sha256": "857699db9e2d4e66b39a9ddd30868208de027437bc0e82c4af5fcf069bedc940"
+    },
+    {
+      "file": "preview-official-release-fixture.exe",
+      "bytes": 1701888,
+      "sha256": "c1a431447d2a906d311916d993a431e37ee41e0addd773b0b4eeb9600be259d0"
+    },
+    {
+      "file": "preview-settings-binding-fixture.exe",
+      "bytes": 355328,
+      "sha256": "bad97668cb31049d3fecbd7628af5a10ffdca412cac5e2da5efb38fb5cd094a5"
+    },
+    {
+      "file": "preview-setup-chrome-fixture.exe",
+      "bytes": 1708032,
+      "sha256": "69030d979374ff4bbf535db46da3173936dcf30abd1a94f1ee2960d3ac1e9240"
+    },
+    {
+      "file": "quiet-cold-gate-fixture.exe",
+      "bytes": 14848,
+      "sha256": "0dc2304e8807daea39f9959e39725e24d0722702afcf385a09c9748b2d11e34c"
+    },
+    {
+      "file": "quiet-selected-loader-fixture.exe",
+      "bytes": 230400,
+      "sha256": "4ef99bae6a2adea69418796fe3b1293e64fac413bd97adf2eb28b97a9ae942c1"
+    },
+    {
+      "file": "receive-intent-fixture.exe",
+      "bytes": 37376,
+      "sha256": "1d07917db0efbbbabfb620cf9515d8f09509b7ab328ce654d6ca193d37982e4a"
+    },
+    {
+      "file": "receive-observer-owner-fixture.exe",
+      "bytes": 24064,
+      "sha256": "79aab51b4e73be591f043db0d01789c4b5d79fb77c1cd898455b0472570bb276"
+    },
+    {
+      "file": "reply-lifecycle-fixture.exe",
+      "bytes": 38912,
+      "sha256": "f0a7b6559872ebd770ef33f93206599e6d99823fc1198b04488ea717255605c3"
+    },
+    {
+      "file": "route-feedback-fixture.exe",
+      "bytes": 26624,
+      "sha256": "d62c67a55ec3ec46fe9438335f0d5417e5ea1f39dca23a5ca9ec780fef20182b"
+    },
+    {
+      "file": "runtime-local-panel-fixture.exe",
+      "bytes": 868352,
+      "sha256": "0346eba45a90b27bfbee3119636f1b63e3236c28e8650a39a1fa09c73dcbb2a2"
+    },
+    {
+      "file": "timing-existing-fixture.exe",
+      "bytes": 94208,
+      "sha256": "93a7ffc939e0503a7939cd73f08ec8b271bda339a2033982b3683eaa93665010"
+    },
+    {
+      "file": "timing-host241-fixture.exe",
+      "bytes": 71168,
+      "sha256": "3e7e70314e78a75b94ef912d9222292a4b23a3b91938294dee1f90d760b71648"
+    },
+    {
+      "file": "timing-pointer-fixture.exe",
+      "bytes": 28160,
+      "sha256": "9c5a6d8bc43e13a6be868bffd3ac8b7a9fa0ba553002ce167894f66cf0cf6f68"
+    },
+    {
+      "file": "timing-storage243-fixture.exe",
+      "bytes": 369664,
+      "sha256": "59e145ffbd3275cd61a17864c154250f79d75e4c47b13929db2d8bedd3b87851"
+    },
+    {
+      "file": "timing-transaction-fixture.exe",
+      "bytes": 27136,
+      "sha256": "746576ef208ded48ab75cac64aebc6edb7fdebe2f060e9ecb8e9e36c00df0235"
+    },
+    {
+      "file": "visible-auth-return-fixture.exe",
+      "bytes": 73728,
+      "sha256": "166d836926c2ee735a14d564822a7fa2ff16982038a6b0e85c178f897d932b2e"
+    }
+  ],
+  "logs": [
+    {
+      "file": "auth-popup-policy-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "auth-popup-policy-fixture.out",
+      "bytes": 51,
+      "sha256": "c9705c3083df147c8306fa6a172ad0d2f3b4971f05aa976f6886e744707a79cf"
+    },
+    {
+      "file": "browser-handoff-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "browser-handoff-fixture.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "connection-guidance-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "connection-guidance-fixture.out",
+      "bytes": 201,
+      "sha256": "e25d096d1e37c9c42eca1f536c2070fb2c084ffbb47b6c7729edc3dda241d935"
+    },
+    {
+      "file": "deferred-joy-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "deferred-joy-fixture.out",
+      "bytes": 158,
+      "sha256": "c10f69e637890f1ff04a8c0a29a52d0f47e5d880ddcd538b527969b598d956b7"
+    },
+    {
+      "file": "drag-cursor-placement-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "drag-cursor-placement-fixture.out",
+      "bytes": 173,
+      "sha256": "066b560fe4678820bbae62c7bf6f0f9730414572fb742e1a613e24fadfe4a64f"
+    },
+    {
+      "file": "fixture-log-2632A478ACFC4B81A6846ACC61D4C4F4.txt",
+      "bytes": 5559,
+      "sha256": "8921e2ec76d350cac90dc56125a7cb3e306ce27349604bb8d7a5be6bc6f88f3e"
+    },
+    {
+      "file": "fixture-log-373B55E226D945F297B0C5C46DA77DD4.txt",
+      "bytes": 210,
+      "sha256": "4c95769a12f878e21014dadefdb44df91c59fa7da7774e0d407e05e7a4c73ec1"
+    },
+    {
+      "file": "fixture-log-D972785E696D425C8378E0656D43C55A.txt",
+      "bytes": 557,
+      "sha256": "e2d98ebfcab7060959e7c0862d953a916569220100d1b3ce9a4daf165f3c12b8"
+    },
+    {
+      "file": "heartbeat-auth-projection-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "heartbeat-auth-projection-fixture.out",
+      "bytes": 114,
+      "sha256": "bc8293359a28b2c53df2db0bbe8aa7cc704867af9ca2693274794ad2a967bbfb"
+    },
+    {
+      "file": "heartbeat-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "heartbeat-fixture.out",
+      "bytes": 156,
+      "sha256": "ae85cf80c89842e55127589fffee16f9d9b0265a97b37845fe21ca5f8565ed07"
+    },
+    {
+      "file": "lazy-native-owner-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "lazy-native-owner-fixture.out",
+      "bytes": 106,
+      "sha256": "1ad64c855ba9cd4800cd90ed32445611868d331d45c3d47497ecbd1444ae8528"
+    },
+    {
+      "file": "local-retirement-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "local-retirement-fixture.out",
+      "bytes": 91,
+      "sha256": "38ec5043b68806b8d929d4dc4fe49afb38df730b68a420a31b3c8508cc0d0e16"
+    },
+    {
+      "file": "minimum-layout-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "minimum-layout-fixture.out",
+      "bytes": 52,
+      "sha256": "dda5b9708fa83498f573b6a926301e0d02c83527fa9f223d1e1eed1280907950"
+    },
+    {
+      "file": "modifier-chord-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "modifier-chord-fixture.out",
+      "bytes": 89,
+      "sha256": "5b851ff6d9488403060fb0e61bbed0c5f5b8cf2a0a408e306886240be4252347"
+    },
+    {
+      "file": "native-capability-form-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "native-capability-form-fixture.out",
+      "bytes": 73,
+      "sha256": "a2c423eae0c06639e303356c65fd423323ca0ffacda88b054b193af3ab8f113f"
+    },
+    {
+      "file": "native-timing-store-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "native-timing-store-fixture.out",
+      "bytes": 55,
+      "sha256": "754e7331b44427d0715be49a2f045259a375d2310ee2b3a8bfdb59463728ec27"
+    },
+    {
+      "file": "navigation-diagnostic-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "navigation-diagnostic-fixture.out",
+      "bytes": 174,
+      "sha256": "777653c2a7e40997467cd33ac4dfe16e8e14c0643459a0bda675fd9f7972566b"
+    },
+    {
+      "file": "official-release-layout-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "official-release-layout-fixture.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "preview-official-release-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "preview-official-release-fixture.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "preview-settings-binding-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "preview-settings-binding-fixture.out",
+      "bytes": 225,
+      "sha256": "294e134429af7b82ac58fc498d6185d66c0167cb5a0850d602ed6a102c446a8a"
+    },
+    {
+      "file": "preview-setup-chrome-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "preview-setup-chrome-fixture.out",
+      "bytes": 199,
+      "sha256": "9bfd9efed1086cdd226dfd4213a00cdb3c9169b76594b559d04ac715c415a7b7"
+    },
+    {
+      "file": "quiet-cold-gate-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "quiet-cold-gate-fixture.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "quiet-selected-loader-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "quiet-selected-loader-fixture.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "receive-intent-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "receive-intent-fixture.out",
+      "bytes": 172,
+      "sha256": "59e3885cda146906429114faccf137cd85dca4bd1f757596599bde05fe170b14"
+    },
+    {
+      "file": "receive-observer-owner-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "receive-observer-owner-fixture.out",
+      "bytes": 61,
+      "sha256": "f6fe3241d7b9db61a00c4c6a4a0ec22616b722281ec294b23515de20ab7e157c"
+    },
+    {
+      "file": "reply-lifecycle-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "reply-lifecycle-fixture.out",
+      "bytes": 51,
+      "sha256": "9a0cc2feaf73d02c2962b2ceaf2124d28d534712392d267ffe3c9d8b14f244f8"
+    },
+    {
+      "file": "route-feedback-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "route-feedback-fixture.out",
+      "bytes": 36,
+      "sha256": "8ee6915dbdaa1a055eb428fe9ac7437fc40c2d2284e235a675ff2611a9cb42ad"
+    },
+    {
+      "file": "timing-existing-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "timing-existing-fixture.out",
+      "bytes": 29,
+      "sha256": "64c0271ddc089cf5d82261cd5a10bcda330bff087e6f028892b77bba6e41ec9c"
+    },
+    {
+      "file": "timing-host241-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "timing-host241-fixture.out",
+      "bytes": 51,
+      "sha256": "8b136f0337eeb95009407140838ede7ac4ec3b41b1869a1972f63dc3326e2eb8"
+    },
+    {
+      "file": "timing-pointer-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "timing-pointer-fixture.out",
+      "bytes": 40,
+      "sha256": "ca167468ffa0512f5010417d756e961a55862e22448d962b5d6e60e2cef93758"
+    },
+    {
+      "file": "timing-storage243-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "timing-storage243-fixture.out",
+      "bytes": 54,
+      "sha256": "5e37271fe98af193dec7943fca9b8baf65ef6dd72e31f0b940881edb7ca2bac8"
+    },
+    {
+      "file": "timing-transaction-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "timing-transaction-fixture.out",
+      "bytes": 61,
+      "sha256": "a5ebe8ba47b8547e63f65ed582736fadaae75b5fb0b49f36e34e6c2a8783c17a"
+    },
+    {
+      "file": "visible-auth-return-fixture.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "visible-auth-return-fixture.out",
+      "bytes": 228,
+      "sha256": "4d4a1075e4bd48607b52c0809c5b957eb63b36bf16bc212341adc6853d855262"
+    }
+  ],
+  "assets": [
+    {
+      "file": "atlas/bunny-lilac-75-hidden.alpha",
+      "bytes": 62640,
+      "sha256": "9b650b72878cff41c9a37040ca763d851b9fd9c67feeb992f072b994937ec233"
+    },
+    {
+      "file": "preview-ui-assets/film.js",
+      "bytes": 4162,
+      "sha256": "d0b6f520bb1f9d76d2f99f026e44eff7c9879ce60d1a9270d533a0e75ab683ac"
+    },
+    {
+      "file": "preview-ui-assets/navigation.js",
+      "bytes": 563,
+      "sha256": "5ddbe24f3b4eb6727fb3c039a3287358e2bf2ef3024932974676d7b69c8b6f13"
+    },
+    {
+      "file": "preview-ui-assets/protocol.js",
+      "bytes": 7304,
+      "sha256": "b378c14ccb00ef8c26ee3bf672b4848176d294e39041d04bbcbe08d093de1a0b"
+    },
+    {
+      "file": "preview-ui-assets/scene.js",
+      "bytes": 6237,
+      "sha256": "67d9f43fa4981f4c9141bdf73ae684bb65f45eb932bfcab406f23940ed5d84f0"
+    },
+    {
+      "file": "preview-ui-assets/sound-presets.js",
+      "bytes": 1238,
+      "sha256": "8d7329b44a54c3eace5302d29ca42a35928842b7ff312682884c24192082529c"
+    },
+    {
+      "file": "preview-ui-assets/fonts/DottyPixels.ttf",
+      "bytes": 22356,
+      "sha256": "00f62f09f3f8e4b696a79b3c733e34785cd12abcb9ec889d50be75c247531f50"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-dark-webview.alpha",
+      "bytes": 250560,
+      "sha256": "e4e82480f7b71c05ab7300c73a46825d5c25f63595aea1334d62d01d1843ab47"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-dark-webview.dom",
+      "bytes": 62640,
+      "sha256": "175d22cfa9ab80b9f72bff360fd1c405f117f8762653825c6d9781b42bfa40a2"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-dark-webview.hud.pbgra",
+      "bytes": 250560,
+      "sha256": "494f7acbefbc216a8bf80c56f6f0dc629e22cd6b7c433ab4f6b658f45cf71658"
+    },
+    {
+      "file": "preview-ui-assets/avatar.js",
+      "bytes": 58468,
+      "sha256": "20dd7777a44775bb3a53221299739d148d517a3ccf6718826f4a74790bb8a757"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-dark-webview.scene.pbgra",
+      "bytes": 250560,
+      "sha256": "51432d651a6b05da28a5a5157c8dba07880afd88822d1912e7eb287f0926c341"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-light-webview.dom",
+      "bytes": 62640,
+      "sha256": "175d22cfa9ab80b9f72bff360fd1c405f117f8762653825c6d9781b42bfa40a2"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-light-webview.hud.pbgra",
+      "bytes": 250560,
+      "sha256": "494f7acbefbc216a8bf80c56f6f0dc629e22cd6b7c433ab4f6b658f45cf71658"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-light-webview.scene.pbgra",
+      "bytes": 250560,
+      "sha256": "51432d651a6b05da28a5a5157c8dba07880afd88822d1912e7eb287f0926c341"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-dark-webview.alpha",
+      "bytes": 390960,
+      "sha256": "779cfe449e3ea2b0f7c8059ddd841771b4bb3495902d1bab9ceb8711a2b94fa8"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-dark-webview.dom",
+      "bytes": 97740,
+      "sha256": "1e5bcdc06ebb539a04b032c0fc106fb54038b7905d21d95690be511a9d9668d9"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-dark-webview.hud.pbgra",
+      "bytes": 390960,
+      "sha256": "584fc8dbc0ca02adefbb4af35b59af6d18322ecaf2a03a3dffc8f12ecef2b71b"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-dark-webview.scene.pbgra",
+      "bytes": 390960,
+      "sha256": "b97db0b3d5789605e48599143221b3095b92ac66e214539da3f89591e10a0f1f"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-light-webview.alpha",
+      "bytes": 390960,
+      "sha256": "779cfe449e3ea2b0f7c8059ddd841771b4bb3495902d1bab9ceb8711a2b94fa8"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-light-webview.dom",
+      "bytes": 97740,
+      "sha256": "1e5bcdc06ebb539a04b032c0fc106fb54038b7905d21d95690be511a9d9668d9"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-100-lilac-en-light-webview.alpha",
+      "bytes": 250560,
+      "sha256": "e4e82480f7b71c05ab7300c73a46825d5c25f63595aea1334d62d01d1843ab47"
+    },
+    {
+      "file": "preview-ui-assets/avatar.html",
+      "bytes": 48559,
+      "sha256": "70295b268a0800e1e88a7266eb1f8f02901cd80251760a6a5d99ca2ddf96c0b0"
+    },
+    {
+      "file": "preview-ui-assets/avatar.css",
+      "bytes": 53517,
+      "sha256": "283ed7ddf8d2fdbbc240fab145f2fdc051650ef029346e66b27db26650841a46"
+    },
+    {
+      "file": "ui-assets/fonts/DottyPixels.ttf",
+      "bytes": 22356,
+      "sha256": "00f62f09f3f8e4b696a79b3c733e34785cd12abcb9ec889d50be75c247531f50"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac.dom",
+      "bytes": 35316,
+      "sha256": "72704a62c24e221d2074662079f1e01b0f27c49bd8f16859f930df87fabf73ba"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac.hud.pbgra",
+      "bytes": 141264,
+      "sha256": "ecd76d157d91253a4dc4686c1914cce51089d9a0bec2e49ec77213f9994740be"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac.scene.pbgra",
+      "bytes": 141264,
+      "sha256": "80b6d2e7954e93b0e788b3578eab7581573be39d8a235a59525b2b26576e8620"
+    },
+    {
+      "file": "atlas/manifest.json",
+      "bytes": 37641,
+      "sha256": "ea1b34c5b7abe2f099c1e39d53d597f41ed58874651c08c78f658f2276f66240"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac-tile-0.pbgra",
+      "bytes": 8448,
+      "sha256": "9c7d42985a8127045692c20326edf2adecc4905ef58b3abfdb99466cc85cd4f4"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac-tile-1.pbgra",
+      "bytes": 512,
+      "sha256": "e66e80052e9d8aab3e359e0a31b33b9d62be339536fd5f2c07e9e05eef3cac0f"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac-tile-2.pbgra",
+      "bytes": 512,
+      "sha256": "3cfe76c6a7103a6a88a313ff1ad044cb24e9ead7539e65d8fc449cfcf78c7288"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac-tile-3.pbgra",
+      "bytes": 2304,
+      "sha256": "2734fce04ad1d9729a927d7365f95d01f90633d68d93a70e50bb32755ae7c8da"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac-tile-4.pbgra",
+      "bytes": 2048,
+      "sha256": "505184668f493d969d9b40ddeeed270e11d2d698cc11fa663f616c6a000910a6"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac.alpha",
+      "bytes": 62640,
+      "sha256": "2a539cdf846547dec99ed475b78213c43a041447a2b168bcb72ae81ce41d8d0f"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac.dom",
+      "bytes": 15660,
+      "sha256": "c12714029586564d50f66b5c5544c599b6b0c6f22b0522dddb2fb0d3ab00fb74"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac.hud.pbgra",
+      "bytes": 62640,
+      "sha256": "c60ef03f7423397c86d516ca5bcb4589e3789297ed2df228c33edbb8d51ddd80"
+    },
+    {
+      "file": "atlas/work-robot-740-96-75-lilac.scene.pbgra",
+      "bytes": 62640,
+      "sha256": "80a3ac6ea00302f22ad2b751cb9231302e97c4d7472e61e981a99bff213a00f4"
+    },
+    {
+      "file": "ui-assets/avatar.css",
+      "bytes": 53517,
+      "sha256": "283ed7ddf8d2fdbbc240fab145f2fdc051650ef029346e66b27db26650841a46"
+    },
+    {
+      "file": "ui-assets/avatar.html",
+      "bytes": 48559,
+      "sha256": "70295b268a0800e1e88a7266eb1f8f02901cd80251760a6a5d99ca2ddf96c0b0"
+    },
+    {
+      "file": "ui-assets/avatar.js",
+      "bytes": 58468,
+      "sha256": "20dd7777a44775bb3a53221299739d148d517a3ccf6718826f4a74790bb8a757"
+    },
+    {
+      "file": "ui-assets/film.js",
+      "bytes": 4162,
+      "sha256": "d0b6f520bb1f9d76d2f99f026e44eff7c9879ce60d1a9270d533a0e75ab683ac"
+    },
+    {
+      "file": "ui-assets/navigation.js",
+      "bytes": 563,
+      "sha256": "5ddbe24f3b4eb6727fb3c039a3287358e2bf2ef3024932974676d7b69c8b6f13"
+    },
+    {
+      "file": "ui-assets/protocol.js",
+      "bytes": 7304,
+      "sha256": "b378c14ccb00ef8c26ee3bf672b4848176d294e39041d04bbcbe08d093de1a0b"
+    },
+    {
+      "file": "ui-assets/scene.js",
+      "bytes": 6237,
+      "sha256": "67d9f43fa4981f4c9141bdf73ae684bb65f45eb932bfcab406f23940ed5d84f0"
+    },
+    {
+      "file": "ui-assets/sound-presets.js",
+      "bytes": 1238,
+      "sha256": "8d7329b44a54c3eace5302d29ca42a35928842b7ff312682884c24192082529c"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-light-webview.hud.pbgra",
+      "bytes": 390960,
+      "sha256": "584fc8dbc0ca02adefbb4af35b59af6d18322ecaf2a03a3dffc8f12ecef2b71b"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac.alpha",
+      "bytes": 141264,
+      "sha256": "746c30e7d4d380bf727cc69aa214589a76f4a9fdf0c5beeaad6c60a8e973279f"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-125-lilac-de-light-webview.scene.pbgra",
+      "bytes": 390960,
+      "sha256": "b97db0b3d5789605e48599143221b3095b92ac66e214539da3f89591e10a0f1f"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-dark-webview.dom",
+      "bytes": 114072,
+      "sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-dark-webview.scene.pbgra",
+      "bytes": 173520,
+      "sha256": "7f5e4f1e212200aa2bd79c421d97ed5bda0f4c441f2be0e3f276407761801673"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-light-webview.alpha",
+      "bytes": 173520,
+      "sha256": "a414c87b6e2d0f474ac20aec4409c9d41ae38b5f5d08e8555ecd9eda9f6988f0"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-light-webview.dom",
+      "bytes": 43380,
+      "sha256": "41e435635bc7509e20e6c04e0101192edfb4454a73cd77a945c5ca43847e3780"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-light-webview.hud.pbgra",
+      "bytes": 173520,
+      "sha256": "8363954076cd6cf1950b0d3de1ca0c2bce31ecb562c09a87ba2c1362abb3e8cd"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-light-webview.scene.pbgra",
+      "bytes": 173520,
+      "sha256": "7f5e4f1e212200aa2bd79c421d97ed5bda0f4c441f2be0e3f276407761801673"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-dark-webview.alpha",
+      "bytes": 202536,
+      "sha256": "193e124334773e91c9d57f2da3b8528fa0bf192348389fdbac0162152ecaacfb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-dark-webview.dom",
+      "bytes": 50634,
+      "sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-dark-webview.hud.pbgra",
+      "bytes": 202536,
+      "sha256": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-dark-webview.scene.pbgra",
+      "bytes": 202536,
+      "sha256": "96f464d30362455a9ef579c4b24ed1591270b169ff804a05a4f86216ea6077a3"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-dark-webview.hud.pbgra",
+      "bytes": 173520,
+      "sha256": "8363954076cd6cf1950b0d3de1ca0c2bce31ecb562c09a87ba2c1362abb3e8cd"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-light-webview.alpha",
+      "bytes": 202536,
+      "sha256": "193e124334773e91c9d57f2da3b8528fa0bf192348389fdbac0162152ecaacfb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-light-webview.hud.pbgra",
+      "bytes": 202536,
+      "sha256": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-light-webview.scene.pbgra",
+      "bytes": 202536,
+      "sha256": "96f464d30362455a9ef579c4b24ed1591270b169ff804a05a4f86216ea6077a3"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-dark-webview.alpha",
+      "bytes": 62640,
+      "sha256": "311e633bc5c4a0eaad244757b33386be62027f29ae901195387c6e557178c248"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-dark-webview.dom",
+      "bytes": 15660,
+      "sha256": "7c1ca2f3fca2f7611388f36ca26521ec52d8eea91518601cd2276df802ae477c"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-dark-webview.hud.pbgra",
+      "bytes": 62640,
+      "sha256": "aff868d6e22f20d20d8f24be5daf45ba10a276404aed9737dd2e79c9d37cb8cb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-dark-webview.scene.pbgra",
+      "bytes": 62640,
+      "sha256": "cafc85d15486dcc69ea20b5f4257ebfc1a5a716d14492c0fa7a031f706cc2e63"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-light-webview.alpha",
+      "bytes": 62640,
+      "sha256": "311e633bc5c4a0eaad244757b33386be62027f29ae901195387c6e557178c248"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-light-webview.dom",
+      "bytes": 15660,
+      "sha256": "7c1ca2f3fca2f7611388f36ca26521ec52d8eea91518601cd2276df802ae477c"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-light-webview.hud.pbgra",
+      "bytes": 62640,
+      "sha256": "aff868d6e22f20d20d8f24be5daf45ba10a276404aed9737dd2e79c9d37cb8cb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-135-lilac-de-light-webview.dom",
+      "bytes": 50634,
+      "sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-dark-webview.dom",
+      "bytes": 43380,
+      "sha256": "41e435635bc7509e20e6c04e0101192edfb4454a73cd77a945c5ca43847e3780"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-125-lilac-de-dark-webview.alpha",
+      "bytes": 173520,
+      "sha256": "a414c87b6e2d0f474ac20aec4409c9d41ae38b5f5d08e8555ecd9eda9f6988f0"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-light-webview.scene.pbgra",
+      "bytes": 111168,
+      "sha256": "f6a01b87f4a2899f66c6b6984594b7f91027684861bb55f4522630dd72a2fbdb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-dark-webview.hud.pbgra",
+      "bytes": 456288,
+      "sha256": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-dark-webview.scene.pbgra",
+      "bytes": 456288,
+      "sha256": "45a81377d108389b78cb137dca2854a3c81dba1061762664e30ce5816425c465"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-light-webview.alpha",
+      "bytes": 456288,
+      "sha256": "581bbd025d9793f532e14bbc3063d18a593c7a341aea20ceb79bcf41fb4e1611"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-light-webview.dom",
+      "bytes": 114072,
+      "sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-light-webview.hud.pbgra",
+      "bytes": 456288,
+      "sha256": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-light-webview.scene.pbgra",
+      "bytes": 456288,
+      "sha256": "45a81377d108389b78cb137dca2854a3c81dba1061762664e30ce5816425c465"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-dark-webview.alpha",
+      "bytes": 141264,
+      "sha256": "8908641e38ada43681c11b3d0906cf605f26780c424333a287b2a926c0f1b327"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-dark-webview.dom",
+      "bytes": 35316,
+      "sha256": "79d58a2070b429f91afa9deccb0ad1eaa2d85095ada8b2c245c0b0cc091f70b6"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-dark-webview.hud.pbgra",
+      "bytes": 141264,
+      "sha256": "ecd76d157d91253a4dc4686c1914cce51089d9a0bec2e49ec77213f9994740be"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-dark-webview.scene.pbgra",
+      "bytes": 141264,
+      "sha256": "b98242b41b7d4d2e5444d8455ce512daf86239557504ea73b6f45c50107b6b8f"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-light-webview.alpha",
+      "bytes": 141264,
+      "sha256": "8908641e38ada43681c11b3d0906cf605f26780c424333a287b2a926c0f1b327"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-light-webview.dom",
+      "bytes": 35316,
+      "sha256": "79d58a2070b429f91afa9deccb0ad1eaa2d85095ada8b2c245c0b0cc091f70b6"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-light-webview.hud.pbgra",
+      "bytes": 141264,
+      "sha256": "ecd76d157d91253a4dc4686c1914cce51089d9a0bec2e49ec77213f9994740be"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-75-lilac-en-light-webview.scene.pbgra",
+      "bytes": 141264,
+      "sha256": "b98242b41b7d4d2e5444d8455ce512daf86239557504ea73b6f45c50107b6b8f"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-dark-webview.alpha",
+      "bytes": 111168,
+      "sha256": "617a13f735e0f0a400cde69c10d26a43dcc312491d90563741a528e40c5fb39e"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-dark-webview.dom",
+      "bytes": 27792,
+      "sha256": "491b949e6dcac76cd37ef25fca479bc21ed149b497e6ce17c17bebcb26fcffbc"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-dark-webview.hud.pbgra",
+      "bytes": 111168,
+      "sha256": "6f70b22c06f1f20c4cab7415d455cef8a0e7c144caa36df6c8e0114ac1a250db"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-dark-webview.scene.pbgra",
+      "bytes": 111168,
+      "sha256": "f6a01b87f4a2899f66c6b6984594b7f91027684861bb55f4522630dd72a2fbdb"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-light-webview.alpha",
+      "bytes": 111168,
+      "sha256": "617a13f735e0f0a400cde69c10d26a43dcc312491d90563741a528e40c5fb39e"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-light-webview.dom",
+      "bytes": 27792,
+      "sha256": "491b949e6dcac76cd37ef25fca479bc21ed149b497e6ce17c17bebcb26fcffbc"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-100-lilac-en-light-webview.hud.pbgra",
+      "bytes": 111168,
+      "sha256": "6f70b22c06f1f20c4cab7415d455cef8a0e7c144caa36df6c8e0114ac1a250db"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-144-135-lilac-de-dark-webview.alpha",
+      "bytes": 456288,
+      "sha256": "581bbd025d9793f532e14bbc3063d18a593c7a341aea20ceb79bcf41fb4e1611"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac-tile-1.pbgra",
+      "bytes": 4032,
+      "sha256": "b38d60eea11f0ac4685df9748883c9c830158090928adc79a329ac6f5009f777"
+    },
+    {
+      "file": "atlas/idle-hal-0-144-75-lilac-tile-0.pbgra",
+      "bytes": 5184,
+      "sha256": "c77ea471f8fe88448a003732a412c7f7548ae543977d40dfed7d8a74fa51a8aa"
+    },
+    {
+      "file": "atlas/idle-bunny-0-96-135-lilac.scene.pbgra",
+      "bytes": 202536,
+      "sha256": "0751cce941f0aab9b7c22ad22855d1409177451202b367885506f64af7ed25f3"
+    },
+    {
+      "file": "atlas/clippy-lilac-50-tools.base",
+      "bytes": 27936,
+      "sha256": "dfba1543eb970badcc7b0de67ea589251fe4074f92fed59ab05bde474087f239"
+    },
+    {
+      "file": "atlas/clippy-lilac-50-tools.dom",
+      "bytes": 6984,
+      "sha256": "8250869664419bbdb81256f8f519364af96e3d9a7ec2cecaffdcf5be7d334baa"
+    },
+    {
+      "file": "atlas/hal-lilac-75-hidden.alpha",
+      "bytes": 62640,
+      "sha256": "d26729d4b33e641c7de620bfe639c3b7e5db42ad77fc9a1f324c7a493938d4e2"
+    },
+    {
+      "file": "atlas/hal-lilac-75-hidden.base",
+      "bytes": 62640,
+      "sha256": "0d5f05096ed6a801944efde78642bbc1545fa65719efdf6f6f7c8b6ca4545d4a"
+    },
+    {
+      "file": "atlas/hal-lilac-75-hidden.dom",
+      "bytes": 15660,
+      "sha256": "93ea027635f47e9fcab481a3c62d1f105a03908f4746472c809a93711991776d"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-0.pbgra",
+      "bytes": 1792,
+      "sha256": "a02d83c77c756ee3577ea0ce4349b3de7862ad3625b2629f9a35e24cb7b572c8"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-1.pbgra",
+      "bytes": 1024,
+      "sha256": "debe654d28c1662ebf15579c15ef48fcd43b2b9c2ae45e24d1c65e5490310902"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-10.pbgra",
+      "bytes": 768,
+      "sha256": "f9bd3e27f639f5d7e57d1d3450a9279b9383594d09b00f67d6987c9e6eca0592"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-11.pbgra",
+      "bytes": 1536,
+      "sha256": "43740bca33cddc16c92955b3885f2fd3e64bcb359dd6d681cacffe364c35667d"
+    },
+    {
+      "file": "atlas/clippy-lilac-50-tools.alpha",
+      "bytes": 27936,
+      "sha256": "aed8cddc7b9fb440abc52a0ec26a37819fd5f50a595a1567662a9f6a938d9107"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-12.pbgra",
+      "bytes": 1792,
+      "sha256": "d9d955cc1b84cfd11e2cc3fcccd6cc817e98bfde90f8a1840461adf05debacd7"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-14.pbgra",
+      "bytes": 2048,
+      "sha256": "542ceedb7a908fb6425e796a62fefa9b3ceaf31a753013d9f12e27c77afc90b0"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-2.pbgra",
+      "bytes": 1024,
+      "sha256": "34cbd52beb6ad45dc55a5d45ae0982af91bc47a2ebdb5aafac8d89ffe4de7afb"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-3.pbgra",
+      "bytes": 2304,
+      "sha256": "31f11db9c141a7650d59342e2bb3d2e76f48e14050329f6bd66bcbcfcbdf65ba"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-4.pbgra",
+      "bytes": 256,
+      "sha256": "23e9d145f13082d4dfc55ce74c3bc45d3c5788c23022c67a374d7b049d49fa1f"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-5.pbgra",
+      "bytes": 1024,
+      "sha256": "4a80a66fa27b81812f0fbaadfce5e0c6405faa769e3f2d0333763d0c14d890f5"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-6.pbgra",
+      "bytes": 512,
+      "sha256": "13db25eb8d471dfe7a31c10eb74bacbe2f6dcc524582387d3db56f72b1fb9802"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-7.pbgra",
+      "bytes": 768,
+      "sha256": "2095007e8b1f252e7b655c9d967a412fad1e9f01575801ceef69b06738043d7e"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-8.pbgra",
+      "bytes": 512,
+      "sha256": "ea4b2bf9d51420651adcd82d8577e17587076f54b231c079aa7982bf86006609"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-9.pbgra",
+      "bytes": 768,
+      "sha256": "ece6cbc91a5b7311bc8e1fb6a5878aa69c3b6918b12db50054f2e18692d2eec2"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac-tile-13.pbgra",
+      "bytes": 2304,
+      "sha256": "4f121424a6f57e19ed9625f7bb46c7649b6ff16d0407018c3c4ce3cc38b91b22"
+    },
+    {
+      "file": "atlas/clippy-lilac-150-tools.dom",
+      "bytes": 62640,
+      "sha256": "68eee4725d68460bb66bd16b609e646aabd946d7c7856c984dcf17bacaa04d68"
+    },
+    {
+      "file": "atlas/clippy-lilac-150-tools.base",
+      "bytes": 250560,
+      "sha256": "c1cf13f9eae94c743df4b98cf37c20317f03afb0fea3a2291c903192f19a07d0"
+    },
+    {
+      "file": "atlas/clippy-lilac-150-tools.alpha",
+      "bytes": 250560,
+      "sha256": "802bd7d3f0ed59a458647ebdf91013f8575ac02486eaa572f4b7947f225a8f3d"
+    },
+    {
+      "file": "atlas/bunny-lilac-75-hidden.base",
+      "bytes": 62640,
+      "sha256": "0d5f05096ed6a801944efde78642bbc1545fa65719efdf6f6f7c8b6ca4545d4a"
+    },
+    {
+      "file": "atlas/bunny-lilac-75-hidden.dom",
+      "bytes": 15660,
+      "sha256": "7c1ca2f3fca2f7611388f36ca26521ec52d8eea91518601cd2276df802ae477c"
+    },
+    {
+      "file": "atlas/bunny-lilac-75-tools.alpha",
+      "bytes": 62640,
+      "sha256": "3600019560f630fef1845e9cc7b7f943d8e3bb8873ea362bfef19774fbd24f20"
+    },
+    {
+      "file": "atlas/bunny-lilac-75-tools.base",
+      "bytes": 62640,
+      "sha256": "0976754bb2e420fb98bcabeb67f070ba78c6086d4f0588403755b4fa6c2a7c42"
+    },
+    {
+      "file": "atlas/bunny-lilac-75-tools.dom",
+      "bytes": 15660,
+      "sha256": "e1464481e2d11a899989a2c27c29ffba2d467057ba22cb3949d5a902ecb03aed"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-0.pbgra",
+      "bytes": 5760,
+      "sha256": "315d1bf26f3a06390b784ad3dccf1c1b4fc5ded8c7e6d24b9eedc05afc51f995"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-1.pbgra",
+      "bytes": 12672,
+      "sha256": "0b2e53fc9785a8459559fec5d634dc7b0599ecb33818ad7c7b53739d9c17f8b2"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-10.pbgra",
+      "bytes": 4032,
+      "sha256": "b38d60eea11f0ac4685df9748883c9c830158090928adc79a329ac6f5009f777"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-2.pbgra",
+      "bytes": 5760,
+      "sha256": "6ce3e879a6c3db0d9fed29e18050be18eb96e9e920b0f0e00488f872596a366a"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-3.pbgra",
+      "bytes": 4032,
+      "sha256": "c10b910c8d55c8f0ba57fa770a25dfa46063141212d2c8bbfa6cd4c490d94478"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-4.pbgra",
+      "bytes": 2592,
+      "sha256": "59c49a2d619874ce7aaa77a5be104c61b7f6be372cf526e9ad53f8c839223a98"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-5.pbgra",
+      "bytes": 2304,
+      "sha256": "4d3a0eefdec9b7d8c79090adf27332d91e1670a4092a8eb4cd3efe001ab750a4"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-6.pbgra",
+      "bytes": 1728,
+      "sha256": "b30d38b0cccf9a445e0d1b0d8a961ee983b0605ed17305af030044f4b7e9fb88"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-7.pbgra",
+      "bytes": 1152,
+      "sha256": "56fc94dd139dd649be9ccff756f2371ec254ad1329a5a56adb91bc2f25563536"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-8.pbgra",
+      "bytes": 1152,
+      "sha256": "cdc308de88126d54e17272ad3ec07260f74dac4b3b54e0c46c2991142fdec5f6"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac-tile-9.pbgra",
+      "bytes": 5184,
+      "sha256": "33c12adcafb4d907b7317f1fd8d9ace5a0befb1abebbdef7d3aa45a3ad5af1dc"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac.alpha",
+      "bytes": 141264,
+      "sha256": "fe8587dcc2a03732db048fc24c3a307a950e182fabadf863571a42b98db960f6"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac.dom",
+      "bytes": 35316,
+      "sha256": "2756a784c342fea3969a7b70dae42cd29dc8d134dac030d6bed0d2c2a11c96d2"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac.hud.pbgra",
+      "bytes": 141264,
+      "sha256": "5ed865ec53827460996ad7ed8cbf5e8d8d62ef4c8a5587a08b4ce1398567bde4"
+    },
+    {
+      "file": "atlas/call-clippy-900-144-75-lilac.scene.pbgra",
+      "bytes": 141264,
+      "sha256": "c817a54712f1036883b6d4d702497d7c68aebfd8c431f32cb69c8c1e7d8416e6"
+    },
+    {
+      "file": "atlas/cases.txt",
+      "bytes": 4609,
+      "sha256": "77b96519133740d47e7ee1294b5fed69591db9ea557279599c6d6574fbe38f2c"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac.alpha",
+      "bytes": 62640,
+      "sha256": "65c695cd4a54c147fe30ef61ce45e46e97a0b731c880ca8592b2f82aade970c1"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac.dom",
+      "bytes": 15660,
+      "sha256": "66a8470afe8ce9b6168c5dda43024d13e7e992eb4a4fcafa6605d1262118e495"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac.hud.pbgra",
+      "bytes": 62640,
+      "sha256": "aff868d6e22f20d20d8f24be5daf45ba10a276404aed9737dd2e79c9d37cb8cb"
+    },
+    {
+      "file": "atlas/hop-clippy-121-96-75-lilac.scene.pbgra",
+      "bytes": 62640,
+      "sha256": "1fb2a5e3360d4b7c7c6261a5491c39d0e16bce469f8cd4587115d5cbb3bf87e8"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-4.pbgra",
+      "bytes": 11520,
+      "sha256": "bf72c344c1782e6f0c762be3fa3fec33891203b3e444bb87caa1634887abc40a"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-5.pbgra",
+      "bytes": 5760,
+      "sha256": "9f553a2acbbf04b4a56f3e010c03e698445562974395779c0b82826e06e4728e"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-6.pbgra",
+      "bytes": 5184,
+      "sha256": "8cd4546186af40521f0733937e73a58740cb2d19ed50005012b23dc9e3de24cf"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-7.pbgra",
+      "bytes": 2304,
+      "sha256": "981932f449381d8d81429dc00e2ace0299c2be88e3dff9364f2703487c5ad1c0"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-8.pbgra",
+      "bytes": 5760,
+      "sha256": "1c8d4ee383a969761c5604effc89db70437268742441d0b6f4ae08d53fa8009f"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-9.pbgra",
+      "bytes": 6912,
+      "sha256": "21e3ed774e8ab2ec2abff24e1d1a1e78fb999d2851c2bc3a0ccc4edf7c96193e"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac.alpha",
+      "bytes": 456288,
+      "sha256": "83846cb15e052eafa98723fa3b2966e61f0830a1fe1e0df480504ce7d0d7eab8"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac.dom",
+      "bytes": 114072,
+      "sha256": "b3f5661f85abd30333d07bbc60872cafcb713b0091544f751f3c9a9f0a09c67a"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac.hud.pbgra",
+      "bytes": 456288,
+      "sha256": "8c737412bbf731e108b7cb2241ee0cb4f2987a98ae0a88f3b7756504df29ca54"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac.scene.pbgra",
+      "bytes": 456288,
+      "sha256": "36f52bb8f4aa91427c2952bf7ae8bd4ea1682cebb53421252863279a01d7bd4a"
+    },
+    {
+      "file": "atlas/hover-bunny-300-96-135-lilac.alpha",
+      "bytes": 202536,
+      "sha256": "58b3537a14ffb48ada5988cc989aa79d5b2908187594a2fe0324c8467626d602"
+    },
+    {
+      "file": "atlas/hover-bunny-300-96-135-lilac.dom",
+      "bytes": 50634,
+      "sha256": "c91e70d411a89aa55dead55655f2f687bd035ee5fb203ee21aab57bec6450287"
+    },
+    {
+      "file": "atlas/hover-bunny-300-96-135-lilac.hud.pbgra",
+      "bytes": 202536,
+      "sha256": "04227ceb1f4d93d8cadc5422523e05b629a75699ad529e91fa13dfc1ce8d5d32"
+    },
+    {
+      "file": "atlas/hover-bunny-300-96-135-lilac.scene.pbgra",
+      "bytes": 202536,
+      "sha256": "12e1daf169f0028267dee8a21c6355eae9700af2164e9ae1497d9126f28f7329"
+    },
+    {
+      "file": "atlas/idle-bunny-0-144-135-lilac.alpha",
+      "bytes": 456288,
+      "sha256": "93614f4a61a8fa3730143e00bce1e8204ed78c1a5865bcbf2b34c421b935db92"
+    },
+    {
+      "file": "atlas/idle-bunny-0-144-135-lilac.dom",
+      "bytes": 114072,
+      "sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+    },
+    {
+      "file": "atlas/idle-bunny-0-144-135-lilac.hud.pbgra",
+      "bytes": 456288,
+      "sha256": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a"
+    },
+    {
+      "file": "atlas/idle-bunny-0-144-135-lilac.scene.pbgra",
+      "bytes": 456288,
+      "sha256": "25ac23e3edb4392070c0cd85bc65aad94a14f7bc350eeeb9215167917f9f142d"
+    },
+    {
+      "file": "atlas/idle-bunny-0-96-135-lilac.alpha",
+      "bytes": 202536,
+      "sha256": "39bb0fe202a218166bcb740d29bcd7f95d045feb8fdcf2ca9eb8405afa84fc8c"
+    },
+    {
+      "file": "atlas/idle-bunny-0-96-135-lilac.dom",
+      "bytes": 50634,
+      "sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+    },
+    {
+      "file": "atlas/idle-bunny-0-96-135-lilac.hud.pbgra",
+      "bytes": 202536,
+      "sha256": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-30.pbgra",
+      "bytes": 32256,
+      "sha256": "61d5e9c7fe49dfd2db5a9ed701478d1867dd39c8c38ea69d7c7c3128cada4448"
+    },
+    {
+      "file": "disconnected-quiet-assets/disconnected-quiet-bunny-96-75-lilac-en-light-webview.scene.pbgra",
+      "bytes": 62640,
+      "sha256": "cafc85d15486dcc69ea20b5f4257ebfc1a5a716d14492c0fa7a031f706cc2e63"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-3.pbgra",
+      "bytes": 11520,
+      "sha256": "ecda614db31acda7ade2befab2aa64736ff9553282cd9b13f6e0e8644ea076cc"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-28.pbgra",
+      "bytes": 52992,
+      "sha256": "65a31569a9648c0fe25d3e76c0c754c036c21822e55ebb1a988f4b56bd874c38"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-0.pbgra",
+      "bytes": 9216,
+      "sha256": "2d07a41ae992770085117e9815300bfd0730745883e60b24aaad5e69dfc087ae"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-1.pbgra",
+      "bytes": 10368,
+      "sha256": "4c28d171011d7a9f55b3a6b7e18bf94093f8aa3732d6d0ff2776597aa64e8d47"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-10.pbgra",
+      "bytes": 9216,
+      "sha256": "d05834bf2317bc6de4b6d41965fd9f2e75e30b8cf169b0a11f88f3c0904aa5b4"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-11.pbgra",
+      "bytes": 1152,
+      "sha256": "a95fef1af69db60eaedda9e59390dfee1ebd18f7bdfcfa4b8e6b0d9348481d9c"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-12.pbgra",
+      "bytes": 8640,
+      "sha256": "24cd4a1b1bf4ee9e37b29ac9741d6416281f5c8cecd57ffc901151076d8a301f"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-13.pbgra",
+      "bytes": 3456,
+      "sha256": "cbf71677afe38d3ff2269ae5350a528fad85bc3e553c2086120c7eb6462f9f32"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-14.pbgra",
+      "bytes": 6912,
+      "sha256": "51979d3c704b5ee4768610fb32c0c616a99b9b06ec792a07e3c46c6c7c9bae62"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-15.pbgra",
+      "bytes": 4608,
+      "sha256": "4458317aa315f2d54473326ba0473b8ab77ebf93f8ae567391fc6d95b910e58a"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-16.pbgra",
+      "bytes": 10368,
+      "sha256": "c0858835165fcbea54f8eb3a25e0c0263e0c5694befe93935233b106f3591206"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-17.pbgra",
+      "bytes": 12096,
+      "sha256": "9ce5a916df14f3fe666eb9c69de6c5e36728f4b674f5c05cd6b71c5f044b5253"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-18.pbgra",
+      "bytes": 2304,
+      "sha256": "b861fcf6a48a6633771dbb8191fddf9c8bb363ac87c7afc3d0c09c921a78de1d"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-19.pbgra",
+      "bytes": 5760,
+      "sha256": "0c6de7b10e3babca97873210eadcf30b4285a24988baf6033cbc8e87186b13cb"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-2.pbgra",
+      "bytes": 10944,
+      "sha256": "0a3ad9c2b394866a2dd88ccd0dc8a30bcc028a2f690dbe7d14878e75b6d1c210"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-20.pbgra",
+      "bytes": 5760,
+      "sha256": "e15902daa4e3dcf239976eb4fecfc8e32c865babc8d3975adb687a3dd6daa290"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-21.pbgra",
+      "bytes": 3456,
+      "sha256": "84a2731e1c7f5681719a2e65ab139265e63899d9eebef9a936dca953def10dd6"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-22.pbgra",
+      "bytes": 2880,
+      "sha256": "c0fc5ff2a41a903495ea2158be642b44d52609003c1c00bd7d48547f264d275f"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-23.pbgra",
+      "bytes": 2880,
+      "sha256": "d5f2a5db5f1b93e5bc95df7240834960f88fd6fe6c6a4bf535841873710b900c"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-24.pbgra",
+      "bytes": 4608,
+      "sha256": "993d97551ffae261d8c4c4de9ae167b91590d96591f4b46dbffd7d28032916ff"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-25.pbgra",
+      "bytes": 2304,
+      "sha256": "c133f9a52af1dd1be2a3ddabcbb16ea3a3baf0a06106549ade63034f22228f71"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-26.pbgra",
+      "bytes": 8640,
+      "sha256": "6bf5cc8dcbd3414c985a236d9a0f81d2cf328c307ab33905fc15f7fa066ddce8"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-27.pbgra",
+      "bytes": 9216,
+      "sha256": "bb64a469d06d1361dd48160813a6f3d4cbed6f79b2ba4306a809540ea28abed9"
+    },
+    {
+      "file": "atlas/hover-bunny-300-144-135-lilac-tile-29.pbgra",
+      "bytes": 13824,
+      "sha256": "ef6e44fa491b4a06c2d39e8d3499734a5803999cbb357c8be085610eb7762602"
+    },
+    {
+      "file": "disconnected-quiet-assets/manifest.json",
+      "bytes": 27123,
+      "sha256": "bed7dae530a0341e6e9c920770e2ef51c13cbd25352c7b9510d6bff100cc1682"
+    }
+  ],
+  "host_build_receipt_sha256": "08e84a02aaff453b20b1c1cad167c77a1976edc6361ed6bd67a9ae580c0b4def",
+  "no_actual_user_account": true,
+  "no_visible_or_focused_window": true,
+  "production_status_endpoint_opened": false,
+  "external_activation_tested": false,
+  "notes": [
+    "Exact next 238 combined production and hidden fixtures compiled with verified113. Actual source fit350x330 and unknown timeout/rearm/fade/clear verified, all previous original UI and exact selected-route synthetic fixtures pass. Actual setup controls 80 and independent route feedback26, native capability48. Prior docs verified storage80 on final237 109, exact source candidate combined here; no actual user store access. Read-only scene renderer/PNG cache revision and fixed CardFrame source-only seam compiled; current full suite does not explicitly execute scene/CardFrame paths, separate exact238 fixture proof pending. Actual file/picker/publication/upload backend remains null; audio provider macro default off, optional fake owner seam not activated. Actual account sign-in remains user-controlled and not tested in this run. Root should not deploy while manual prior sign-in pending.",
+    "239 exact embedded Google provider refusal: current explicit visible official setup only, no Google OAuth browser request or popup is admitted; canonical official login aliases classified without host expansion. Fixed official OpenAI help button is explicitly user-open only, synthetic hidden button disabled; real browser launch and real provider authentication not tested. No browser/account session transfer.",
+    "239 exact setup size min 512 pure, actual hidden setup owner controls 592, scoped one-use same authoritative deferred reply joy consumed by original source.",
+    "Exact 238 independent read-only media source proof receipt b23e94e8bbe18ca951dae58d034ff8322fa79f0d05b625c5b36426536eff64b9; on 239 exact media source and assets unchanged. No real picker/file or audio activation.",
+    "240 exact unified116 reviewed ABI and runtime source receipt; production dictation/audio devices and renderer per-frame IPC remain disabled pending actual safe owner/device acceptance.",
+    "240 100000 synthetic exact old physical outer drag/remembered anchor reconstructions: bidirectional seams, negative origins, cross-DPI target scale and bounds rejection; actual user cross-monitor capture/drag not tested. Host cursor inquiry only during native owned press or exact DComp capture, never hidden fixture or hover.",
+    "240 actual hidden original source stale remote work laptop stops at first safe read failure, remains off through next pending read, resumes only after fresh verified activity, preserves same reply/unread/trust and confirmed requested reply wait. All prior 239 suite retained.",
+    "241 2376 synthetic read-only observer/cadence cases and actual hidden not-latest status recovery cadence 750ms then idle 5s, no stale reply or new arrival, failure floor5s.",
+    "241 actual synthetic connected collapsed local idle original DComp observer-owner eligibility, local draft denied. Install completion rechecks same owner; no real official account, new remote data, or actual browser observer install for this new owner route tested here; periodic read fallback unchanged.",
+    "242 exact native drag failure preserves current proposed anchor after synchronous transition to pending/current local source owner; six pure ownership states and simulated transition, no real physical monitor test.",
+    "242 16,712 synthetic observer owner/cadence cases: explicit trusted exact connected owner, no review/auth/closing, connected_latest reason required at install admission/completion/timer. Actual hidden failed-read reason makes owner ineligible; all prior tests green. No real account or public endpoint.",
+    "243 verified actual synthetic native durable shortcut setting: generic unsupported D and even a seeded canonical chord remain disabled; verified explicitly saved canonical Ctrl+Alt+Shift only, survives known readback/reopen; blank disables, no additional retention grant. Cache is exact known committed state, full check at save/gesture and cheap health at timer; disabled on unknown.",
+    "243 pure 300000 exact modifier-state traces; actual hidden original owner synthetic toggle closes/reopens same source controller, preserves draft and DOM focus; never registers keyboard hook, reads physical keys or activates/focuses actual window. Physical user chord, actual OS focus/hook registration and conflict still untested. Official auth/setup suspends optional hook; foreground stamp from actual release propagated and checked, no inferred new foreground.",
+    "243 corrected responsive native-only shortcut asset b9421528336d1d9dc554c3349bc3ceb228791cb07c24c7a58ede18768bbd9b87 in both actual tested asset trees, exact paired visual proof 9b108c722a40be5f47d02fb95d6a140b8513be76ecafb580de6adb1aabda094b: 22 hidden controllers, zero outside native shortcut region pixels, legacy settings and all other panes exact, outer/scroll/row geometry exact, actual status/hint and retained draft. No native raster route enabled.",
+    "All native C/C++ and header sources except build script exact previous verified243; fresh full compile and full hidden run again passed using corrected asset. No actual user settings or real hook.",
+    "244 exact separate DTM1 native timing preferences, existing-only startup read no new root/log/lock, lazy first actual Settings owner. Native synthetic store 32 + existing-only 7 + actual corrected243 two-store 6, pointer gate 11, old pure timing 18/20. Exact explicit pointer scope mixed appearance and timing one owner effects publication, no retention prune or earlier scheduled read. No user storage access or physical pointer authorization.",
+    "244 actual hidden original source Settings four fields become writable after exact verified owner store opens, synthetic exact two-store commit/reopen values (reply3,peek2,chat4,poll3), actual native timeout and idle poll cadence; known partial appearance only once while timing remains, unknown result suppresses effects/retries and disables shortcut cache. Injected fallible projection after refresh rolls back old state/timing/revision. No live user settings.",
+    "244 exact native-only same-panel capability update UI asset SHA20dd7777a44775bb3a53221299739d148d517a3ccf6718826f4a74790bb8a757 both asset trees. Independent 22 hidden current-source controllers, strict same-phase comparator receipt dd595685e3d2f3a3bca95154b69f96f2a92aba1f118f07f3d6a4f4fbcd0c3c4e, zero changed pixels outside timing fields on grant/regrant; full and uncertain, legacy, other panes and initial exact, draft retained. Native raster route still disabled.",
+    "244 minor German setup short Other Sign-in label and concise separate Google unsupported status, actual setup native geometry 592 checks; no changes to auth scope/provider policy, no actual account.",
+    "246 browser-first fresh disconnected setup: actual hidden setup default opening creates no official controller, no browser launch or navigation; fixed official https://chatgpt.com/dots only after exact current visible native primary button, pure injected launch checks deny/accept/failure/exception and exact destination. Browser sign-in separate and never claims native connection. Explicit Advanced embedded setup remains; previous exact verified saved-route resume only existing authorized one-shot hidden exact path, auth redirect still denied; no account or credential/session transfer. Actual external browser invocation deliberately not executed by synthetic tests.",
+    "246 explicit disconnected login resource release: fixes 245 blocked intermediate owner gap Surface::official as well as setup. Existing Back unchanged. Actual hidden fresh blank WebView2 (no Navigate) uses exact synthetic Coordinator attach, logical official owner, verifies Close HRESULT/Link::closed/Surface::setup and released COM refs. Refuses hidden production action, creation, modal and duplicate. Synthetic profile remains, no cookie/profile clear. On failure retain current controller/permission hooks and disclose unverified close. Actual memory delta requires separate user-authorized real UI action; not claimed.",
+    "246 pure 6400 exact dynamic browser/release layouts, actual native setup 592 existing rect/visibility/tab and browser warning/primary hidden-denial assertions. Original pixel asset trees unchanged exact 244 SHA20dd7777a44775bb3a53221299739d148d517a3ccf6718826f4a74790bb8a757. All previous full hidden checks passed. No actual user settings, external browser or account.",
+    "246 package seed correction in separate immutable candidate: only appVersion literal 0.14.0-preview.2.4.4→0.14.0-preview.2.4.6 in tested DE135 and generic EN75 synthetic seed; all other exact bytes unchanged, same compiled host/runtime/assets/binaries; runner only changes candidate directory. Full hidden rerun PASS exit0 19.1097441 seconds on corrected DE135 seed; generic remains not separately run. Prior frozen candidate untouched.",
+    "247 exact UI donor compact browser-first window only no current controller/active auth, compact before reveal/noactivate and full restore before explicit Advanced embedded setup. Header personal Dot in browser, Remember hidden in browser-only but known warning retained; exact browser sign-in separate. Stale remembered native failure points to browser, no automatic browser launch or embedded auth, no session transfer. Actual hidden setup controls 606 rect/visibility/tab-style checks at 96/144dpi, compact→restore actual owned hidden HWND and pure geometry included, no external browser/controller/focus. Previous 6400 dynamic layout, blank actual official release, fixed fake browser destination, full hidden original UI/timing checks all PASS. Original pixel assets exact 244/246.",
+    "247 both synthetic package seeds appVersion 0.14.0-preview.2.4.7 validated before build and proof; tested DE135 disconnected, generic EN75 not separately tested. No actual user settings, browser launch or account.",
+    "248 exact UI donor dark compact cleanup only: native WM_CTLCOLORSTATIC includes browser/release warning, actual memory-DC GDI brush checks, compact no fake official placeholder, clear nonduplicate status and browser-session separate wording. Actual hidden setup 609 exact controls/geometry/brush checks, all existing compact/restore, browser fake, official blank release and full native regression PASS. Source asset trees unchanged. No actual user UI/browser or account; no memory reduction claimed for cosmetic patch.",
+    "248 both synthetic package seeds appVersion 0.14.0-preview.2.4.8 independently confirmed before build and proof. Tested DE135 disconnected, generic EN75 not separately tested.",
+    "249 exact current quiet passive native source atlas distinct token12828253909903511260 / manifest efaea7cdf0f4445e7686c7baa4fb6c8b15a38e693690c5d2a39dba00184bc84e, 17 closed sibling files. Independent actual original-source dark/light DE135×96/144×both reduced-motion matched full/layer/hit (16 frames). Compiled loader verifies exact nine mapped source assets, bootstrap UTF16 hash, loaded reviewed runtime116 path/hash, actual WebView2 version159.0.4402.78 and pinned quiet manifest/leaves. No old alias. Cold native gate only exact disconnected quiet pose0 no local/official controller, no transient/owner/operation/review/draft/files, exact DE135 pixel bunny/lilac/greeting/animations/hidden tools/all controls/system bubble and 96/144 DPI. Unsupported configurations fall back to original DComp. Real native presentation/physical hover/focus and RAM gain require separate root actual owner test; no user setting changed.",
+    "249 actual hidden current loader/key gate dark/light, current token, unsupported animations-off/chat denied, no controller at cold. Actual hidden cold lazy retained visual-only through actual local controller ready; exclusive owner committed once after exact sourceLayout, stale settings revision retires hold then original local path commits once. Initial strict cold gate was wrongly reused in expected lazy transition; distinct internal retained proof corrects only expected controller/layout/target-panel facts while exact current captured lease scope/deadline and visual-only/no local authority/owner/remote state/prefs/blockers preserved. Pure cold and lazy gate tests PASS. Full prior hidden source/timing/setup/receive/close regressions PASS. No visible focus/account. Warm general local retirement not enabled; next resource work separate.",
+    "249 both package synthetic seeds appVersion 0.14.0-preview.2.4.9 confirmed before build and proof. Tested DE135 disconnected; generic EN75 not separately tested and unsupported quiet falls back. No actual user settings, browser launch or account.",
+    "250 exact current source expanded quiet profile matrix DE125/135 EN75/100 (bunny/lilac, same exact UI configuration), dark/light×96/144, both reduced-motion source parity. New combined token2591755409133930060 and closed manifest27a6d11d68b9aa52efb8e5ffa662d58d16574e41ab67220af83462117caa7cb5, 65 sibling files, explicit German flag4 and dark flag2, no old source/locale/size alias. Exact original asset trees unchanged, runtime116 and actual installed WebView2 version bound. Initial closure verifies names/identity and manifest hash; lookup metadata no frame bytes, selected render pins and hashes only four selected leaves, no unused raw leaves read at startup. Offline pack hashes all; corrupt selected leaf falls back original DComp, no alternate quiet key.",
+    "250 actual hidden source host gate tries exact four profile sizes/languages, unsupported DE100 and animations-off/chat fail, actual memory render of all16 selected keys under current compiled loader, no controller before cold. Separate fresh copied synthetic package mutates selected DE135 light scene leaf, metadata lookup remains possible, selected frame rejects and other exact dark frame succeeds; original assets untouched. Exact retained current owner/stale lease plus all prior full hidden regressions PASS. Real native-only cold memory measurement for 249 4.10MiB parent observation; 250 actual user owner/memory measurement separate, no claim of test here. Warm ordinary local retirement not enabled, separate proof pending.",
+    "250 both package synthetic seeds appVersion 0.14.0-preview.2.5.0 confirmed before build and proof. Tested DE135 disconnected, generic EN75 not separately run as package seed despite actual hidden profile gate/frame. No actual user settings, browser launch or account.",
+    "Exact 251 full hidden warm retirement: clean local to exact native owner, graceful controller Close and natural browser helper drain observed, fresh local lazy reopen, grace reopen retains same controller/session and nonempty draft denies retirement. Independent new bootstrap 64 frames exact across four profiles, both motion preferences/theme/DPI, same raw leaves but new strict source token and manifest; no physical user action/account/actual RAM claim. Runtime116 unchanged."
+  ],
+  "quiet_asset_manifest_sha256": "bed7dae530a0341e6e9c920770e2ef51c13cbd25352c7b9510d6bff100cc1682"
+}

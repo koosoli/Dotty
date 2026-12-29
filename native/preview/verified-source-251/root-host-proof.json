@@ -1,0 +1,26 @@
+{
+  "synthetic_fixture_passed": true,
+  "app_asset_sha256": {
+    "preview-state.json": "491344117ce337aee368c5491eb6d8461c52d459e95d036383f7717815280de5",
+    "synthetic-presets.json": "4c85975b016662a14ce1325e7f9317187a677f1371bc38d5cefd62e9dda35831"
+  },
+  "sha256": "16a668b240a249292b8d9d2104ab9631995a7a5f5ab5f3262f8833577a7a5bb8",
+  "runtime_binding": {
+    "abi_version": 1,
+    "build_info_sha256": "a65946b9d1b8ff065424eb48014da904bbfb85b10577e4b8aa979170d2f88d14",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 116,
+    "export_inventory_sha256": "3fe60b915da01b8332354b49b65504082a2b3181cc5d5a5f7f188c4d23f88970",
+    "header_bytes": 19006,
+    "header_sha256": "ef301adc80ce5df102b9a205ecc0b74dabcdca195febdd28d73e35b579f424e1",
+    "import_lib_bytes": 28396,
+    "import_lib_sha256": "81bb191eedeae69b4418955ddb72fb04814de3cbb33946c2105e0af75ce11722",
+    "runtime_bytes": 276480,
+    "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "f131784a8c717c4764a312caf14b9766075b11755bfb372e87e8406b31de4f06"
+  },
+  "channel": "native-preview",
+  "host_build_receipt_sha256": "08e84a02aaff453b20b1c1cad167c77a1976edc6361ed6bd67a9ae580c0b4def",
+  "quiet_asset_manifest_sha256": "bed7dae530a0341e6e9c920770e2ef51c13cbd25352c7b9510d6bff100cc1682"
+}

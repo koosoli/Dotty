@@ -1,0 +1,58 @@
+{
+  "base": "verified-source-250",
+  "files": {
+    "build-251.ps1": {
+      "sha256": "39fc3faec707855ef6815d41a17f62e42eaf7ddb7d9eb0c44ff95726a90b3c09",
+      "bytes": 12133
+    },
+    "local-panel.cpp": {
+      "sha256": "770d28d72ee15e4fb060b140bb8783fc516d1db8af2750f4407793ad4e88a61f",
+      "bytes": 32891
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "a0b2840fd9343f8bd3b65fd614c12ab12d7f66f49c5db1a3b7b24a372696bc73",
+      "bytes": 55565
+    },
+    "local-preview-port.hpp": {
+      "sha256": "d3d5bdea38a9d55cf0daf97201e5e39f5471fa5c98abb6e5e5c956b10d73101f",
+      "bytes": 46008
+    },
+    "local-retirement-fixture.cpp": {
+      "sha256": "90c6f6dde18a635e6227c092a5b7c78e1e6c024fef0ccc9ae56cebd5b5239f94",
+      "bytes": 1648
+    },
+    "local-retirement.hpp": {
+      "sha256": "d625e3ee650183527be6cd0d96e3a841b15054a14edecfe035182b73761223ac",
+      "bytes": 2867
+    },
+    "local-ui-bridge.js": {
+      "sha256": "dccf30888077073c224f3c5650840ad232444d5de33ae8d627dddec178e1b0fa",
+      "bytes": 27718
+    },
+    "local-ui-script.h": {
+      "sha256": "67e776e1e25f1b4954cc7e3c676d80a9282b3fdd5a03ca461e7f88c41d6cbe66",
+      "bytes": 27967
+    },
+    "preview-host-lifecycle-fixture.cpp": {
+      "sha256": "79acba072eae5a7518f23a55d98dd0e3bbe983ddea3bea02465f7d080f0cf11b",
+      "bytes": 2709
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "45cccbe8ef8bbf5695986f2135be14349039f08c426cc483592104817eeddb21",
+      "bytes": 298932
+    },
+    "preview-main.cpp": {
+      "sha256": "0eb52d88dcea20ca3a23d8ecd7d9a6ee972d000239a59047eec77fcfd867c91f",
+      "bytes": 233535
+    },
+    "private-local-services.hpp": {
+      "sha256": "bd4d98bddebd0eee0476f46e23951050b46bffbe85f44a5473554a1e186846a2",
+      "bytes": 11939
+    },
+    "quiet-source-binding.generated.hpp": {
+      "sha256": "c1ac0feff1afe0162edb9d7f7e72146ce3cf4f93c7822c6f220a889a5519a114",
+      "bytes": 11672
+    }
+  },
+  "version": "0.14.0-preview.2.5.1"
+}

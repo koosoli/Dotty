@@ -1,5 +1,10 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.1 (experimental)
+
+- Conservative graceful warm local renderer retirement with positive clean current owner proof twice; natural helper drain and fresh reopen passed hidden actual. New source-bound full quiet atlas; actual cold remains4.10MiB and one process. Real physical warm gate pending.
+
+
 ## 0.14.0-preview.2.5.0 (experimental)
 
 - Expanded 16 exact quiet native keys and selected-frame-only loading. Actual cold stays ~4.2MiB private, one process, visible. Prior same-instance local wake verified; warm retirement and cold quit routing next.
