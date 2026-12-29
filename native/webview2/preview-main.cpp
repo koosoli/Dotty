@@ -5,6 +5,7 @@
 #include "preview-cosmetic.hpp"
 #include "preview-placement.hpp"
 #include "preview-policy.hpp"
+#include "official-auth-popup.hpp"
 #include <map>
 #include <wrl.h>
 #include <WebView2EnvironmentOptions.h>
@@ -55,12 +56,12 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  HWND window_=nullptr,route_=nullptr,connect_=nullptr,official_=nullptr,refresh_=nullptr,draft_=nullptr,send_=nullptr,reply_=nullptr,status_=nullptr,local_button_=nullptr,remember_=nullptr,approve_edit_=nullptr,approve_yes_=nullptr,approve_no_=nullptr;
  HINSTANCE instance_{};OwnerInstance owner_;Coordinator coordinator_;
  ComPtr<ICoreWebView2Environment> env_;ComPtr<ICoreWebView2Controller> controller_;ComPtr<ICoreWebView2> web_;
- std::optional<SelectedRoute> selected_;std::wstring initial_url_=L"https://chatgpt.com/dots";std::optional<Stamp> active_;std::wstring submitted_;bool official_visible_=false,creating_=false,started_=false,polling_=false,closing_=false,attached_=false;
+ std::optional<SelectedRoute> selected_;std::wstring initial_url_=L"https://chatgpt.com/dots";std::optional<Stamp> active_;std::wstring submitted_;bool official_visible_=false,creating_=false,started_=false,polling_=false,closing_=false,attached_=false,auth_setup_=false;
  uint64_t next_status_=0,controller_id_=0;
  std::shared_ptr<LocalPreviewPort> local_;std::unique_ptr<PanelState> panel_;JsonObject presets_;PreviewVisualHost visual_;
  bool local_visible_=false,local_creating_=false,visual_ok_=false,initial_local_=false,confirming_=false;
  std::unique_ptr<CosmeticSettings> cosmetic_;ApprovalStripGate approval_gate_;std::optional<LocalRequest> approval_request_;Permit approval_permit_=Permit::none;uint64_t settings_revision_=1;std::optional<std::wstring> remembered_route_hint_;
- std::shared_ptr<dotty_official_permission::PermissionEvents> official_deny_;bool official_permission_fault_=false,official_nav_pending_=false;uint64_t official_deny_deadline_=0;std::filesystem::path official_udf_;
+ std::shared_ptr<dotty_official_permission::PermissionEvents> official_deny_;bool official_permission_fault_=false,official_nav_pending_=false;uint64_t official_deny_deadline_=0;std::filesystem::path official_udf_;std::shared_ptr<dotty_auth_popup::OfficialAuthPopup> auth_popup_;HWND auth_popup_hwnd_{};uint64_t auth_setup_epoch_=0,auth_setup_deadline_=0;
  dotty_preview::launch::Ownership ownership_;
  presentation::CompositionPopup popup_;uint64_t layout_epoch_=1,layout_deadline_=0;bool layout_dirty_=false,layout_pending_=false;
  RECT setup_bounds_{};LONG_PTR setup_style_=WS_OVERLAPPEDWINDOW,setup_ex_=0;bool have_setup_bounds_=false,local_draft_=false;
@@ -79,8 +80,8 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  }
  POINT collapsed_pos_{20,20};std::optional<LocalRequest> local_pending_;uint32_t local_pending_gen_=0;std::wstring pending_panel_=L"chat";
  std::filesystem::path module_dir_;std::wstring local_nonce_;
- EventRegistrationToken nav_start_{},nav_done_{},src_change_{},failed_{},permission_{},new_window_{},download_{};
- ComPtr<ICoreWebView2_4> web4_;
+ EventRegistrationToken nav_start_{},nav_done_{},src_change_{},failed_{},permission_{},new_window_{},download_{},external_uri_{};
+ ComPtr<ICoreWebView2_4> web4_;ComPtr<ICoreWebView2_18> web18_;
  static LRESULT CALLBACK wndproc(HWND h,UINT m,WPARAM w,LPARAM l){
   PreviewHost* self=reinterpret_cast<PreviewHost*>(GetWindowLongPtrW(h,GWLP_USERDATA));
   if(m==WM_NCCREATE){auto cs=reinterpret_cast<CREATESTRUCTW*>(l);self=static_cast<PreviewHost*>(cs->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(self));self->window_=h;}
@@ -89,9 +90,11 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  void notice(std::wstring const& s){if(status_)SetWindowTextW(status_,s.c_str());}
  Source source()const{return {controller_id_,view_source(web_.Get()),true};}
  bool exact()const{return selected_&&web_&&attached_&&exact_route(view_source(web_.Get()),selected_->id);}
+ const wchar_t* tr(const wchar_t* en,const wchar_t* de)const{return panel_&&panel_->locale()==L"de"?de:en;}
  void refresh_controls(){
   if(!window_)return;auto s=coordinator_.last_status();bool ready=exact()&&s&&s->connected&&s->ready&&s->call==Call::inactive&&!s->draft&&!s->attachments&&!coordinator_.snapshot().review_required&&!active_;
-  EnableWindow(send_,ready);EnableWindow(refresh_,exact()&&!active_);EnableWindow(connect_,!creating_&&!active_&&!official_nav_pending_);EnableWindow(official_,bool(web_));EnableWindow(local_button_,bool(panel_));
+  EnableWindow(send_,ready);EnableWindow(refresh_,exact()&&!active_);EnableWindow(connect_,!creating_&&!active_&&!official_nav_pending_);EnableWindow(official_,bool(web_));EnableWindow(local_button_,bool(panel_));auto current=web_?selected_route(view_source(web_.Get())):std::nullopt;
+  SetWindowTextW(connect_,current&&official_visible_?tr(L"Bind this Dot",L"Diesen Dot verbinden"):tr(L"Sign in / Connect",L"Anmelden / Verbinden"));SetWindowTextW(refresh_,tr(L"Check connection",L"Verbindung pr\u00fcfen"));SetWindowTextW(local_button_,tr(L"Back to Dotty",L"Zur\u00fcck zu Dotty"));SetWindowTextW(remember_,tr(L"Remember in session",L"F\u00fcr diese Sitzung merken"));
  }
  struct MonitorData{dotty_preview::launch::Rect work;unsigned dpi;};
  MonitorData monitor(POINT pos)const{
@@ -228,16 +231,18 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   panel_overrides_[name]={std::clamp(old.w-dx,min.w,maxw),std::clamp(old.h-dy,min.h,maxh)};place_local(name);
  }
  void layout(){if(!window_)return;RECT r{};GetClientRect(window_,&r);if(ownership_.localWanted()){if(approval_gate_.pending()){MoveWindow(approve_edit_,6,4,r.right-12,(std::max)(30L,r.bottom-44),TRUE);MoveWindow(approve_yes_,r.right-204,r.bottom-36,94,30,TRUE);MoveWindow(approve_no_,r.right-104,r.bottom-36,92,30,TRUE);}return;}int w=(std::max)(r.right-r.left,520L),h=(std::max)(r.bottom-r.top,300L);
-  MoveWindow(route_,12,12,w-142,27,TRUE);MoveWindow(connect_,w-124,12,112,27,TRUE);MoveWindow(official_,12,48,180,28,TRUE);MoveWindow(refresh_,200,48,130,28,TRUE);MoveWindow(local_button_,338,48,130,28,TRUE);MoveWindow(remember_,476,48,w-488,28,TRUE);if(approval_gate_.pending()){MoveWindow(approve_edit_,12,h-125,w-24,78,TRUE);MoveWindow(approve_yes_,w-204,h-40,94,30,TRUE);MoveWindow(approve_no_,w-104,h-40,92,30,TRUE);}
+  MoveWindow(route_,12,12,w-198,27,TRUE);MoveWindow(connect_,w-180,12,168,27,TRUE);MoveWindow(official_,12,48,180,28,TRUE);MoveWindow(refresh_,200,48,130,28,TRUE);MoveWindow(local_button_,338,48,130,28,TRUE);MoveWindow(remember_,476,48,w-488,28,TRUE);if(approval_gate_.pending()){MoveWindow(approve_edit_,12,h-125,w-24,78,TRUE);MoveWindow(approve_yes_,w-204,h-40,94,30,TRUE);MoveWindow(approve_no_,w-104,h-40,92,30,TRUE);}
   MoveWindow(status_,12,82,w-24,45,TRUE);MoveWindow(draft_,12,h-70,w-112,58,TRUE);MoveWindow(send_,w-92,h-70,80,58,TRUE);MoveWindow(reply_,12,130,w-24,h-211,TRUE);
   if(controller_){RECT b{12,130,w-12,h-81};controller_->put_Bounds(b);}
  }
- void show_official(bool show){if(show){cancel_approval();remember_setup();setup_surface(true);}else if(!ownership_.localWanted()&&!ownership_.nativeRequests())ownership_.change(dotty_preview::launch::Surface::setup);official_visible_=show&&bool(controller_);if(controller_)controller_->put_IsVisible(official_visible_);if(!ownership_.localWanted()&&!ownership_.nativeRequests())ShowWindow(reply_,official_visible_?SW_HIDE:SW_SHOW);SetWindowTextW(official_,official_visible_?L"Hide official chat":L"Show official chat");layout();}
+ bool auth_scope_active()const{return dotty_preview::setup_scope_active(auth_setup_,official_visible_&&IsWindowVisible(window_),closing_,GetTickCount64(),auth_setup_deadline_);}
+ void revoke_auth_scope(){auth_setup_=false;auth_setup_deadline_=0;if(auth_popup_)auth_popup_->cancel();}
+ void show_official(bool show){if(!show)revoke_auth_scope();if(show){cancel_approval();remember_setup();setup_surface(true);}else if(!ownership_.localWanted()&&!ownership_.nativeRequests())ownership_.change(dotty_preview::launch::Surface::setup);official_visible_=show&&bool(controller_);if(controller_)controller_->put_IsVisible(official_visible_);if(!ownership_.localWanted()&&!ownership_.nativeRequests())ShowWindow(reply_,official_visible_?SW_HIDE:SW_SHOW);SetWindowTextW(official_,official_visible_?L"Hide official chat":L"Show official chat");layout();}
  HWND child(wchar_t const* cls,wchar_t const* txt,DWORD style,int id,DWORD ex=0){auto h=CreateWindowExW(ex,cls,txt,WS_CHILD|WS_VISIBLE|style,0,0,0,0,window_,reinterpret_cast<HMENU>(INT_PTR(id)),instance_,nullptr);if(h)SendMessageW(h,WM_SETFONT,reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)),TRUE);return h;}
  bool create_controls(){
   route_=child(L"EDIT",L"",ES_AUTOHSCROLL|WS_TABSTOP,ROUTE,WS_EX_CLIENTEDGE);connect_=child(L"BUTTON",L"Connect Dot",BS_PUSHBUTTON|WS_TABSTOP,CONNECT);
   official_=child(L"BUTTON",L"Show official chat",BS_PUSHBUTTON|WS_TABSTOP,OFFICIAL);refresh_=child(L"BUTTON",L"Check connection",BS_PUSHBUTTON|WS_TABSTOP,REFRESH);local_button_=child(L"BUTTON",L"Open Dotty",BS_PUSHBUTTON|WS_TABSTOP,LOCAL);remember_=child(L"BUTTON",L"Remember for session",BS_AUTOCHECKBOX|WS_TABSTOP,REMEMBER);approve_edit_=child(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,APPROVE_EDIT,WS_EX_CLIENTEDGE);approve_yes_=child(L"BUTTON",L"Approve",BS_PUSHBUTTON|WS_TABSTOP,APPROVE_YES);approve_no_=child(L"BUTTON",L"Cancel",BS_PUSHBUTTON|WS_TABSTOP,APPROVE_NO);for(auto h:{approve_edit_,approve_yes_,approve_no_})ShowWindow(h,SW_HIDE);
-  status_=child(L"STATIC",L"Preview: Connect opens official Dot selection. You can also paste your exact personal Dot URL. No account opens before your action.",SS_LEFT,STATUS);
+  status_=child(L"STATIC",tr(L"Step 1: Sign in and open your personal Dot. Step 2: Bind this Dot.",L"Schritt 1: Anmelden und pers\u00f6nlichen Dot \u00f6ffnen. Schritt 2: Diesen Dot verbinden."),SS_LEFT,STATUS);
   reply_=child(L"EDIT",L"",ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,REPLY,WS_EX_CLIENTEDGE);
   draft_=child(L"EDIT",L"",ES_MULTILINE|ES_AUTOVSCROLL|WS_VSCROLL|WS_TABSTOP,DRAFT,WS_EX_CLIENTEDGE);send_=child(L"BUTTON",L"Send",BS_PUSHBUTTON|WS_TABSTOP,SEND);
   if(!route_||!connect_||!official_||!refresh_||!status_||!reply_||!draft_||!send_||!local_button_||!remember_||!approve_edit_||!approve_yes_||!approve_no_)return false;
@@ -291,7 +296,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
  void local_panel(std::wstring name,bool explicitFocus=false){
   if(!panel_||closing_)return;
   panel_stage_=L"intent";cancel_approval();remember_setup();pending_panel_=std::move(name);focus_until_=explicitFocus?GetTickCount64()+600:0;
-  visual_.hideAndRelease();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
+  revoke_auth_scope();visual_.hideAndRelease();if(controller_)controller_->put_IsVisible(FALSE);official_visible_=false;
   if(local_&&local_->ready()){if(!IsWindowVisible(popup_.hwnd())){ownership_.change(dotty_preview::launch::Surface::pending_local);local_visible_=false;}show_ready_local();return;}
   // Keep the setup window hidden while local source assets/controller initialize;
   // no large blank plain parent in the desktop companion workflow.
@@ -323,7 +328,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   // Exact source-key configuration and actual target monitor; no tool/skin substitution.
   auto key=visual_ok_&&exact_native_config(state)?visual_.idleKey(avatar,theme,size,m.dpi,!p.GetNamedBoolean(L"hideToolsOnIdle")):std::nullopt;
   ShowWindow(window_,SW_HIDE);
-  if(key&&visual_.presentCollapsed(*key,collapsed_pos_,top)){auto r=visual_.physicalBounds();collapsed_pos_={r.left,r.top};ownership_.change(dotty_preview::launch::Surface::native);return;}
+  if(!hidden_test_mode()&&key&&visual_.presentCollapsed(*key,collapsed_pos_,top)){auto r=visual_.physicalBounds();collapsed_pos_={r.left,r.top};ownership_.change(dotty_preview::launch::Surface::native);return;}
   if(allowLocal)local_panel(L"none");else ownership_.change(dotty_preview::launch::Surface::setup);
  }
  void visual_intent(PreviewIntent intent){
@@ -364,20 +369,34 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   }
  }
  void clear_active(){active_.reset();started_=polling_=false;submitted_.clear();}
- void render_status(){auto s=coordinator_.last_status();synchronize_local();if(!s||!s->connected){notice(L"Selected Dot not verified. Open official chat to sign in or correct the URL; no automatic send.");return;}
-  SetWindowTextW(reply_,s->assistant_text.c_str());
+ void render_status(){auto s=coordinator_.last_status();synchronize_local();if(!s||!s->connected){notice(tr(L"Not connected yet. Sign in, open your personal Dot and click Bind this Dot.",L"Noch nicht verbunden. Anmelden, pers\u00f6nlichen Dot \u00f6ffnen und Diesen Dot verbinden anklicken."));return;}
+  revoke_auth_scope();SetWindowTextW(reply_,s->assistant_text.c_str());
   if(coordinator_.snapshot().review_required){notice(L"A submitted action is uncertain. Review actual official chat before doing anything else; no retry.");show_official(true);}
   else if(s->card){notice(L"Connected. Choice card available in official chat; preview does not answer cards automatically.");}
   else if(s->draft||s->attachments){notice(L"Connected, but official composer has a draft or attachment. Review it in official chat.");}
   else if(s->busy||s->pending){notice(L"Connected. Dot is working or responding.");}
-  else notice(L"Connected to selected personal Dot. Text send only; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected){initial_local_=true;local_panel(L"chat");}
+  else notice(L"Connected to selected personal Dot. Text send only; devices/files/coding are not enabled in preview."); if(!initial_local_&&panel_&&s->connected){auth_setup_=false;initial_local_=true;local_panel(L"chat");}
  }
  void on_navigation(){cancel_approval();if(attached_)coordinator_.navigating(controller_id_);finish_local(Finish::review);clear_active();SetWindowTextW(reply_,L"");synchronize_local();refresh_controls();}
- void bind_navigation(){if(closing_||!attached_)return;if(!selected_){auto candidate=selected_route(view_source(web_.Get()));notice(candidate?L"Personal Dot page selected in official UI. Click Connect Dot again to bind it to this preview.":L"Choose your personal Dot in official ChatGPT, then click Connect Dot to confirm.");refresh_controls();return;}auto ok=coordinator_.navigation_complete(source());if(ok){notice(L"Official Dot page loaded. Checking exact personal Dot composer...");next_status_=0;}else notice(L"Official sign-in or another page. Native chat remains disabled until selected exact Dot is verified.");refresh_controls();}
- void shutdown_controller(bool crash){
+ void bind_navigation(){if(closing_||!attached_)return;if(!selected_){auto candidate=selected_route(view_source(web_.Get()));notice(candidate?tr(L"Step 2: Your personal Dot is open. Click Bind this Dot above.",L"Schritt 2: Dein pers\u00f6nlicher Dot ist ge\u00f6ffnet. Klicke oben auf Diesen Dot verbinden."):tr(L"Step 1: Sign in and open your personal Dot here. Then click Bind this Dot above.",L"Schritt 1: Melde dich hier an und \u00f6ffne deinen pers\u00f6nlichen Dot. Klicke dann oben auf Diesen Dot verbinden."));refresh_controls();return;}auto ok=coordinator_.navigation_complete(source());if(ok){notice(tr(L"Checking this exact Dot connection\u2026",L"Diese Dot-Verbindung wird gepr\u00fcft\u2026"));next_status_=0;}else notice(tr(L"Sign in and open your personal Dot here, then click Bind this Dot. Mini chat is not connected yet.",L"Melde dich an und \u00f6ffne deinen pers\u00f6nlichen Dot. Klicke dann auf Diesen Dot verbinden. Mini-Chat ist noch nicht verbunden."));refresh_controls();}
+ void shutdown_controller(bool crash){auth_setup_=false;if(auth_popup_){auth_popup_->shutdown();auth_popup_.reset();}
   finish_local(Finish::review);clear_active();if(attached_){coordinator_.lost(controller_id_,crash);attached_=false;}
-  if(web_){web_->remove_NavigationStarting(nav_start_);web_->remove_NavigationCompleted(nav_done_);web_->remove_SourceChanged(src_change_);web_->remove_ProcessFailed(failed_);web_->remove_PermissionRequested(permission_);web_->remove_NewWindowRequested(new_window_);if(web4_)web4_->remove_DownloadStarting(download_);}
-  if(controller_)controller_->Close();if(official_deny_){official_deny_->detach_after_controller_closed();official_deny_.reset();}official_nav_pending_=false;official_deny_deadline_=0;web4_.Reset();web_.Reset();controller_.Reset();env_.Reset();official_visible_=false;creating_=false;refresh_controls();
+  if(web_){web_->remove_NavigationStarting(nav_start_);web_->remove_NavigationCompleted(nav_done_);web_->remove_SourceChanged(src_change_);web_->remove_ProcessFailed(failed_);web_->remove_PermissionRequested(permission_);web_->remove_NewWindowRequested(new_window_);if(web4_)web4_->remove_DownloadStarting(download_);if(web18_)web18_->remove_LaunchingExternalUriScheme(external_uri_);}
+  if(controller_)controller_->Close();if(official_deny_){official_deny_->detach_after_controller_closed();official_deny_.reset();}official_nav_pending_=false;official_deny_deadline_=0;web18_.Reset();web4_.Reset();web_.Reset();controller_.Reset();env_.Reset();official_visible_=false;creating_=false;refresh_controls();
+ }
+ static LRESULT CALLBACK auth_window_proc(HWND h,UINT m,WPARAM w,LPARAM l){auto self=reinterpret_cast<PreviewHost*>(GetWindowLongPtrW(h,GWLP_USERDATA));if(m==WM_NCCREATE){auto cs=reinterpret_cast<CREATESTRUCTW*>(l);self=static_cast<PreviewHost*>(cs->lpCreateParams);SetWindowLongPtrW(h,GWLP_USERDATA,reinterpret_cast<LONG_PTR>(self));}if(m==WM_CLOSE&&self&&self->auth_popup_){self->auth_popup_->cancel();return 0;}if(m==WM_DESTROY)return 0;return DefWindowProcW(h,m,w,l);}
+ HWND create_auth_window(){if(hidden_test_mode()||auth_popup_hwnd_||!auth_scope_active())return nullptr;
+  WNDCLASSW c{};c.lpfnWndProc=auth_window_proc;c.hInstance=instance_;c.lpszClassName=L"DottyOfficialSignInPopup";c.hCursor=LoadCursorW(nullptr,MAKEINTRESOURCEW(32512));c.hbrBackground=reinterpret_cast<HBRUSH>(COLOR_WINDOW+1);
+  if(!RegisterClassW(&c)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return nullptr;RECT owner{};GetWindowRect(window_,&owner);auto m=monitor({owner.left,owner.top});int w=(std::min)(m.work.right-m.work.left,640),h=(std::min)(m.work.bottom-m.work.top,760);if(w<320||h<320)return nullptr;int x=std::clamp<int>(int(owner.left+(owner.right-owner.left-w)/2),m.work.left,m.work.right-w),y=std::clamp<int>(int(owner.top+(owner.bottom-owner.top-h)/2),m.work.top,m.work.bottom-h);
+  auth_popup_hwnd_=CreateWindowExW(WS_EX_TOOLWINDOW,c.lpszClassName,tr(L"Official sign-in \u00b7 Dotty",L"Offizielle Anmeldung \u00b7 Dotty"),WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,x,y,w,h,window_,nullptr,instance_,this);return auth_popup_hwnd_;
+ }
+ void auth_unavailable(){notice(tr(L"Sign-in popup was refused or unavailable. Try direct sign-in in this official window, or click Sign in / Connect again.",L"Anmeldefenster wurde blockiert oder ist nicht verf\u00fcgbar. Versuche die direkte Anmeldung hier oder klicke erneut auf Anmelden / Verbinden."));}
+ void create_auth_popup_adapter(){auto w=weak_from_this();dotty_auth_popup::PopupHooks h;
+  h.current=[w](){if(auto self=w.lock())return dotty_auth_popup::Context{self->auth_scope_active(),self->official_visible_&&IsWindowVisible(self->window_)!=FALSE,self->auth_setup_epoch_};return dotty_auth_popup::Context{};};
+  h.make_blank_host=[w](){if(auto self=w.lock())return self->create_auth_window();return HWND(nullptr);};
+  h.show=[w](HWND window){if(auto self=w.lock();self&&window==self->auth_popup_hwnd_&&self->auth_scope_active()&&!self->hidden_test_mode()){ShowWindow(window,SW_SHOWNORMAL);return IsWindowVisible(window)!=FALSE;}return false;};
+  h.close_window=[w](HWND window){if(auto self=w.lock();self&&window==self->auth_popup_hwnd_){self->auth_popup_hwnd_=nullptr;SetWindowLongPtrW(window,GWLP_USERDATA,0);DestroyWindow(window);}};
+  h.unavailable=[w](){if(auto self=w.lock())self->auth_unavailable();};auth_popup_=std::make_shared<dotty_auth_popup::OfficialAuthPopup>(env_.Get(),web_.Get(),official_udf_,std::move(h));
  }
  void attach_controller(ICoreWebView2Controller* value){
   controller_=value;if(!controller_||FAILED(controller_->get_CoreWebView2(web_.GetAddressOf()))||!web_){shutdown_controller(false);notice(L"WebView2 controller unavailable.");return;}
@@ -389,14 +408,16 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   settings->put_AreDefaultContextMenusEnabled(FALSE);
   auto w=weak_from_this();auto nav=Microsoft::WRL::Callback<ICoreWebView2NavigationStartingEventHandler>([w](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* e)->HRESULT{if(auto self=w.lock()){
     LPWSTR p=nullptr;if(FAILED(e->get_Uri(&p))||!p)return e->put_Cancel(TRUE);std::wstring url(p);CoTaskMemFree(p);
-    if(!allowed_official_navigation(url)){self->notice(L"External navigation blocked in preview. Only direct official sign-in and ChatGPT are allowed.");return e->put_Cancel(TRUE);}self->on_navigation();}return S_OK;});
+    if(!allowed_official_navigation(url,self->auth_scope_active())){self->notice(self->tr(L"This navigation is outside the permitted sign-in setup. Click Sign in / Connect to try again.",L"Diese Navigation liegt au\u00dferhalb der erlaubten Anmeldung. Klicke erneut auf Anmelden / Verbinden."));return e->put_Cancel(TRUE);}self->on_navigation();}return S_OK;});
   auto done=Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>([w](ICoreWebView2*,ICoreWebView2NavigationCompletedEventArgs* e)->HRESULT{if(auto self=w.lock()){BOOL ok=FALSE;e->get_IsSuccess(&ok);if(ok)self->bind_navigation();else self->notice(L"Official navigation failed. Use Connect Dot again; no action retried.");}return S_OK;});
   auto changed=Microsoft::WRL::Callback<ICoreWebView2SourceChangedEventHandler>([w](ICoreWebView2*,ICoreWebView2SourceChangedEventArgs* e)->HRESULT{if(auto self=w.lock()){BOOL new_doc=TRUE;if(SUCCEEDED(e->get_IsNewDocument(&new_doc))&&!new_doc){self->on_navigation();self->bind_navigation();}}return S_OK;});
   auto failed=Microsoft::WRL::Callback<ICoreWebView2ProcessFailedEventHandler>([w](ICoreWebView2*,ICoreWebView2ProcessFailedEventArgs*)->HRESULT{if(auto self=w.lock()){self->shutdown_controller(true);self->notice(L"WebView2 process lost. Any uncertain action requires official review; reconnect manually.");}return S_OK;});
   auto perm=Microsoft::WRL::Callback<ICoreWebView2PermissionRequestedEventHandler>([](ICoreWebView2*,ICoreWebView2PermissionRequestedEventArgs* e)->HRESULT{return e->put_State(COREWEBVIEW2_PERMISSION_STATE_DENY);});
-  auto pop=Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>([](ICoreWebView2*,ICoreWebView2NewWindowRequestedEventArgs* e)->HRESULT{return e->put_Handled(TRUE);});
+  auto pop=Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>([w](ICoreWebView2* sender,ICoreWebView2NewWindowRequestedEventArgs* e)->HRESULT{if(!e)return E_POINTER;if(auto self=w.lock();self&&self->auth_popup_){BOOL user=FALSE;e->get_IsUserInitiated(&user);auto hr=self->auth_popup_->requested(sender,e);if(user&&self->auth_scope_active()&&!self->auth_popup_->active())self->auth_unavailable();return hr;}return e->put_Handled(TRUE);});
+  auto external=Microsoft::WRL::Callback<ICoreWebView2LaunchingExternalUriSchemeEventHandler>([](ICoreWebView2*,ICoreWebView2LaunchingExternalUriSchemeEventArgs* e)->HRESULT{return e?e->put_Cancel(TRUE):E_POINTER;});
   auto dl=Microsoft::WRL::Callback<ICoreWebView2DownloadStartingEventHandler>([](ICoreWebView2*,ICoreWebView2DownloadStartingEventArgs* e)->HRESULT{e->put_Handled(TRUE);return e->put_Cancel(TRUE);});
-  if(FAILED(web_->add_NavigationStarting(nav.Get(),&nav_start_))||FAILED(web_->add_NavigationCompleted(done.Get(),&nav_done_))||FAILED(web_->add_SourceChanged(changed.Get(),&src_change_))||FAILED(web_->add_ProcessFailed(failed.Get(),&failed_))||FAILED(web_->add_PermissionRequested(perm.Get(),&permission_))||FAILED(web_->add_NewWindowRequested(pop.Get(),&new_window_))||FAILED(web_.As(&web4_))||FAILED(web4_->add_DownloadStarting(dl.Get(),&download_))){shutdown_controller(false);notice(L"Required native WebView2 boundary could not be installed.");return;}
+  if(FAILED(web_->add_NavigationStarting(nav.Get(),&nav_start_))||FAILED(web_->add_NavigationCompleted(done.Get(),&nav_done_))||FAILED(web_->add_SourceChanged(changed.Get(),&src_change_))||FAILED(web_->add_ProcessFailed(failed.Get(),&failed_))||FAILED(web_->add_PermissionRequested(perm.Get(),&permission_))||FAILED(web_->add_NewWindowRequested(pop.Get(),&new_window_))||FAILED(web_.As(&web4_))||FAILED(web4_->add_DownloadStarting(dl.Get(),&download_))||FAILED(web_.As(&web18_))||FAILED(web18_->add_LaunchingExternalUriScheme(external.Get(),&external_uri_))){shutdown_controller(false);notice(L"Required native WebView2 boundary could not be installed.");return;}
+  create_auth_popup_adapter();
   if(!coordinator_.attach(++controller_id_,guid_token())){shutdown_controller(false);notice(L"Controller isolation binding failed.");return;}
   attached_=true;creating_=false;show_official(true);refresh_controls();
   official_nav_pending_=true;notice(L"Verifying separate named WebView2 permission isolation before navigation...");
@@ -409,11 +430,11 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
    return S_OK;});
   auto opts=Make<CoreWebView2EnvironmentOptions>();if(FAILED(CreateCoreWebView2EnvironmentWithOptions(nullptr,path->c_str(),opts.Get(),cb.Get()))){creating_=false;refresh_controls();notice(L"WebView2 environment initialization failed.");}
  }
- void connect(){if(creating_||active_||official_nav_pending_)return;auto pasted=get_text(route_,550);std::optional<SelectedRoute> r;
-  if(pasted.empty()&&web_)r=selected_route(view_source(web_.Get()));else if(!pasted.empty())r=selected_route(pasted);
-  if(!pasted.empty()&&!r){notice(L"Paste an exact HTTPS personal Dot URL, not overview/settings or another website.");return;}
+ void connect(){if(creating_||active_||official_nav_pending_||auth_setup_epoch_==UINT64_MAX)return;if(auth_popup_)auth_popup_->cancel();++auth_setup_epoch_;auth_setup_=true;auth_setup_deadline_=GetTickCount64()+900000;initial_local_=false;auto pasted=get_text(route_,550);std::optional<SelectedRoute> r;
+  r=dotty_preview::setup_route(web_&&official_visible_?view_source(web_.Get()):L"",pasted,web_&&official_visible_,selected_?selected_->url:L"");
+  if(!pasted.empty()&&!r&&(!selected_||pasted!=selected_->url)){revoke_auth_scope();notice(L"Paste an exact HTTPS personal Dot URL, not overview/settings or another website.");return;}
   if(!r){if(selected_){notice(L"To change Dot, select a new exact personal Dot URL in official ChatGPT and click Connect.");show_official(true);return;}initial_url_=L"https://chatgpt.com/dots";if(web_){show_official(true);if(FAILED(web_->Navigate(initial_url_.c_str())))notice(L"Official Dot chooser navigation failed.");}else open_controller();return;}
-  if(!coordinator_.select(r->id,true)){notice(L"Invalid selected Dot route.");return;}selected_=*r;initial_url_=r->url;remembered_route_hint_=SendMessageW(remember_,BM_GETCHECK,0,0)==BST_CHECKED?std::optional<std::wstring>(r->url):std::nullopt;SetWindowTextW(reply_,L"");
+  if(!coordinator_.select(r->id,true)){revoke_auth_scope();notice(L"Invalid selected Dot route.");return;}selected_=*r;initial_url_=r->url;SetWindowTextW(route_,r->url.c_str());remembered_route_hint_=SendMessageW(remember_,BM_GETCHECK,0,0)==BST_CHECKED?std::optional<std::wstring>(r->url):std::nullopt;SetWindowTextW(reply_,L"");
   // User's explicit second click on an exact current personal Dot binds it;
   // do not infer selection from page history, cookies or unsolicited URL changes.
   if(web_){show_official(true);if(view_source(web_.Get())==selected_->url){bind_navigation();}else if(FAILED(web_->Navigate(initial_url_.c_str())))notice(L"Official navigation failed.");}else open_controller();
@@ -423,7 +444,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
   auto w=weak_from_this();auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([w,stamp](HRESULT hr,LPCWSTR json)->HRESULT{if(auto self=w.lock()){if(!self->active_||*self->active_!=stamp)return S_OK;if(FAILED(hr)||!json||std::wstring_view(json)!=L"true"){self->coordinator_.cancel(stamp,self->source());self->finish_local(Finish::refused);self->clear_active();self->notice(L"Operation not confirmed. No automatic retry.");self->refresh_controls();}else self->started_=true;}return S_OK;});
   ComPort port(coordinator_,web_.Get(),controller_id_);if(FAILED(port.start(stamp,cb.Get()))){clear_active();notice(L"Selected route or operation guard refused. No retry.");refresh_controls();}
  }
- void timer(){if(owner_.consume_wake()){if(ownership_.nativeRequests())local_panel(L"chat",true);else if(ownership_.localRequests()){if(popup_.hwnd())ShowWindow(popup_.hwnd(),SW_SHOWNOACTIVATE);}else if(official_visible_)ShowWindow(window_,SW_SHOWNOACTIVATE);else if(!ownership_.localWanted())collapse();}if(closing_)return;if(local_)local_->poll();poll_layout();if(official_permission_fault_||(official_deny_deadline_&&GetTickCount64()>=official_deny_deadline_)){official_permission_fault_=false;shutdown_controller(false);notice(L"Permission isolation could not be verified; no official navigation.");return;}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation()){official_nav_pending_=false;official_deny_deadline_=0;if(FAILED(web_->Navigate(initial_url_.c_str())))notice(L"Official navigation request failed.");}if(approval_gate_.expired(GetTickCount64()))cancel_approval();process_local();
+ void timer(){if(owner_.consume_wake()){if(ownership_.nativeRequests())local_panel(L"chat",true);else if(ownership_.localRequests()){if(popup_.hwnd())ShowWindow(popup_.hwnd(),SW_SHOWNOACTIVATE);}else if(official_visible_)ShowWindow(window_,SW_SHOWNOACTIVATE);else if(!ownership_.localWanted())collapse();}if(closing_)return;if(auth_setup_&&auth_setup_deadline_&&GetTickCount64()>=auth_setup_deadline_){revoke_auth_scope();notice(tr(L"Sign-in setup expired. Click Sign in / Connect again.",L"Anmeldung abgelaufen. Klicke erneut auf Anmelden / Verbinden."));}if(auth_popup_)auth_popup_->tick();if(local_)local_->poll();poll_layout();if(official_permission_fault_||(official_deny_deadline_&&GetTickCount64()>=official_deny_deadline_)){official_permission_fault_=false;shutdown_controller(false);notice(L"Permission isolation could not be verified; no official navigation.");return;}if(official_nav_pending_&&official_deny_&&official_deny_->ready_for_navigation()){official_nav_pending_=false;official_deny_deadline_=0;if(FAILED(web_->Navigate(initial_url_.c_str())))notice(L"Official navigation request failed.");}if(approval_gate_.expired(GetTickCount64()))cancel_approval();process_local();
   uint64_t now=GetTickCount64();auto tick=coordinator_.tick(now);if(tick!=Finish::ignored&&active_){finish_local(tick);clear_active();notice(L"Operation timed out. No automatic retry; review official chat.");if(tick==Finish::review)show_official(true);refresh_controls();}
   if(active_&&started_&&!polling_&&web_){auto stamp=*active_;polling_=true;auto w=weak_from_this();auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([w,stamp](HRESULT hr,LPCWSTR json)->HRESULT{if(auto self=w.lock()){if(!self->active_||*self->active_!=stamp||!self->web_)return S_OK;self->polling_=false;ComPort port(self->coordinator_,self->web_.Get(),self->controller_id_);auto finish=port.complete_poll(stamp,hr,json,GetTickCount64());if(finish==Finish::waiting)return S_OK;
     if(finish==Finish::confirmed&&stamp.operation==uint32_t(Op::send)){if(get_text(self->draft_,8000)==self->submitted_)SetWindowTextW(self->draft_,L"");self->notice(L"Message confirmed by selected personal Dot. Waiting for reply.");}
@@ -431,7 +452,7 @@ class PreviewHost:public std::enable_shared_from_this<PreviewHost>{
     self->finish_local(finish);self->clear_active();self->next_status_=GetTickCount64()+((finish==Finish::confirmed)?300:3000);self->refresh_controls();}return S_OK;});
    ComPort port(coordinator_,web_.Get(),controller_id_);if(FAILED(port.poll(stamp,cb.Get()))){coordinator_.cancel(stamp,source());finish_local(Finish::refused);clear_active();notice(L"Complete result unavailable. No retry.");refresh_controls();}return;
   }
-  if(!active_&&!approval_request_&&exact()&&now>=next_status_){next_status_=now+20000;auto link=coordinator_.snapshot().link;if(link==Link::bound||link==Link::verified)start({Op::status});}
+  if(!active_&&!approval_request_&&exact()&&now>=next_status_){next_status_=now+20000;auto link=coordinator_.snapshot().link;if(link==Link::bound||link==Link::verified)start({official_visible_?Op::status:Op::follow,false,!official_visible_});}
  }
  LRESULT message(UINT m,WPARAM w,LPARAM l){switch(m){case WM_CREATE:return create_controls()?0:-1;case WM_SIZE:layout();return 0;case WM_TIMER:if(w==TICK)timer();return 0;case LocalRequestWake:process_local();return 0;case WM_APP+0x452:if(ownership_.localWanted()&&panel_)place_local(std::wstring(panel_->panel()));return 0;case WM_ERASEBKGND:return DefWindowProcW(window_,m,w,l);
   case WM_COMMAND:if(HIWORD(w)==BN_CLICKED){auto child=reinterpret_cast<HWND>(l);int id=LOWORD(w);
@@ -479,3 +500,5 @@ int WINAPI wWinMain(HINSTANCE i,HINSTANCE,PWSTR,int){
  // the explicit native Connect button and exact selected personal Dot URL.
  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);if(blood_thread_enter()!=0)return 2;int result=2;{auto app=std::make_shared<PreviewHost>();result=app->run(i);}blood_thread_leave();return result;
 }
+
+

@@ -41,6 +41,9 @@ try{
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-policy-fixture.cpp') "/Fo$out\preview-policy-fixture.obj" "/Fe$out\preview-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
  if($LASTEXITCODE -ne 0){throw 'Preview policy compilation failed'}
  & (Join-Path $out 'preview-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Preview route policy failed'}
+ & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD (Join-Path $source 'auth-popup-policy-fixture.cpp') "/Fo$out\auth-popup-policy-fixture.obj" "/Fe$out\auth-popup-policy-fixture.exe"
+ if($LASTEXITCODE -ne 0){throw 'Auth popup admission policy compile failed'}
+ & (Join-Path $out 'auth-popup-policy-fixture.exe');if($LASTEXITCODE -ne 0){throw 'Auth popup admission policy failed'}
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-local-port-fixture.cpp') "/Fo$out\preview-local-port-fixture.obj" "/Fe$out\preview-local-port-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib shell32.lib advapi32.lib dcomp.lib (Join-Path $out 'runtime-core.lib') (Join-Path $wv 'x64\WebView2LoaderStatic.lib')
  if($LASTEXITCODE -ne 0){throw 'Local preview port compilation failed'}
  & $cl /nologo /std:c++20 /EHsc /utf-8 /O1 /MD "/I$out" (Join-Path $source 'preview-settings-policy-fixture.cpp') "/Fo$out\preview-settings-policy-fixture.obj" "/Fe$out\preview-settings-policy-fixture.exe" /link windowsapp.lib ole32.lib runtimeobject.lib user32.lib (Join-Path $out 'runtime-core.lib')

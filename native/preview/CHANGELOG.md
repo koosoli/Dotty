@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.2.2 (login regression hotfix)
+
+- Explicit two-step official setup in English/German: sign in, open your personal Dot, then bind the exact current Dot. Stale route hints cannot override current selection.
+- Restored the six exact legacy HTTPS sign-in hosts only during visible, user-initiated and time-bounded setup; one same-profile user-initiated guarded authentication popup, with no credential/session migration, custom schemes or untrusted popups.
+- Native navigation, 128 popup-admission vectors, prior panel lifecycle and input fixtures passed. Actual provider sign-in and personal-chat connection require manual user validation. No other deferred feature claimed fixed.
+
 # Dotty Native Preview 0.14.0-preview.2.2.1 (panel regression hotfix)
 
 - Fixed deterministic packaged local UI asset whitelist mismatch (12 mapped files vs required 9). Font licence, icon, print resources and all Blood notices now outside mapped UI.
