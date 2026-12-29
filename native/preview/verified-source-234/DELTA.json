@@ -1,0 +1,30 @@
+{
+  "base": "verified-source-233",
+  "files": {
+    "hop-hold-gate.hpp": {
+      "sha256": "2999472e2427812aab38a0ca15527a5b2898d3cb798da45b1acad3391e507fa1",
+      "bytes": 2621
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "a0a1c0a03909ea9597eec3f61c19d8b440f0e51fa6a3c59c2448b3b6191ec394",
+      "bytes": 45328
+    },
+    "local-preview-port.hpp": {
+      "sha256": "2f8b31bd7ebee7d6a3452a64b228a78da5b925586153458cedb4a1b1b3c4b78a",
+      "bytes": 40520
+    },
+    "local-ui-script.h": {
+      "sha256": "16deefbacc8a16a49db23f63a9645de9cfc4a74ef984c32d6876fe3d244f5898",
+      "bytes": 23100
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "23400101c419c8aadeecd16c743092d1829c818ea042cebbdb837b7d862eaaea",
+      "bytes": 165285
+    },
+    "preview-main.cpp": {
+      "sha256": "94c69fb38ecaa1721fe1830647e8327a9d52bd0dc1f058a71c5875fe2bf9caf2",
+      "bytes": 149211
+    }
+  },
+  "version": "0.14.0-preview.2.3.4"
+}

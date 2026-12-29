@@ -1,3 +1,11 @@
+# Dotty Native Preview 0.14.0-preview.2.3.4 (connection, normal chat and hop correction)
+
+- Incorporates verified 2.3.3 visible official setup auto-binding after an exact deliberate personal-Dot selection and fresh status, returning to the mascot. Uses the same regular named official profile; no credential transfer. Distinguishes confirmed sign-in requirement from generic reconnect failure. Real session persistence still needs acceptance.
+- Normal manual text Send no longer invokes a redundant approval strip; exact trusted one-use physical intent and current remote readiness required; safe read-only polling may be preempted, failed intent leaves the draft intact. Appearance Save is separately guarded and no extra approval; protected actions remain reviewed. Normal physical input remains a live acceptance gate.
+- Native system theme follows actual Windows background with dark fallback, respects explicit bubble tone and uses transparent source fallback rather than mismatched idle atlas. Hidden policy passed; full dark idle pixel/performance acceptance pending.
+- Nonzero move prepositions the original animation at its initial transform while hidden, waits for exact owner/layout acceptance, reveals and releases the same animation without initial final-position flash. Full hidden host regression exit 0 including >650 ms held initial transform, one source release, retained draft, original hover/close/receive and Send metadata. Actual desktop hop still to be checked by user.
+- Exact Blood 97-export runtime unchanged; new image/receive/audio and settings modules remain separately in port/verification. No stable/main promotion.
+
 # Dotty Native Preview 0.14.0-preview.2.3.2 (navigation and remembered connection)
 
 - Default visible Remember checkbox and explicit exact previously verified selected-Dot startup resume (`--preview --resume-remembered`) using the same official named WebView2 profile, no account discovery, credential transfer, automatic send or repeated failed retry. Manual Connect reattempts exact selected URL after a failed navigation even when current source remains the same. Redacted navigation outcome/HTTP status, stale controller/navigation completion and duplicate rejection.

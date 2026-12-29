@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**18:04 CET update:** 2.3.4 verified and permanently staged, Start Menu points to new version; 2.3.2 remains running because its quit warning indicated possible unsent draft or pending action. Full hidden hop/connection/Send regression passed, actual user acceptance remains. [Exact verification](preview/PREVIEW234-VERIFICATION.md). Further actual native 3D and pure Blood image lifecycle passed isolated tests; not integrated yet.
+
 **Latest installed 2.3.2 (17:44 CET):** independently verified hidden navigation/receive fixtures; actual user reports repeated login, persistent redundant Approve, white bubble and hop glitch. These are blocking regressions; no full live parity or persistent reconnect claim. See [exact verification](preview/PREVIEW232-VERIFICATION.md). Parallel source-only fixes and Blood migration continue.
 
 Goal: the original transparent pixel-manga companion, complete behaviour, no bundled Electron/Node/Chromium. Native Blood for portable logic/rendering where it genuinely helps; thin Windows APIs and system WebView2 for the official account UI and exact source-compatible complex panels. A passing fixture is not a working installed feature.
