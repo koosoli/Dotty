@@ -1,5 +1,8 @@
 # Dotty Blood migration map
 
+**2.4.6 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW246-VERIFICATION.md). Actual normal browser handoff opened ChatGPT/HAL; no embedded Google default, and native Dotty not connected through browser session. 9-source delta, corrected full hidden 19.11s, 6400 pure +592 actual setup geometry, explicit controller release synthetic PASS. Dotty-only owned process group 149.42MiB after browser handoff (excludes browser); prior warm embedded 546.68MiB, different session conditions. 245 gated intermediate not deployed.
+
+
 **2.4.4 / Blood116 staged (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW244-VERIFICATION.md). 22-source delta, full hidden 18.473s, four native DTM1 timing settings and exact 22-controller paired visual comparison; unchanged 116 runtime, actual user settings and account remain untested. Active 243 previously verified Google refusal/return, local idle ~152 MiB private vs warmed sign-in ~547 MiB; explicit browser handoff (not session transfer) and release underway.
 
 
