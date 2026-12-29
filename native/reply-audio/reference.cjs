@@ -1,0 +1,10 @@
+const fs=require('node:fs');const {samples}=require('./sound-reference.js');const out=[];
+for(const style of ['pop','bubble','tap'])for(const volume of [1,30,100]){const data=samples(style,24000),buf=Buffer.alloc(data.length*2);for(let i=0;i<data.length;i++){const x=Math.fround(data[i]*volume/100);buf.writeInt16LE(Math.floor(x*32767+.5),i*2);}out.push(buf);}
+fs.writeFileSync(process.argv[2],Buffer.concat(out));
+
+if(process.versions.unicode!=='16.0')throw new Error('Pinned Unicode table mismatch');
+const normalize=text=>text.replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/^\s*[-*]\s+/gm,'').replace(/(\p{L})-(?=\p{L})/gu,'$1 ').replace(/\s+[–—]\s+/gu,', ').replace(/…/g,'...').replace(/[„“”«»"]/g,'').replace(/\s+/g,' ').trim();
+const cases=['','**text**','***text**','**x\ny**','**x\ry**','# title','##\n title','####### title',' \n - test','\r\n* test',' x — y ','x-𐐀-ä','\uD800-𐐀','...“ x ”…','\u2028# he\u2029\t* hi','\ufeff\u200a - x','\n'.repeat(12000),'…'.repeat(12000),'**','""'];
+for(let i=0;i<65536;i++){const c=String.fromCharCode(i);cases.push('a-'+c+'-b '+c+' — '+c);}
+let seed=12345678;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)%n;};const pool=['a','b','Ä',' ','\t','\n','\r','\u2028','\u2029','\u2000','\u0085','-','*','#','**','–','—','…','"','„','«','»','𐐀','𠀀','😀','\uD800','\uDFFF','\u0000'];for(let i=0;i<7000;i++){let s='';for(let j=0,n=rnd(120);j<n;j++)s+=pool[rnd(pool.length)];cases.push(s);}
+const frames=[];const count=Buffer.alloc(4);count.writeUInt32LE(cases.length);frames.push(count);for(const s of cases){for(const str of [s,normalize(s)]){const len=Buffer.alloc(4);len.writeUInt32LE(str.length);frames.push(len,Buffer.from(str,'utf16le'));}}fs.writeFileSync(process.argv[3],Buffer.concat(frames));console.log('normalization synthetic cases',cases.length);

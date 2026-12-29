@@ -1,0 +1,21 @@
+--- a/native/webview2/webview_permission.cpp
++++ b/native/webview2/webview_permission.cpp
+@@ -135,7 +135,7 @@
+   if(next_request_>=9007199254740991ULL)return S_OK;
+   Event e{c.controller,c.generation,++next_request_,Kind::microphone,std::move(uri),true,true,true};
+   auto decision=policy_->request(c,e);
+-  if(decision==Decision::allow){if(!allow(args))policy_->stop();return S_OK;}
++  if(decision==Decision::allow){if(!policy_->poll(context())||!allow(args))policy_->stop();return S_OK;}
+   if(decision!=Decision::ask)return S_OK;
+   ComPtr<ICoreWebView2Deferral> deferral;
+   if(pending_||FAILED(args->GetDeferral(&deferral))||!deferral){policy_->stop();return S_OK;}
+@@ -214,7 +214,8 @@
+   // Same args default-denied and nonpersistent, revalidate current context.
+   if(!deny(pending_->args.Get())){policy_->stop();finish_pending(false);fail_closed();return false;}
+   auto d=policy_->resolve(context(),request,accepted,remember,verified_desktop_prompt);
+-  bool ok=d==Decision::allow&&allow(pending_->args.Get());
++  // Recheck actual owner, route, principal and native OS status after durable consent write, before browser grant.
++  bool ok=d==Decision::allow&&policy_->poll(context())&&allow(pending_->args.Get());
+   if(!ok&&d==Decision::allow)policy_->stop();
+   finish_pending(ok);if(!ok&&policy_->owner())try{if(hooks_.queue_stop_or_close)hooks_.queue_stop_or_close();}catch(...){}return ok;
+  }
