@@ -1,5 +1,7 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**18:22 CET: combined 2.3.5 with unified Blood100 permanently installed for next start.** [Exact verification](preview/PREVIEW235-VERIFICATION.md). Full hidden host regression passes; original avatar assets unchanged; running 2.3.2 preserved to avoid possible draft loss. Real sign-in, physical hop/click and ordinary live messages still need acceptance. Connected-idle old atlas failed current raster parity so source fallback retained.
+
 **18:04 CET update:** 2.3.4 verified and permanently staged, Start Menu points to new version; 2.3.2 remains running because its quit warning indicated possible unsent draft or pending action. Full hidden hop/connection/Send regression passed, actual user acceptance remains. [Exact verification](preview/PREVIEW234-VERIFICATION.md). Further actual native 3D and pure Blood image lifecycle passed isolated tests; not integrated yet.
 
 **Latest installed 2.3.2 (17:44 CET):** independently verified hidden navigation/receive fixtures; actual user reports repeated login, persistent redundant Approve, white bubble and hop glitch. These are blocking regressions; no full live parity or persistent reconnect claim. See [exact verification](preview/PREVIEW232-VERIFICATION.md). Parallel source-only fixes and Blood migration continue.

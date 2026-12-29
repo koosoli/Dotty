@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**18:22 CET: combined 2.3.5 with unified Blood100 permanently installed for next start.** [Exact verification](preview/PREVIEW235-VERIFICATION.md). Full hidden host regression passes; original avatar assets unchanged; running 2.3.2 preserved to avoid possible draft loss. Real sign-in, physical hop/click and ordinary live messages still need acceptance. Connected-idle old atlas failed current raster parity so source fallback retained.
+
 **18:17 CET: unified Blood 100-export core VERIFIED** [exact source and benchmark](runtime-100-verified/VERIFIED.md). +3 pure modules; 54/54 Blood tests, 7.367s build, 238,080 B (+7,680). The exact unified receiver host also passes hidden tests. Combined host (choice/history, trust, guidance, diagnostic, image) is still being built; staged 2.3.4 and running 2.3.2 use 97, not yet deployed 100. Connected idle native remains gated on current-source visual parity.
 
 **18:04 CET update:** 2.3.4 verified and permanently staged, Start Menu points to new version; 2.3.2 remains running because its quit warning indicated possible unsent draft or pending action. Full hidden hop/connection/Send regression passed, actual user acceptance remains. [Exact verification](preview/PREVIEW234-VERIFICATION.md). Further actual native 3D and pure Blood image lifecycle passed isolated tests; not integrated yet.

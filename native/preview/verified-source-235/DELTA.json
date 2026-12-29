@@ -1,0 +1,86 @@
+{
+  "base": "verified-source-234",
+  "files": {
+    "build-combined100.ps1": {
+      "sha256": "06787be7f1acc662f44d9c894e8e6477f792e62437bd878b0e905c16e215f65e",
+      "bytes": 6586
+    },
+    "connection-guidance-fixture.cpp": {
+      "sha256": "5a5db76ea0334a3d397e5010022a0d3dfbf28e787e246658bb8ea6e2cadada7f",
+      "bytes": 2865
+    },
+    "connection-guidance.hpp": {
+      "sha256": "3f773dbd08d92a2786f7bd3fee111d2c09580f1c68c016925c63f44d758d920e",
+      "bytes": 1806
+    },
+    "heartbeat-fixture.cpp": {
+      "sha256": "df897aae7c49698057244877c35ffb7cdb7eff39333e3c20120628fb362f1f5a",
+      "bytes": 2510
+    },
+    "heartbeat-publication.hpp": {
+      "sha256": "f7019f7f3bd16b7dedc2e907636671f60875171ce9bd474273212af647a20067",
+      "bytes": 1463
+    },
+    "heartbeat-status.hpp": {
+      "sha256": "6e33eccc955ec0734c838179823bc876099f6c26650035d49a16a7d964ee5799",
+      "bytes": 1469
+    },
+    "local-panel.cpp": {
+      "sha256": "4825754f37522e16cff7a55ff4689b2117c7a9271f689f39c4e4ed8374568578",
+      "bytes": 28016
+    },
+    "local-preview-port-fixture.hpp": {
+      "sha256": "4a998c33ac9060b1b7819fd7f87f068dafc4e7a858c6b60c903e810a34029110",
+      "bytes": 50900
+    },
+    "local-preview-port.hpp": {
+      "sha256": "b22ee30e70d4f7ae8d2aef47e2b7420b24dbb135b8b986ff7ba6df1d7115c1eb",
+      "bytes": 42402
+    },
+    "local-reply-image.hpp": {
+      "sha256": "394253dbf6ebd793ea07ab48b87884dc9a68780550b8cce618d53e4c006b07ce",
+      "bytes": 4540
+    },
+    "local-ui-bridge.js": {
+      "sha256": "ca7c5abddbb4cf2c09151df29416b861d6e6033624bed7ed89277d6938a27fd8",
+      "bytes": 24789
+    },
+    "local-ui-gen.cjs": {
+      "sha256": "447c62ba94ff6fa268ae9bb25874b81362e464210e147eb37972f99319508313",
+      "bytes": 546
+    },
+    "local-ui-script.h": {
+      "sha256": "f337a90e0cb181a096b78db5e500d93ee590197631fbe0699a1d91c4cd29aec6",
+      "bytes": 25038
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "b0b27bd0a200c6fa627d550ff56a2a78b8ab209a710ddb59e2794a51b0d94cc6",
+      "bytes": 187745
+    },
+    "preview-main.cpp": {
+      "sha256": "184b1abd42cf9afd0c4b2fa4ff93d7e9bd4382b3ded78c2ee40e46ad23272835",
+      "bytes": 156617
+    },
+    "receive-intent-fixture.cpp": {
+      "sha256": "b21f74d59463947556d8559d334cc12648e9779b51d8e5e70fde86bb2e595312",
+      "bytes": 2611
+    },
+    "receive-intent.hpp": {
+      "sha256": "b3419ed95839180f378138dad3f268dbdc942065e70c00353082c40a18992358",
+      "bytes": 4285
+    },
+    "redacted-heartbeat.hpp": {
+      "sha256": "116b29452a745e40eacdbf5a17e1300c88ef4f05a808306fc07f932c0f7dceee",
+      "bytes": 6952
+    },
+    "reply-lifecycle.hpp": {
+      "sha256": "48b018b9aab299f6022c8c4cd6404399ecc2f131cb3ee8a7320ecd832dc7f79a",
+      "bytes": 7102
+    },
+    "startup-reconnect.hpp": {
+      "sha256": "ca5becacc3fbb200cb52b3ed6ad1173fe91969e958437433bc2e525ecfc706f1",
+      "bytes": 1870
+    }
+  },
+  "version": "0.14.0-preview.2.3.5"
+}

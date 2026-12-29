@@ -1,3 +1,11 @@
+# Dotty Native Preview 0.14.0-preview.2.3.5 (100-export core, receive and local diagnostics)
+
+- Unified Blood runtime 97 to 100 exports, 54/54 native tests, build 7.367s, DLL 238,080 B (+7,680). New pure schedule, image-delivery and receive reducer pass complete prior and new parity suites; native connected-idle remains gated on current visual proof. Exact hidden combined owner uses Blood image and receive lifecycle; image median 40.81→37.88ns in isolated test, receiver slower but negligible at status cadence.
+- Clearer connection labels and redacted reason preserved through disconnect until fresh exact verified status; saved regular official profile unchanged, no credential transfer or automatic account discovery. Actual persistent sign-in requires user acceptance.
+- Ordinary explicit choice and history click using same-owner, current card/label/layout, one-use native physical intent. Protected approval/setup actions still require official chat. Malformed status immediately clears stale trusted green/reply/peek/working state; same-row recovery once.
+- Local read-only `--status` command with strict owner ACL, expiry, process identity and bounded redacted fields only. Hidden unique synthetic section tests passed; actual user session and local diagnostic availability need real verification after activation. No chat/route/account text or credentials in status.
+- Full hidden actual host exit0 in 17.316s, original artwork unchanged, hop/hover/X/draft/focus/source Send and Settings Save metadata tests passed; invalid native proof returns inline and preserves edit, no modal/commit. Real hardware/UI/account and all other feature parity pending. No stable/main promotion.
+
 # Dotty Native Preview 0.14.0-preview.2.3.4 (connection, normal chat and hop correction)
 
 - Incorporates verified 2.3.3 visible official setup auto-binding after an exact deliberate personal-Dot selection and fresh status, returning to the mascot. Uses the same regular named official profile; no credential transfer. Distinguishes confirmed sign-in requirement from generic reconnect failure. Real session persistence still needs acceptance.
