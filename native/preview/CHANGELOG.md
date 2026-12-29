@@ -1,3 +1,9 @@
+# Dotty Native Preview 0.14.0-preview.2.3.2 (navigation and remembered connection)
+
+- Default visible Remember checkbox and explicit exact previously verified selected-Dot startup resume (`--preview --resume-remembered`) using the same official named WebView2 profile, no account discovery, credential transfer, automatic send or repeated failed retry. Manual Connect reattempts exact selected URL after a failed navigation even when current source remains the same. Redacted navigation outcome/HTTP status, stale controller/navigation completion and duplicate rejection.
+- Optional read-only exact observer and bounded original status polling cadence, explicit local focus improvements and production hit-bound refresh. User actual white bubble/ordinary extra Approve and move preposition flash remain known regressions; separate fixes pending.
+- Independently full hidden production close/receive suite passes, 12,388 isolated navigation policy cases passed; actual sign-in, session persistence, resumed selected route and desktop behavior remain live acceptance gates.
+
 # Dotty Native Preview 0.14.0-preview.2.3.1 (live regression repair)
 
 - Fixed in-place local panel collapse instead of hidden shrink/reopen stall; exact original chat/reply/peek X source handlers, same-owner draft retention and mouse-move-only three original petHeart tracks passed hidden tests. Refresh animated source hit bounds, settle discarded requests, reserve low-risk manual intent capacity.
