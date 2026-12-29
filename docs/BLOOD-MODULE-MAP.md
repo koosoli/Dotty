@@ -1,5 +1,8 @@
 # Dotty Blood migration map
 
+**2.4.7 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW247-VERIFICATION.md). Compact browser-first native setup and real Back verified, no native account. 4-source delta, full hidden 18.98s, 606 geometry checks. Actual Dotty group after Back 169.03MiB private, not directly comparable to 246 after browser handoff149.42MiB. Paired equivalent local renderer benchmark pending. Exact246 platform fake and document modal250 checks, exact244 reply-focus synthetic source proofs archived. Dotmail pure envelope proof separate, not production.
+
+
 **2.4.6 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW246-VERIFICATION.md). Actual normal browser handoff opened ChatGPT/HAL; no embedded Google default, and native Dotty not connected through browser session. 9-source delta, corrected full hidden 19.11s, 6400 pure +592 actual setup geometry, explicit controller release synthetic PASS. Dotty-only owned process group 149.42MiB after browser handoff (excludes browser); prior warm embedded 546.68MiB, different session conditions. 245 gated intermediate not deployed.
 
 
