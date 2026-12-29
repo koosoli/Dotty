@@ -1,0 +1,115 @@
+namespace dotty
+
+// Strict zero-Electron Windows codec eligibility. Native pixel/encode backend
+// is WIC; do not silently reinterpret unsupported color profiles, HDR, CMYK,
+// 16-bit, animated PNG, malformed or ambiguous framing.
+// Return 0 unsupported, 1 opaque, 2 alpha-bearing (possibly transparent).
+priv fn wic_be(data: [u8], at: u64) -> u64 {
+    data[at].to_u64()*16777216+data[at+1].to_u64()*65536+data[at+2].to_u64()*256+data[at+3].to_u64()
+}
+priv fn wic_png(data: [u8]) -> u32 {
+    if data.len()<45 || data.len()>12000000 || media_png_header(data[0..33],data.len())<=1 { return 0 }
+    let depth=data[24]
+    let color=data[25]
+    if data[26]!=0||data[27]!=0||data[28]!=0 { return 0 }
+    if color==3 {
+        if depth!=1 && depth!=2 && depth!=4 && depth!=8 { return 0 }
+    } else if depth!=8 || (color!=0 && color!=2 && color!=4 && color!=6) { return 0 }
+    let alpha=color==4||color==6
+    let pos:u64=8
+    let count:u64=0
+    let idat=false
+    let ended=false
+    let palette=false
+    let trns=false
+    let gamma=false
+    let srgb=false
+    let chroma=false
+    while pos+12<=data.len() && count<4096 {
+        count+=1
+        let n=wic_be(data,pos)
+        if n>data.len()-pos-12 { return 0 }
+        let tag=wic_be(data,pos+4)
+        if zip_crc32(data[pos+4..pos+8+n]).to_u64()!=wic_be(data,pos+8+n) { return 0 }
+        if count==1 {
+            if tag!=0x49484452||n!=13 { return 0 }
+        } else if tag==0x49484452 { return 0 }
+        else if tag==0x504c5445 {
+            if palette||idat||n==0||n>768||n%3!=0||color==0||color==4 { return 0 }
+            palette=true
+        } else if tag==0x74524e53 {
+            if trns||idat||color==4||color==6||n==0 { return 0 }
+            if (color==0&&n!=2)||(color==2&&n!=6)||(color==3&&(!palette||n>256)) { return 0 }
+            trns=true;alpha=true
+        } else if tag==0x67414d41 {
+            if gamma||idat||n!=4||wic_be(data,pos+8)!=45455 { return 0 }
+            gamma=true
+        } else if tag==0x73524742 {
+            if srgb||idat||n!=1||data[pos+8]>3 { return 0 }
+            srgb=true
+        } else if tag==0x6348524d {
+            if chroma||idat||n!=32 { return 0 }
+            let expected:[u64;8]=[31270,32900,64000,33000,30000,60000,15000,6000]
+            for i in 0..8 { if wic_be(data,pos+8+i*4)!=expected[i] { return 0 } }
+            chroma=true
+        } else if tag==0x49444154 {
+            if ended||(color==3&&!palette) { return 0 }
+            idat=true
+        } else if tag==0x49454e44 {
+            return if n==0&&idat&&pos+12==data.len() { if alpha {2} else {1} } else {0}
+        } else if tag==0x70485973 || tag==0x74455874 || tag==0x7a545874 || tag==0x69545874 || tag==0x74494d45 || tag==0x624b4744 {
+            // Non-color physical/text/time/background metadata; native output
+            // deliberately does not preserve metadata, like current copies.
+        } else { return 0 }
+        if idat&&tag!=0x49444154 { ended=true }
+        pos+=12+n
+    }
+    0
+}
+priv fn wic_jpeg(data:[u8]) -> u32 {
+    if data.len()<33||data.len()>12000000||data[0]!=255||data[1]!=216||image_dimensions(data)==0 { return 0 }
+    let pos:u64=2
+    let count:u64=0
+    let frame=false
+    let scan=false
+    let entropy=false
+    while pos<data.len()&&count<4096 {
+        if entropy {
+            while pos<data.len()&&data[pos]!=255 { pos+=1 }
+        }
+        if pos>=data.len()||data[pos]!=255 { return 0 }
+        while pos<data.len()&&data[pos]==255 { pos+=1 }
+        if pos>=data.len() { return 0 }
+        let marker=data[pos];pos+=1
+        if entropy&&(marker==0||(marker>=208&&marker<=215)) { continue }
+        entropy=false
+        count+=1
+        if marker==217 { return if frame&&scan&&pos==data.len() {1} else {0} }
+        if pos+2>data.len() { return 0 }
+        let n=data[pos].to_u64()*256+data[pos+1].to_u64()
+        if n<2||n>data.len()-pos { return 0 }
+        if marker==192||marker==194 {
+            if frame||n<11||data[pos+2]!=8 { return 0 }
+            let components=data[pos+7]
+            if components!=1&&components!=3 { return 0 }
+            if n!=8+3*components.to_u64() { return 0 }
+            frame=true
+        } else if marker==218 {
+            if !frame||n<6 { return 0 }
+            scan=true;entropy=true
+        } else if (marker>=224&&marker<=239) {
+            // APP2 ICC/MPF and APP14 Adobe color interpretations unverified.
+            if marker==226||marker==238 { return 0 }
+        } else if marker!=219&&marker!=196&&marker!=221&&marker!=254 { return 0 }
+        pos+=n
+    }
+    0
+}
+pub fn wic_source_policy(data:[u8]) -> u32 {
+    if data.len()<33||data.len()>12000000 { return 0 }
+    if data[0]==137 { return wic_png(data) }
+    if data[0]==255&&data[1]==216 { return wic_jpeg(data) }
+    0
+}
+@export("dotty_wic_source_policy") pub fn wic_source_policy_export(data:[u8]) -> u32 { wic_source_policy(data) }
+test "WIC policy rejects malformed framing and non image bytes" { assert wic_source_policy(b"not png")==0 }
