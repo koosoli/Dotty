@@ -1,5 +1,11 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.8 (experimental)
+
+- Main WebView controller retirement keeps exact owner and deny handlers through a verified Close and non-reentrant detaching stage. Failed closure is quarantined, with no automatic retry or successor. Pending async creation remains owned until its exact completion. Accepted quit proves retirement before destroying native windows.
+- Full hidden regression passed, including 10,241 synthetic retirement checks, actual blank controller closure/readback and previous native lifecycle tests. Runtime118 and exact quiet visual closure unchanged. No real account or device acceptance claim.
+
+
 ## 0.14.0-preview.2.5.7 (experimental)
 
 - Sign-in popup retirement now requires definitive successful cancellation and controller/window closure. Uncertain or failed closure retains isolation guards and blocks new navigation, reconnect or automatic reset. No repeated retry or provider-policy change.

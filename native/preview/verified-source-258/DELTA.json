@@ -1,0 +1,26 @@
+{
+  "base": "verified-source-257",
+  "files": {
+    "build-258.ps1": {
+      "sha256": "91b7af94ee9f8d8b516fdf7e81d06534b0c5ab24909b705ae8a4c33793e189cb",
+      "bytes": 17589
+    },
+    "main-retirement-fixture.cpp": {
+      "sha256": "394478f9374332283b0c8b75e94d0bcccb4141f91ddc81cc07aad7735d3a7489",
+      "bytes": 1393
+    },
+    "main-retirement.hpp": {
+      "sha256": "7397eaa0eae04d6e44d3cf9fc02c3df261fb256f28d74e1a9f08fab723c8e7e6",
+      "bytes": 1783
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "002a81a9faeffdca4904e89cc1f1ee6707a850731d207b9a484b567475d3a7fc",
+      "bytes": 325812
+    },
+    "preview-main.cpp": {
+      "sha256": "dfff01fb8ae253151d81be9fd24dd3c9400e6380f7336d32757c4b48c885004b",
+      "bytes": 256364
+    }
+  },
+  "version": "0.14.0-preview.2.5.8"
+}

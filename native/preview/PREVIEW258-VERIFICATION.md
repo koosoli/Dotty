@@ -1,0 +1,6 @@
+# Preview 2.5.8 / Blood118 - staged only
+
+- Exact main-controller retirement preserves the owner and security guards through verified Close and non-reentrant detaching; on failure quarantine and keep ownership, no repeated close or successor. Pending async controller creation remains tracked until its exact completion. Accepted shutdown requires retirement proof before native window destruction.
+- Full hidden regression exit0 35.7182197s, 10,241 synthetic main retirement checks, actual blank controller close/readback, native quit and warm helper drain plus inherited tests. Runtime118 and exact 256 quiet visual proof unchanged. No real account or physical device test.
+- Host1,790,976B SHA `c35145c6d311366940d22d73a6adcc214c07fc826ac3a7195b19f867d24039c3`, receipt `77ac239b97fc1fd7cd3fb5a9b6b3fc46e9e3d2d0728f4ad500f6d1440d8843b5`, source `ca097132c536e461e72554987156c0d81c4962fb737520b84d1a4cbb1f9700e1`, hidden proof `324908184396d663a67532822edc1e19427b67b03bf88698fbcdaef61dcbda34`. Independent317 proof entries,197 source hashes/196 reproduced static, five-source overlay.
+- Final archive SHA `3300eff82b158a184025c8f52b300296d38afddd6de6ddfbaf3a2763c6ce4c71`,1,189,168B,204 staged files twice, exact archive copy. **Not activated**. No live 258 authentication or RAM claim.
