@@ -1,0 +1,52 @@
+{
+  "schema": "dotty-dotmail-envelope-synthetic-v1",
+  "scope": "transport-neutral pure synthetic identity/envelope, explicit one-use send gate, receipt unknown no replay, bounded exact new thread read lease/correlation, no actual provider/credentials/network/mailbox/send/account or setup",
+  "compiler": "MSVC /std:c++20 /EHsc /utf-8 /O1 /MD /W4 /WX",
+  "compile_ms": 754.6158,
+  "run_ms": 90.5486,
+  "exit": 0,
+  "files": [
+    {
+      "file": "dotmail-envelope.hpp",
+      "sha256": "54cce9f1e68f25c30c116b2a9d29bfb61db394a010463f1a2efa95553ce60dbb",
+      "bytes": 7238
+    },
+    {
+      "file": "dotmail-envelope-fixture.cpp",
+      "sha256": "08fdad04842e18bb8e73e97f62ad4b1114897688c9b3ce72cb9ec1a162101deb",
+      "bytes": 2311
+    },
+    {
+      "file": "dotmail-envelope-fixture.exe",
+      "sha256": "fb91f522d34cc348187f588846a1c1ffc4d3339fc7885e50f29613db60ff516c",
+      "bytes": 46080
+    },
+    {
+      "file": "TRANSPORT-PLAN.md",
+      "sha256": "2586636f1f7233d25cf9d080aed439d23faa7ab1d7d964ca68d84de1004b115e",
+      "bytes": 8281
+    },
+    {
+      "file": "build.log",
+      "sha256": "ae992328920de82e38cbcc8df128c8ada225092dd542215642bb1d67954491e5",
+      "bytes": 30
+    },
+    {
+      "file": "fixture.out",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "fixture.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "production_transport_enabled": false,
+  "actual_ram_benchmark": false,
+  "notes": [
+    "Synthetic exact owner address, stable verified OAuth subject, explicitly confirmed personal Dotmail destination only.",
+    "No auto-send/retry, exact one-use current owner scope, immutable plaintext bounded 8KiB, no other recipients.",
+    "Accepted receipt yields only new exact provider thread; read scope and active explicit permit, bounded 10s/15min, 20s fetch lease; exact authenticated sender/recipient/subject/In-Reply-To and duplicate provider/RFC IDs denied. Provider authentication is future trusted adapter fact, not proved in pure fixture."
+  ]
+}

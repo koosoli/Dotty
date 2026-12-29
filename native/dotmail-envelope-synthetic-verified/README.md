@@ -1,0 +1,2 @@
+# Dotmail separate optional transport, pure synthetic proof
+Strict MSVC /W4 /WX compile755ms, run91ms, exit0. Pure envelope and correlation only, separate from native personal web chat. Browser login never implies Dotmail authority. No provider, real address, credentials, I/O, network, mailbox, actual setup, or RAM measurement. Permanent owner-confirmed Dotmail address and separate user-approved mail provider access are needed before any actual sending/reading. Production disabled.
