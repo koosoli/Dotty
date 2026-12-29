@@ -1,5 +1,8 @@
 # Experimental Blood migration
 
+**2.5.3 / Blood117 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW253-VERIFICATION.md). Actual one process4.14MiB private,17.60MiB working set, CPU delta0/8.18s, visible two194x261 native windows. No WebView child. Prior252 normal quit. Blood117 local settings text conversion 2.27x local host benchmark incl marshalling/return allocation; 4,180 full DTO and 115,213 host conversions exact, not whole-app speed. Fresh16-key source proof/full hidden30.63s PASS, no actual native HAL account. Actual prior2524.08MiB, no material idle change.
+
+
 **2.5.2 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW252-VERIFICATION.md). Real native-only standard normal quit and relaunch PASS, no WebView wake or force. Actual idle one process4.08MiB private,16.77MiB working set, CPU0/8.17s. Hidden pending-draft refusal, warm retirement natural helper drain and prior parity pass. Direct account still disconnected; runtime117 host/raster rebind next.
 
 
