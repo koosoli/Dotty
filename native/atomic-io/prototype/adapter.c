@@ -10,7 +10,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#ifndef API
 #define API __declspec(dllexport)
+#endif
 #define MAX_BASE 480
 #define MAX_FILE (16u*1024u*1024u)
 #define MAX_READ 262144u
