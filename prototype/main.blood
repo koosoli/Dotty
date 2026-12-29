@@ -209,3 +209,58 @@ test "speech bubble width buckets, wrapping, images and adaptive fit" {
     assert fitted_bubble(0, 650.0, 100.0, 900.0, 700.0) == 700.0
     assert fitted_bubble(1, 220.0, 30.0, 22.0, 400.0) == 220.0
 }
+
+// Preference bounds (all currently supported numeric settings have nonnegative
+// limits). The host supplies the finite-value flag and retains the JS reference.
+pub fn preference_number(value: f64, lo: f64, hi: f64, fallback: f64, valid: i32) -> f64 {
+    if valid == 0 { return fallback }
+    if value <= lo { return lo }
+    if value >= hi { return hi }
+    let integral = std.f64.floor(value)
+    let rounded = if value - integral >= 0.5 { integral + 1.0 } else { integral }
+    if rounded < lo { lo } else if rounded > hi { hi } else { rounded }
+}
+
+// Panel ids are internal stable ABI values 0=other, 1=chat, 2=peek, 3=reply.
+pub fn panel_seconds(panel: i32, chat: i32, peek: i32, reply: i32) -> i32 {
+    match panel {
+        1 => chat
+        2 => peek
+        3 => reply
+        _ => 0
+    }
+}
+
+pub fn panel_can_fade(blockers: u32) -> i32 {
+    if blockers == 0 { 1 } else { 0 }
+}
+
+pub fn panel_can_dismiss(panel: i32, explicit: i32, blockers: u32) -> i32 {
+    if panel == 3 && explicit != 0 && panel_can_fade(blockers) != 0 { 1 } else { 0 }
+}
+
+@export("dotty_preference_number") pub fn preference_number_export(value: f64, lo: f64, hi: f64, fallback: f64, valid: i32) -> f64 { preference_number(value, lo, hi, fallback, valid) }
+@export("dotty_panel_seconds") pub fn panel_seconds_export(panel: i32, chat: i32, peek: i32, reply: i32) -> i32 { panel_seconds(panel, chat, peek, reply) }
+@export("dotty_panel_can_fade") pub fn panel_can_fade_export(blockers: u32) -> i32 { panel_can_fade(blockers) }
+@export("dotty_panel_can_dismiss") pub fn panel_can_dismiss_export(panel: i32, explicit: i32, blockers: u32) -> i32 { panel_can_dismiss(panel, explicit, blockers) }
+
+test "settings rounding and bounded values" {
+    assert preference_number(49.9, 50.0, 150.0, 75.0, 1) == 50.0
+    assert preference_number(100.5, 50.0, 150.0, 75.0, 1) == 101.0
+    assert preference_number(0.49999999999999994, 0.0, 100.0, 30.0, 1) == 0.0
+    assert preference_number(9000.0, 50.0, 150.0, 75.0, 1) == 150.0
+    assert preference_number(0.0, 50.0, 150.0, 75.0, 0) == 75.0
+}
+
+test "panel timeout respects drafts and focus blockers" {
+    assert panel_seconds(1, 0, 18, 30) == 0
+    assert panel_seconds(2, 0, 18, 30) == 18
+    assert panel_seconds(3, 0, 18, 30) == 30
+    assert panel_seconds(0, 0, 18, 30) == 0
+    assert panel_can_fade(0) == 1
+    assert panel_can_fade(1) == 0
+    assert panel_can_dismiss(3, 1, 0) == 1
+    assert panel_can_dismiss(3, 1, 256) == 0
+    assert panel_can_dismiss(2, 1, 0) == 0
+    assert panel_can_dismiss(3, 0, 0) == 0
+}

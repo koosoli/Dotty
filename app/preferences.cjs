@@ -2,7 +2,12 @@
 const {savedDot,DOT_HOME}=require('./policy.cjs');
 const shortcuts=require('./shortcuts.cjs');
 const defaults=Object.freeze({...shortcuts.defaults,url:DOT_HOME,x:null,y:null,name:'Dotty',language:'en',uiStyle:'pixel',avatarStyle:'bunny',panelSizes:{},theme:'lilac',size:75,animations:true,hideToolsOnIdle:true,greeting:true,avatarTop:true,chatTop:true,chatSize:'medium',replyBubbles:true,adaptiveBubbles:true,bubbleTone:"system",autoPopup:true,showWhileOpen:true,showText:true,badge:true,sound:true,clippySound:true,soundStyle:"pop",replyVolume:30,timeout:30,peekTimeout:18,chatTimeout:0,pollSeconds:5,ecoMode:false,alwaysExternal:false,showVoice:true,showWrite:true,enableVision:true,captureMax:1440,attachScreenshot:true,brainText:'',showBrain:true,readAloudButton:true,selectionHelp:'',outputRoot:'',micApproved:false,rememberMic:false,autoReadAloud:false,speechEngine:'auto',localVoice:'',showCoding:true});
-function n(value,lo,hi,fallback){return Number.isFinite(value)?Math.min(hi,Math.max(lo,Math.round(value))):fallback;}
+let nativeNumber;
+function n(value,lo,hi,fallback){
+ if(nativeNumber===undefined){try{const e=require('./core.cjs').loadCore();nativeNumber=typeof e.dotty_preference_number==='function'?e.dotty_preference_number:null;}catch{nativeNumber=null;}}
+ const valid=Number.isFinite(value);
+ return nativeNumber?nativeNumber(valid?value:0,lo,hi,fallback,valid?1:0):valid?Math.min(hi,Math.max(lo,Math.round(value))):fallback;
+}
 function choice(value,choices,fallback){return choices.includes(value)?value:fallback;}
 function clean(raw={}){const s={...defaults};s.speechEngine=choice(raw.speechEngine,['auto','nano','windows','official'],raw.autoReadAloud===true?'official':'auto');
 s.localVoice=typeof raw.localVoice==='string'?raw.localVoice.slice(0,160):'';
