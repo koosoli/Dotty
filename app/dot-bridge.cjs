@@ -153,36 +153,63 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
     }
     return ends===1&&starts===0?true:starts===1&&ends===0?false:null;
   }
-  // Only an explicitly language-labelled group on the newest assistant row.
-  // Never fall back to guessing by nearby button captions or submitting text.
+  // Read only explicitly identified controls in the latest official assistant row.
+  // Normal question choices can invoke the original button. Setup and approval
+  // controls are displayed as a deliberate handoff to the official UI.
   function languagePicker(){
     const row=[...root.querySelectorAll('article.message-row[data-message-id]')].at(-1);
     if(!row||row.classList.contains('self')||row.closest(excluded)||!isVisible(row)||!row.querySelectorAll)return null;
     const id=row.getAttribute('data-message-id');
-    const groups=[...row.querySelectorAll('[role=radiogroup],[role=group]')]
-      .filter(g=>isVisible(g)&&/^(language|sprache|choose language|sprache ausw\u00e4hlen)$/i.test(g.getAttribute('aria-label')||''));
-    if(!id||groups.length!==1)return null;
-    const group=groups[0];
+    if(!id)return null;
+    const groupMode=g=>{
+      const label=g.getAttribute('aria-label')||'';
+      if(/^(language|sprache|choose language|sprache ausw\u00e4hlen)$/i.test(label))return 'language';
+      const marker=g.getAttribute('data-testid')||'';
+      if(/^(option-picker|question-option-picker|dot-option-picker|option-picker-options)$/i.test(marker)||
+         /^(choose an option|choose one option|select an option|answer options|antwortoptionen|option ausw\u00e4hlen)$/i.test(label))return 'choice';
+      return '';
+    };
+    const groups=[...row.querySelectorAll('[role=radiogroup],[role=group],[data-testid="option-picker"],[data-testid="question-option-picker"],[data-testid="dot-option-picker"],[data-testid="option-picker-options"]')]
+      .filter(g=>isVisible(g)&&groupMode(g));
+    if(groups.length>1)return null;
+    if(groups.length===0){
+      const setup=[...row.querySelectorAll('button,[role=button]')].filter(n=>{
+        const label=normal(n.innerText);
+        return isVisible(n)&&isEnabled(n)&&!n.closest(excluded+',form,a,[role=alertdialog]')&&
+          /^(connect computer|connect your computer|connect this computer|connect device|computer verbinden|deinen computer verbinden|pc verbinden|ger\u00e4t verbinden)$/i.test(label);
+      });
+      return setup.length===1?{card:{id,labels:[normal(setup[0].innerText)],selected:null,kind:'setup'},nodes:[]}:null;
+    }
+    const group=groups[0],mode=groupMode(group);
     if(group.closest(excluded+',form,a,[role=alertdialog]'))return null;
     const nodes=[...group.querySelectorAll('button,[role=radio],input,a,[role=button]')];
     if(nodes.length<2||nodes.length>8)return null;
     const labels=[];
-    let selected=null;
+    let selected=null,requiresOfficial=false;
     for(const n of nodes){
       const label=normal(n.innerText);
-      if(n.tagName!=='BUTTON'||!isVisible(n)||!isEnabled(n)||n.form||n.hasAttribute('formaction')||
+      const pressed=n.getAttribute('aria-checked')==='true'||n.getAttribute('aria-pressed')==='true';
+      if(n.tagName!=='BUTTON'||!isVisible(n)||n.form||n.hasAttribute('formaction')||
         n.closest(excluded+',a,form,[role=alertdialog]')||
-        !/^(Deutsch|English|German|Englisch|Fran\u00e7ais|French|Italiano|Espa\u00f1ol|Portugu\u00eas|Nederlands)$/i.test(label)||
         (n.hasAttribute('aria-label')&&n.getAttribute('aria-label')!==label)||
         labels.some(v=>v.toLowerCase()===label.toLowerCase()))return null;
+      if(mode==='language'&&(!isEnabled(n)||!/^(Deutsch|English|German|Englisch|Fran\u00e7ais|French|Italiano|Espa\u00f1ol|Portugu\u00eas|Nederlands)$/i.test(label)))return null;
+      if(mode==='choice'){
+        if(!label||label.length>160||/[\x00-\x1f\x7f]/u.test(label))return null;
+        // Never forward consent, confirmation or sensitive actions through a generic picker.
+        if(/\b(allow|approve|confirm|accept|authorize|authorise|yes|no|grant|permission|pay|buy|delete|send|access|connect|enable|agree|ja|nein|erlauben|zustimmen|best\u00e4tigen|genehmigen|kaufen|l\u00f6schen|zugriff|senden|verbinden|aktivieren)\b/i.test(label))requiresOfficial=true;
+        if(!isEnabled(n)&&!pressed)requiresOfficial=true;
+      }
       labels.push(label);
-      if(n.getAttribute('aria-checked')==='true'||n.getAttribute('aria-pressed')==='true')selected=label;
+      if(pressed){if(selected)return null;selected=label;}
     }
-    return {card:{id,labels,selected},nodes};
+    const card={id,labels,selected};
+    if(mode==='choice')card.kind=requiresOfficial?'setup':'choice';
+    return {card,nodes};
   }
   if(request.kind==='language'){
     const match=languagePicker();
-    if(!match||match.card.selected||activeStop()||callActive()===true||
+    if(!match||match.card.kind==='setup'||match.card.selected||activeStop()||callActive()===true||
        JSON.stringify(match.card)!==JSON.stringify(request.card))return false;
     const index=match.card.labels.indexOf(request.label);
     if(index<0)return false;
@@ -192,11 +219,13 @@ async function uiBridge(idFromUrl, request, attachmentUi=null) {
   if (statusOnly) {
     const editor = findEditor(), send = findSend(editor);
     const {assistant,user} = assistantAndUser();
+    const card=languagePicker()?.card??null;
+    const latest=card&&card.id!==assistant?.id?{id:card.id,text:card.labels.join(' / ')}:assistant;
     return {
       connected:true, ready:!!editor && !!send,
       busy:activeStop(), callActive:callActive(), draftPresent:!!editor && normal(editorValue(editor)).length > 0, attachmentsPresent:hasAttachmentDraft(editor),
       reason:editor && send ? 'ready' : !editor ? 'composer-not-unique' : 'send-control-not-unique',
-      latestAssistant: assistant, languageCard:languagePicker()?.card??null,
+      latestAssistant: latest, languageCard:card,
       latestUser:user ? {id:user.id} : null,
     };
   }

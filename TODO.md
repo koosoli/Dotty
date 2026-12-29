@@ -1,5 +1,11 @@
 # Stable roadmap
 
+## dev.13
+- [x] Compact incoming bubbles, click to expand the reply composer, transient unread label with persistent counter, and double-click mascot to open chat (local source).
+- [x] Normal-chat patch proposals by default; separate explicit Work/Codex option; existing local reviewed patch and syntax-check workflow remains.
+- [ ] Verify actual personal Dot choice cards and setup/action widgets end to end. Recognised choice groups use exact official controls; sensitive setup/consent cards hand off to official chat. Actual official markup and full parity are not verified.
+- [ ] Confirm physical Windows microphone/TTS and install preview only after review.
+
 ## dev.12
 - [x] On-demand local scene3d solids, axes, legend, orbit, reset, close and optional Brain preset. Native Blood rendering remains a separate milestone.
 

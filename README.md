@@ -1,6 +1,12 @@
 > **Current development release: [0.13.0-rc.1](https://github.com/koosoli/Dotty/releases/tag/v0.13.0-rc.1)** | Built on the original 0.12.2 desktop interface. The full [roadmap](TODO.md) tracks ongoing improvements. The experimental [native Blood port](https://github.com/koosoli/Dotty/tree/lightweight-webview2) is maintained separately. This is a Windows release candidate; keep 0.12.2 for rollback.
 
 
+### Compact chat and local-first coding in dev.13 (local preview)
+
+Incoming replies begin as a compact speech bubble; click the reply to reveal its composer. The new-replies label fades, leaving the unread number. Double-click the mascot to open mini chat. Recognised ordinary choice groups can use their original buttons, while setup and consent controls open the official chat. Live widget coverage is not yet verified.
+
+The Coding tab defaults to asking the personal Dot for a small patch proposal in normal chat, without requesting tools. Review a proposal with Diff, apply it explicitly and use the local check/Undo controls. The optional Work/Codex checkbox requests a separate agent workflow only after confirmation; normal model and Work/Codex usage limits still apply. The local controls do not enforce which remote tools the Dot itself may choose.
+
 ### Interactive 3D in dev.12
 
 Choose the optional Brain preset **Explain in 3D** and review its text before sharing, or request a single block like this directly.

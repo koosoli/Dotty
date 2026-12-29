@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0-dev.13 (local testing)
+
+- Show compact incoming replies first, expand the composer on click, fade only the new-replies label and keep the unread count; double-click the mascot to open mini chat.
+- Default Coding requests to normal-chat patch proposals with explicit local review; Work/Codex is a separate opt-in.
+- Show recognised question choices in the compact reply. Setup/consent cards require the official chat; real widget coverage remains to be verified.
+
 ## 0.13.0-dev.12 (local testing)
 
 - Open and rotate bounded local 3D diagrams from dotty-visual v1 replies. Includes optional German and English presets.
