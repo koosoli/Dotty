@@ -82,8 +82,10 @@ def quiet_package(root,proof,binding,ui_assets):
  full=not combined and pv.get('profiles')==[[135,'de'],[125,'de'],[100,'en'],[75,'en']]
  if full and (pv.get('full_frame_count')!=64 or not isinstance(pv.get('pixels_compared_per_run'),int) or pv['pixels_compared_per_run']<=0):raise ValueError('full quiet independent proof')
  # Runtime117 adds a globally compiled settings wrapper. Its independent capture must identify the exact reviewed source and receipt, not just the DLL.
- if binding['export_count']==117:
-  if not full or pv.get('host_wrapper_compile_flag')!='/DDOTTY_SETTINGS_U16_VERIFIED117=1' or pv.get('host_wrapper_sha256')!={n:hashbytes(regular(ROOT/'native/settings-u16-host252-verified'/n,128*1024)) for n in ('native-settings.hpp','settings-u16-abi.hpp')} or pv.get('runtime_receipt_sha256')!=proof.get('runtime_receipt_sha256'):raise ValueError('runtime117 exact wrapper/receipt quiet provenance')
+ if binding['export_count'] in (117,118):
+  count=binding['export_count'];wrapper_dir='settings-u16-host252-verified' if count==117 else 'dps1-host254-verified'
+  flags='/DDOTTY_SETTINGS_U16_VERIFIED117=1'+(' /DDOTTY_SETTINGS_DPS1_VERIFIED118=1' if count==118 else '')
+  if not full or pv.get('host_wrapper_compile_flag')!=flags or pv.get('host_wrapper_sha256')!={n:hashbytes(regular(ROOT/'native'/wrapper_dir/n,128*1024)) for n in ('native-settings.hpp','settings-u16-abi.hpp')} or pv.get('runtime_receipt_sha256')!=proof.get('runtime_receipt_sha256'):raise ValueError(f'runtime{count} exact wrapper/receipt quiet provenance')
  if not combined and not full and 'profiles' in pv:raise ValueError('unreviewed quiet profile scope')
  allowed=quiet_ids(QUIET_PROFILES if combined or full else {(135,'de')})
  if not isinstance(cases,list) or len(cases)!=len(allowed) or not isinstance(files,dict):raise ValueError('quiet atlas closed case count')
@@ -120,8 +122,8 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest,quiet_root=No
  result['Start-Native-Preview.cmd']=b'@echo off\r\nstart "" "%~dp0DottyNativePreview.exe" --preview\r\n'
  for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
  for source,dest_name in NONMAPPED.items():result[dest_name]=item(ROOT/'app',source,2*1024*1024)
- if binding['export_count']==117 and quiet_root is not None:
-  if proof.get('runtime_receipt_sha256')!=hashbytes(item(runtime,'verified-runtime.json',1024*1024)):raise ValueError('runtime117 exact quiet runtime receipt')
+ if binding['export_count'] in (117,118) and quiet_root is not None:
+  if proof.get('runtime_receipt_sha256')!=hashbytes(item(runtime,'verified-runtime.json',1024*1024)):raise ValueError(f"runtime{binding['export_count']} exact quiet runtime receipt")
  quiet_files,quiet_pin=quiet_package(quiet_root,proof,binding,result);result.update(quiet_files)
  atlas=json.loads(regular(asset_manifest,1024*1024))
  if not isinstance(atlas,dict) or len(atlas)>1024:raise ValueError('atlas manifest limit')

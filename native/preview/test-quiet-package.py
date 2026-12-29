@@ -12,13 +12,13 @@ def main():
  a=p.parse_args();candidate=a.candidate.resolve();quiet=a.quiet_root.resolve();runtime=a.runtime.resolve();legacy=a.legacy_archive.resolve();pack=load('pack',HERE/'package-preview.py');stage=load('stage',HERE/'stage-native-preview.py')
  uid=uuid.uuid4().hex;out=ROOT/'dist'/('quiet-package-test-only-'+uid);out.mkdir()
  proof=json.loads((candidate/'root-host-proof.json').read_bytes());proof['quiet_asset_manifest_sha256']=digest((quiet/'manifest.json').read_bytes());
- if proof.get('runtime_binding',{}).get('export_count')==117:proof['runtime_receipt_sha256']=digest((runtime/'verified-runtime.json').read_bytes())
+ if proof.get('runtime_binding',{}).get('export_count') in (117,118):proof['runtime_receipt_sha256']=digest((runtime/'verified-runtime.json').read_bytes())
  proof_file=out/'proof.json';proof_file.write_text(json.dumps(proof),encoding='utf-8');z=out/'fixture.zip'
  r=pack.package(candidate/'DottyNativePreview.exe',proof_file,runtime,candidate/'atlas',HERE/'atlas-manifest.json',z,quiet)
  version=json.loads((candidate/'preview-state.json').read_bytes())['appVersion'];v,data=stage.checked_archive(z,r['sha256'],version);expected=139+len(json.loads((quiet/'manifest.json').read_bytes())['files'])+1;assert len(data)==expected and v==version
  _,old=stage.checked_archive(legacy,digest(legacy.read_bytes()),version);assert len(old)==139 or (len(old) in (156,204) and 'disconnected-quiet-assets/manifest.json' in old)
  with zipfile.ZipFile(z) as f:raw={n:f.read(n) for n in f.namelist()}
- for i in range(6 if proof.get('runtime_binding',{}).get('export_count')==117 else 3):
+ for i in range(6 if proof.get('runtime_binding',{}).get('export_count') in (117,118) else 3):
   entries=dict(raw);meta=json.loads(entries['manifest.json'])
   if i==0:meta.pop('quiet_asset_manifest_sha256')
   elif i==1:meta['quiet_asset_manifest_sha256']='0'*64
