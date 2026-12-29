@@ -44,52 +44,51 @@
 
 Goal: the original transparent pixel-manga companion, complete behaviour, no bundled Electron/Node/Chromium. Native Blood for portable logic/rendering where it genuinely helps; thin Windows APIs and system WebView2 for the official account UI and exact source-compatible complex panels. A passing fixture is not a working installed feature.
 
-## Native module map
+## Native module map (current corrected 243 / Blood116)
 
 ```mermaid
 flowchart TB
-    D["Dotty native host"]
-    D --> B["Blood 97-export core (verified)"]
-    D --> W["Windows host / system WebView2"]
-    D --> P["Pending live integration"]
-    B --> B1["State, geometry, motion policy"]
-    B --> B2["Protocol, cards, document transforms"]
-    B --> B3["Audio / device and approval policy"]
-    B --> B4["Native image and scene kernels"]
-    W --> W1["Native pixel avatar / input"]
-    W --> W2["Official personal Dot login and chat"]
-    W --> W3["Original local complex panels"]
-    P --> P1["Hearts, hop, idle motion, focus"]
-    P --> P2["Durable settings / Brain / history"]
-    P --> P3["Speech, mic, native media, coding"]
-    P --> P4["Single-browser memory reduction"]
-    classDef blood fill:#195d43,stroke:#57d3a0,color:#fff;
-    classDef host fill:#4e4169,stroke:#c4a4ef,color:#fff;
-    classDef pending fill:#735c24,stroke:#d9b866,color:#fff;
-    class B,B1,B2,B3,B4 blood;
-    class D,W,W1,W2,W3 host;
-    class P,P1,P2,P3,P4 pending;
+ D[Dotty standalone native Windows host]
+ D --> B[Blood116 verified core]
+ D --> H[Thin native platform adapters]
+ D --> J[System WebView2 local / official source]
+ B --> B1[State, geometry, motion, reply timeout]
+ B --> B2[Protocol and document/scene/image kernels]
+ B --> B3[Typed approval, settings, dictation and film model]
+ H --> H1[Win32 transparent window, input, DPI, owner]
+ H --> H2[ACL/DPAPI, atomic file IO, process/picker]
+ H --> H3[SAPI/WASAPI, recognizer, permission]
+ J --> J1[Original local panels, JS playback, fonts]
+ J --> J2[Official selected personal Dot and account UI]
+ D --> P[Pending actual owner/device/file acceptance]
+ P --> P1[244 timing save / exact UI persistence]
+ P --> P2[Real connected chat / options / history]
+ P --> P3[Local media/Office PDF / coding and audio]
+ D --> X[Linux/macOS: independent host and build not verified]
+ classDef blood fill:#195d43,stroke:#57d3a0,color:#fff;
+ classDef host fill:#4e4169,stroke:#c4a4ef,color:#fff;
+ classDef pending fill:#735c24,stroke:#d9b866,color:#fff;
+ class B,B1,B2,B3 blood;
+ class D,H,H1,H2,H3,J,J1,J2 host;
+ class P,P1,P2,P3,X pending;
 ```
 
-Green = verified Blood core/isolated kernels, purple = native/OS host or existing source renderer, amber = live parity or performance gates. The active 2.3.2 build uses the independently verified 97-export runtime; exact production hidden close/receive suite passes, actual user acceptance pending. Green does **not** mean all corresponding UI features are installed.
-
-| Module | Current engine | Verification / remaining gate |
+| Module | Correct current status | Boundary / next step |
 |---|---|---|
-| Pure app logic, geometry, protocol validation, document transforms | Blood (one native DLL) | 97 app exports, 230,400 B; 49 unit tests and 1,139 shared ABI parity calls; browser/WASM oracle only in tests. |
-| Avatar raster, alpha, phase, hit policy | Blood + native OS rendering | Exact source-derived 135% idle and sampled hover DE at 96/144dpi: 164,706 pixels per phase, six typed hover controls. Active motion currently needs exact transparent fallback; isolated owner hop/joy and petting gate passed on 92 and 97 runtime; actual presentation pending. |
-| Original chat/reply/history/choice panels | original UI assets + system WebView2 + Blood state | Compact original hidden layouts verified; plain-parent preview visibly rejected. Combined DirectComposition popup/controller/source geometry, input and owner fixture independently passed; Preview2.2.1 actual user confirmed chat opens; remaining panels/user behavior, login and full parity open. |
-| Window anchoring, drag, DPI, owner, focus | native Windows + Blood hit/gesture policy | Exact synthetic ownership, hit geometry, compact placement; actual multi-monitor, zoom, hop-to-fit/heart motion and transparency acceptance outstanding. |
-| Official ChatGPT personal Dot | system WebView2 official UI | Explicit selection via distinct profile, strict exact source/owner/controller and generation; no private API, no cookie migration; user reported authorization absent and cannot login. Preview2.2.2 restored explicit scoped sign-in navigation and guarded same-profile popup, passed independent hidden policy/lifecycle tests, and is running for user validation. User confirmed sign-in and outgoing test reached Dot after explicit Approve; incoming response not displayed. Native Preview2.3.1 installed with independent actual hidden reply/choice/history and X/hover/hop tests; persistent binding and real user acceptance remain unresolved. |
-| Preferences, private storage | Blood schema + native private Windows storage | 4,180 normalized settings frames, 51 ACL/recovery checks, 47 owner-thread lifecycle checks; safe route hint opt-in, no automatic connection. 1,799 runtime preference/geometry/rollback checks plus 30 explicit Brain legacy migration checks; actual host integration pending. |
-| Audio voice policy | Blood | 73,536 voice-selection, 65,542 eligibility, 56 dispatch, 11 malformed checks; selected locale, HD first and English fallback. |
-| Audio worker, Nano, read-aloud | native SAPI/WASAPI memory worker + Blood generation policy | Generation-owned bounded actual SAPI memory worker with fake sink, 3/3 tests; pinned Nano verifier/actual WASAPI compile-only. Original normalization 72,556 exact UTF-16 cases, 21,384 PCM samples bit-identical with 3 tone presets/volumes; real playback, long utterance streaming and control wiring pending. |
-| Dictation/calls | Blood consent/lifecycle, OS recognizer/official profile | Async native recognizer actor and scoped consent passed isolated 97-export tests; account principal provider absent, persistent real grants intentionally gated. Microphone/call actual user test still open. |
-| Native attachment display and image export | Blood bounds/geometry + Windows WIC/Lanczos | Restricted supported family, exact/near-exact reference; 272 direct synthetic preview/export checks and 83 actual static bound media backend checks, 182 exact card/Office comparisons; no live UI. Unknown profiles refused. |
-| TXT, CSV, XLSX, PPTX, PDF | Blood data + native fixed OOXML/WIC/system WebView2 print | Exact 15 Office parity cases, 5/5 PDF page raster/text; typed host 65 checks, actual synthetic approved output, live UI wiring pending. |
-| File output and approval | Blood single-use state + native bound directory/file handle | 63 ordered publication checks; no overwrite; stale/replay/partial receipt handling. Local actual picker and user-approved write integration pending. |
-| Local coding & undo | Blood exact patch preview + bounded native IO | 243 exact review/owner/file-ID/staleness and diff checks. Proposed copy is bounded and review-only. Exclusive in-place write interruption exposed partial original, so apply/undo remain gated; no arbitrary commands. |
-| MCP/diagnostics/self-check | native Blood + narrow authenticated transport | 86-export pure self-check 360 assertions; fixed harmless diagnostics, native host proof and exact version binding still pending. |
-| Linux/macOS | portable Blood core, thin future native adapters | Native OS backend, builds and real input/audio/storage tests still needed. |
+| Pure app logic, geometry, reply, documents, image, timeline | 116 verified Windows DLL, 69/69 historical 116 tests; not platform portability claim | Build same pinned pure core on supported Linux/macOS test environments before claiming. |
+| Native pixel/avatar original source | 243 exact raster64, paired 22-controller corrected row, synthetic warm handoff; actual 243 running, disconnected; actual connected acceptance pending | Win32/DComp/window, physical multi-monitor/noactivate/focus host; future independent platform compositor. |
+| Original chat/reply/history/choice | Native owner + local original source JS/CSS/system WebView2; actual hidden regression, account pending | Future WKWebView or WebKitGTK candidates not verified; pixel/layout/fonts and focus parity separate. |
+| Official login | exact selected route/controller guard; no alternative supported consumer Dot API documented; Google embedded unsupported | Keep official sign-in restriction, no credential/session transfer or extraction workaround. Different platform webview does not establish support. |
+| Preferences, timing, Brain | 243 appearance durable verified; 244 timing-source integration PASS6 two-store, PASS7+32 storage isolated, PASS11 pointer policy, current host integration not yet shipped | Separate native fixed private root/lock/ACL, encrypted sensitive storage. Linux/macOS secure adapter and exact POSIX atomic proof still unverified; no plaintext fallback. |
+| Voice/dictation | pure Blood models and fake worker; no actual native device acceptance | Windows SAPI/WASAPI/recognizer host APIs; future Linux/macOS providers independent. No automatic microphone permission. |
+| Local file/Office/PDF | Blood generation and actual synthetic five-format bound nooverwrite, production output owner gate off | Native picker/file identity/atomic publication, system WebView print, mature WIC/Skia codecs, font/layout parity. Never force Base14 or arbitrary paths. |
+| Coding/MCP/diagnostics | approved fixed job, patch preview, redacted heartbeat synthetic; no unsafe original overwrite/automatic shell | Host process-tree/time/stdout/identity, portable Blood pure review state. |
+| Ctrl+Alt+Shift | explicit persisted opt-in, hidden correct 243 row, no real physical test; C++ measured faster than Blood candidate | OS-specific input/focus hook retain, native startup disabled; no cross-platform key assumptions. |
+| Receive cadence / observer | exact 242 trust scope, 750 hidden pending /1000 active / 2–5s normal / fail5s, synthetic host | Pure grouped Blood candidate PASS216,920 exact, median 14.0405 ns/event vs C++ 2.01075 ns/event (6.98x slower). Retain C++; no new runtime export. Actual CDP/route/controller/clock native. |
+| Film consumer / Office templates | pure model Blood; current JS/C++ consumer faster, separate static template isolated faster but not integrated | Keep measured actual renderer; avoid per-frame IPC. |
+| Linux/macOS | not built or tested | Real platform-native app/permissions/atomic IO/UI/device/provider and supported authentic sign-in proof required. |
+
+Green = verified Blood core/isolated kernels, purple = native/OS host or existing source renderer, amber = outstanding actual live/platform acceptance. See [actual disconnected benchmark](REAL-LOCAL-BENCHMARK-243.md).
 
 ## Original parity review
 

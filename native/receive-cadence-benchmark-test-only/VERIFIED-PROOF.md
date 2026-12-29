@@ -1,0 +1,6 @@
+Verified exact portable candidate (standalone, not unified runtime):
+- Pinned Blood0.0.26 archive verified, single job isolated DB. Check passed, 2/2 tests, lint 0 findings, build pass; total 4.8672398s.
+- Actual C++ differential fixture hidden no UI/route/OS clock: 216,920 exact differential steps incl exhaustive 16,384 owner masks, signed poll bounds/INT32 extremes, 200,000 deterministic event sequences incl saturated uint64, reset/hint/failure priorities and malformed nonmutation. Benchmark checksum identical 20000684993400 all rounds.
+- Alternating C++ ns/event: 2.0675, 2.01875, 2.01075, 1.83775, 2.01075. Median 2.01075.
+- Alternating Blood ABI ns/event: 13.4863, 14.0405, 13.8658, 14.3655, 14.0457. Median 14.0405, approximately 6.98x slower (+12.03ns). This is compiler + ABI microbenchmark not actual app resource/latency.
+- Recommendation RETAIN portable existing C++ cadence/owner wrapper, archive Blood proof as reference only. Existing C++ code already platform-neutral (actual selected route, controller, clocks, CDP and DOM remain native). No meaningful portability or speed win to add active runtime export. Native runtime116 unchanged. No user data, profile, browser, device or live app. No generated binaries/headers/DB/logs included in source archive.
