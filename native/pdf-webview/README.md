@@ -1,0 +1,7 @@
+# Native system-WebView2 PDF stream (no Electron runtime)
+
+Reuses exact existing local print.html and semantic document text. PrintToPdfStream returns bounded bytes in memory, no physical print or arbitrary JS/URL. It needs a dedicated trusted print-only controller with exact source and current owner/revision checks. Shared callback state prevents late callback use-after-free; stale owner/timeouts produce no bytes. Publication must be separately explicit, destination-bound and exact-byte approved.
+
+Root native synthetic proof: 3 documents, 5 pages: multilingual, long wrapped token and multi-page text. Standard WebView2 A4 pagebox was 0.96 pt smaller in each dimension but all overlapping pixels and word positions matched legacy. With exact legacy pagebox rounding (595.92 × 842.88 pt), 1 cm margins, scale 1, backgrounds and headers disabled: **5/5 page rasters (596×843 at 72dpi), all pixels and extracted word geometry/text exact** against original Electron print settings. Compressed PDF bytes need not match; no physical printer or user data involved. Oracle is test-only, native runtime depends on system WebView2.
+
+Fixture: fresh ignored dist/dotty-pdf-fixture-* directory, exact project print.html, synthetic text-0/1/2.txt files and compiled pdf-fixture.exe beside them; output native-0/1/2.pdf in scratch only. Run hidden, no focus. Use pinned SDK/VC build flags like native/webview2 fixture; compare test-only oracle PDFs with PyMuPDF.

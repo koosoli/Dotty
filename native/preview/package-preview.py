@@ -8,7 +8,7 @@ from pathlib import Path,PurePosixPath
 import argparse,hashlib,json,struct,zipfile,stat
 ROOT=Path(__file__).resolve().parents[2]
 PIN='99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
-UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf','fonts/LICENSE.txt','icon.png')
+UI=('avatar.html','avatar.css','avatar.js','sound-presets.js','navigation.js','film.js','scene.js','protocol.js','fonts/DottyPixels.ttf','fonts/LICENSE.txt','icon.png','print.html')
 def hashbytes(b):return hashlib.sha256(b).hexdigest()
 def regular(path,maximum):
  info=path.lstat()

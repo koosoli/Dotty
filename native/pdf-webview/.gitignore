@@ -1,0 +1,7 @@
+build/
+*.pdf
+*.exe
+*.dll
+*.obj
+*.zip
+*.log
