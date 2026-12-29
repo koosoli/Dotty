@@ -11,3 +11,5 @@ Second integration includes strict reply-media and pure native service approval 
 Unified 68-export runtime also linked the real hidden dormant benchmark with exact same static mascot (15,660 pixels), 2.97 MiB private commit / 16.50 MiB working set (one run, 235ms start); no WebView/account/animation, no full app claim.
 
 Third integration adds exact source-derived dynamic frame compositor and phase-key functions. **85 application exports, 216,064 byte DLL**, 41 native Blood unit tests, original 1,139 parity calls and additional exact 3,660 settings/avatar/hit/audio/mic/visual/card tests passed. Single verified runtime manifest generated for preview fixtures.
+
+Fourth integration adds bounded native WIC source-profile policy: 86 application exports, 219,136 byte DLL, 42 Blood tests. Existing portable ABI and extra settings fixture parity retained. Native settings host independently verifies 4,180 normalized DPS1/JSON frames; private settings uses guarded immutable generations (51 checks), native ordered publication 63 checks. These are isolated fixtures, not a claim that the live preview already wires these services.

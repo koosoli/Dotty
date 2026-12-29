@@ -2,7 +2,7 @@
 
 **Goal:** standalone native Windows host, using one pinned Blood runtime for application logic, native layered mascot/window/input and OS services. System-installed WebView2 may render official personal Dot and original expanded local HTML panels; no bundled Electron, Node, Chromium executable or app.asar at runtime. Electron may remain a test oracle for source visual parity; native distribution must not need it. Linux/macOS require separate OS adapters and actual testing.
 
-## Current feature matrix (Blood.16 remains installed)
+## Current feature matrix (native preview 1 is experimental; Blood.16 rollback remains installed)
 
 | Feature | Native evidence | Before production |
 |---|---|---|
@@ -12,8 +12,8 @@
 | Original local chat, reply, history, choice | actual hidden original avatar with independent synthetic remote, exact owner/route/generation; image modal and sizing passed | actual official personal Dot login and persistent profile, real message and choice parity without silent retries |
 | Login/privacy | synthetic trusted route, same-origin frame denied; separate profiles and shared-process isolated profile exploration | explicit user sign-in in dedicated WebView2 profile; no copied cookies/credentials; clear setup status and real permission checks |
 | Native idle/live lifecycle | owner-scoped singleton, lazy verified release, dormant ~3 MiB; dual WebView memory measured | live remote observer stays connected when local panel collapsed; measured actual reopened and closed states |
-| Settings | exact 51-field typed snapshot and immutable synthetic write; native popup controls support cosmetics | durable real settings and safe version migration; keep existing browser/pins separate |
-| Local files & exports | pinned destination/parent/child identity, no overwrite, direct approval ABI; exact native TXT/CSV/XLSX/PPTX; image shape policy original codec | real owner-thread picker, actual UI consent, approved file handle/ordered batch, safe actual outputs, native PDF stream exact five-page proof; complete codec/production output adapter |
+| Settings | exact 51-field typed snapshot, 4,180 direct C++/Blood comparisons and 51 private namespace/immutable generation checks; native popup controls support cosmetics | durable real settings and safe version migration; keep existing browser/pins separate |
+| Local files & exports | pinned destination/parent/child identity, no overwrite, 63 direct ordered batch checks; exact native TXT/CSV/XLSX/PPTX; verified WIC/Lanczos image subset | real owner-thread picker, actual UI consent, approved file handle/ordered batch, safe actual outputs, native PDF stream exact five-page proof; complete codec/production output adapter |
 | Coding | exact native patch preview, read-only project identity and authority; local/Work/coding controls present, unsupported disabled | approved native local edits/undo, independently verified no stale overwrite; official Work fallback only user-selected, no arbitrary execution |
 | Audio / TTS | verified native memory SAPI worker + fake sink; compile-only WASAPI; pure duplicate/revoke gate | actual selected HD/system voice, start/stop/cancel, speaker output and native device permissions with user-approved test |
 | Dictation / calls | native pure consent/dictation lifecycle; synthetic exact UI draft gate | real recognizer with one-time/persistent revocable mic permission, focus, stop/call handling, user hardware test |
