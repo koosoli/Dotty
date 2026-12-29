@@ -94,10 +94,15 @@ function renderLanguages(kind,card){
    bar.append(button);
  }
 }
-let replyMediaSequence=null,replyMediaUrl=null,replyMediaFallback=false,replyMediaLoading=false,replyMediaAutoTried=false;
+let replyMediaSequence=null,replyMediaEpoch=0,replyMediaUrl=null,replyMediaFallback=false,replyMediaLoading=false,replyMediaAutoTried=false;
 function renderReplyMedia(data){
- const key=data.replyImageAvailable?Number(data.replySequence)||0:null;
- if(replyMediaSequence!==key){replyMediaSequence=key;replyMediaUrl=null;replyMediaFallback=false;replyMediaLoading=false;replyMediaAutoTried=false;}
+ const rev=Number(data.replyRevision),seq=Number(data.replySequence)||0;
+ const key=data.replyImageAvailable?(Number.isSafeInteger(rev)&&rev>0?seq+':'+rev:seq):null;
+ if(replyMediaSequence!==key){
+   if(replyMediaUrl&&pngView.open&&pngImage.getAttribute('src')===replyMediaUrl)pngView.close();
+   replyMediaEpoch++;replyMediaSequence=key;replyMediaUrl=null;replyMediaFallback=false;replyMediaLoading=false;replyMediaAutoTried=false;
+ }
+ const epoch=replyMediaEpoch;
  for(const mode of ['peek','reply']){
    const host=$(mode+'-media'),button=host.querySelector('button'),img=button.querySelector('img'),label=button.querySelector('span');
    host.hidden=key===null;button.disabled=replyMediaLoading;
@@ -111,13 +116,13 @@ function renderReplyMedia(data){
       if(replyMediaLoading)return;
       replyMediaLoading=true;renderReplyMedia(s);
       const url=await api.replyImage(true).catch(()=>null);
-      if(replyMediaSequence!==key)return;
+      if(replyMediaSequence!==key||replyMediaEpoch!==epoch)return;
       replyMediaLoading=false;replyMediaUrl=url;replyMediaFallback=!url;renderReplyMedia(s);queueBubbleFit();
    };
  }
  if(key!==null&&!replyMediaUrl&&!replyMediaFallback&&!replyMediaLoading&&!replyMediaAutoTried){
    replyMediaAutoTried=true;replyMediaLoading=true;
-   api.replyImage(false).then(url=>{if(replyMediaSequence!==key)return;replyMediaLoading=false;if(url){replyMediaUrl=url;queueBubbleFit();}renderReplyMedia(s);}).catch(()=>{replyMediaLoading=false;replyMediaAutoTried=false;});
+   api.replyImage(false).then(url=>{if(replyMediaSequence!==key||replyMediaEpoch!==epoch)return;replyMediaLoading=false;if(url){replyMediaUrl=url;queueBubbleFit();}renderReplyMedia(s);}).catch(()=>{if(replyMediaSequence!==key||replyMediaEpoch!==epoch)return;replyMediaLoading=false;replyMediaAutoTried=false;});
  }
 }
 let previousCardKey='';
@@ -219,7 +224,13 @@ function updateUI(data){
  $('coding-status').textContent=data.codingStatus||t('codingIdle');
  const log=Array.isArray(data.codingLog)?data.codingLog:[];const sig=JSON.stringify(log);
  if(sig!==logSignature){logSignature=sig;$('coding-log').replaceChildren();for(const line of log){const li=document.createElement('li');if(line.time){const time=document.createElement('time');time.textContent=String(line.time);li.append(time);}const content=document.createElement('span');content.textContent=String(line.text||'');li.append(content);$('coding-log').append(li);}$('coding-log').parentElement.scrollTop=$('coding-log').parentElement.scrollHeight;}
- $('coding-empty').hidden=log.length>0;queueBubbleFit();
+ $('coding-empty').hidden=log.length>0;
+ // Stamp only AFTER this trusted local source has applied the complete state.
+ // Native fixed layout probes reject an asynchronous stale DOM revision.
+ const appliedSequence=Number(data.replySequence),appliedRevision=Number(data.replyRevision);
+ document.body.dataset.replySequence=Number.isSafeInteger(appliedSequence)&&appliedSequence>0?String(appliedSequence):'0';
+ document.body.dataset.replyRevision=Number.isSafeInteger(appliedRevision)&&appliedRevision>0?String(appliedRevision):'0';
+ queueBubbleFit();
 }
 function formatSize(bytes){const n=Number(bytes);if(!Number.isFinite(n))return '';return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';}
 const pngView=$('png-view'),pngImage=$('png-image');
