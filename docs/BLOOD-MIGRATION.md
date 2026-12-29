@@ -1,5 +1,7 @@
 # Experimental Blood migration
 
+**2.4.3 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW243-VERIFICATION.md), 300000 exact modifier transitions, 54 capability, hidden retained draft/focus and corrected 22-controller paired visual zero outside intended shortcut row; full hidden18.277s. Explicit saved Ctrl+Alt+Shift only, default disabled. Runtime unchanged; live239 login preserved, real hook/physical acceptance pending.
+
 **2.4.2 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW242-VERIFICATION.md), 16712 synthetic owner/cadence cases and six anchor ownership checks, full hidden18.379s, actual hidden failed-read denial. Native runtime unchanged; live239 official login preserved and disconnected; no real chat/physical acceptance.
 
 **2.4.1 / Blood116 installed for next start:** [exact verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW241-VERIFICATION.md), 2376 pure policy and actual hidden 750ms not-latest recovery, collapsed original owner eligibility and draft denial; full hidden17.813s. Runtime116 unchanged. Actual 239 official sign-in still open, no live connection latency or account acceptance claim.
