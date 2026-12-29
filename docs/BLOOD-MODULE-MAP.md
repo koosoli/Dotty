@@ -2,16 +2,18 @@
 
 **Current native continuation: 2026-12-29.** This branch is the last verified working Electron-based Blood.16 reference (`e43a28d`), not the active native implementation. Work continues on [`experimental/native-host-v2`](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2). The native port is not a downgrade or rewrite of this baseline branch.
 
+**17:49 CET: Native Preview 2.3.2 installed, exact 97-export runtime unchanged.** [Current verified source / open regressions](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW232-VERIFICATION.md). Actual user reports recurring sign-in, hop glitch and repetitive Approve. Continue repairs and Blood migration in parallel; no live parity claim.
+
 | Current module | Native progress / actual status |
 |---|---|
-| Unified Blood core | **97 native exports, 230,400 bytes, 49/49 unit tests**, 1,139 shared ABI parity calls, 3,660 extra parity, exact source/build fingerprint. Active verified native Preview2.3.1 now uses the 97-export runtime. |
+| Unified Blood core | **97 native exports, 230,400 bytes, 49/49 unit tests**, 1,139 shared ABI parity calls, 3,660 extra parity, exact source/build fingerprint. Active verified native Preview2.3.2 now uses the 97-export runtime. |
 | Avatar, hover and window ownership | Native exact 135% source pixel/hit masks at 96/144dpi, native layered avatar; transparent original DirectComposition panels. 2.3.1 hidden actual own X, mouse-move-only three heart tracks, exact hop owner and retained draft passed; physical desktop behavior remains user acceptance. Connected idle native motion remains a resource target. |
 | Official connection / chat | Dedicated system WebView2 profile, no bundled Electron/Node/Chromium. 2.3.1 installed, same official profile, previous explicitly selected Dot restored through normal Connect. User verified prior login/outgoing test, new incoming/Send/Save acceptance pending. Persistent explicit route hint and original unread/reply/history lifecycle are in integration. |
 | Settings, Brain, TTS/mic, files/coding | Native source kernels and isolated verified storage/audio/approval/document/scene/patch components; actual UI/service integration and user acceptance incomplete. Synthetic/fake/device proofs are not production functionality. |
-| Resource evidence | 2.3.1 portable package 903,511 bytes, two native runtime files. 135% hidden idle/hover ~3.3 MiB private at 96dpi; original Electron hidden mascot ~144 MiB. Not equivalent full connected app measurements. |
+| Resource evidence | 2.3.2 portable package 928,212 bytes, two native runtime files. 135% hidden idle/hover ~3.3 MiB private at 96dpi; original Electron hidden mascot ~144 MiB. Not equivalent full connected app measurements. |
 | Original parity audit | 192 reference files and all 1,784 function/test/declaration entries mapped; **211 exact (often pure/source-only), 1,049 partial, 398 regressed, 126 missing**. All 1,784 entries and all 12,886 text lines now have reviewed ranges (native commit `68ca461`); functional repair continues, not a feature-complete claim. |
 
-**Current links:** [Native module map and benchmarks](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/MODULE-MAP.md) · [Complete parity audit](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2/native/parity-audit) · [Native release gates](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/RELEASE-GATES.md) · [Hotfix verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW231-VERIFICATION.md).
+**Current links:** [Native module map and benchmarks](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/MODULE-MAP.md) · [Complete parity audit](https://github.com/koosoli/Dotty/tree/experimental/native-host-v2/native/parity-audit) · [Native release gates](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/RELEASE-GATES.md) · [Hotfix verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW232-VERIFICATION.md).
 
 ## Historical Blood.16 baseline map
 
