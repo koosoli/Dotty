@@ -1,0 +1,2 @@
+# Expanded current source native quiet atlas proof
+16 exact profiles/keys across DE125/135 and EN75/100, both 96/144dpi, light/dark, both reduced-motion modes. 12 added keys independently captured two fresh hidden groups, 48 full/scene/HUD/hit frames exact, no user screenshots/settings. Combined source proof manifest27a6d11d...7cb5 and 65 closed derived files. Selected render-only loader source supplement avoids resident/unused raw files, production candidate250 pending exact integration. Runtime116 binding remains required; no silent runtime117 substitution.

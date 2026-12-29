@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**Runtime117 separately verified:** [71/71 tests, exact prior116 suite and new local UTF-16](runtime-117-verified/VERIFIED-117.md), +8704B, 115214 exact new cases, ~3.98x pure kernel, no host integration; quiet atlas requires exact116 until revalidated. [Expanded exact native quiet asset source](quiet-current248-combined-verified/README.md) 16 keys and render-only lazy loader source; active249 remains initial four keys.
+
 **2.4.9 / Blood116 actually running:** [verification](preview/PREVIEW249-VERIFICATION.md). Visible own local mascot native-only, 1 process 4.10MiB private, 17.62MiB WS, CPU delta0/8.19s. Cold quiet exact source key only; lazy panel actual hidden success/stale, real physical input pending. Native HAL account not connected; warm local retirement next.
 
 **Quiet mascot native asset proof:** [exact current248 source and derived synthetic assets](quiet-current248-source-verified/README.md), four DE135 dark/light96/144 keys and both reduced-motion settings exact; original enabled animations not frozen. Cold owner and lazy handoff actual combined proof pending; no resource claim yet.

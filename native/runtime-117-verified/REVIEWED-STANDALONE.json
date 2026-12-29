@@ -1,0 +1,15 @@
+{
+  "synthetic_only": true,
+  "exact_cases": 115214,
+  "files": {
+    "local-settings-text.blood": "a58421628eb933c3df27adf5042cf73b6ffaf4084733c9104e3f1946f124880b",
+    "local-settings-text-fixture.cpp": "d81197f07f05a74af1f11f8fe8d71e4a71c7656d157f738f13cb5dbe574b7c7f",
+    "oracle.hpp": "b908d7f8d709b1012f9cc0c5f1057d83762991c988da3034c72acd62189a7815",
+    "VERIFIED-PROOF.md": "264f80d2c9acbffd2a100a138ef551c9194cb07c3ee4f812f47640c8a72ccf98"
+  },
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "approved_integrated_build": true,
+  "base_source_build_id": "f131784a8c717c4764a312caf14b9766075b11755bfb372e87e8406b31de4f06",
+  "schema": "dotty-settings-u16-standalone-review-v1",
+  "standalone_verified": true
+}
