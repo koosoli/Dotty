@@ -1,0 +1,10 @@
+from pathlib import Path
+import hashlib,shutil,sys,json
+base,out,manifest_header=map(Path,sys.argv[1:]);here=Path(__file__).parent;H=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+assert not out.exists() and len(str(out))<=110 and out.name.startswith('agent-cown243-');out.mkdir()
+for f in base.iterdir():
+ if f.is_file() and (f.suffix in ('.h','.hpp','.cpp','.c') or f.name in ('runtime-core.dll','runtime-core.lib','preview-state.json','verified-runtime.json')):shutil.copyfile(f,out/f.name)
+shutil.copytree(base/'ui-assets',out/'preview-ui-assets');shutil.copyfile(manifest_header,out/'connected-source-binding.generated.hpp');shutil.copyfile(here/'connected-frame-store.inc',out/'connected-frame-store.inc');shutil.copyfile(here/'connected-hidden-visual-methods.inc',out/'connected-hidden-visual-methods.inc')
+f=out/'preview_visual.cpp';s=f.read_text(encoding='utf-8-sig');x='namespace dotty_preview {';assert s.count(x)==1;s=s.replace(x,'#include "connected-source-binding.generated.hpp"\n'+x);x='class Store{';assert s.count(x)==1;s=s.replace(x,'#include "connected-frame-store.inc"\n'+x);x=' std::unique_ptr<Store> store;std::unique_ptr<Frame> frame;HiddenFixtureHost input;';assert s.count(x)==1;s=s.replace(x,x+'\n#ifdef DOTTY_CONNECTED_SOURCE_FIXTURE\n std::unique_ptr<ConnectedFrameSet> connectedFixture;std::unique_ptr<Frame> connectedFixtureFrame;PreviewKey connectedFixtureKey{};\n#endif');x='bool PreviewVisualHost::ownedHover()const noexcept';assert s.count(x)==1;s=s.replace(x,'#include "connected-hidden-visual-methods.inc"\n'+x);f.write_text(s,newline='\n')
+f=out/'preview_visual.hpp';s=f.read_text(encoding='utf-8-sig');x=' RECT physicalBounds()const noexcept;';assert s.count(x)==1;s=s.replace(x,'#ifdef DOTTY_CONNECTED_SOURCE_FIXTURE\n bool fixtureConnectedPrepare(const std::filesystem::path&,unsigned dpi);\n unsigned fixtureConnectedDpi()const noexcept;\n bool fixtureConnectedStage(unsigned ms,bool localConcealed);\n void fixtureConnectedRelease()noexcept;\n#endif\n'+x);f.write_text(s,newline='\n')
+print('Prepared exact current source-only native owned frame fixture',out)

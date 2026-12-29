@@ -1,0 +1,315 @@
+{
+  "schema": "dotty-current-webview-connected-idle-atlas-v1",
+  "provenance": {
+    "schema": "dotty-current-webview-connected-idle-v1",
+    "source_sha256": {
+      "avatar.css": "283ed7ddf8d2fdbbc240fab145f2fdc051650ef029346e66b27db26650841a46",
+      "avatar.html": "70295b268a0800e1e88a7266eb1f8f02901cd80251760a6a5d99ca2ddf96c0b0",
+      "avatar.js": "b9421528336d1d9dc554c3349bc3ceb228791cb07c24c7a58ede18768bbd9b87",
+      "film.js": "d0b6f520bb1f9d76d2f99f026e44eff7c9879ce60d1a9270d533a0e75ab683ac",
+      "navigation.js": "5ddbe24f3b4eb6727fb3c039a3287358e2bf2ef3024932974676d7b69c8b6f13",
+      "protocol.js": "b378c14ccb00ef8c26ee3bf672b4848176d294e39041d04bbcbe08d093de1a0b",
+      "scene.js": "67d9f43fa4981f4c9141bdf73ae684bb65f45eb932bfcab406f23940ed5d84f0",
+      "sound-presets.js": "8d7329b44a54c3eace5302d29ca42a35928842b7ff312682884c24192082529c",
+      "fonts/DottyPixels.ttf": "00f62f09f3f8e4b696a79b3c733e34785cd12abcb9ec889d50be75c247531f50"
+    },
+    "bootstrap_sha256": "9d17217cf40d31b0326f6d97734c5a05a51c64c78dac12ff7bf23bf07282f524",
+    "runtime_sha256": "b0d8786265cccb4a3de77a8fa993b93215f5e4590be443d7021c3c29a4a07797",
+    "runtime_export_count": 116,
+    "fixture_sha256": "70bf999444fa147aad9857c572f058b5e77d1d13b16025025f6f755abc7e1623",
+    "webview_version": "159.0.4402.78",
+    "proof": [
+      {
+        "id": "idle-bunny-0-96-135-lilac-light",
+        "full_sha256": "b58abaaebd1e5f5aae8a9532e265d0dfee77ec00771d3e2a82f25f09d0101541",
+        "dom_sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+      },
+      {
+        "id": "idle-bunny-0-96-135-lilac-dark",
+        "full_sha256": "b58abaaebd1e5f5aae8a9532e265d0dfee77ec00771d3e2a82f25f09d0101541",
+        "dom_sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+      },
+      {
+        "id": "idle-bunny-350-96-135-lilac-light",
+        "full_sha256": "b58abaaebd1e5f5aae8a9532e265d0dfee77ec00771d3e2a82f25f09d0101541",
+        "dom_sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+      },
+      {
+        "id": "idle-bunny-350-96-135-lilac-dark",
+        "full_sha256": "b58abaaebd1e5f5aae8a9532e265d0dfee77ec00771d3e2a82f25f09d0101541",
+        "dom_sha256": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3"
+      },
+      {
+        "id": "idle-bunny-700-96-135-lilac-light",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-700-96-135-lilac-dark",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-1050-96-135-lilac-light",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-1050-96-135-lilac-dark",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-1400-96-135-lilac-light",
+        "full_sha256": "238494f3144b7d60e504af60fea172b26447a8c6cb53cd0c0f29eb4b0ec26669",
+        "dom_sha256": "d78917fe259f5d636b2210d4a0248c51ea3ebdb1652066acd427ee545d3c9c79"
+      },
+      {
+        "id": "idle-bunny-1400-96-135-lilac-dark",
+        "full_sha256": "238494f3144b7d60e504af60fea172b26447a8c6cb53cd0c0f29eb4b0ec26669",
+        "dom_sha256": "d78917fe259f5d636b2210d4a0248c51ea3ebdb1652066acd427ee545d3c9c79"
+      },
+      {
+        "id": "idle-bunny-1750-96-135-lilac-light",
+        "full_sha256": "238494f3144b7d60e504af60fea172b26447a8c6cb53cd0c0f29eb4b0ec26669",
+        "dom_sha256": "d78917fe259f5d636b2210d4a0248c51ea3ebdb1652066acd427ee545d3c9c79"
+      },
+      {
+        "id": "idle-bunny-1750-96-135-lilac-dark",
+        "full_sha256": "238494f3144b7d60e504af60fea172b26447a8c6cb53cd0c0f29eb4b0ec26669",
+        "dom_sha256": "d78917fe259f5d636b2210d4a0248c51ea3ebdb1652066acd427ee545d3c9c79"
+      },
+      {
+        "id": "idle-bunny-2100-96-135-lilac-light",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-2100-96-135-lilac-dark",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-2450-96-135-lilac-light",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-2450-96-135-lilac-dark",
+        "full_sha256": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+        "dom_sha256": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450"
+      },
+      {
+        "id": "idle-bunny-0-144-135-lilac-light",
+        "full_sha256": "86c060dce3f6a44a1b66d6fb1857605b9d739cfd52e8d6fd7302dc5de8a53035",
+        "dom_sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+      },
+      {
+        "id": "idle-bunny-0-144-135-lilac-dark",
+        "full_sha256": "86c060dce3f6a44a1b66d6fb1857605b9d739cfd52e8d6fd7302dc5de8a53035",
+        "dom_sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+      },
+      {
+        "id": "idle-bunny-350-144-135-lilac-light",
+        "full_sha256": "86c060dce3f6a44a1b66d6fb1857605b9d739cfd52e8d6fd7302dc5de8a53035",
+        "dom_sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+      },
+      {
+        "id": "idle-bunny-350-144-135-lilac-dark",
+        "full_sha256": "86c060dce3f6a44a1b66d6fb1857605b9d739cfd52e8d6fd7302dc5de8a53035",
+        "dom_sha256": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1"
+      },
+      {
+        "id": "idle-bunny-700-144-135-lilac-light",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-700-144-135-lilac-dark",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-1050-144-135-lilac-light",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-1050-144-135-lilac-dark",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-1400-144-135-lilac-light",
+        "full_sha256": "38713f34a2771ca36641ac7e412a90bcc84ab09e6f3b6c9694c23aa0c35c5187",
+        "dom_sha256": "2bc9a344280d0da8fb07e88577038505a1bb8d10f4dbff58f38ac334122ac5af"
+      },
+      {
+        "id": "idle-bunny-1400-144-135-lilac-dark",
+        "full_sha256": "38713f34a2771ca36641ac7e412a90bcc84ab09e6f3b6c9694c23aa0c35c5187",
+        "dom_sha256": "2bc9a344280d0da8fb07e88577038505a1bb8d10f4dbff58f38ac334122ac5af"
+      },
+      {
+        "id": "idle-bunny-1750-144-135-lilac-light",
+        "full_sha256": "38713f34a2771ca36641ac7e412a90bcc84ab09e6f3b6c9694c23aa0c35c5187",
+        "dom_sha256": "2bc9a344280d0da8fb07e88577038505a1bb8d10f4dbff58f38ac334122ac5af"
+      },
+      {
+        "id": "idle-bunny-1750-144-135-lilac-dark",
+        "full_sha256": "38713f34a2771ca36641ac7e412a90bcc84ab09e6f3b6c9694c23aa0c35c5187",
+        "dom_sha256": "2bc9a344280d0da8fb07e88577038505a1bb8d10f4dbff58f38ac334122ac5af"
+      },
+      {
+        "id": "idle-bunny-2100-144-135-lilac-light",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-2100-144-135-lilac-dark",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-2450-144-135-lilac-light",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      },
+      {
+        "id": "idle-bunny-2450-144-135-lilac-dark",
+        "full_sha256": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+        "dom_sha256": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7"
+      }
+    ],
+    "independent_runs": 2,
+    "full_frame_count": 64,
+    "pixels_compared_per_run": 2635296,
+    "timing_token": 17249245195359535899,
+    "route_enabled": false,
+    "visual_digest": "05d5d5cd105c246aebf91a4068817c4fe6adf3e7954720f0dd16fc8176fa164f",
+    "visual_token": 420477216948495466
+  },
+  "cases": [
+    {
+      "id": "connected-idle-bunny-0-96-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 96,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 0,
+      "w": 194,
+      "h": 261,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    },
+    {
+      "id": "connected-idle-bunny-700-96-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 96,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 700,
+      "w": 194,
+      "h": 261,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    },
+    {
+      "id": "connected-idle-bunny-1400-96-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 96,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 1400,
+      "w": 194,
+      "h": 261,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    },
+    {
+      "id": "connected-idle-bunny-0-144-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 144,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 0,
+      "w": 291,
+      "h": 392,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    },
+    {
+      "id": "connected-idle-bunny-700-144-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 144,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 700,
+      "w": 291,
+      "h": 392,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    },
+    {
+      "id": "connected-idle-bunny-1400-144-135-lilac-webview",
+      "kind": "source-connected-idle-webview",
+      "avatar": 0,
+      "theme": 0,
+      "size": 135,
+      "dpi": 144,
+      "phase": 6,
+      "flags": 0,
+      "elapsed": 1400,
+      "w": 291,
+      "h": 392,
+      "tiles": [],
+      "visual_token": 420477216948495466,
+      "sampleOnly": true
+    }
+  ],
+  "files": {
+    "connected-idle-bunny-0-96-135-lilac-webview.scene.pbgra": "b58abaaebd1e5f5aae8a9532e265d0dfee77ec00771d3e2a82f25f09d0101541",
+    "connected-idle-bunny-0-96-135-lilac-webview.hud.pbgra": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c",
+    "connected-idle-bunny-0-96-135-lilac-webview.alpha": "a1f03afc691624a71bb9b839d9d46b2fa0204f58aba69cb878f87934b0efdb0c",
+    "connected-idle-bunny-0-96-135-lilac-webview.dom": "30755619966e760320f4a62947bbedbb9b4603a28528ae4c75cfb5ad9134ada3",
+    "connected-idle-bunny-700-96-135-lilac-webview.scene.pbgra": "716939136856b362c65bf8a31c587bea90b0fedcda438236a008ad2214fe7e78",
+    "connected-idle-bunny-700-96-135-lilac-webview.hud.pbgra": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c",
+    "connected-idle-bunny-700-96-135-lilac-webview.alpha": "1e98cb8dc28cccd07798f4deca49087d06b7f2401d8afaee3d1e880d7c2ebe33",
+    "connected-idle-bunny-700-96-135-lilac-webview.dom": "becd4036f6f6d60f3e9ad3826d4f499e582c0c3a4e83fc9f15475d8e4b73c450",
+    "connected-idle-bunny-1400-96-135-lilac-webview.scene.pbgra": "238494f3144b7d60e504af60fea172b26447a8c6cb53cd0c0f29eb4b0ec26669",
+    "connected-idle-bunny-1400-96-135-lilac-webview.hud.pbgra": "5028cf340bf4caa292ab1556882c444312cb0f2d9122411d4d435c2c8d6bd31c",
+    "connected-idle-bunny-1400-96-135-lilac-webview.alpha": "c1f2332a996a1d19b96b34bb6047f9943a839da12c71565bf0d5fd678a841ee0",
+    "connected-idle-bunny-1400-96-135-lilac-webview.dom": "d78917fe259f5d636b2210d4a0248c51ea3ebdb1652066acd427ee545d3c9c79",
+    "connected-idle-bunny-0-144-135-lilac-webview.scene.pbgra": "86c060dce3f6a44a1b66d6fb1857605b9d739cfd52e8d6fd7302dc5de8a53035",
+    "connected-idle-bunny-0-144-135-lilac-webview.hud.pbgra": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a",
+    "connected-idle-bunny-0-144-135-lilac-webview.alpha": "07649547e273dc8252a2f49a20f60265755a8cd29fa7f8ca61376948101a159a",
+    "connected-idle-bunny-0-144-135-lilac-webview.dom": "ad9547345168787b7791972b96d4956232d8a376aa591fbd6213968046adfbf1",
+    "connected-idle-bunny-700-144-135-lilac-webview.scene.pbgra": "80c93b82eb60fda7450b752a6d06dc7094f728349a5d2691777558565f77f00f",
+    "connected-idle-bunny-700-144-135-lilac-webview.hud.pbgra": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a",
+    "connected-idle-bunny-700-144-135-lilac-webview.alpha": "ea9e737fe0ed2dc56eb56d762bd117154af05687bf596c33b29a61d1c6f62e96",
+    "connected-idle-bunny-700-144-135-lilac-webview.dom": "546e6ad2f9a3a348212787955fea44335c5974868c5c99725c439be4018d7ca7",
+    "connected-idle-bunny-1400-144-135-lilac-webview.scene.pbgra": "38713f34a2771ca36641ac7e412a90bcc84ab09e6f3b6c9694c23aa0c35c5187",
+    "connected-idle-bunny-1400-144-135-lilac-webview.hud.pbgra": "e711a0c4c09a372f58aad4682b36c702e630172919035ab72d00abf53ea1bc9a",
+    "connected-idle-bunny-1400-144-135-lilac-webview.alpha": "5bf294d31294ee386ccb31da28ed0551eeebb87fd0bae527981ff6afccab7425",
+    "connected-idle-bunny-1400-144-135-lilac-webview.dom": "2bc9a344280d0da8fb07e88577038505a1bb8d10f4dbff58f38ac334122ac5af"
+  }
+}
