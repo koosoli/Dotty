@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0-dev.33-blood.15 (experimental)
+
+- Add optional hidden asynchronous Blood worker for explicitly approved local opaque RGB8 PNG copies and crops, preserving exact decoded pixels and original encoded bytes on fallback. No resize, JPEG, alpha, colour-profile or attachment path changes.
+
 ## 0.13.0-dev.32-blood.14 (experimental)
 
 - Port pure session status and redacted diagnostic categories to Blood to prepare a portable native host. Existing route/profile/permission checks remain authoritative; native cannot authorize readiness inconsistent with JS guards.

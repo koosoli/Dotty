@@ -42,7 +42,7 @@ async function readImage(file){
   }finally{await handle.close();}
 }
 
-function convert(nativeImage,data,mode,format,maxEdge){
+function prepare(nativeImage,data,mode,maxEdge){
   const size=dimensions(data),area=bounds(size,mode);
   const image=nativeImage.createFromBuffer(data);
   if(image.isEmpty()||image.getSize().width!==size.width||image.getSize().height!==size.height)throw Error('decode');
@@ -56,8 +56,24 @@ function convert(nativeImage,data,mode,format,maxEdge){
         height:Math.max(1,Math.round(area.height*scale)),quality:'best'});
     }
   }
+  return {result,area,resized:maxEdge!==undefined&&Math.max(area.width,area.height)>maxEdge};
+}
+function encodeReference(result,format){
   if(format==='png')return result.toPNG();
   if(format==='jpg')return result.toJPEG(90);
   throw Error('format');
 }
-module.exports={dimensions,bounds,readImage,convert};
+function convert(nativeImage,data,mode,format,maxEdge){
+  return encodeReference(prepare(nativeImage,data,mode,maxEdge).result,format);
+}
+// Internal approved-only API. Callers must complete explicit Save consent
+// before invoking; previews and generic conversion retain the sync API.
+async function convertApproved(nativeImage,data,mode,format,maxEdge){
+  const {result,area,resized}=prepare(nativeImage,data,mode,maxEdge);
+  if(format==='png'&&!resized){
+    const output=await require('./opaque-png.cjs').tryOpaquePng(nativeImage,data,area,result);
+    if(output)return output;
+  }
+  return encodeReference(result,format);
+}
+module.exports={dimensions,bounds,readImage,convert,convertApproved};

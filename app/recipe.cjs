@@ -68,7 +68,8 @@ async function workflow({downloads,root,nativeImage,tr,ask,pick,reveal}){
   const warning=r.format==='jpg'?tr('JPEG loses transparency.','JPEG entfernt Transparenz.'):'';
   if(await choose(summary(r),[tr('Save copies','Kopien speichern')],
     files.join('\n')+'\n\n→ '+target+'\n'+warning)!==0)return;
-  const copies=batch.map(data=>images.convert(nativeImage,data,r.mode,r.format,r.edge));
+  const copies=[];
+  for(const data of batch)copies.push(await images.convertApproved(nativeImage,data,r.mode,r.format,r.edge));
   let last;
   for(const bytes of copies)last=await outputs.store(downloads,root,r.format,bytes);
   reveal(last);

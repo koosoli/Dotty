@@ -424,7 +424,7 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
      let bytes;
      if(frame)bytes=outputs.pngCopy(nativeImage,frame);
      else if(file){
-       bytes=kind==='image'?images.convert(nativeImage,data,mode,format):outputs.pngCopy(nativeImage,data);
+       bytes=kind==='image'?await images.convertApproved(nativeImage,data,mode,format):outputs.pngCopy(nativeImage,data);
      }else if(kind==='pdf')bytes=await outputs.pdf(BrowserWindow,raw);
      else if(kind==='pptx')bytes=require('./pptx.cjs').pptx(raw);
      else if(kind==='xlsx')bytes=outputs.xlsx(raw);
@@ -689,7 +689,23 @@ if(!app.requestSingleInstanceLock()){app.quit();}else{
           if(report!==true)throw Error(String(report));
      console.log('DOTTY_SMOKE scene orbit, reset, close, replacement OK');
    }
-   if(process.argv.includes('--check-host-state')){
+   if(process.argv.includes('--check-opaque-worker')){
+       const zlib=require('node:zlib'),opaque=require('./opaque-png.cjs'),imgs=require('./image-copy.cjs');
+       const w=640,h=480,raw=Buffer.alloc(h*(1+w*3));
+       let seed=0x12345678;
+       for(let y=0;y<h;y++)for(let x=1;x<=w*3;x++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;raw[y*(1+w*3)+x]=seed&255;}
+       const crc=b=>{let c=0xffffffff;for(const byte of b){c^=byte;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+       const chunk=(type,bytes)=>{const a=Buffer.from(type),l=Buffer.alloc(4),c=Buffer.alloc(4);l.writeUInt32BE(bytes.length);c.writeUInt32BE(crc(Buffer.concat([a,bytes])));return Buffer.concat([l,a,bytes,c]);};
+       const ih=Buffer.alloc(13);ih.writeUInt32BE(w);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;
+       const data=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',ih),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
+       const original=nativeImage.createFromBuffer(data),area={x:0,y:0,width:w,height:h};
+       const chosen=await opaque.tryOpaquePng(nativeImage,data,area,original);
+       if(fs.existsSync(path.join(__dirname,'dotty-opaque-worker.exe'))&&!chosen)throw Error('Native PNG worker not selected');
+       const output=await imgs.convertApproved(nativeImage,data,'full','png');
+       if(!nativeImage.createFromBuffer(output).toBitmap().equals(original.toBitmap())||(chosen&&!output.equals(chosen)))throw Error('Native PNG worker parity');
+       console.log('DOTTY_SMOKE opaque PNG OK '+(chosen?'native parity':'reference fallback'));
+     }
+     if(process.argv.includes('--check-host-state')){
      const session=require('./session.cjs'),ref=require('./session-reference.cjs'),live=require('./live.cjs'),lr=require('./live-reference.cjs');
      for(const status of [{connected:true,ready:true},{connected:true,draftPresent:true},{connected:true,busy:true},{connected:false}]){
        if(session.assess(status,true,true)!==ref.assess(status,true,true)||session.assess(status,false,true)!==ref.assess(status,false,true))throw Error('Host state parity');

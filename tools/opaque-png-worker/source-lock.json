@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "upstream": {
+    "url": "https://github.com/anomalyco/blood.git",
+    "tag": "v0.0.26",
+    "commit": "5e39bf1df33b6f948a10ad29dc8060682bf0233d",
+    "packageTrees": {
+      "pkg/image": "617cd0a86d34b99845e9aeefa7a4fa47d39748be",
+      "pkg/verify": "3bddd1c60ee61dbc9ada8046b231debdde22f9b4"
+    }
+  },
+  "compiler": {
+    "version": "blood 0.0.26 (#2be6ca2d, store vintage #33f2e756)",
+    "archive": "blood-0.0.26-windows-x86_64.zip",
+    "archiveSha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "exeSha256": "580804f535ec219689eb722b37f3d7e0c6d2265040b2dc7744290341782568a4"
+  },
+  "sources": {
+    "main.blood": "38276bc4ec7068dce4ad36f4446667fef7d395139229cceba77de2d7400dcc31",
+    "package.blood": "1596930066e286fb515a9d8208eb8fc1fd6d9fa7eb6e436ea79151e310694b91"
+  },
+  "testedArtifact": {
+    "name": "dotty-opaque-worker.exe",
+    "target": "Windows x86-64",
+    "size": 619008,
+    "sha256": "5fae9a14716b1a653ba9ebb84fa2d8fa6e62fc2d9d4547d439a13e1c24a9bd5c"
+  }
+}
