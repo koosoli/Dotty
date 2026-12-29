@@ -16,7 +16,7 @@ Goal: the original transparent pixel-manga companion, complete behaviour, no bun
 | Native attachment display and image export | Blood bounds/geometry + Windows WIC/Lanczos | Restricted supported family, exact/near-exact reference; 272 direct synthetic preview/export checks, no live UI. Unknown profiles refused. |
 | TXT, CSV, XLSX, PPTX, PDF | Blood data + native fixed OOXML/WIC/system WebView2 print | Exact 15 Office parity cases, 5/5 PDF page raster/text; typed host 65 checks, actual synthetic approved output, live UI wiring pending. |
 | File output and approval | Blood single-use state + native bound directory/file handle | 63 ordered publication checks; no overwrite; stale/replay/partial receipt handling. Local actual picker and user-approved write integration pending. |
-| Local coding & undo | Blood exact patch preview + bounded native IO | Read-only project identity verified. Safe reviewed replace/recovery/undo not claimed; no arbitrary commands. |
+| Local coding & undo | Blood exact patch preview + bounded native IO | 243 exact review/owner/file-ID/staleness and diff checks. Proposed copy is bounded and review-only. Exclusive in-place write interruption exposed partial original, so apply/undo remain gated; no arbitrary commands. |
 | MCP/diagnostics/self-check | native Blood + narrow authenticated transport | 86-export pure self-check 360 assertions; fixed harmless diagnostics, native host proof and exact version binding still pending. |
 | Linux/macOS | portable Blood core, thin future native adapters | Native OS backend, builds and real input/audio/storage tests still needed. |
 
