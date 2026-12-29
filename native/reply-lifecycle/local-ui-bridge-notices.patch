@@ -1,0 +1,45 @@
+--- a/native/webview2/local-ui-bridge.js
++++ b/native/webview2/local-ui-bridge.js
+@@ -5,7 +5,7 @@
+  const owner='DOTTY_LOCAL_OWNER_PLACEHOLDER';
+  const generation=1234567890;
+  if(window.top!==window||location.href!=='https://dotty-ui.invalid/avatar.html'||!window.chrome?.webview)return;
+- let sequence=0,listener=null,mediaKey=null;
++ let sequence=0,listener=null,mediaKey=null,statePanel=null,stateSequence=0;
+  const pending=new Map(),web=window.chrome.webview;
+  function imageUrl(value){
+   const prefix='data:image/png;base64,';
+@@ -19,6 +19,7 @@
+   }catch{return null;}
+  }
+  function mediaState(data){
++  statePanel=typeof data?.panel==="string"?data.panel:null;stateSequence=Number.isSafeInteger(data?.replySequence)&&data.replySequence>0?data.replySequence:0;
+   const next=data&&data.replyImageAvailable===true&&['reply','peek'].includes(data.panel)&&
+    Number.isSafeInteger(data.replySequence)&&data.replySequence>0?data.replySequence:null;
+   if(mediaKey===next)return;
+@@ -81,15 +82,21 @@
+  let draftPresent=false,draftTimer=0;
+  function publishDraft(){
+   draftTimer=0;
+-  const now=['chat-input','reply-input','coding-task'].some(id=>!!document.getElementById(id)?.value?.length);
++  const now=['chat-input','reply-input','code-input'].some(id=>!!document.getElementById(id)?.value?.length);
+   if(now!==draftPresent){draftPresent=now;request('draft-status',{present:now});}
+  }
+  document.addEventListener('input',()=>{if(!draftTimer)draftTimer=setTimeout(publishDraft,50);},true);
++ // Local renderer can only request a fresh fixed sourceLayout measurement,
++ // never supply geometry. Host validates current visible panel + sequence.
++ function fitNotice(data){if(!data||data.panel!==statePanel||data.replySequence!==stateSequence||!['peek','reply'].includes(statePanel))return;
++   request('fit-notice',{panel:statePanel,sequence:stateSequence});}
++ function readNotice(){if(stateSequence&&['peek','reply'].includes(statePanel))request('mark-read',{panel:statePanel,sequence:stateSequence});}
++ function activityNotice(){if(['chat','peek','reply','history','brain','coding','settings'].includes(statePanel))request('panel-activity',{panel:statePanel});}
+  const api=Object.freeze({
+   state:()=>request('state'),onState:fn=>{if(typeof fn==='function')listener=fn;},
+-  panel:name=>{request('panel',{name});},onReplyPreview:noop,onListening:noop,panelActivity:noop,markRead:noop,fitBubble:noop,
+-  sendText:(text,mode='chat')=>typeof text==='string'&&text.length<=8000&&['chat','coding','coding-work'].includes(mode)?request(mode==='chat'?'send':'coding-send',{text,mode}):deny(),
+-  language:(id,label)=>typeof id==='string'&&typeof label==='string'?request('choice',{id,label}):Promise.resolve(false),
++  panel:name=>{request('panel',{name});},onReplyPreview:noop,onListening:noop,panelActivity:activityNotice,markRead:readNotice,fitBubble:fitNotice,
++  sendText:(text,mode='chat')=>typeof text==='string'&&text.length<=8000&&['chat','coding','coding-work'].includes(mode)?request(mode==='chat'?'send':'coding-send',{text,mode}).then(r=>{if(!draftTimer)draftTimer=setTimeout(publishDraft,50);return r;}):deny(),
++  language:(id,label)=>typeof id==='string'&&typeof label==='string'?request('choice',{id,label}).then(r=>r===true):Promise.resolve(false),
+   save:prefs=>prefs&&typeof prefs==='object'?request('save',{prefs}).then(requireOk):deny(),
+   openFullChat:()=>{request('official');},connectDot:()=>{request('connect-official');},
+   sceneRaster:nil,replyImage:capture=>mediaKey===null?Promise.resolve(null):request('reply_image',{capture:capture===true}).then(imageUrl),pngPreview:nil,dictate:()=>request('dictate'),stopRecording:noop,

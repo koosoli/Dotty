@@ -1,0 +1,48 @@
+--- a/native/webview2/local-preview-port.hpp
++++ b/native/webview2/local-preview-port.hpp
+@@ -3,6 +3,7 @@
+ // content, private APIs, host objects or remote-account cookies in this view.
+ #include "local-panel.cpp"
+ #include "runtime-core.h"
++#include "reply-fit.hpp"
+ #include "webview_permission.cpp"
+ #include <wrl.h>
+ #include <dcomp.h>
+@@ -50,11 +51,18 @@
+  // Fixed source-only geometry contract, never arbitrary renderer eval. No
+  // screenshots or desktop input. Rectangles are conservative hit regions for
+  // expanded local panels; the exact native collapsed key has pixel hit masks.
+- struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0;};
++ struct Layout {std::array<RECT,8> regions{};unsigned count=0;uint64_t epoch=0;std::optional<dotty_reply::FitMeasurement> fit;bool editing=false,hovered=false,dialog=false;};
+  bool sourceLayout(std::wstring panel,uint64_t epoch,std::function<void(std::optional<Layout>)> done){
+   if(!ready()||!composition_||!epoch)return false;
+   auto weak=weak_from_this();auto generation=boundary_.generation();auto expected=bounds_;
+-  constexpr wchar_t script[]=LR"((()=>{const visible=n=>{if(!n||n.hidden)return false;const s=getComputedStyle(n),r=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;};const rects=[];for(const selector of ['.panel','.mascot-wrap','dialog[open]']){const n=document.querySelector(selector);if(!visible(n))continue;const r=n.getBoundingClientRect();rects.push([Math.max(0,r.left),Math.max(0,r.top),Math.min(innerWidth,r.right),Math.min(innerHeight,r.bottom)]);}return {panel:document.body.dataset.panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects};})())";
++  constexpr wchar_t script[]=LR"((()=>{const visible=n=>{if(!n||n.hidden)return false;const s=getComputedStyle(n),r=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;};const rects=[];for(const selector of ['.panel','.mascot-wrap','dialog[open]']){const n=document.querySelector(selector);if(!visible(n))continue;const r=n.getBoundingClientRect();rects.push([Math.max(0,r.left),Math.max(0,r.top),Math.min(innerWidth,r.right),Math.min(innerHeight,r.bottom)]);}const panel=document.body.dataset.panel;let fit=null;
++ const editing=[...document.querySelectorAll('textarea,input[type=text]')].some(e=>e.getClientRects().length&&e.value.trim());
++ const hovered=!!document.querySelector('.panel:hover'),dialog=!!document.querySelector('dialog[open]');
++ if((panel==='reply'||panel==='peek')&&document.body.dataset.fading!=='true'){
++  const el=document.getElementById(panel==='reply'?'reply':'peek-text');
++  if(el&&el.clientHeight>=12){let h=el.scrollHeight;try{const range=document.createRange();range.selectNodeContents(el);const b=range.getBoundingClientRect(),cs=getComputedStyle(el);h=Math.ceil(b.height+parseFloat(cs.paddingTop||0)+parseFloat(cs.paddingBottom||0));if(el.scrollHeight>el.clientHeight+1)h=Math.max(h,el.scrollHeight);}catch{}fit={viewport:el.clientHeight,content:h};}
++ }
++ return {panel,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,rects,fit,editing,hovered,dialog};})())";
+   auto cb=Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>([weak,generation,expected,panel=std::move(panel),epoch,done=std::move(done)](HRESULT hr,LPCWSTR json)->HRESULT{
+    std::optional<Layout> result;
+    if(auto self=weak.lock();self&&SUCCEEDED(hr)&&json&&self->ready()&&self->boundary_.generation()==generation&&EqualRect(&expected,&self->bounds_)){
+@@ -66,7 +74,15 @@
+        for(auto value:rects){auto r=value.GetArray();if(r.Size()!=4){valid=false;break;}double x[4];for(unsigned j=0;j<4;++j){x[j]=r.GetNumberAt(j);if(!std::isfinite(x[j]))valid=false;}if(!valid)break;
+         RECT scaled{LONG(std::floor(x[0]*pw/width)),LONG(std::floor(x[1]*ph/height)),LONG(std::ceil(x[2]*pw/width)),LONG(std::ceil(x[3]*ph/height))};
+         if(scaled.left<0||scaled.top<0||scaled.right>pw||scaled.bottom>ph||scaled.right<=scaled.left||scaled.bottom<=scaled.top){valid=false;break;}l.regions[l.count++]=scaled;
+-       }if(valid&&l.count)result=l;
++       }if(valid&&l.count){
++        l.editing=q.GetNamedBoolean(L"editing");l.hovered=q.GetNamedBoolean(L"hovered");l.dialog=q.GetNamedBoolean(L"dialog");
++        auto f=q.GetNamedValue(L"fit");
++        if(f.ValueType()==JsonValueType::Object){
++         auto o=f.GetObject();auto v=o.GetNamedNumber(L"viewport"),c=o.GetNamedNumber(L"content");
++         if(o.Size()==2&&std::isfinite(v)&&std::isfinite(c)&&v>=12&&v<=32768&&c>=0&&c<=1000000)l.fit=dotty_reply::FitMeasurement{v,c};
++        }
++        result=l;
++       }
+       }
+      }
+     }catch(...){}
