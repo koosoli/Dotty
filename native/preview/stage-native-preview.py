@@ -74,6 +74,8 @@ def checked_archive(path,expected_sha,expected_version):
             pv=qm.get('provenance');require(type(pv) is dict and pv.get('runtime_sha256')==m['runtime_binding']['runtime_sha256'] and pv.get('runtime_export_count')==m['runtime_binding']['export_count'] and pv.get('source_sha256')=={n:digest(data['ui-assets/'+n]) for n in UI} and pv.get('reduced_motion_alias_exact') is True,'quiet atlas binding mismatch')
             full=not combined and pv.get('profiles')==[[135,'de'],[125,'de'],[100,'en'],[75,'en']]
             if full:require(pv.get('full_frame_count')==64 and type(pv.get('pixels_compared_per_run')) is int and pv['pixels_compared_per_run']>0,'full quiet independent proof')
+            if m['runtime_binding']['export_count']==117:
+                require(full and pv.get('host_wrapper_compile_flag')=='/DDOTTY_SETTINGS_U16_VERIFIED117=1' and pv.get('host_wrapper_sha256')=={'native-settings.hpp':'8dcea509985a21f3d536a3e4a8e311487aa2578ae22c1e9fdbbc803d0ddf8e29','settings-u16-abi.hpp':'ad1fcac03d0f6263c5b8098af0cdc19cfc6f0678d172d28a85c4e9a31cd2a28f'} and pv.get('runtime_receipt_sha256')=='31087336cc2ba92ba1ed4ad69c287cc1d40bf62a1d8df629d411874b283efcad','runtime117 exact wrapper/receipt quiet provenance')
             if not combined and not full:require('profiles' not in pv,'unreviewed quiet profile scope')
             profiles={(75,'en'),(100,'en'),(125,'de'),(135,'de')} if combined or full else {(135,'de')}
             allowed={f'disconnected-quiet-bunny-{dpi}-{size}-lilac-{lang}-{theme}-webview' for size,lang in profiles for dpi in (96,144) for theme in ('dark','light')}
