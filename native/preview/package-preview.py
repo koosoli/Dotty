@@ -52,7 +52,45 @@ def bound_runtime(executable,proof,receipt_raw,runtime):
  core=native_pe(item(runtime,'runtime-core.dll',8*1024*1024))
  if hashbytes(core)!=binding['runtime_sha256'] or len(core)!=binding['runtime_bytes']:raise ValueError('packaged runtime changed')
  return core,binding,receipt_sha
-def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
+QUIET_SCHEMA='dotty-current-webview-disconnected-quiet-atlas-v1'
+QUIET_FOLDER='disconnected-quiet-assets/'
+QUIET_SUFFIXES=('.scene.pbgra','.hud.pbgra','.alpha','.dom')
+QUIET_CASE=re.compile(r'disconnected-quiet-bunny-(?:96|144)-135-lilac-de-(?:dark|light)-webview\Z')
+def quiet_package(root,proof,binding,ui_assets):
+ # Optional exact current-source passive atlas, never a generic extra asset folder.
+ # Root-reviewed host proof must explicitly pin the closed manifest.
+ if root is None:
+  if 'quiet_asset_manifest_sha256' in proof:raise ValueError('reviewed quiet atlas missing')
+  return {},None
+ pin=proof.get('quiet_asset_manifest_sha256')
+ if not isinstance(pin,str) or not re.fullmatch(r'[a-f0-9]{64}',pin):raise ValueError('reviewed quiet atlas proof required')
+ if root.is_symlink() or not root.is_dir():raise ValueError('bad quiet atlas directory')
+ def one(name,limit):
+  f=root/name;st=f.lstat()
+  if st.st_nlink!=1 or getattr(st,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400):raise ValueError('quiet file not single-link regular')
+  return item(root,name,limit)
+ raw=one('manifest.json',256*1024)
+ if hashbytes(raw)!=pin:raise ValueError('quiet atlas manifest digest')
+ m=version_proof.json_unique(raw);pv=m.get('provenance',{});cases=m.get('cases');files=m.get('files')
+ if m.get('schema')!=QUIET_SCHEMA or pv.get('runtime_sha256')!=binding['runtime_sha256'] or pv.get('runtime_export_count')!=binding['export_count'] or pv.get('source_sha256')!={n:hashbytes(ui_assets['ui-assets/'+n]) for n in UI} or pv.get('reduced_motion_alias_exact') is not True or pv.get('independent_runs')!=2:raise ValueError('quiet atlas source/runtime/motion binding')
+ if not isinstance(cases,list) or len(cases)!=4 or not isinstance(files,dict):raise ValueError('quiet atlas closed case count')
+ ids=[]
+ for c in cases:
+  if not isinstance(c,dict):raise ValueError('quiet case record')
+  n=c.get('id');
+  if not isinstance(n,str) or not QUIET_CASE.fullmatch(n) or c.get('reducedMotion')!='both' or c.get('sampleOnly') is not True or c.get('animations') is not True:raise ValueError('quiet case scope')
+  ids.append(n)
+ expected={n+s for n in ids for s in QUIET_SUFFIXES}
+ if len(ids)!=len(set(ids)) or set(files)!=expected or {f.name for f in root.iterdir()}!=expected|{'manifest.json'}:raise ValueError('quiet atlas closed file list')
+ result={QUIET_FOLDER+'manifest.json':raw};size=len(raw)
+ for n,sha in files.items():
+  if not isinstance(sha,str) or not re.fullmatch(r'[a-f0-9]{64}',sha):raise ValueError('quiet file digest syntax')
+  b=one(n,4*1024*1024);size+=len(b)
+  if size>16*1024*1024 or hashbytes(b)!=sha:raise ValueError('quiet atlas digest/budget')
+  result[QUIET_FOLDER+n]=b
+ return result,pin
+
+def package(host,host_proof,runtime,asset_root,asset_manifest,dest,quiet_root=None):
  proof=version_proof.json_unique(regular(host_proof,65536))
  executable=native_pe(regular(host,12*1024*1024))
  receipt_raw=item(host.parent,'host-build-receipt.json',65536)
@@ -69,6 +107,7 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  result['Start-Native-Preview.cmd']=b'@echo off\r\nstart "" "%~dp0DottyNativePreview.exe" --preview\r\n'
  for name in UI:result['ui-assets/'+name]=item(ROOT/'app',name,2*1024*1024)
  for source,dest_name in NONMAPPED.items():result[dest_name]=item(ROOT/'app',source,2*1024*1024)
+ quiet_files,quiet_pin=quiet_package(quiet_root,proof,binding,result);result.update(quiet_files)
  atlas=json.loads(regular(asset_manifest,1024*1024))
  if not isinstance(atlas,dict) or len(atlas)>1024:raise ValueError('atlas manifest limit')
  size=0
@@ -82,7 +121,9 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
  result['NATIVE-PREVIEW-CHANGELOG.md']=item(ROOT/'native/preview','CHANGELOG.md',1024*1024)
  result['README.txt']=b'Experimental native Dotty preview; not the stable replacement. Requires installed Microsoft Edge WebView2 Runtime. Double-click Start-Native-Preview.cmd for explicit launch; separate preview data directory. No Electron runtime bundled. Sign in through official UI, no credentials imported. Unverified features remain gated. See native/RELEASE-GATES.md in source.\n'
  contents={name:{'bytes':len(data),'sha256':hashbytes(data)} for name,data in sorted(result.items())}
- result['manifest.json']=json.dumps({'channel':'native-preview','version':version,'production':False,'runtime':'system WebView2','runtime_binding':binding,'host_build_receipt_sha256':receipt_sha,'contents':contents},indent=2).encode()
+ manifest={'channel':'native-preview','version':version,'production':False,'runtime':'system WebView2','runtime_binding':binding,'host_build_receipt_sha256':receipt_sha,'contents':contents}
+ if quiet_pin is not None:manifest['quiet_asset_manifest_sha256']=quiet_pin
+ result['manifest.json']=json.dumps(manifest,indent=2).encode()
  assert set(n for n in result if PurePosixPath(n).suffix.lower() in {'.exe','.dll','.asar'})=={'DottyNativePreview.exe','runtime-core.dll'}
  if dest.exists():raise ValueError('refusing overwrite')
  if not dest.resolve().is_relative_to((ROOT/'dist').resolve()):raise ValueError('preview package must be under ignored dist')
@@ -95,5 +136,6 @@ def package(host,host_proof,runtime,asset_root,asset_manifest,dest):
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  for name in ('host','host-proof','runtime','asset-root','asset-manifest','dest'):p.add_argument('--'+name,required=True,type=Path)
+ p.add_argument('--quiet-root',type=Path)
  a=p.parse_args()
- print(json.dumps(package(a.host.resolve(),a.host_proof.resolve(),a.runtime.resolve(),a.asset_root.resolve(),a.asset_manifest.resolve(),a.dest.resolve())))
+ print(json.dumps(package(a.host.resolve(),a.host_proof.resolve(),a.runtime.resolve(),a.asset_root.resolve(),a.asset_manifest.resolve(),a.dest.resolve(),a.quiet_root.resolve() if a.quiet_root else None)))

@@ -64,6 +64,23 @@ def checked_archive(path,expected_sha,expected_version):
             rel(name);require(type(expected) is dict and type(expected.get('bytes')) is int and expected['bytes']>=0 and isinstance(expected.get('sha256'),str) and SHA.fullmatch(expected['sha256']),'bad content digest')
             b=arc.read(name);require(len(b)==expected['bytes'] and digest(b)==expected['sha256'],'archive member mismatch');data[name]=b
         require(digest(data['runtime-core.dll'])==m['runtime_binding']['runtime_sha256'] and len(data['runtime-core.dll'])==m['runtime_binding']['runtime_bytes'],'runtime binding mismatch')
+        quiet_prefix='disconnected-quiet-assets/'
+        quiet_names={n for n in data if n.startswith(quiet_prefix)}
+        quiet_pin=m.get('quiet_asset_manifest_sha256')
+        if quiet_names or quiet_pin is not None:
+            require(isinstance(quiet_pin,str) and SHA.fullmatch(quiet_pin) and quiet_prefix+'manifest.json' in quiet_names,'quiet atlas pin/manifest missing')
+            raw=data[quiet_prefix+'manifest.json'];require(digest(raw)==quiet_pin and len(raw)<=256*1024,'quiet atlas pin mismatch')
+            qm=json.loads(raw,object_pairs_hook=pairs);require(type(qm) is dict and qm.get('schema')=='dotty-current-webview-disconnected-quiet-atlas-v1','quiet atlas schema')
+            pv=qm.get('provenance');require(type(pv) is dict and pv.get('runtime_sha256')==m['runtime_binding']['runtime_sha256'] and pv.get('runtime_export_count')==m['runtime_binding']['export_count'] and pv.get('source_sha256')=={n:digest(data['ui-assets/'+n]) for n in UI} and pv.get('reduced_motion_alias_exact') is True,'quiet atlas binding mismatch')
+            cases=qm.get('cases');files=qm.get('files');require(type(cases) is list and len(cases)==4 and type(files) is dict and len(files)==16,'quiet atlas closed case/file count')
+            ids=[]
+            for c in cases:
+                require(type(c) is dict and isinstance(c.get('id'),str) and re.fullmatch(r'disconnected-quiet-bunny-(?:96|144)-135-lilac-de-(?:dark|light)-webview',c['id']) and c.get('reducedMotion')=='both' and c.get('sampleOnly') is True and c.get('animations') is True,'quiet case scope')
+                ids.append(c['id'])
+            expected={n+s for n in ids for s in ('.scene.pbgra','.hud.pbgra','.alpha','.dom')}
+            require(len(set(ids))==4 and set(files)==expected and quiet_names=={quiet_prefix+n for n in expected}|{quiet_prefix+'manifest.json'},'quiet atlas closed members')
+            for n,h in files.items():require(isinstance(h,str) and SHA.fullmatch(h) and digest(data[quiet_prefix+n])==h,'quiet member digest mismatch')
+
         data['manifest.json']=arc.read('manifest.json')
         return version,data
 
