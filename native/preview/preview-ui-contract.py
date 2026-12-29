@@ -16,18 +16,19 @@ def require(ok,message):
 def read_source(repo,name):
     return (repo/name).read_text(encoding='utf-8-sig')
 
-def source_contract(repo):
-    header=read_source(repo,'native/webview2/local-preview-port.hpp')
+def source_contract(repo,native_source_root=None):
+    native_root=native_source_root or repo/'native/webview2'
+    header=read_source(native_root,'local-preview-port.hpp')
     match=re.search(r'local_files\s*\[\s*\]\s*=\s*\{([^}]+)\}',header)
     require(match,'native local_files whitelist missing')
     whitelist=tuple(re.findall(r'L"([^"\\]+)"',match.group(1)))
     require(whitelist and len(set(whitelist))==len(whitelist),'duplicate/empty local whitelist')
     require(all(str(PurePosixPath(n))==n and not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts for n in whitelist),'unsafe local whitelist')
-    main=read_source(repo,'native/webview2/preview-main.cpp')
+    main=read_source(native_root,'preview-main.cpp')
     roots=re.findall(r'local_->open\([^,]+,\s*module_dir_\s*/\s*L"([^"\\]+)"',main)
     require(len(roots)==1,'native local controller asset root changed or ambiguous')
     prefix=roots[0]+'/'
-    boundary=read_source(repo,'native/webview2/local-panel.cpp')
+    boundary=read_source(native_root,'local-panel.cpp')
     route=re.search(r'case LocalOp::panel\s*:\s*\{(.*?)case LocalOp::send',boundary,re.S)
     require(route,'LocalBoundary panel validation not found')
     routes=set(re.findall(r'name\s*!=\s*L"([^"\\]+)"',route.group(1)))
@@ -77,8 +78,8 @@ def validate_ui_bytes(files,prefix,whitelist,routes):
 
 def sha(b):return hashlib.sha256(b).hexdigest()
 
-def validate_archive(repo,archive,reference_tree=None):
-    prefix,whitelist,routes=source_contract(repo)
+def validate_archive(repo,archive,reference_tree=None,native_source_root=None):
+    prefix,whitelist,routes=source_contract(repo,native_source_root)
     with zipfile.ZipFile(archive) as z:
         names=z.namelist();expected=validate_mapped_names(names,prefix,whitelist)
         files={}
@@ -96,8 +97,8 @@ def validate_archive(repo,archive,reference_tree=None):
                 f=reference_tree/n.removeprefix(prefix);require(f.is_file() and not f.is_symlink() and f.resolve()==f.absolute() and f.stat().st_size==len(b) and sha(f.read_bytes())==sha(b),'package differs from verified build asset: '+n)
     return {'mapped_assets':len(expected),'panel_routes':list(routes),'source_dependencies':refs,'reference_hashes_checked':reference_tree is not None}
 
-def packer_source_contract(repo):
-    prefix,whitelist,routes=source_contract(repo)
+def packer_source_contract(repo,native_source_root=None):
+    prefix,whitelist,routes=source_contract(repo,native_source_root)
     code=read_source(repo,'native/preview/package-preview.py');tree=ast.parse(code)
     fields={}
     for node in tree.body:
@@ -113,8 +114,8 @@ def packer_source_contract(repo):
     validate_mapped_names([prefix+n for n in ui]+list(extras.values()),prefix,whitelist)
     return {'packer_mapped_assets':len(ui),'ancillary_outside_mapped':extras}
 
-def self_test(repo):
-    prefix,whitelist,routes=source_contract(repo);exact=[prefix+n for n in whitelist]
+def self_test(repo,native_source_root=None):
+    prefix,whitelist,routes=source_contract(repo,native_source_root);exact=[prefix+n for n in whitelist]
     require(validate_mapped_names(exact,prefix,whitelist)==set(exact),'exact package shape refused')
     extras=[prefix+'fonts/LICENSE.txt',prefix+'icon.png',prefix+'print.html']
     # Positive proof includes those necessary ancillary files outside the
@@ -130,11 +131,13 @@ def self_test(repo):
     return {'self_test_mutations':len(mutations),'mapped_assets':len(whitelist),'panel_routes':list(routes),'source_dependencies':refs}
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',required=True,type=Path);p.add_argument('--package',type=Path);p.add_argument('--reference-tree',type=Path);p.add_argument('--expect-invalid',action='store_true');a=p.parse_args();repo=a.repo.resolve()
-    report=self_test(repo)
-    report['current_packer']=packer_source_contract(repo)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--repo',required=True,type=Path);p.add_argument('--package',type=Path);p.add_argument('--reference-tree',type=Path);p.add_argument('--expect-invalid',action='store_true');p.add_argument('--native-source-root',type=Path,help='Exact verified candidate source closure under repo/dist');a=p.parse_args();repo=a.repo.resolve()
+    native=a.native_source_root.resolve() if a.native_source_root else None
+    if native is not None:require(native.is_relative_to((repo/'dist').resolve()) and native!=(repo/'dist').resolve(),'candidate source root must be a specific ignored dist child')
+    report=self_test(repo,native)
+    report['current_packer']=packer_source_contract(repo,native)
     if a.package:
-        try:report['archive']=validate_archive(repo,a.package,a.reference_tree)
+        try:report['archive']=validate_archive(repo,a.package,a.reference_tree,native)
         except ContractError as e:
             if not a.expect_invalid: raise
             report['expected_rejection']=str(e)
