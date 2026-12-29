@@ -1,5 +1,7 @@
 # Dotty Blood migration benchmarks
 
+**2.5.6 / Blood118 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW256-VERIFICATION.md). Portable DPS1 encoding verified, exact runtime118 16-key source proof and full hidden host regression32.39s PASS; existing owner, sign-in recovery and settings gates unchanged. No actual 256 RAM or authentication claim.
+
 **2.5.5 / Blood117 staged only (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW255-VERIFICATION.md). Actual 253 Google refusal reproduced; bounded recovery and clearer labels tested in new hidden host,65 lease checks and617 setup checks. 253 actual kept running during sign-in; direct account still unresolved.
 
 **2.5.4 / Blood117 staged only:** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW254-VERIFICATION.md). Own read-only geometry, fake platform drain and terminal capacity release tests, full hidden31.17s. No live memory or device claim.
