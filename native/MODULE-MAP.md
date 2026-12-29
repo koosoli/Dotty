@@ -1,8 +1,10 @@
 # Dotty native migration map (experimental)
 
+**2.5.3 / Blood117 actually running:** [verification](preview/PREVIEW253-VERIFICATION.md). Local UTF-16 settings port exact with 2.27x local conversion speed (not whole-app); fresh 16-key source proof/full hidden lifecycle passed. Actual 1 process4.14MiB private, CPU delta0/8.18s, two visible native windows. No WebView child; personal HAL native connection still unresolved.
+
 **2.5.2 / Blood116 actually running:** [verification](preview/PREVIEW252-VERIFICATION.md). Real native-only normal quit/relaunch PASS; one process4.08MiB private and CPU delta0/8.17s. No WebView wake for quit. Runtime117 host rebind and local read-only diagnostics next.
 
-**Runtime117 host wrapper independently verified (not installed):** [settings DTO and conversion proof](settings-u16-host252-verified/VERIFIED-252-WRAPPER.md), 4,180 full DTO/gate cases and 115,213 host conversions exact. Median local conversion with marshalling/return allocation 95.93ns vs 217.42ns (2.27×); not whole-app speed. Fresh exact runtime117 visual and full host gate pending for 2.5.3.
+**Runtime117 host wrapper independently verified (now installed in 2.5.3):** [settings DTO and conversion proof](settings-u16-host252-verified/VERIFIED-252-WRAPPER.md), 4,180 full DTO/gate cases and 115,213 host conversions exact. Median local conversion with marshalling/return allocation 95.93ns vs 217.42ns (2.27Ã—); not whole-app speed. Fresh exact runtime117 visual and full host gate passed for 2.5.3.
 
 **Native cold normal quit:** [exact251 independent hidden proof](native-quit251-synthetic-verified/README.md) passed, prior actual249 partial WM_CLOSE regression fixed source-only, integrated252 actual graceful quit passed.
 
@@ -28,11 +30,11 @@
 
 **2.4.4 / Blood116 staged:** [verification](preview/PREVIEW244-VERIFICATION.md). 22-source delta and 22 paired visual controllers, full hidden 18.473s. Active 243 login refusal/recovery tested; actual account remains pending. Browser handoff and explicit disconnected resource release in progress.
 
-## Current feature gates (2.5.2 / Blood116)
+## Current feature gates (2.5.3 / Blood117)
 
 | Area | Verified / shipped | Remaining real gate |
 |---|---|---|
-| Native host and original avatar | 2.5.2 active; graceful native normal quit, 16 exact native quiet cold keys with selected frame lazy loading and conservative warm retirement, no Electron or idle WebView for eligible state; original UI fallback | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
+| Native host and original avatar | 2.5.3 active; graceful native normal quit, 16 exact native quiet cold keys with selected frame lazy loading and conservative warm retirement, no Electron or idle WebView for eligible state; original UI fallback | Browser handoff actual PASS; not native connection; existing personal Dot officially available in browser |
 | Raster and resource | [Exact current raster64](raster-243-responsive-verified/proof/receipt.json), [actual hidden warm owner handoff](warm-owner-243-synthetic-verified/proof/receipt.json), [isolated 150.3MiB local WebView release](resource-241-verified/proof/receipt.json) | Native connected owner default off; prove real noactivate hover, focus and source clock, preserve all drafts; optional retirement later |
 | Ctrl+Alt+Shift | Explicit saved opt-in; hidden actual retained draft/DOM focus and 300k exact legacy transitions | Real physical key gesture; no generic default registration. C++ hook/state retained because Blood reference slower (6.45ns vs 15.09ns) |
 | Message receive and motion | Tested selected-route status cadence, conservative observer scope, stale WORK, drag geometry, [exact244 reply focus synthetic](reply-focus244-synthetic-verified/README.md) | Authenticated user connection, real message latency, multi-monitor/physical focus acceptance |
@@ -112,7 +114,7 @@ flowchart TB
 | Local file/Office/PDF | Blood generation and actual synthetic five-format bound nooverwrite, production output owner gate off | Native picker/file identity/atomic publication, system WebView print, mature WIC/Skia codecs, font/layout parity. Never force Base14 or arbitrary paths. |
 | Coding/MCP/diagnostics | approved fixed job, patch preview, redacted heartbeat synthetic; no unsafe original overwrite/automatic shell | Host process-tree/time/stdout/identity, portable Blood pure review state. |
 | Ctrl+Alt+Shift | explicit persisted opt-in, hidden correct 243 row, no real physical test; C++ measured faster than Blood candidate | OS-specific input/focus hook retain, native startup disabled; no cross-platform key assumptions. |
-| Receive cadence / observer | exact 242 trust scope, 750 hidden pending /1000 active / 2–5s normal / fail5s, synthetic host | Pure grouped Blood candidate PASS216,920 exact, median 14.0405 ns/event vs C++ 2.01075 ns/event (6.98x slower). Retain C++; no new runtime export. Actual CDP/route/controller/clock native. |
+| Receive cadence / observer | exact 242 trust scope, 750 hidden pending /1000 active / 2â€“5s normal / fail5s, synthetic host | Pure grouped Blood candidate PASS216,920 exact, median 14.0405 ns/event vs C++ 2.01075 ns/event (6.98x slower). Retain C++; no new runtime export. Actual CDP/route/controller/clock native. |
 | Film consumer / Office templates | pure model Blood; current JS/C++ consumer faster, separate static template isolated faster but not integrated | Keep measured actual renderer; avoid per-frame IPC. |
 | Linux/macOS | not built or tested | Real platform-native app/permissions/atomic IO/UI/device/provider and supported authentic sign-in proof required. |
 
@@ -125,8 +127,8 @@ The exact Blood.16 baseline contains 192 tracked files, 12,886 text lines and 1,
 ## Resource measurements (not equivalent feature sets)
 
 - Original Electron package baseline ~167 MB; experimental native Preview2 local ZIP 567,458 bytes with only a native executable and one runtime DLL. Both live visual attempts were rejected; do **not** treat package difference as a full replacement claim.
-- Pure runtime 85 exports / 216,064 B → 90 / 223,232 B, 7,168 bytes larger (~3.3%), adding WIC policy and native voice selection/provider logic.
-- Prior exact collapsed hidden layered native fixture 2.96–2.98 MiB private vs Electron 143.79–144.23 MiB; 135% native idle/hover 3.30/3.32 MiB at 96dpi, 4.34/4.35 MiB at 144dpi (hidden fixture), actual native preview process ~3.64 MiB unconnected; source static only, no account, not full app. Prior separate dual WebView fixture 281.63 MiB private active; shared named profiles with remote observer ~148.68 MiB when local closed, ~186.86 MiB reopened, isolated synthetic profiles only.
+- Pure runtime 85 exports / 216,064 B â†’ 90 / 223,232 B, 7,168 bytes larger (~3.3%), adding WIC policy and native voice selection/provider logic.
+- Prior exact collapsed hidden layered native fixture 2.96â€“2.98 MiB private vs Electron 143.79â€“144.23 MiB; 135% native idle/hover 3.30/3.32 MiB at 96dpi, 4.34/4.35 MiB at 144dpi (hidden fixture), actual native preview process ~3.64 MiB unconnected; source static only, no account, not full app. Prior separate dual WebView fixture 281.63 MiB private active; shared named profiles with remote observer ~148.68 MiB when local closed, ~186.86 MiB reopened, isolated synthetic profiles only.
 - Canonical 92 runtime source assembly/check/test/lint/build/proof total 19.91s; canonical 97 total 7.26s (single Blood job, warm/cold differences not controlled). Full-product build timing and working set still require comparable actual user-accepted release measurements. A concurrent Windows C++ source rebuild hit MSVC C1060 heap pressure; stagger heavy compiles rather than increase resource load.
 
 - Actual 2.2.2 user-session process-tree sample (16:36 CET): native host 4.8 MiB private, 14 owned system WebView2 children, 627 MiB aggregate private. We did not inspect account content or infer current login state. This is not equivalent to the collapsed fixture or historical Electron workload. The two separate browser roots are a substantial cost; test single shared named-profile environment/lazy controller disposal while preserving profile isolation and connected chat functionality before claiming full-app savings.
@@ -141,7 +143,7 @@ Deploy the production replacement only after transparent original avatar and eve
 | Candidate | Verified evidence | Integration gate |
 |---|---|---|
 | [Blood image request lifecycle](image-delivery-verified/INTEGRATION.md) | 180,026 exact C++ differential cases, ~4.9% lower median ns/op, standalone check/test/lint/build 6.51s | unified runtime and actual owner/receive image tests |
-| [Blood receive reducer](receive-reducer-verified/VERIFIED-RECEIVE-REDUCER.json) | 24/24 unit tests, 100,000 exact transitions, 5.19s standalone build; 1.60× slower at tiny pure reducer (+22.5ns/observation) | unified proof; worthwhile for code ownership, not performance |
+| [Blood receive reducer](receive-reducer-verified/VERIFIED-RECEIVE-REDUCER.json) | 24/24 unit tests, 100,000 exact transitions, 5.19s standalone build; 1.60Ã— slower at tiny pure reducer (+22.5ns/observation) | unified proof; worthwhile for code ownership, not performance |
 | [Native 3D local UI](scene-port-verified/VERIFICATION.md) | hidden actual original canvas frame/orbit/stale rejection/fallback | exact 2.3.4 host rebase, user acceptance |
 | [Receive/choice/history](receive-intent-234-verified/VERIFIED-234-RECEIVE-INTENT.json) | exact 234 hidden source geometry, guarded ordinary choice/history, malformed status clears stale trust; no hidden authority | combined production host compile and real click |
 | [Audio owner](preview-audio-owner-verified/VERIFIED.md) and [shared voice sample](shared-sample-actor-verified/VERIFIED.md) | actual host-to-Blood worker with fake device, exact arrival/stop and shared sample ownership | exact 234 rebase, explicit device opt-in, actual playback |

@@ -1,5 +1,11 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.5.3 (experimental)
+
+- Blood runtime117 now implements bounded local UTF-16 settings text conversion. Original DTO/permission gates preserved; 4,180 full settings cases and 115,213 host conversions exact. Conversion microbenchmark 2.27x faster including marshalling/return allocation, not whole-app speed.
+- Fresh exact runtime117 visual proof for 16 quiet native keys, both reduced-motion modes; full hidden host save/readback, native cold/warm retirement, graceful quit and prior regression suites pass. Native account still not connected; no device/real-account functionality claim.
+
+
 ## 0.14.0-preview.2.5.2 (experimental)
 
 - Native visual/input standard close routes through one exact graceful quit; protects pending data. Actual cold normal quit/relaunch PASS, one process4.08MiB private idle.

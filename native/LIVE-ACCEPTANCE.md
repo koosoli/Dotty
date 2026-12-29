@@ -1,15 +1,17 @@
 # Native Dotty: live acceptance and regression test matrix
 
+**Latest actual 2.5.3 (Blood117):** [verification](preview/PREVIEW253-VERIFICATION.md). Exact local UTF-16 wrapper and new 16-key source binding, full hidden owner/DTO lifecycle passed. Actual 1 process4.14MiB private, 17.60MiB WS, zero CPU delta/8.18s, two visible native windows and no WebView child. Prior 252 closed normally. Real native HAL connection, physical warm collapse and microphone remain unverified.
+
 **2.5.2 / Blood116 actually running:** [exact verification](preview/PREVIEW252-VERIFICATION.md). Actual native-only normal close and relaunch passed; 1 process4.08MiB private, no CPU delta/8.17s. Hidden graceful refusal and warm retirement/drain pass, native personal account still unresolved.
 
 
 **2.5.1 / Blood116 actually running:** [exact verification](preview/PREVIEW251-VERIFICATION.md). Actual cold visible one process4.10MiB, no CPU delta over8.21s. Full hidden30.70s clean warm graceful release and natural browser helper drain, reopen and draft refusal. Real physical warm close/account pending.
 
 
-**2.5.0 / Blood116 actually running:** [exact verification](preview/PREVIEW250-VERIFICATION.md). Actual 4.17MiB private, one process and visible 194×261. Prior249 same-instance wake local385×505, 163.7MiB, native account disconnected. Warm retirement/cold quit issue pending; hidden19.91s full pass.
+**2.5.0 / Blood116 actually running:** [exact verification](preview/PREVIEW250-VERIFICATION.md). Actual 4.17MiB private, one process and visible 194Ã—261. Prior249 same-instance wake local385Ã—505, 163.7MiB, native account disconnected. Warm retirement/cold quit issue pending; hidden19.91s full pass.
 
 
-**2.4.9 / Blood116 actually running:** [exact verification](preview/PREVIEW249-VERIFICATION.md). Actual one process4.10MiB private, no WebView child, visible194×261 own windows, no measurable CPU over8.19s. Full hidden19.16s exact cold/lazy/stale; real physical opening and account still pending. Warm panel retirement and other exact keys next.
+**2.4.9 / Blood116 actually running:** [exact verification](preview/PREVIEW249-VERIFICATION.md). Actual one process4.10MiB private, no WebView child, visible194Ã—261 own windows, no measurable CPU over8.19s. Full hidden19.16s exact cold/lazy/stale; real physical opening and account still pending. Warm panel retirement and other exact keys next.
 
 
 **2.4.8 / Blood116 actually running:** [exact verification](preview/PREVIEW248-VERIFICATION.md). Actual dark setup/Back verified; full hidden19.064s, native auth unresolved. Partial benchmark shows equal private memory with local WebView; native-only exact passive route next.
@@ -55,10 +57,10 @@ As of 29 Dec 2026: 2.3.2 installed; predecessor 2.3.1 with independent actual hi
 |---|---|---|
 | Login / selected personal Dot | Account login succeeds. Previous exact selected link restored locally; green connected verified by user screenshot. | Same existing official UDF and named profile; guarded setup hidden route tests pass. Simplify select/bind guidance, preserve exact user-approved route and no credential migration. |
 | Manual chat send | Actual user-entered test arrived after separate Approve. Extra dialog rejected. | Actual synthetic send/confirm fixture passes; isolated source trusted send gate passes, native integrated actual gesture gate pending. Direct trusted owner manual text only; no automatic, injected, stale, duplicate, or ambiguous send. Protected actions retain approval. |
-| Incoming reply / open chat / collapsed peek | USER FAIL: assistant reply not shown in Dotty. | Authoritative lifecycle and actual isolated 97 Host end-to-end follow/status→new reply/peek after confirmed send passed in 4.203s; text/badge1/choice buttons/history and exact stale DOM/revision rejection passed. Live account still unverified. Restore scoped observer + bounded old poll timing and redacted diagnostic counters. |
+| Incoming reply / open chat / collapsed peek | USER FAIL: assistant reply not shown in Dotty. | Authoritative lifecycle and actual isolated 97 Host end-to-end follow/statusâ†’new reply/peek after confirmed send passed in 4.203s; text/badge1/choice buttons/history and exact stale DOM/revision rejection passed. Live account still unverified. Restore scoped observer + bounded old poll timing and redacted diagnostic counters. |
 | Close X / dismiss | USER FAIL: panel does not close. | 2.3.1 exact hidden source chat/reply/peek X pass and same-owner in-place collapse retains draft, no approval or quit; actual physical desktop click and other panel dismiss acceptance pending. |
 | Hover hearts / pet | USER FAIL: heart animation appears only when clicked, not hovering. | 2.3.1 actual hidden owned DComp mouse MOVE-only starts all three original heart CSS tracks, zero click; actual physical desktop hover acceptance pending. Actual source owned hover enter/move/leave, no required click, source heart track and DComp handoff; ensure no stale or lost draft. |
-| Hop to fit / joy hop | USER FAIL: missing jump, especially at screen edge. | Offline local epoch hidden bootstrap and accepted owner handoff passed; exact physical→DIP geometry and source consumed epoch tests; user visible move/joy, DPI/second monitor remain. |
+| Hop to fit / joy hop | USER FAIL: missing jump, especially at screen edge. | Offline local epoch hidden bootstrap and accepted owner handoff passed; exact physicalâ†’DIP geometry and source consumed epoch tests; user visible move/joy, DPI/second monitor remain. |
 | Settings Save | USER FAIL: ugly extra Approve window (not old behavior). | Raw strict form, 23 safe appearance fields, 84 combined guarded persistence checks, isolated source trusted save gate passes; integrated native direct user Save should work, exact revision, known persisted receipt or truthful failure. Protected mic, device, file, route actions remain separate. Verify actual size/topmost before reporting live application. |
 | Chat focus / shortcuts | Earlier user reports shortcut should toggle and input immediately focused. | Isolated exact modifier chord, normal key validation, 4,096 cases, hidden actual DOM focus on reopen; real owner foreground/user acceptance, registration and toggle outstanding. No test hooks in live desktop. |
 | History / choices | Not accepted for native build. | Hidden exact original UI synthetic cards/choice/send/history, scope/ellipsis pass. Actual open/refresh/read and current option click, no duplicate or stale actions; live user-accepted route test needed. |

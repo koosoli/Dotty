@@ -1,0 +1,22 @@
+{
+  "base": "verified-source-252",
+  "files": {
+    "build-253.ps1": {
+      "sha256": "6e68fd8a4eb57e54377a2395c2f7e10ebaeb9835b1c1026ef8f4c68bb74164b6",
+      "bytes": 13775
+    },
+    "native-settings.hpp": {
+      "sha256": "8dcea509985a21f3d536a3e4a8e311487aa2578ae22c1e9fdbbc803d0ddf8e29",
+      "bytes": 20509
+    },
+    "quiet-source-binding.generated.hpp": {
+      "sha256": "664a070d10488c2951b7b7b240423f495fdb74b28797ac74e3f489bbce721834",
+      "bytes": 11671
+    },
+    "settings-u16-abi.hpp": {
+      "sha256": "ad1fcac03d0f6263c5b8098af0cdc19cfc6f0678d172d28a85c4e9a31cd2a28f",
+      "bytes": 2310
+    }
+  },
+  "version": "0.14.0-preview.2.5.3"
+}
