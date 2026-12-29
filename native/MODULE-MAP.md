@@ -2,6 +2,35 @@
 
 Goal: the original transparent pixel-manga companion, complete behaviour, no bundled Electron/Node/Chromium. Native Blood for portable logic/rendering where it genuinely helps; thin Windows APIs and system WebView2 for the official account UI and exact source-compatible complex panels. A passing fixture is not a working installed feature.
 
+## Native module map
+
+```mermaid
+flowchart TB
+    D["Dotty native host"]
+    D --> B["Blood 97-export core (verified)"]
+    D --> W["Windows host / system WebView2"]
+    D --> P["Pending live integration"]
+    B --> B1["State, geometry, motion policy"]
+    B --> B2["Protocol, cards, document transforms"]
+    B --> B3["Audio / device and approval policy"]
+    B --> B4["Native image and scene kernels"]
+    W --> W1["Native pixel avatar / input"]
+    W --> W2["Official personal Dot login and chat"]
+    W --> W3["Original local complex panels"]
+    P --> P1["Hearts, hop, idle motion, focus"]
+    P --> P2["Durable settings / Brain / history"]
+    P --> P3["Speech, mic, native media, coding"]
+    P --> P4["Single-browser memory reduction"]
+    classDef blood fill:#195d43,stroke:#57d3a0,color:#fff;
+    classDef host fill:#4e4169,stroke:#c4a4ef,color:#fff;
+    classDef pending fill:#735c24,stroke:#d9b866,color:#fff;
+    class B,B1,B2,B3,B4 blood;
+    class D,W,W1,W2,W3 host;
+    class P,P1,P2,P3,P4 pending;
+```
+
+Green = verified Blood core/isolated kernels, purple = native/OS host or existing source renderer, amber = live parity or performance gates. The active 2.2.2 build uses the pinned 91-export runtime; 97 is compiled for the next preview, not yet deployed. Green does **not** mean all corresponding UI features are installed.
+
 | Module | Current engine | Verification / remaining gate |
 |---|---|---|
 | Pure app logic, geometry, protocol validation, document transforms | Blood (one native DLL) | 97 app exports, 230,400 B; 49 unit tests and 1,139 shared ABI parity calls; browser/WASM oracle only in tests. |
