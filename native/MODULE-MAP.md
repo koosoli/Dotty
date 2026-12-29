@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**Quiet mascot native asset proof:** [exact current248 source and derived synthetic assets](quiet-current248-source-verified/README.md), four DE135 dark/light96/144 keys and both reduced-motion settings exact; original enabled animations not frozen. Cold owner and lazy handoff actual combined proof pending; no resource claim yet.
+
 **Local UTF-16 settings/shortcut candidate:** [standalone differential proof](local-settings-u16-benchmark-test-only/VERIFIED-PROOF.md) 115,214 exact cases, 2 Blood tests, 0 lint, total check/test/lint/build6.42s; pure Blood59.78ns vs C++241.67ns case (4.04x), portability across wchar_t widths. Not integrated or whole-app resource improvement; append-only runtime117 source donor held until native idle.
 
 **2.4.8 / Blood116 actually running:** [verification](preview/PREVIEW248-VERIFICATION.md). Dark setup actual screenshot/Back verified, native disconnected. Current exact quiet source four keys tested, native cold and lazy handoff not yet enabled.
