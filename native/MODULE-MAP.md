@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**18:47 CET:** live Google sign-in stuck, native top-level policy1/cancel14; exact refused destination unknown. Independently Google OAuth is officially unsupported in WebView2. [Evidence, supported same-account alternatives](preview/PREVIEW236-VERIFICATION.md). 237 clean setup design and narrow diagnostic/visible auth return work underway; do not broaden provider allowlist or copy credentials. Running 236/Blood100, unified109 independently verified (61/61, 6.29s, +1,536 bytes), 113 source queued.
+
 **18:38 CET actual 2.3.6 / Blood100 running:** deliberate official setup now visible, genuine ChatGPT sign-in form reached; next UI click blocked by separate Windows PickerHost overlay despite approvals. User informed to complete official login manually. [Exact verification](preview/PREVIEW236-VERIFICATION.md). Actual response/working/hop and sign-in persistence still not live accepted.
 
 **18:25 CET actual activation:** user approved old quit, 2.3.5 / Blood100 is running. Local diagnostic verified; actual remembered connection failed route mismatch HTTP200 then 90s timeout, not proof of expired login. Urgent next connection repair. Separately [unified108 audio core verified](runtime-108-verified/VERIFIED-108.md), 60/60 tests, 8.00s build, +26,112 bytes vs100, not deployed.
