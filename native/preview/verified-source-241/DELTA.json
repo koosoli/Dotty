@@ -1,0 +1,26 @@
+{
+  "base": "verified-source-240",
+  "files": {
+    "build-241.ps1": {
+      "sha256": "73a6027496634d90681f7c53f726ee41af6a7671dfe154f0840d1b1eeaa3a753",
+      "bytes": 5774
+    },
+    "preview-main-revision-fixture.cpp": {
+      "sha256": "55eaacdcd1b7b1b2fc5af729b1fe73237a0ee3dc9dbecb0c962dcd0fd5f81757",
+      "bytes": 247275
+    },
+    "preview-main.cpp": {
+      "sha256": "15c885a0ac63aa128a5af82437acb0b151ab31d8fc7b773b5c295f444fc76514",
+      "bytes": 198842
+    },
+    "read-observer-policy.hpp": {
+      "sha256": "7a2bf4216e3bba47761e8328c05c8ef0cfe2370cf624b5b38baee3bd1ea189ca",
+      "bytes": 5046
+    },
+    "receive-observer-owner-fixture.cpp": {
+      "sha256": "df4969c4f25c32923a630d85372b956e483d5bb5e790eaf4975222c41518e576",
+      "bytes": 925
+    }
+  },
+  "version": "0.14.0-preview.2.4.1"
+}

@@ -1,5 +1,9 @@
 # Dotty Native Preview 0.14.0-preview.2.3.7 (clean sign-in, Blood109)
 
+## 0.14.0-preview.2.4.1 (experimental)
+
+- Restore trusted hidden latest-message recovery at 750ms, from 5s, and existing bounded reply observer eligibility for collapsed idle original owner. Actual hidden cadence/eligibility and all prior regressions pass; actual live latency not measured. Current login preserved.
+
 ## 0.14.0-preview.2.4.0 (experimental)
 
 - Unified Blood116: bounded dictation trim/insert plan and film clock, complete previous regression suite passed. Restore cursor-selected monitor drag and actual outer-window geometry; suppress stale laptop animation after failed status while preserving ongoing requests. Staged for next launch; active sign-in kept open.
