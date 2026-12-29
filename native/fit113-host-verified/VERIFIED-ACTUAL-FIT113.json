@@ -1,0 +1,108 @@
+{
+  "schema": "dotty-actual-fit-runtime113-proof-v1",
+  "status": "verified synthetic exact host lifecycle and pure fixture; not production package or live account test",
+  "base": {
+    "hostSha256": "bc685413cb8639388d5d97e110815f396f170fab2ce0b937784bbc5a08f6a55e",
+    "runtimeSha256": "b13d295552a0a3b2e00bd7ebfe8c03d53c4fe32dabbac925602184f17a3c2af3",
+    "sourceManifestSha256": "05b7696ca693ebbafda1d48c1031a6adf4995b3ddf6cdee5ecc1867f69d22e90",
+    "hiddenProofSha256": "7529b37758ab72f4fd185d44adb18d9477a7a281f05e9eaa8ddd328d3ade8078",
+    "elapsedSeconds": 17.2811009,
+    "currentMainSourceSha256": "9390f87dbd191098a21046a5275eeeb539831a0d156c430b8990ce50ab618cbc"
+  },
+  "fitPatchSha256": "3f2fb87bab0ad92af45c0a00b61572fae6daeef0428c24bf2bc6df8b12f52d34",
+  "sourceOnlyReceiptSha256": "feb4ef160911145850136246a41fdd0b9f9d9f9b19f8ad80d9d66dfbbd3f1cca",
+  "runtimeBinding": {
+    "abi_version": 1,
+    "build_info_sha256": "b816f223500c3277559822a6cfd8f2d28aeb8236261f9702be41dd4fc78792bc",
+    "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+    "export_count": 113,
+    "export_inventory_sha256": "c2ca5fd71c0c29b71066a4461fe48b2fa6b47486202ee5748b33bf7bb5650084",
+    "header_bytes": 18568,
+    "header_sha256": "4b643f7553c061b2d9d1a1cde197937493f15e9d110e1d40cb495eacd8f2e12a",
+    "import_lib_bytes": 27590,
+    "import_lib_sha256": "c233d7cbfc3468ea454ccb335460553756ba9c9ba681733bf1ef407d4b608814",
+    "runtime_bytes": 272896,
+    "runtime_sha256": "3e7c2c9d2ef7928767cf7f14d4184409d91d23922280e5f767ace5f1c307dfee",
+    "schema": "dotty-runtime-binding-v1",
+    "source_build_id": "e2339c075c19476dfeae36aba6dbbfee0bc74e59dd0b1c1557b4e75a02916608"
+  },
+  "runtimeVerifiedReceiptSha256": "371b5a18fc9cd3751d98381f98527938a6415d08a7c7bc8bfdccef6d36fe8027",
+  "candidateSources": {
+    "reply-fit.hpp": {
+      "baseSha256": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+      "candidateSha256": "6ed4b42c6e10154d25a6a021bfe861257b339a593c416b6ec24a101db8859997"
+    },
+    "reply-lifecycle-fixture.cpp": {
+      "baseSha256": "1de2bbdbd95ba3f63497154c5e4318ef4e3c2cafda67f73380974f5a4f8bea93",
+      "candidateSha256": "ddc02e4d80268118e39f6724ba2c43e5fbd94f5af816a64c30c58dc7d41f55bf"
+    },
+    "preview-main-revision-fixture.cpp": {
+      "baseSha256": "d14edf0702aec34bf3bb2cf07f249ab0ff138c5576813ebbc03e35a0cf87195c",
+      "candidateSha256": "ae08ea0c9ecffa09fb14ec03f0eca52d0b60530bd5461ae16e202eb830de701f"
+    }
+  },
+  "outputs": {
+    "build-fit-pure.log": {
+      "sha256": "8f6d27bfc0b3acbd98940e2e121ce38b6b7562863563098fabf38e8fbf0b8520",
+      "bytes": 29
+    },
+    "build-fit-host.log": {
+      "sha256": "5674588bb248443039cc16faca45a1c9c83604eecfdb519099120762fab0adec",
+      "bytes": 7368
+    },
+    "reply-lifecycle-fixture.exe": {
+      "sha256": "f9f6d26cd828b3deb6cb8e825c9a8cfada6cd857547c51c2dc2b9f4cbebb60a0",
+      "bytes": 38400
+    },
+    "preview-host-lifecycle-fixture.exe": {
+      "sha256": "a754a76fe25f23258d74a737836502a15e90c0b4a6c314f0c43b5ca26bf56b72",
+      "bytes": 1753600
+    },
+    "fit-pure.out": {
+      "sha256": "9a0cc2feaf73d02c2962b2ceaf2124d28d534712392d267ffe3c9d8b14f244f8",
+      "bytes": 51
+    },
+    "fit-pure.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "fit-host.out": {
+      "sha256": "752df830c74600eae5bf81b17dbbac48730b9a72a273ac07a34edd62dcc77a00",
+      "bytes": 3688
+    },
+    "fit-host.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "SOURCE-FIT-113-INPUTS.json": {
+      "sha256": "31ae9b2e045e70b90d7f5e301ce9921407a567b8e1e31e1eaa0d6138a4ebb6d1",
+      "bytes": 29935
+    },
+    "runtime-binding.json": {
+      "sha256": "d7b1796afe344f0a8eebcb2a97c86471fae23979a5c112ff058ebecefbefa540",
+      "bytes": 754
+    }
+  },
+  "timingsSeconds": {
+    "pureCompile": 1.1974244,
+    "hostCompile": 17.4057896,
+    "pureRun": 0.0793113,
+    "actualHiddenHostRun": 14.5474309
+  },
+  "exitCodes": {
+    "pureCompile": 0,
+    "hostCompile": 0,
+    "pureRun": 0,
+    "actualHiddenHostRun": 0
+  },
+  "noActualUserAccount": true,
+  "noVisibleOrFocusedOwnedWindow": true,
+  "closedSyntheticProfileOnly": true,
+  "notes": [
+    "Exact verified237 source and closed assets copied by base receipt, only three candidate source files and runtime ABI replaced.",
+    "Base verified helper objects reused unchanged; production executable not built in this fixture-only slot.",
+    "Both actual hidden lifecycle child roles pass all prior source/owner/working/history/privacy tests plus exact adaptive 350x330 and unknown\u2192trusted timeout/fade\u2192activity clear regression.",
+    "Unified113 full prior/new differential proof belongs to independently verified runtime receipt; source-only film candidate not enabled by fit-only host.",
+    "Resource benchmark gains are standalone same-input kernels, not whole-app memory claims."
+  ]
+}

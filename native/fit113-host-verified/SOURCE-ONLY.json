@@ -1,0 +1,40 @@
+{
+  "status": "source-only rebase from verified frozen237, runtime113 and actual native test pending",
+  "base": "agent-preview237-login-redesign",
+  "patchSha256": "3f2fb87bab0ad92af45c0a00b61572fae6daeef0428c24bf2bc6df8b12f52d34",
+  "verifiedBase": {
+    "hostSha256": "bc685413cb8639388d5d97e110815f396f170fab2ce0b937784bbc5a08f6a55e",
+    "runtimeSha256": "b13d295552a0a3b2e00bd7ebfe8c03d53c4fe32dabbac925602184f17a3c2af3",
+    "sourceManifestSha256": "05b7696ca693ebbafda1d48c1031a6adf4995b3ddf6cdee5ecc1867f69d22e90",
+    "hiddenProofSha256": "7529b37758ab72f4fd185d44adb18d9477a7a281f05e9eaa8ddd328d3ade8078",
+    "elapsedSeconds": 17.2811009,
+    "currentMainSourceSha256": "9390f87dbd191098a21046a5275eeeb539831a0d156c430b8990ce50ab618cbc"
+  },
+  "files": {
+    "reply-fit.hpp": {
+      "baseSha256": "6db6c2dec3e93ce4b7d97cea47dff5093f43591a19d8232cf6d5d6437592f4ee",
+      "candidateSha256": "6ed4b42c6e10154d25a6a021bfe861257b339a593c416b6ec24a101db8859997"
+    },
+    "reply-lifecycle-fixture.cpp": {
+      "baseSha256": "1de2bbdbd95ba3f63497154c5e4318ef4e3c2cafda67f73380974f5a4f8bea93",
+      "candidateSha256": "ddc02e4d80268118e39f6724ba2c43e5fbd94f5af816a64c30c58dc7d41f55bf"
+    },
+    "preview-main-revision-fixture.cpp": {
+      "baseSha256": "d14edf0702aec34bf3bb2cf07f249ab0ff138c5576813ebbc03e35a0cf87195c",
+      "candidateSha256": "ae08ea0c9ecffa09fb14ec03f0eca52d0b60530bd5461ae16e202eb830de701f"
+    }
+  },
+  "fixtureReturnCodes": [
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179
+  ],
+  "fixtureAppliedProof": "added bounded current peek DOM applied seq/revision and no hover/edit before actual timeout fade; no production gate change"
+}
