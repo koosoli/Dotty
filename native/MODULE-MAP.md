@@ -20,6 +20,10 @@ Goal: the original transparent pixel-manga companion, complete behaviour, no bun
 | MCP/diagnostics/self-check | native Blood + narrow authenticated transport | 86-export pure self-check 360 assertions; fixed harmless diagnostics, native host proof and exact version binding still pending. |
 | Linux/macOS | portable Blood core, thin future native adapters | Native OS backend, builds and real input/audio/storage tests still needed. |
 
+## Original parity review
+
+The exact Blood.16 baseline contains 192 tracked files, 12,886 text lines and 1,784 function/test/declaration inventory entries, all mapped to reviewed ranges. 211 exact (often retained pure/source/test), 1,049 partial, 398 regressed, 126 missing. This is a completed reference inventory, not feature completion. See [parity audit](parity-audit/README.md).
+
 ## Resource measurements (not equivalent feature sets)
 
 - Original Electron package baseline ~167 MB; experimental native Preview2 local ZIP 567,458 bytes with only a native executable and one runtime DLL. Both live visual attempts were rejected; do **not** treat package difference as a full replacement claim.
