@@ -1,0 +1,2086 @@
+{
+  "schema": "dotty-motion-source-oracle-v1",
+  "source_sha256": {
+    "avatar.js": "5f728d4c1b635dd10ddf7c8fb6b17584a3c4c5eea6fbc8d347b3707babe99a16",
+    "avatar.css": "7effbacb803fcb873fd9f84c8bfac019256ce9628e4924f424e15b414fb77644"
+  },
+  "origin": "Two independent permanently hidden synthetic source-only Electron 45.8.2 local renders; no user data/screenshots in fixture.",
+  "matrix_sha256": {
+    "captures": "c0ab275e4453e8ad94a0ef8d25bd2a15c665ce4016860cb7f01beda9aadd273e",
+    "captures-second": "c0ab275e4453e8ad94a0ef8d25bd2a15c665ce4016860cb7f01beda9aadd273e"
+  },
+  "samples": [
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 110,
+      "value": 0.608992,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 110,
+      "value": 0.3,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 110,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 110,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-96-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 740,
+      "value": 0.65,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 740,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 740,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-96-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 110,
+      "value": -1.90885,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-96-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 110,
+      "value": 0.4,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-96-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 11,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 900,
+      "value": -2.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-96-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-96-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 9,
+      "t": 110,
+      "value": -2.041497270362906,
+      "tolerance": 5e-05,
+      "source": "captures:attention-bunny-110-96-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 110,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:attention-bunny-110-96-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 9,
+      "t": 470,
+      "value": -23.93888154349334,
+      "tolerance": 5e-05,
+      "source": "captures:attention-bunny-470-96-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 470,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:attention-bunny-470-96-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 0,
+      "t": 0,
+      "value": 0.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-0-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 48,
+      "value": -8.92562,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-48-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 121,
+      "value": -22.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-121-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 187,
+      "value": -5.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-187-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 110,
+      "value": 0.608992,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 110,
+      "value": 0.3,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 110,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 110,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-110-144-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 740,
+      "value": 0.65,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 740,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 740,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures:work-bunny-740-144-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 110,
+      "value": -1.90885,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-144-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 110,
+      "value": 0.4,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-110-144-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 11,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 900,
+      "value": -2.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-144-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures:call-bunny-900-144-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 9,
+      "t": 110,
+      "value": -2.041497270362906,
+      "tolerance": 5e-05,
+      "source": "captures:attention-bunny-110-144-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 110,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:attention-bunny-110-144-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 9,
+      "t": 470,
+      "value": -23.93888154349334,
+      "tolerance": 5e-05,
+      "source": "captures:attention-bunny-470-144-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 470,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures:attention-bunny-470-144-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 0,
+      "t": 0,
+      "value": 0.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-0-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 48,
+      "value": -8.92562,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-48-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 121,
+      "value": -22.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-121-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 187,
+      "value": -5.0,
+      "tolerance": 1e-05,
+      "source": "captures:hop-bunny-187-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 110,
+      "value": 0.608992,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 110,
+      "value": 0.3,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 110,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 110,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-96-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 740,
+      "value": 0.65,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 740,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 740,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-96-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 110,
+      "value": -1.90885,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-96-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 110,
+      "value": 0.4,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-96-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 11,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-96-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 900,
+      "value": -2.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-96-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-96-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 9,
+      "t": 110,
+      "value": -2.041497270362906,
+      "tolerance": 5e-05,
+      "source": "captures-second:attention-bunny-110-96-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 110,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:attention-bunny-110-96-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 9,
+      "t": 470,
+      "value": -23.93888154349334,
+      "tolerance": 5e-05,
+      "source": "captures-second:attention-bunny-470-96-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 470,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:attention-bunny-470-96-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 0,
+      "t": 0,
+      "value": 0.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-0-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 48,
+      "value": -8.92562,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-48-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 121,
+      "value": -22.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-121-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 187,
+      "value": -5.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-187-96-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 110,
+      "value": 0.608992,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 110,
+      "value": 0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 110,
+      "value": -0.0260416,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 110,
+      "value": 0.3,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 110,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 110,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 110,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-110-144-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 12,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:transform:greeting"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 6,
+      "t": 740,
+      "value": 0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 7,
+      "t": 740,
+      "value": -0.891964,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 8,
+      "t": 740,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:thinkingEyes:eyes"
+    },
+    {
+      "track": 3,
+      "t": 740,
+      "value": 0.65,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:typingLine:typing-line"
+    },
+    {
+      "track": 4,
+      "t": 740,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:typingCursor:typing-cursor"
+    },
+    {
+      "track": 1,
+      "t": 740,
+      "value": -1.5,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:typingPaw:typing-paw left-paw"
+    },
+    {
+      "track": 2,
+      "t": 740,
+      "value": -3.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:work-bunny-740-144-135-lilac:typingPaw:typing-paw right-paw"
+    },
+    {
+      "track": 11,
+      "t": 110,
+      "value": 0.847752,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 110,
+      "value": -1.90885,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-144-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 110,
+      "value": 0.4,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-110-144-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 11,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-144-135-lilac:opacity:greeting"
+    },
+    {
+      "track": 13,
+      "t": 900,
+      "value": -2.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-144-135-lilac:transform:voice-btn"
+    },
+    {
+      "track": 5,
+      "t": 900,
+      "value": 1.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:call-bunny-900-144-135-lilac:phonePulse:phone-wave"
+    },
+    {
+      "track": 9,
+      "t": 110,
+      "value": -2.041497270362906,
+      "tolerance": 5e-05,
+      "source": "captures-second:attention-bunny-110-144-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 110,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:attention-bunny-110-144-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 9,
+      "t": 470,
+      "value": -23.93888154349334,
+      "tolerance": 5e-05,
+      "source": "captures-second:attention-bunny-470-144-135-lilac:wave:arm right-arm"
+    },
+    {
+      "track": 10,
+      "t": 470,
+      "value": 0.0,
+      "tolerance": 2e-06,
+      "source": "captures-second:attention-bunny-470-144-135-lilac:pixelBreathe:character pixel-avatar pixel-bunny"
+    },
+    {
+      "track": 0,
+      "t": 0,
+      "value": 0.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-0-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 48,
+      "value": -8.92562,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-48-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 121,
+      "value": -22.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-121-144-135-lilac:WAAPI:mascot-wrap"
+    },
+    {
+      "track": 0,
+      "t": 187,
+      "value": -5.0,
+      "tolerance": 1e-05,
+      "source": "captures-second:hop-bunny-187-144-135-lilac:WAAPI:mascot-wrap"
+    }
+  ]
+}

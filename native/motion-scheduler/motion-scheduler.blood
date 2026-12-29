@@ -1,0 +1,167 @@
+namespace dotty_motion_scheduler
+// Source-derived timing only. These values are not a rasterizer or a live
+// animation clock. Source state and clock originate from the trusted owner;
+// the renderer remains DComp during every active dynamic interval.
+fn curve(t:f64,a:f64,b:f64)->f64 {
+ let q=1.0-t
+ 3.0*q*q*t*a+3.0*q*t*t*b+t*t*t
+}
+fn bezier(p:f64,x1:f64,y1:f64,x2:f64,y2:f64)->f64 {
+ if p<=0.0{return 0.0}
+ if p>=1.0{return 1.0}
+ let lo=0.0
+ let hi=1.0
+ let i=0u32
+ while i<48 {
+  let m=(lo+hi)/2.0
+  if curve(m,x1,x2)<p {lo=m}else{hi=m}
+  i+=1
+ }
+ curve((lo+hi)/2.0,y1,y2)
+}
+fn ease(p:f64)->f64{bezier(p,0.25,0.1,0.25,1.0)}
+fn ease_io(p:f64)->f64{bezier(p,0.42,0.0,0.58,1.0)}
+fn fraction(t:u64,d:u64)->f64 {t.to_f64()/d.to_f64()}
+fn step(t:u64,d:u64,n:u64)->f64 {((t*n)/d).to_f64()/n.to_f64()}
+fn reverse_phase(t:u64,d:u64)->u64 {
+ let r=t%d
+ if (t/d)%2==1{return d-r}
+ r
+}
+fn paw(t:u64)->f64 {-3.0+3.0*step(reverse_phase(t,500),500,2)}
+fn eye_x(t:u64)->f64 {
+ let r=t%3200
+ if r<960{return ease_io(fraction(r,960))}
+ if r<2240{return 1.0}
+ 1.0-ease_io(fraction(r-2240,960))
+}
+fn eye_y_scale(t:u64)->f64 {
+ let r=t%3200
+ if r<1920||r>=2240{return 1.0}
+ if r<2048{return 1.0-0.9*ease_io(fraction(r-1920,128))}
+ 0.1+0.9*ease_io(fraction(r-2048,192))
+}
+fn hop_y(t:u64)->f64 {
+ if t>=220{return 0.0}
+ let p=fraction(t,220)
+ if p<0.22{return -9.0*p/0.22}
+ if p<0.55{return -9.0-13.0*(p-0.22)/0.33}
+ if p<0.85{return -22.0+17.0*(p-0.55)/0.30}
+ -5.0+5.0*(p-0.85)/0.15
+}
+// Fixed track IDs reproduce the source CSS logical values, not physical
+// pixels: 0 hop Y, 1 left paw Y, 2 right paw Y, 3 typing line alpha,
+// 4 cursor alpha, 5 phone wave alpha, 6 eye X, 7 eye Y, 8 eye Y scale,
+// 9 wave degrees, 10 pixel breathe Y, 11 greeting alpha, 12 work
+// greeting Y, 13 calling voice button Y. Unknown track is rejected.
+@export("dotty_motion_value") pub fn value(track:u32,elapsed:u64)->f64 {
+ if track==0{return hop_y(elapsed)}
+ if track==1{return paw(elapsed%1000)}
+ if track==2{return paw((elapsed%1000+250)%1000)}
+ if track==3{return 0.3+0.7*step(elapsed%1400,1400,4)}
+ if track==4{
+  if elapsed%800<400{return 1.0}
+  return 0.0
+ }
+ if track==5{
+  let r=elapsed%1800
+  if r<900{return 0.4+0.6*step(r,900,2)}
+  return 1.0-0.6*step(r-900,900,2)
+ }
+ if track==6{return eye_x(elapsed)}
+ if track==7{return 0.0-eye_x(elapsed)}
+ if track==8{return eye_y_scale(elapsed)}
+ if track==9{return -25.0*ease_io(fraction(reverse_phase(elapsed,550),550))}
+ if track==10{
+  let r=elapsed%2800
+  if r<1400{return -2.0*step(r,1400,2)}
+  return -2.0+2.0*step(r-1400,1400,2)
+ }
+ if track==11{return ease(fraction(if elapsed>=200 {200u64}else{elapsed},200))}
+ if track==12{return 4.0*(1.0-ease(fraction(if elapsed>=200 {200u64}else{elapsed},200)))}
+ if track==13{return -2.0*ease(fraction(if elapsed>=150 {150u64}else{elapsed},150))}
+ -1000000000.0
+}
+// Owner supplies a new monotonic epoch only on a real source phase change.
+// Repeated identical state never restarts animation; stale epochs and
+// backwards monotonic clocks fail closed. Sentinel is never a valid clock.
+@export("dotty_motion_epoch_start") pub fn epoch_start(previous_epoch:u64,next_epoch:u64,previous_start:u64,now:u64)->u64 {
+ let bad=18446744073709551615u64
+ if next_epoch==0||next_epoch<previous_epoch||now==bad||previous_start==bad{return bad}
+ if previous_epoch!=0&&now<previous_start{return bad}
+ if next_epoch==previous_epoch{return previous_start}
+ now
+}
+@export("dotty_motion_elapsed") pub fn elapsed(start:u64,now:u64)->u64 {
+ let bad=18446744073709551615u64
+ if start==bad||now==bad||now<start{return bad}
+ now-start
+}
+// Route 1 = verified native idle key can be resolved by host; route 2 =
+// original transparent DComp source renderer. Activity mask 1 hover,
+// 2 unread/attention, 4 work/busy, 8 call, 16 hop, 32 seeing,
+// 64 local speaking, 128 sleep/fade, all unknown bits also DComp.
+// Source animations settle independently, so no wall-time-only switch.
+// A pending gesture, draft, user panel or unsettled CSS also stays DComp.
+@export("dotty_motion_route") pub fn route(source_token:u64,profile_ok:bool,idle_settled:bool,owner_clear:bool,activity_mask:u32)->u32 {
+ if source_token==17249245195359535899u64&&profile_ok&&idle_settled&&owner_clear&&activity_mask==0{return 1}
+ 2
+}
+// Explicit test oracle only. Timelines in captured synthetic frames were
+// synchronously frozen at exact millisecond keys; actual source animations
+// can have different start points. Never use these IDs to select live frames.
+@export("dotty_motion_sample_key") pub fn sample(fixture:bool,source_token:u64,profile_ok:bool,timeline_exact:bool,dpi:u32,phase:u32,t:u64)->u32 {
+ if !fixture||source_token!=17249245195359535899u64||!profile_ok||!timeline_exact{return 0}
+ let base=0u32
+ if dpi==144{base=10}else{if dpi!=96{return 0}}
+ if phase==3&&t==110{return base+1}
+ if phase==3&&t==740{return base+2}
+ if phase==4&&t==110{return base+3}
+ if phase==4&&t==900{return base+4}
+ if phase==2&&t==110{return base+5}
+ if phase==2&&t==470{return base+6}
+ if phase==5&&t==0{return base+7}
+ if phase==5&&t==48{return base+8}
+ if phase==5&&t==121{return base+9}
+ if phase==5&&t==187{return base+10}
+ 0
+}
+test "source step and alternate timing" {
+ assert value(1,110)==-3.0
+ assert value(2,110)==-1.5
+ assert value(1,740)==-1.5
+ assert value(2,740)==-3.0
+ assert value(4,399)==1.0
+ assert value(4,400)==0.0
+ assert value(4,800)==1.0
+ assert value(5,110)==0.4
+ assert value(5,900)==1.0
+ assert value(10,470)==0.0
+}
+test "source smooth hop and transition boundaries" {
+ assert value(0,0)==0.0
+ assert value(0,121)<-21.99999&&value(0,121)>-22.00001
+ assert value(0,187)<-4.99999&&value(0,187)>-5.00001
+ assert value(0,219)<0.0&&value(0,220)==0.0
+ assert value(11,110)>0.84774&&value(11,110)<0.84777
+ assert value(12,200)==0.0
+ assert value(13,150)==-2.0
+}
+test "generation, route and exact proof only" {
+ let token=17249245195359535899u64
+ assert epoch_start(2,2,100,150)==100
+ assert epoch_start(2,3,100,150)==150
+ assert epoch_start(2,1,100,150)==18446744073709551615u64
+ assert elapsed(100,150)==50
+ assert elapsed(150,100)==18446744073709551615u64
+ assert route(token,true,true,true,0)==1
+ assert route(token,true,true,true,4)==2
+ assert route(token,true,false,true,0)==2
+ assert route(token,true,true,false,0)==2
+ assert route(1,true,true,true,0)==2
+ assert sample(false,token,true,true,96,5,121)==0
+ assert sample(true,token,true,true,96,5,121)==9
+ assert sample(true,token,true,true,144,5,121)==19
+ assert sample(true,token,true,false,96,5,121)==0
+ assert sample(true,token,true,true,96,5,122)==0
+}
