@@ -1,5 +1,8 @@
 # Experimental Blood migration
 
+**2.5.2 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW252-VERIFICATION.md). Real native-only standard normal quit and relaunch PASS, no WebView wake or force. Actual idle one process4.08MiB private,16.77MiB working set, CPU0/8.17s. Hidden pending-draft refusal, warm retirement natural helper drain and prior parity pass. Direct account still disconnected; runtime117 host/raster rebind next.
+
+
 **2.5.1 / Blood116 actually running (29 Dec):** [verification](https://github.com/koosoli/Dotty/blob/experimental/native-host-v2/native/preview/PREVIEW251-VERIFICATION.md). Exact new 16-key source proof after bridge bootstrap change; actual cold one process4.10MiB private, visible, CPU0/8.21s. Full hidden30.70s actual clean warm→native graceful local release/browser helper natural drain, reopen/grace cancellation/nonempty draft deny. Real user physical warm collapse not yet measured. Cold normal quit fix and runtime117 rebind next. Native account still disconnected.
 
 
