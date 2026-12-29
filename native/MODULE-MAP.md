@@ -1,0 +1,32 @@
+# Dotty native migration map (experimental)
+
+Goal: the original transparent pixel-manga companion, complete behaviour, no bundled Electron/Node/Chromium. Native Blood for portable logic/rendering where it genuinely helps; thin Windows APIs and system WebView2 for the official account UI and exact source-compatible complex panels. A passing fixture is not a working installed feature.
+
+| Module | Current engine | Verification / remaining gate |
+|---|---|---|
+| Pure app logic, geometry, protocol validation, document transforms | Blood (one native DLL) | 90 app exports, 223,232 B; 44 unit tests and 1,139 shared ABI parity calls; browser/WASM oracle only in tests. |
+| Avatar raster, alpha, phase, hit policy | Blood + native OS rendering | Exact source-derived 135% idle DE at 96/144dpi: all 164,706 pixels, exact hit masks. Unsupported variants, hover, animated work/call/hop, active phases need exact transparent fallback. |
+| Original chat/reply/history/choice panels | original UI assets + system WebView2 + Blood state | Compact original hidden layouts verified; plain-parent preview visibly rejected. Transparent DirectComposition controller verified hidden; input/focus, real visible desktop and complete parity remain open. |
+| Window anchoring, drag, DPI, owner, focus | native Windows + Blood hit/gesture policy | Exact synthetic ownership, hit geometry, compact placement; actual multi-monitor, zoom, hover controls and transparency acceptance outstanding. |
+| Official ChatGPT personal Dot | system WebView2 official UI | Explicit selection via distinct profile, strict exact source/owner/controller and generation; no private API, no cookie migration; real sign-in/send/choice/history and persistent connection unverified. |
+| Preferences, private storage | Blood schema + native private Windows storage | 4,180 normalized settings frames, 51 ACL/recovery checks, 47 owner-thread lifecycle checks; safe route hint opt-in, no automatic connection. Actual host integration pending. |
+| Audio voice policy | Blood | 73,536 voice-selection, 65,542 eligibility, 56 dispatch, 11 malformed checks; selected locale, HD first and English fallback. |
+| Audio worker, Nano, read-aloud | native SAPI/WASAPI memory worker + Blood generation policy | Synthetic/fake sinks and pinned Nano pack verifier; real model/voice/physical output and app controls pending. |
+| Dictation/calls | Blood consent/lifecycle, OS recognizer/official profile | Strict fake recognizer/transcript and permission isolation proofs; microphone/call actual user test still open. |
+| Native attachment display and image export | Blood bounds/geometry + Windows WIC/Lanczos | Restricted supported family, exact/near-exact reference; 272 direct synthetic preview/export checks, no live UI. Unknown profiles refused. |
+| TXT, CSV, XLSX, PPTX, PDF | Blood data + native fixed OOXML/WIC/system WebView2 print | Exact 15 Office parity cases, 5/5 PDF page raster/text; typed host 65 checks, actual synthetic approved output, live UI wiring pending. |
+| File output and approval | Blood single-use state + native bound directory/file handle | 63 ordered publication checks; no overwrite; stale/replay/partial receipt handling. Local actual picker and user-approved write integration pending. |
+| Local coding & undo | Blood exact patch preview + bounded native IO | Read-only project identity verified. Safe reviewed replace/recovery/undo not claimed; no arbitrary commands. |
+| MCP/diagnostics/self-check | native Blood + narrow authenticated transport | 86-export pure self-check 360 assertions; fixed harmless diagnostics, native host proof and exact version binding still pending. |
+| Linux/macOS | portable Blood core, thin future native adapters | Native OS backend, builds and real input/audio/storage tests still needed. |
+
+## Resource measurements (not equivalent feature sets)
+
+- Original Electron package baseline ~167 MB; experimental native Preview2 local ZIP 567,458 bytes with only a native executable and one runtime DLL. Both live visual attempts were rejected; do **not** treat package difference as a full replacement claim.
+- Pure runtime 85 exports / 216,064 B → 90 / 223,232 B, 7,168 bytes larger (~3.3%), adding WIC policy and native voice selection/provider logic.
+- Prior exact collapsed hidden layered native fixture 2.96–2.98 MiB private vs Electron 143.79–144.23 MiB; source static only, no account, not full app. Prior separate dual WebView fixture 281.63 MiB private active; shared named profiles with remote observer ~148.68 MiB when local closed, ~186.86 MiB reopened, isolated synthetic profiles only.
+- Build timing and working set on the complete native product still need comparable actual user-accepted release measurements. A concurrent Windows C++ source rebuild hit MSVC C1060 heap pressure; stagger heavy compiles rather than increase resource load.
+
+## Ship gate
+
+Deploy the production replacement only after transparent original avatar and every panel match, no duplicate windows or focus theft, reliable connection, normal chat/options/history, settings, TTS, dictation and approved file/coding workflow; then measure comparable usage. The currently installed working app is a rollback during development, not a code branch downgrade. Keep the experimental branch until verified. Update this map, changelog and benchmarks at each verified checkpoint.
