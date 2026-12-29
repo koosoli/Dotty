@@ -1,0 +1,44 @@
+{
+  "source_sha256": "a58421628eb933c3df27adf5042cf73b6ffaf4084733c9104e3f1946f124880b",
+  "test_pass": 2,
+  "synthetic_only": true,
+  "exact_native_cases": 115214,
+  "check": true,
+  "benchmark": {
+    "host_conversion_included": false,
+    "platform": "Windows x64",
+    "blood": [
+      60.9814,
+      59.0941,
+      60.6621,
+      59.0176,
+      59.7816
+    ],
+    "whole_app_measurement": false,
+    "cpp_median": 241.668,
+    "ratio": 4.042513749,
+    "blood_median": 59.7816,
+    "cpp": [
+      260.303,
+      241.668,
+      243.104,
+      237.597,
+      240.649
+    ],
+    "unit": "ns/case"
+  },
+  "compiler_version": "0.0.26",
+  "standalone_verified": true,
+  "compiler_archive_sha256": "99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb",
+  "compiler_jobs": 1,
+  "oracle_sha256": "b908d7f8d709b1012f9cc0c5f1057d83762991c988da3034c72acd62189a7815",
+  "fixture_sha256": "d81197f07f05a74af1f11f8fe8d71e4a71c7656d157f738f13cb5dbe574b7c7f",
+  "exit": 0,
+  "lint_findings": 0,
+  "installed": false,
+  "schema": "dotty-settings-u16-standalone-proof-v1",
+  "check_test_lint_build_seconds": 6.422313,
+  "checksum": 3015416049,
+  "integrated_verified": false,
+  "test_fail": 0
+}

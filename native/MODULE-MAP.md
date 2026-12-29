@@ -1,5 +1,7 @@
 # Dotty native migration map (experimental)
 
+**Local UTF-16 settings/shortcut candidate:** [standalone differential proof](local-settings-u16-benchmark-test-only/VERIFIED-PROOF.md) 115,214 exact cases, 2 Blood tests, 0 lint, total check/test/lint/build6.42s; pure Blood59.78ns vs C++241.67ns case (4.04x), portability across wchar_t widths. Not integrated or whole-app resource improvement; append-only runtime117 source donor held until native idle.
+
 **2.4.8 / Blood116 actually running:** [verification](preview/PREVIEW248-VERIFICATION.md). Dark setup actual screenshot/Back verified, native disconnected. Current exact quiet source four keys tested, native cold and lazy handoff not yet enabled.
 
 **Controlled partial idle benchmark:** [two exact matched animation-off local-renderer pairs](paired-local-renderer-246-partial/PARTIAL-RESULTS.md): Electron149.09MiB vs native WebView148.76MiB private, startup1.386s vs0.589s; no idle RAM advantage, third native helper drain guard stopped, no animation-on. Prior static native dormant proof not equivalent. Prioritize native mascot with lazy WebView, exact current source asset and warm handoff gates.
